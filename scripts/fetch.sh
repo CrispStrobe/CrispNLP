@@ -43,9 +43,14 @@ ner)
         [[ $(git hash-object --no-filters "$file.part") == "$digest" ]] || { echo "Wrong MultiCoNER $split blob" >&2; exit 1; }
         mv "$file.part" "$file"
     done ;;
+lemma)
+    wiki=https://raw.githubusercontent.com/IAHLT/UD_Hebrew-IAHLTwiki/57af434f22bf88f4e75ccaa43bc1426952ac2fa0
+    download "$wiki/he_iahltwiki-ud-train.conllu" inputs/wiki.conllu 6220e928b69f341983ce1d7b27a6f9b5ca62b9d44f8d75697c9b1102c22a0329 IAHLT/UD_Hebrew-IAHLTwiki/git/blobs/079f9806e6c40b699f8ea6eb53d16e91f66ec2f6
+    download "$wiki/he_iahltwiki-ud-dev.conllu" inputs/wiki-dev.conllu 851854ff7bcfc5c91c8651e94e32def006de78020b2dcd3934db7259a3a8ba2c IAHLT/UD_Hebrew-IAHLTwiki/git/blobs/a642807769963b27898a882d23138184d7d18068
+    download "$he/he_iahltknesset-ud-train.conllu" inputs/parliament.conllu 315be938d0805e1a9d70045fdd82b1e1a90ed8fc70e1639a2ac1d2c72b84c2c2 IAHLT/UD_Hebrew-IAHLTKnesset/git/blobs/84f76e0bd6dd0ba577e79ee662f19acec239558e ;;
 training)
     download "$he/he_iahltknesset-ne-ud-train.conllu" inputs/he-train.conllu bf081634dbefb2eca1cb4ed5e576f8274de923ffaa07b8e15aae33545bfb4f40 IAHLT/UD_Hebrew-IAHLTKnesset/git/blobs/8d4d2ee31d1d969786f6bd98973f644b6d5be643
     download "$he/he_iahltknesset-ne-ud-dev.conllu" inputs/he-dev.conllu f07b403c446f98f229246147fa79255f9f7e66aa3ae8e927e98c4d749104910b IAHLT/UD_Hebrew-IAHLTKnesset/git/blobs/633e1dc20fe52ee9efac9395ee059a4765f590e9
     download https://raw.githubusercontent.com/Clear-Bible/macula-greek/8423afe47b9e8f24b7772e808af45c7159a6fe7e/SBLGNT/tsv/macula-greek-SBLGNT.tsv inputs/grc.tsv 7f71504fdee8659bdd9f85342e4103d645864c2851b8205915bb298f0c004cc5 Clear-Bible/macula-greek/git/blobs/542e91a27c63319e065a4d9dbb81a969f0ebd38c ;;
-*) echo "usage: $0 models|training|folio|ner" >&2; exit 1 ;;
+*) echo "usage: $0 models|training|folio|ner|lemma" >&2; exit 1 ;;
 esac

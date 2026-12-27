@@ -1,0 +1,12 @@
+language	unit	targets	correct	prior	corrected	lost
+grc	LUK	16672	16231	15431	827	27
+grc	EPH	2166	2112	2038	79	5
+grc	PHP	1406	1361	1313	54	6
+he	19_ptm_230674.doc	1826	1735	1585	160	10
+he	19_ptv_224356.doc	50	50	47	3	0
+he	19_ptv_270925.doc	75	70	66	5	1
+he	20_ptv_321702.doc	155	152	140	12	0
+he	21_ptv_548406.doc	57	54	53	2	1
+he	22_ptm_567805.doc	87	82	75	8	1
+he	22_ptv_567927.doc	98	96	88	9	1
+he	23_ptv_568476.doc	91	87	81	7	1

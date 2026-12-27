@@ -1,0 +1,15 @@
+metric	targets	crisp	needed_above_95	prior	both	corrected	lost	neither
+aligned	2439	2429	2318	2429	2429	0	0	10
+upos	2439	2202	2318	2202	2202	0	0	237
+coverage	2439	2429	2318	2409	2409	20	0	10
+lemma	2439	2326	2318	2252	2247	79	5	108
+lemma_with_identity	2439	2326	2318	2263	2251	75	12	101
+features	1810	1337	1720	1337	1337	0	0	473
+joint	1810	1299	1720	1277	1276	23	1	510
+lemma_lexical	2178	2149	2070	2149	2149	0	0	29
+lemma_other_aligned	251	177	239	103	98	79	5	69
+lemma_unaligned	10	0	10	0	0	0	0	10
+inflection	0	0	_	0	0	0	0	0
+lookup	0	0	_	0	0	0	0	0
+edit	149	108	142	38	33	75	5	36
+copy	102	69	97	65	65	4	0	33

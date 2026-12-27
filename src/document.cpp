@@ -1,4 +1,5 @@
 #include "internal.h"
+#include "lemma.h"
 #include "entities.h"
 #include "core/json.h"
 #include "core/env_gate.h"
@@ -24,6 +25,7 @@ struct Analyzer::Impl {
     Pipeline pipeline;
     Morphology morph;
     Inflections inflections;
+    unique_ptr<LemmaModel> lemma;
     Trie ruler;
     unique_ptr<EntityModel> sequence;
     const bool extensions = !core_env::explicitly_off("CRISPNLP_EXTENSIONS");
@@ -32,6 +34,11 @@ struct Analyzer::Impl {
         if (!cfg.morphology.empty()) {
             auto input = open_file(cfg.morphology);
             morph.load(input);
+        }
+        if (!cfg.lemma_model.empty() && !core_env::explicitly_off("CRISPNLP_LEMMA")) {
+            auto input = open_file(cfg.lemma_model);
+            lemma = make_unique<LemmaModel>(lang);
+            lemma->load(input);
         }
         if (!cfg.inflections.empty()) inflections.load(cfg.inflections, lang);
         if (!cfg.entity_model.empty()) {
@@ -72,6 +79,11 @@ struct Analyzer::Impl {
                     morph.predict(t.text, t.pos, i == s.begin ? "^" : tokens[i - 1].pos,
                                   i == s.begin ? "" : tokens[i - 1].text, i + 1 == s.end ? "" : tokens[i + 1].text);
                 r.candidates = inflections.lookup(forms[i]);
+                if (lemma && t.lemma.empty()) {
+                    if (lang == "grc" && r.candidates.empty())
+                        r.candidates = inflections.lookup(key(greek_lookup(t.text), lang));
+                    lemma->apply(t.text, t.pos, r);
+                }
                 if (!t.lemma.empty()) {
                     if (t.lemma != r.lemma) r.feats.clear();
                     r.lemma = t.lemma;

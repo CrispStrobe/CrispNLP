@@ -13,13 +13,14 @@ jobs:
       - run: scripts/fetch-runtime.sh
       - run: |
           cmake -S . -B build -DCRISPNLP_EMBED_SOURCE="$PWD/runtime" -DCMAKE_BUILD_TYPE=Release
-          cmake --build build --parallel 3 --target crispnlp-cli crisp-ar document-test entities-test crispnlp-prepare
-          ctest --test-dir build --output-on-failure -R '^(document|entities|entity-data|exclude)$'
+          cmake --build build --parallel 3 --target crispnlp-cli crisp-ar document-test lemma-test entities-test crispnlp-prepare
+          ctest --test-dir build --output-on-failure -R '^(document|lemma|entities|entity-data|exclude)$'
       - run: scripts/fetch.sh models && scripts/parity.sh
       - run: scripts/fetch.sh training && scripts/train.sh
       - run: scripts/split.sh
       - run: scripts/fetch.sh ner && scripts/ner.sh
       - run: scripts/fetch.sh folio && scripts/integration.sh
+      - run: scripts/fetch.sh lemma && scripts/lemma.sh && scripts/check-lemma.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -29,11 +30,21 @@ jobs:
       - name: Bundle optional trained layers with attribution
         run: |
           mkdir -p layers
-          cp out/*.ner out/*.morph TRAINING.md LICENSE layers/
+          cp out/*.ner out/??.morph out/grc.morph out/*.split.morph out/grc-fit.lemma out/he-fit.lemma out/he-plus.lemma TRAINING.md LICENSE layers/
           git rev-parse HEAD > layers/SOURCE
-          (cd layers && sha256sum *.ner *.morph TRAINING.md LICENSE SOURCE > SHA256SUMS)
+          (cd layers && sha256sum *.ner *.morph *.lemma TRAINING.md LICENSE SOURCE > SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with:
           name: experimental-layers
           path: layers/
+          if-no-files-found: error
+      - name: Bundle Hebrew Wiki derivatives with their own terms
+        run: |
+          mkdir -p wiki
+          cp out/he-all.lemma out/he.extended.morph TRAINING.md data/HEBREW-WIKI.md layers/SOURCE wiki/
+          (cd wiki && sha256sum *.lemma *.morph *.md SOURCE > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hebrew-wiki-cc-by-sa
+          path: wiki/
           if-no-files-found: error

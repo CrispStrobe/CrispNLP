@@ -224,3 +224,79 @@ breaking. Original morphology files remain readable.
 The [paired audit](validation/accuracy/README.md) explains how to
 evaluate pretokenized CoNLL-U output from a separate system such as
 Stanza. This step is optional. No reference model runs inside CrispNLP.
+
+## Native lemma fallback
+
+After the [quick start](README.md#get-started), run the following in
+order. The downloads use the revisions and checksums in
+[scripts/fetch.sh](scripts/fetch.sh). The `lemma` input adds two Knesset
+and Wiki training sources plus the separate Wiki development file.
+
+```sh
+scripts/fetch.sh training
+scripts/train.sh
+scripts/split.sh
+scripts/fetch.sh folio
+scripts/fetch.sh lemma
+scripts/lemma.sh
+scripts/check-lemma.sh
+scripts/lemma-panels.sh
+```
+
+The last two steps verify the measured artifacts, the CLI, the off switch
+and per-document counts. Use the [development report](validation/lemma/README.md)
+to interpret the numbers. To train on your own labelled corpus, use
+`crispnlp-prepare exclude` with a separate development file first.
+Train the fallback on a filtered CoNLL-U file as follows.
+
+```sh
+build/crispnlp train-lemma grc inputs/grc-fit.conllu > out/grc-fit.lemma
+build/crispnlp audit-lemma grc inputs/grc.gguf out/grc.split.morph out/grc-fit.lemma inputs/grc-dev.conllu inputs/grc.folio
+```
+
+The TSV compares analysis with the fallback and optional dictionary to
+analysis using the same GGUF and morphology file alone. It records
+corrections and losses on matched targets. The `lemma_lexical` row
+tracks protected whole-form predictions. The `lookup`, `inflection`,
+`edit` and `copy` rows describe the actual fallback decisions.
+
+### Training inputs and attribution
+
+- Greek and the Hebrew base fit use the previously credited MACULA and
+  Knesset named-entity subset. The additional parliamentary data comes
+  from the [full Knesset training file](https://github.com/IAHLT/UD_Hebrew-IAHLTKnesset/blob/604cb05eacc95e2fc83a5b7b888815f22953b829/he_iahltknesset-ud-train.conllu)
+  by IAHLT and contributors, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+  We exclude 16 passages matching the original development set and 993
+  matching the original training file, adding 966. The retained Knesset
+  training protocols share no protocol identifier with the eight in development.
+- [Hebrew IAHLTwiki](https://github.com/IAHLT/UD_Hebrew-IAHLTwiki/tree/57af434f22bf88f4e75ccaa43bc1426952ac2fa0)
+  contributes 4,298 training passages. None matched the original Knesset
+  training or development files. The 348 Wiki development passages have
+  zero normalized whole-passage matches in the combined training data.
+  No test file is used. Keep the [Wiki model terms](data/HEBREW-WIKI.md)
+  with the separate `hebrew-wiki-cc-by-sa` archive. The Wiki-derived
+  models are optional and distributed under CC BY-SA 4.0.
+- The Greek CrispFolio pack is used only during analysis. Its Wiktionary
+  credits above apply. Stanza supplied no training examples.
+
+### Learning to predict unknown forms
+
+The trainer deduplicates (form, POS, lemma) triples. It assigns normalized
+spellings to five deterministic groups. For each group it builds affix rules
+and a lexicon from the other four. Each rule keeps a common contiguous
+stem of at least two characters and changes a prefix, a suffix or both.
+Candidate generation also allows copying and restoring previously seen
+citation spellings. An averaged perceptron learns to rank the candidates
+using the held-out forms whose reference lemma is among the choices.
+Features include POS, affixes, learned edit support and the frequency
+of the proposed headword among distinct training types.
+
+A `CrispNLP-lemma-1` file contains the distinct annotated types and
+the learned weights. Treat it as derived data when sharing. At inference
+the loader rebuilds the lexicon from all training types. An unambiguous
+normalized lookup wins, then a single inflection candidate, then the
+highest-scoring edit or copy. Greek lookup can ignore diacritics in the
+training lexicon and try acute for grave accents in the inflection pack.
+POS, native readings, existing whole-form predictions and grammatical
+features are preserved. Tokens longer than 48 Unicode code points,
+punctuation, symbols and tokens without POS bypass the ranker.
