@@ -1,23 +1,136 @@
 # CrispNLP
 
-A C++17 library and CLI for Latin, Ancient Greek, Hebrew, Arabic and Persian.
-The [sentence explorer](https://crispstrobe.github.io/CrispEmbed/nlp/) runs
-the underlying CrispEmbed models in the browser. The native wrapper adds
-lemma and morphology prediction, optional CrispFolio dictionaries, phrase
-entities, noun chunks and CoNLL-U export.
+A C++17 library and CLI for **Latin, Ancient Greek, Hebrew, Arabic and Persian**.
+The [sentence explorer](https://crispstrobe.github.io/CrispEmbed/nlp/) shows
+the underlying CrispEmbed pipeline. The native wrapper adds dictionary
+candidates, a trainable lemmatizer and morphological tagger, phrase entities,
+noun chunks and CoNLL-U export.
+
+**Experimental.** All five languages have a GGUF for tokenization, contextual
+POS and coarse syntax. Entity supervision varies by checkpoint. Greek and
+Hebrew have corpus training recipes for morphology. Latin, Arabic and Persian
+start with small, original inflection tables. They cover a fraction of those
+languages. See [training and credits](TRAINING.md) before using any data.
+
+## Get started
+
+Use Git, CMake 3.18+, a C++17 compiler, Bash, curl, gzip and shasum. Run
+these commands from a checkout of this repository. Large files stay local
+in ignored directories. Once downloaded, analysis works offline.
 
 ```sh
 scripts/fetch-runtime.sh
 cmake -S . -B build -DCRISPNLP_EMBED_SOURCE="$PWD/runtime" -DCMAKE_BUILD_TYPE=Release
-cmake --build build --parallel 3 --target crispnlp-cli crisp-ar document-test
+cmake --build build --parallel 3 --target crispnlp-cli crisp-ar document-test crispnlp-prepare
 ctest --test-dir build -R '^document$' --output-on-failure
 scripts/fetch.sh models
 build/crispnlp analyze la --model inputs/la.gguf --entities data/entities.tsv 'Marcus in horto librum legit.'
 ```
 
-[Model credits](https://huggingface.co/cstr/CrispNLP-GGUF) apply separately from the MIT code.
-The optional inflection tables credit the English Wiktionary contributors,
-Wiktextract (Tatu Ylonen, LREC 2022), kaikki.org and CrispFolio, CC BY-SA 4.0.
-Hebrew supervision comes from IAHLT Knesset and its contributors. Greek
-supervision comes from SBLGNT and MACULA Greek, CC BY 4.0. No datasets or
-weights ship in this source tree.
+| Language | Code | Try the base model |
+| --- | --- | --- |
+| Latin | `la` | [Latin](https://crispstrobe.github.io/CrispEmbed/nlp/#la) |
+| Ancient Greek | `grc` | [Greek](https://crispstrobe.github.io/CrispEmbed/nlp/#grc) |
+| Hebrew | `he` | [Hebrew](https://crispstrobe.github.io/CrispEmbed/nlp/#he) |
+| Arabic | `ar` | [Arabic](https://crispstrobe.github.io/CrispEmbed/nlp/#ar) |
+| Persian (Farsi) | `fa` | [Persian](https://crispstrobe.github.io/CrispEmbed/nlp/#fa) |
+
+### Add grammatical readings
+
+```sh
+scripts/fetch.sh training
+scripts/train.sh
+scripts/fetch.sh folio
+build/crispnlp analyze grc --model inputs/grc.gguf --morph out/grc.morph \
+  --inflections inputs/grc.folio --entities data/entities.tsv 'Ὁ παῖς γράφει.'
+printf '%s\n' 'کتاب‌ها' 'می‌خوانم' | build/crispnlp analyze fa --lines \
+  --model inputs/fa.gguf --morph out/fa.morph --format conllu
+```
+
+Use a model file matching the language. Without `--model`, the runtime
+tokenizes and normalizes. Rules and dictionary lookup still work. Trained
+morphology needs POS. Omit `--inflections` for Hebrew. Run `--help` for
+diacritizer and Arabic Camel Morph options.
+
+No argument after the options reads a whole document from stdin. With
+`--lines`, the CLI keeps one model in memory, reads one document per line
+and produces JSON Lines by default. Separate workers need separate analyzers.
+
+### Read the result
+
+- `native` contains the exact CrispEmbed document. Tokens have UTF-8 byte
+  offsets, surface text, normalized text, POS, segmentation, relation and
+  document-wide zero-based head. Each root points to itself.
+- `readings[i]` corresponds to `native.tokens[i]`. It contains a lemma,
+  a feature string, a source and zero or more dictionary candidates. An
+  empty lemma means the analyzer abstained. A native lemma takes precedence.
+- `entities` combines exact token-aligned model predictions with the
+  [phrase rules](data/entities.tsv). Add tab-separated language, label and
+  phrase rows. Matches stay in a sentence. The leftmost longest rule wins
+  over overlapping native predictions, which remain in `native.entities`.
+- `noun_chunks` groups nouns and proper names with contiguous directly
+  attached determiners, adjectives and numerals. Spans use half-open token
+  indices and byte offsets. These are heuristic base phrases.
+- `--format conllu` exports one row per **surface** token. Heads become
+  sentence-local and one-based, roots become zero and unknown values use
+  underscores. Generic `other` becomes `dep`. Byte offsets remain document
+  relative. Clitics do not become independent syntactic words.
+
+### Embed in a C++ application
+
+Add this checkout with CMake `add_subdirectory` and link to target
+`crispnlp`. Set `CRISPNLP_EMBED_SOURCE` to the absolute runtime directory.
+
+```cpp
+#include <crispnlp/document.h>
+#include <iostream>
+
+int main() {
+    crispnlp::Config config;
+    config.runtime.language = "he";
+    config.runtime.model = "inputs/he.gguf";
+    config.morphology = "out/he.morph";
+    crispnlp::Analyzer analyzer(config);
+    auto doc = analyzer.process("הוועדה דנה בהצעה.");
+    for (size_t i = 0; i < doc.native.tokens.size(); ++i) {
+        const auto &word = doc.native.tokens[i];
+        std::cout << word.text << " " << word.pos << " "
+                  << doc.readings[i].lemma << " " << doc.readings[i].feats << "\n";
+        for (auto child : doc.children[i])
+            std::cout << "  " << doc.native.tokens[child].text << "\n";
+    }
+}
+```
+
+## How this uses CrispEmbed
+
+The [runtime checkout](scripts/fetch-runtime.sh) pins
+[CrispEmbed aaa07319](https://github.com/CrispStrobe/CrispEmbed/tree/aaa07319c2e602ce5279d93cc890e6021ba1b510)
+and its ggml submodule. CMake builds the standalone `tools/arabic_nlp`
+target `crisparabic`. Despite the historical name it supports all five
+languages. The wrapper calls [Pipeline::process](https://github.com/CrispStrobe/CrispEmbed/blob/aaa07319c2e602ce5279d93cc890e6021ba1b510/src/nlp/pipeline.h)
+in-process. It keeps the original document intact. No subprocess, Python
+interpreter or HTTP server is needed for inference or training.
+
+The following commands request the same underlying result.
+
+```sh
+build/runtime/crisp-ar --language ar --model inputs/ar.gguf 'أين الكتاب؟'
+build/crispnlp analyze ar --model inputs/ar.gguf --format native 'أين الكتاب؟'
+```
+
+A full NLP-enabled CrispEmbed build can instead run
+`crispembed --nlp ar nlp-ar-v3-continued 'أين الكتاب؟'`. Registry
+aliases belong to the full executable. Its optional encoder and external
+NER require that full build. The browser worker uses the earlier
+[WASM release](https://github.com/CrispStrobe/CrispEmbed/tree/crispnlp-wasm-v1)
+through `crispembed_nlp_init`, `crispembed_arabic_process` and
+`crispembed_arabic_free`. It does not load this wrapper's additions.
+Existing desktop consumers can keep their `crisp-ar` executable and flags.
+
+Set `CRISPNLP_EXTENSIONS=0` to disable the optional morphology, dictionary,
+phrase and chunk processing. `CRISPEMBED_ARABIC_NLP=0` disables the
+underlying document pipeline. Both accept false, off and no as well.
+
+[Reproduction and credits](TRAINING.md) · [Open work](PLAN.md) ·
+[Hosted checks](https://github.com/CrispStrobe/CrispNLP/actions)
