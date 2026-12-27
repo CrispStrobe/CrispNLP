@@ -28,6 +28,7 @@ struct Document {
 struct Config {
     Options runtime;
     std::string morphology, inflections, entities, entity_model, lemma_model, pos_model, context_model, joint_model;
+    bool joint_retag = false; // Preserve features if POS and lemma already agree.
 };
 
 class Analyzer {

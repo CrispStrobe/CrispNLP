@@ -8,7 +8,7 @@ int main(int argc, char ** argv) {
     try {
         if (argc < 2 || string(argv[1]) == "--help") {
             cout << "crispnlp analyze LANG [--model GGUF] [--pos-model FILE] [--morph FILE] [--lemma-model FILE] "
-                    "[--joint-model FILE] [--context-model FILE] [--inflections "
+                    "[--joint-model FILE] [--joint-retag] [--context-model FILE] [--inflections "
                     "FILE.folio]\n"
                     "    [--entities TSV] [--entity-model FILE] [--threads N] [--diacritizer GGUF] [--manifest FILE "
                     "--sha256 HASH]\n"
@@ -17,7 +17,8 @@ int main(int argc, char ** argv) {
                     "crispnlp train-lemma LANG FIT.conllu [--unpointed] > MODEL\n"
                     "crispnlp audit-lemma LANG GGUF MORPH LEMMA DEV.conllu [PACK.folio]\n"
                     "crispnlp train-joint LANG FIT.conllu [--suffixes] > MODEL\n"
-                    "crispnlp audit-joint LANG GGUF MORPH LEMMA POS JOINT DEV.conllu [--context-model FILE] "
+                    "crispnlp audit-joint LANG GGUF MORPH LEMMA POS JOINT DEV.conllu [--joint-retag] [--context-model "
+                    "FILE] "
                     "[--inflections FILE]\n"
                     "crispnlp train-context LANG FIT.conllu [--agreement|--wide|--compact] > MODEL\n"
                     "crispnlp audit-context LANG GGUF MORPH LEMMA POS CONTEXT DEV.conllu [PACK.folio]\n"
@@ -74,6 +75,10 @@ int main(int argc, char ** argv) {
             if (cmd == "audit-joint") {
                 while (arg < argc) {
                     string option = argv[arg++];
+                    if (option == "--joint-retag") {
+                        cfg.joint_retag = true;
+                        continue;
+                    }
                     if (arg == argc) throw invalid_argument("missing audit option value");
                     if (option == "--context-model")
                         cfg.context_model = argv[arg++];
@@ -145,6 +150,8 @@ int main(int argc, char ** argv) {
                     o.model = value();
                 else if (arg == "--morph")
                     cfg.morphology = value();
+                else if (arg == "--joint-retag")
+                    cfg.joint_retag = true;
                 else if (arg == "--joint-model")
                     cfg.joint_model = value();
                 else if (arg == "--context-model")
@@ -180,6 +187,8 @@ int main(int argc, char ** argv) {
                     throw invalid_argument("unexpected argument " + arg);
             }
             if (format != "native" && format != "json" && format != "conllu") throw invalid_argument("unknown format");
+            if (cfg.joint_retag && cfg.joint_model.empty())
+                throw invalid_argument("--joint-retag requires --joint-model");
             if (provided && lines) throw invalid_argument("--lines reads stdin only");
             Analyzer analyzer(cfg);
             auto emit = [&]() {

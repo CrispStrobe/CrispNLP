@@ -42,3 +42,14 @@ for bad in 'W\t1\t99999999999999999' 'R\ta\tNOUN\tb\t_\t0' 'R\ta\t_\tb\t_\t1' 'W
 done
 sed '$d' scored > invalid
 if "$cli" analyze la --joint-model invalid legit; then exit 1; fi
+printf 'CrispNLP-morph-1\tla\nW:NOUN:librum\t3\ter\tCase=Dat\n' > base
+printf 'CrispNLP-pos-1\tla\nF\tbias\tNOUN\t3\n' > noun
+"$cli" "${args[@]}" --joint-retag --pos-model noun --morph base 'legit librum' > retained
+grep -q $'^1\tlegit\tlego\tVERB\t_\tMood=Ind\t' retained
+grep -q $'^2\tlibrum\tliber\tNOUN\t_\tCase=Dat\t' retained
+for stem in ros vit caus stell port vi; do
+    printf '1\t%sas\t%sa\tNOUN\t_\tCase=Acc\t_\t_\t_\t_\n\n' "$stem" "$stem"
+done > paradigms
+"$cli" train-joint la paradigms --suffixes > edits
+"$cli" analyze la --joint-model edits --format conllu 'mensas' > new
+grep -q $'^1\tmensas\tmensa\tNOUN\t_\tCase=Acc\t' new

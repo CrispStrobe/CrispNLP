@@ -401,6 +401,7 @@ void audit(const Config & cfg, istream & gold, istream * peer, ostream & out) {
                                            : r.source == "joint-suffix"   ? "suffix"
                                            : r.source == "joint-form"     ? "single"
                                            : r.source == "joint-sequence" ? "ambiguous"
+                                           : cfg.joint_retag              ? "unchanged"
                                                                           : "fallback";
                             by_source[group].add(correct_pos && correct_lemma && matches(r.feats),
                                                  peer_pos && peer_lemma && matches(prior.feats));
