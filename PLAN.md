@@ -22,3 +22,6 @@ Track each language, period and task separately. For a claim above 95%, require 
 - Expand supervised morphology for Latin, Arabic and Persian. Validate
   clitic projections before scoring Hebrew multiword components. Preserve
   the blind [CrispFolio review panels](https://github.com/CrispStrobe/CrispFolio/blob/358a7ecc558b0d0c8cf8b06cf2f0c7c05733e5c4/docs/nlp-review-panels.md).
+- Evaluate a native fallback for Greek and Hebrew words without a
+  confident whole-form lemma. Preserve the split models and measure
+  corrected and lost readings on the existing development panels.
