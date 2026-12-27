@@ -1,9 +1,11 @@
 #include "internal.h"
 #include "core/py_str.h"
+#include "core/unicode_categ.h"
 #include <algorithm>
 #include <charconv>
 #include <limits>
 #include <set>
+#include <string_view>
 
 namespace crispnlp {
 using namespace std;
@@ -19,6 +21,30 @@ vector<pair<string, size_t>> endings(const u32string & w, const string & pos) {
         if (n < w.size()) result.emplace_back("S:" + pos + ":" + py_str::to_utf8(w.substr(w.size() - n)), n);
     return result;
 }
+// Distinguish vocalized inflections even when their normalized form is
+// identical. Share patterns across stems, keeping affix letters at the edges.
+void vocalization(vector<string> & x, const u32string & raw) {
+    u32string shape, edges;
+    bool pointed = false;
+    for (auto c : raw) {
+        bool mark = core_unicode::category(c) == core_unicode::CAT_M;
+        pointed |= mark;
+        shape += mark ? c : U'#';
+        edges += mark || u32string_view(U"اأإآوتنيهةمس").find(c) != u32string_view::npos ? c : U'#';
+    }
+    if (!pointed) return;
+    auto first = py_str::to_utf8(raw.substr(0, 2));
+    x.push_back("v:" + py_str::to_utf8(shape));
+    x.push_back("vA:" + py_str::to_utf8(edges));
+    x.push_back("vP:" + first + py_str::to_utf8(shape));
+    for (size_t n = 2; n <= 6 && n <= raw.size(); ++n) {
+        auto ending = py_str::to_utf8(raw.substr(raw.size() - n));
+        x.push_back("vB:" + first + ":" + ending);
+        x.push_back("vE:" + py_str::to_utf8(edges.substr(edges.size() - n)));
+        x.push_back("vS:" + py_str::to_utf8(edges.substr(0, n)));
+    }
+}
+
 vector<string> attributes(const Example & e, const string & lang) {
     auto form = key(e.form, lang);
     auto left = key(e.left, lang), right = key(e.right, lang);
@@ -34,6 +60,7 @@ vector<string> attributes(const Example & e, const string & lang) {
                       "B" + left + ":" + form,
                       "D" + form + ":" + right };
     auto raw = py_str::from_utf8(e.form);
+    if (lang == "ar") vocalization(x, raw);
     auto w = py_str::from_utf8(form);
     for (size_t n = 1; n <= 5 && n <= w.size(); ++n) {
         auto suffix = py_str::to_utf8(w.substr(w.size() - n));
@@ -87,6 +114,62 @@ template <class T> T integer(const string & s) {
     if (r.ec != errc{} || r.ptr != end) throw invalid_argument("invalid split model number");
     return v;
 }
+// Inputs are surface words only. Keep the supervised POS field out of both
+// the lexical features and the context at training and inference.
+vector<string> pos_attributes(const string & lang, const string & raw, const string & left, const string & right) {
+    auto word = key(raw, lang), l = key(left, lang), r = key(right, lang);
+    vector<string> x{
+        "bias", "w" + word, "r" + raw, "l" + l, "n" + r, "b" + l + ":" + word, "d" + word + ":" + r, "p" + l + ":" + r
+    };
+    auto text = py_str::from_utf8(word), original = py_str::from_utf8(raw);
+    for (size_t n = 1; n <= 5 && n <= text.size(); ++n) {
+        auto suffix = py_str::to_utf8(text.substr(text.size() - n));
+        x.push_back("s" + suffix);
+        if (n <= 3) {
+            x.push_back("a" + py_str::to_utf8(text.substr(0, n)));
+            x.push_back("L" + l + ":" + suffix);
+            x.push_back("R" + r + ":" + suffix);
+        }
+    }
+    for (size_t n = 1; n <= 4 && n <= original.size(); ++n)
+        x.push_back("u" + py_str::to_utf8(original.substr(original.size() - n)));
+    if (lang == "ar") vocalization(x, original);
+    auto prev = py_str::from_utf8(l), next = py_str::from_utf8(r);
+    for (size_t n = 1; n <= 2; ++n) {
+        if (prev.size() >= n) x.push_back("P" + py_str::to_utf8(prev.substr(prev.size() - n)));
+        if (next.size() >= n) x.push_back("N" + py_str::to_utf8(next.substr(0, n)));
+    }
+    return x;
+}
+
+void fit_classifier(const vector<Example> & samples, const vector<vector<string>> & x, ostream & out, bool pos) {
+    // Lazy averaged multiclass perceptron. The lemma is deliberately
+    // absent from the input, so training never sees a privileged lemma.
+    set<string> names;
+    for (auto & e : samples) names.insert(pos ? e.pos : e.feats);
+    vector<string> labels(names.begin(), names.end());
+    Trainer weights;
+    int64_t step = 0;
+    for (int pass = 0; pass < 5; ++pass) {
+        for (size_t i = 0; i < samples.size(); ++i) {
+            size_t gold =
+                lower_bound(labels.begin(), labels.end(), pos ? samples[i].pos : samples[i].feats) - labels.begin();
+            auto guess = choose(weights, x[i], labels, [](const Weight & w) { return w.weight; });
+            if (guess != gold)
+                for (auto & name : x[i]) {
+                    weights[name][gold].change(step, 1);
+                    if (guess != labels.size()) weights[name][guess].change(step, -1);
+                }
+            ++step;
+        }
+    }
+    for (auto & [name, row] : weights)
+        for (auto & [label, w] : row) {
+            w.change(step, 0);
+            if (w.sum) out << "F\t" << name << '\t' << labels[label] << '\t' << w.sum << '\n';
+        }
+    if (!out) throw runtime_error("cannot write split model");
+}
 } // namespace
 
 void fit_split(const string & lang, const vector<Example> & samples, ostream & out) {
@@ -115,31 +198,18 @@ void fit_split(const string & lang, const vector<Example> & samples, ostream & o
         if (best->second * 2 <= total) continue;
         out << "L\t" << name << '\t' << best->first.first << '\t' << best->first.second << '\n';
     }
-    // Lazy averaged multiclass perceptron. The lemma is deliberately
-    // absent from the input, so training never sees a privileged lemma.
-    set<string> names;
-    for (auto & e : samples) names.insert(e.feats);
-    vector<string> labels(names.begin(), names.end());
-    Trainer weights;
-    int64_t step = 0;
-    for (int pass = 0; pass < 5; ++pass) {
-        for (size_t i = 0; i < samples.size(); ++i) {
-            size_t gold = lower_bound(labels.begin(), labels.end(), samples[i].feats) - labels.begin();
-            auto guess = choose(weights, x[i], labels, [](const Weight & w) { return w.weight; });
-            if (guess != gold)
-                for (auto & name : x[i]) {
-                    weights[name][gold].change(step, 1);
-                    if (guess != labels.size()) weights[name][guess].change(step, -1);
-                }
-            ++step;
-        }
-    }
-    for (auto & [name, row] : weights)
-        for (auto & [label, w] : row) {
-            w.change(step, 0);
-            if (w.sum) out << "F\t" << name << '\t' << labels[label] << '\t' << w.sum << '\n';
-        }
-    if (!out) throw runtime_error("cannot write split model");
+    fit_classifier(samples, x, out, false);
+}
+
+void fit_pos(const string & lang, const vector<Example> & samples, ostream & out) {
+    vector<vector<string>> x;
+    for (const auto & e : samples) x.push_back(pos_attributes(lang, e.form, e.left, e.right));
+    out << "CrispNLP-pos-1\t" << lang << '\n';
+    fit_classifier(samples, x, out, true);
+}
+string SplitModel::tag(const string & lang, const string & form, const string & left, const string & right) const {
+    auto id = choose(features, pos_attributes(lang, form, left, right), labels, [](int64_t w) { return w; });
+    return id < labels.size() ? labels[id] : string{};
 }
 
 void SplitModel::load(istream & in) {

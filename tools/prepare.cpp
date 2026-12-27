@@ -1,6 +1,7 @@
 // Source adapters. Only the released runtime is linked by the analysis CLI.
 #include "internal.h"
 #include "exclude.h"
+#include "arabic_data.h"
 #include <iostream>
 #include <set>
 
@@ -8,11 +9,7 @@ using namespace std;
 using namespace crispnlp;
 
 namespace {
-void word(ostream & out, size_t i, const string & form, const string & lemma, const string & pos,
-          const string & feats) {
-    out << i << '\t' << form << '\t' << lemma << '\t' << pos << "\t_\t" << (feats.empty() ? "_" : feats)
-        << "\t_\t_\t_\t_\n";
-}
+using arabic_data::word;
 
 // Preserve the book split in CrispEmbed tools/nlp/greek_source.py.
 // Project a subset of MACULA features. Never read gloss or domain labels.
@@ -125,12 +122,19 @@ int main(int argc, char ** argv) {
         if (argc != 4) throw invalid_argument("prepare LANG SOURCE OUTPUT_DIRECTORY");
         string lang = argv[1], base = string(argv[3]) + "/" + lang;
         auto in = open_file(argv[2]);
+        if (lang == "unimorph") base = string(argv[3]) + "/ar_ara-ud";
+        if (lang == "quranmorph") base = string(argv[3]) + "/ar_qm-ud";
         ofstream train(base + "-train.conllu");
         train.exceptions(ios::badbit | ios::failbit);
-        if (lang == "grc") {
+        if (lang == "grc" || lang == "unimorph" || lang == "quranmorph") {
             ofstream dev(base + "-dev.conllu");
             dev.exceptions(ios::badbit | ios::failbit);
-            greek(in, train, dev);
+            if (lang == "grc")
+                greek(in, train, dev);
+            else if (lang == "unimorph")
+                arabic_data::unimorph(in, train, dev);
+            else
+                arabic_data::quranmorph(in, train, dev);
             dev.close();
         } else
             examples(in, lang, train);

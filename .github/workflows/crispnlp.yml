@@ -14,13 +14,13 @@ jobs:
       - run: |
           cmake -S . -B build -DCRISPNLP_EMBED_SOURCE="$PWD/runtime" -DCMAKE_BUILD_TYPE=Release
           cmake --build build --parallel 3 --target crispnlp-cli crisp-ar document-test lemma-test entities-test crispnlp-prepare
-          ctest --test-dir build --output-on-failure -R '^(document|lemma|entities|entity-data|exclude)$'
+          ctest --test-dir build --output-on-failure -R '^(document|lemma|entities|entity-data|exclude|corpora)$'
       - run: scripts/fetch.sh models && scripts/parity.sh
       - run: scripts/fetch.sh training && scripts/train.sh
       - run: scripts/split.sh
       - run: scripts/fetch.sh ner && scripts/ner.sh
       - run: scripts/fetch.sh folio && scripts/integration.sh
-      - run: scripts/fetch.sh lemma && scripts/lemma.sh && scripts/check-lemma.sh
+      - run: scripts/fetch.sh lemma && scripts/lemma.sh && scripts/check-lemma.sh && scripts/pos.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -30,9 +30,9 @@ jobs:
       - name: Bundle optional trained layers with attribution
         run: |
           mkdir -p layers
-          cp out/*.ner out/??.morph out/grc.morph out/*.split.morph out/grc-fit.lemma out/he-fit.lemma out/he-plus.lemma TRAINING.md LICENSE layers/
+          cp out/*.ner out/??.morph out/grc.morph out/*.split.morph out/grc-fit.lemma out/he-fit.lemma out/he-plus.lemma out/grc-fit.pos TRAINING.md LICENSE layers/
           git rev-parse HEAD > layers/SOURCE
-          (cd layers && sha256sum *.ner *.morph *.lemma TRAINING.md LICENSE SOURCE > SHA256SUMS)
+          (cd layers && sha256sum *.ner *.morph *.lemma *.pos TRAINING.md LICENSE SOURCE > SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with:
           name: experimental-layers
@@ -41,10 +41,31 @@ jobs:
       - name: Bundle Hebrew Wiki derivatives with their own terms
         run: |
           mkdir -p wiki
-          cp out/he-all.lemma out/he.extended.morph TRAINING.md data/HEBREW-WIKI.md layers/SOURCE wiki/
-          (cd wiki && sha256sum *.lemma *.morph *.md SOURCE > SHA256SUMS)
+          cp out/he-all.pos out/he-all.lemma out/he.extended.morph TRAINING.md data/HEBREW-WIKI.md layers/SOURCE wiki/
+          (cd wiki && sha256sum *.lemma *.morph *.pos *.md SOURCE > SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with:
           name: hebrew-wiki-cc-by-sa
           path: wiki/
+          if-no-files-found: error
+      - name: Train and verify Latin, Persian and Arabic layers
+        run: scripts/fetch.sh corpora && scripts/corpora.sh && scripts/check-corpora.sh
+      - name: Keep source terms separate
+        run: |
+          mkdir -p ud unimorph
+          cp out/extra/{la_llct,fa_perdt,fa_seraji}.{morph,lemma,pos} ud/
+          cp out/extra/ar_ara.{morph,lemma,pos} unimorph/
+          for dir in ud unimorph; do
+            cp data/CORPORA.md data/corpora.tsv layers/SOURCE "$dir/"
+            (cd "$dir" && sha256sum *.lemma *.morph *.pos CORPORA.md corpora.tsv SOURCE > SHA256SUMS)
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: latin-persian-ud-cc-by-sa-4
+          path: ud/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arabic-unimorph-cc-by-sa-3
+          path: unimorph/
           if-no-files-found: error

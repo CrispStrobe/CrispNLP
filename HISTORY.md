@@ -69,3 +69,15 @@ languages. The first evaluation used two tables in one file. The
 instead gives every metric the same columns. New runs reproduced the
 ranker digests and lemma counts. The additional Hebrew Wiki fit is
 packaged separately. The Hebrew Wiki development panel remains below 95%.
+
+## 27 December 2026, supervised corpus models
+
+Added opt-in POS tagging, corpus training for Latin charters and two
+Persian treebanks, Arabic inflection paradigms and an isolated local
+verse projection. [Paired development counts](validation/corpora/README.md)
+record both gains and losses. The low transfer between Persian sources,
+the failed Knesset-only tagger and the initial Arabic suffix failures
+limit where these models should be used. The C++ Arabic pattern model
+improved the unseen-lemma experiment from 57 to 9,723 correct. The
+[training recipe](TRAINING.md#corpus-specific-models) keeps the base
+runtime, previous fits and default behavior intact. No new runtime release.

@@ -7,6 +7,7 @@ namespace crispnlp {
 struct Reading {
     std::string lemma, feats, source;
     std::vector<std::string> candidates;
+    std::string upos{}; // Optional corpus prediction. Native tags stay in Doc.
 };
 
 struct Span {
@@ -21,11 +22,12 @@ struct Document {
     std::vector<std::vector<size_t>> children;
     std::string json() const;
     std::string conllu() const;
+    const std::string & upos(size_t i) const;
 };
 
 struct Config {
     Options runtime;
-    std::string morphology, inflections, entities, entity_model, lemma_model;
+    std::string morphology, inflections, entities, entity_model, lemma_model, pos_model;
 };
 
 class Analyzer {
@@ -41,7 +43,8 @@ public:
 // Count contextual readings from CoNLL-U. Multiword ranges and their
 // component words are excluded because they have different boundaries.
 void train(const std::string & language, std::istream & input, std::ostream & model);
-void train_lemma(const std::string & language, std::istream & input, std::ostream & output);
+void train_lemma(const std::string & language, std::istream & input, std::ostream & output, bool unpointed = false);
+void train_pos(const std::string & language, std::istream & input, std::ostream & model);
 void train_split(const std::string & language, std::istream & input, std::ostream & model);
 void evaluate(const std::string & language, std::istream & model, std::istream & gold, std::ostream & report);
 void evaluate_pipeline(const Config & cfg, std::istream & gold, std::ostream & report);
