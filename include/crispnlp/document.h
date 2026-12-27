@@ -44,6 +44,8 @@ void train(const std::string & language, std::istream & input, std::ostream & mo
 void train_split(const std::string & language, std::istream & input, std::ostream & model);
 void evaluate(const std::string & language, std::istream & model, std::istream & gold, std::ostream & report);
 void evaluate_pipeline(const Config & cfg, std::istream & gold, std::ostream & report);
+void export_surfaces(std::istream & corpus, std::ostream & output);
+void audit(const Config & cfg, std::istream & gold, std::istream * peer, std::ostream & output);
 // One JSON object per line. Entity boundaries are Unicode scalar offsets.
 void train_entities(const std::string & language, std::istream & input, std::ostream & model);
 void evaluate_entities(const Config & config, std::istream & gold, std::ostream & report);

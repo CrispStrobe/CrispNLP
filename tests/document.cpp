@@ -77,5 +77,22 @@ int main(int argc, char ** argv) {
     ostringstream raw;
     evaluate_pipeline(empty, ranges, raw);
     check(raw.str().find("la\t1\t1\t0\t0\t1\t1\t1\t0\t0\n") != string::npos);
+    // Surface offsets need not agree across files when whitespace differs.
+    string example = "1-2\tmecum\t_\t_\t_\t_\t_\t_\t_\tSpaceAfter=No\n"
+                     "1\tme\tego\tPRON\t_\tCase=Abl\t0\troot\t_\t_\n"
+                     "2\tcum\tcum\tADP\t_\t_\t1\tcase\t_\t_\n"
+                     "3\tRoma\tRoma\tPROPN\t_\tCase=Nom\t1\tdep\t_\t_\n";
+    string peer_text = "1\tmecum\t_\t_\t_\t_\t_\t_\t_\t_\n2\tRoma\tRoma\tPROPN\t_\tCase=Nom\t_\t_\t_\t_\n";
+    istringstream surfaces(example), reference(example), peer(peer_text);
+    ostringstream exported, paired;
+    export_surfaces(surfaces, exported);
+    check(exported.str() == "[\"mecum\",\"Roma\"]\n");
+    audit(empty, reference, &peer, paired);
+    check(paired.str().find("joint\t1\t0\t1\t1\t0\t0\t1\t0\n") != string::npos);
+    for (auto invalid : { peer_text + "\n" + peer_text, peer_text.substr(0, peer_text.find("2\tRoma")),
+                          string("1\twrong\t_\t_\t_\t_\t_\t_\t_\t_\n2\tRoma\t_\t_\t_\t_\t_\t_\t_\t_\n") }) {
+        istringstream input(example), system(invalid);
+        rejects([&] { audit(empty, input, &system, paired); });
+    }
     cerr << "Document contracts passed\n";
 }

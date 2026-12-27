@@ -1,4 +1,5 @@
 #include "internal.h"
+#include "core/json.h"
 #include "core/py_str.h"
 #include "core/spm_norm.h"
 #include <algorithm>
@@ -32,24 +33,31 @@ size_t number(const string & s) {
     return n;
 }
 
+struct Word {
+    size_t start;
+    string form, lemma, pos, feats;
+};
 struct Surface {
+    vector<Word> words;
     string text;
     map<size_t, Example> targets;
     bool space = false;
-    string last;
+
     Example * pending = nullptr;
-    size_t append(const string & word, const string & misc) {
+    size_t append(const vector<string> & f) {
+        const auto &word = f[1], &misc = f[9];
         if (pending) pending->right = word;
         pending = nullptr;
-        last = word;
+
         if (space) text += ' ';
         size_t offset = text.size();
         text += word;
+        words.push_back({ offset, word, f[2], f[3], f[5] });
         space = misc.find("SpaceAfter=No") == string::npos;
         return offset;
     }
 };
-template <class F, class G> size_t read_rows(istream & in, F visit, G finish) {
+template <class F, class G> size_t read_rows(istream & in, F visit, G finish, bool unlabeled = false) {
     Surface sentence;
     string line, prev = "^";
     size_t next = 1, through = 0, count = 0;
@@ -76,7 +84,7 @@ template <class F, class G> size_t read_rows(istream & in, F visit, G finish) {
             if (number(f[0].substr(0, dash)) != next || through >= next ||
                 (through = number(f[0].substr(dash + 1))) <= next)
                 throw invalid_argument("bad multiword range");
-            sentence.append(f[1], f[9]);
+            sentence.append(f);
             prev = "?";
             continue;
         }
@@ -89,8 +97,8 @@ template <class F, class G> size_t read_rows(istream & in, F visit, G finish) {
         size_t id = number(f[0]);
         if (id != next++) throw invalid_argument("nonconsecutive CoNLL-U IDs");
         if (id <= through) continue;
-        auto left = sentence.last;
-        size_t start = sentence.append(f[1], f[9]);
+        auto left = sentence.words.empty() ? string() : sentence.words.back().form;
+        size_t start = sentence.append(f);
         if (f[2] != "_" && f[3] != "_" && f[3] != "PUNCT" && f[3] != "SYM") {
             Example example{ f[1], f[2], f[3], f[5], prev, left, {} };
             sentence.pending = &sentence.targets.emplace(start, std::move(example)).first->second;
@@ -98,7 +106,7 @@ template <class F, class G> size_t read_rows(istream & in, F visit, G finish) {
         }
         prev = f[3];
     }
-    if (!in.eof() || through >= next || !count) throw invalid_argument("incomplete or empty corpus");
+    if (!in.eof() || through >= next || (!unlabeled && !count)) throw invalid_argument("incomplete or empty corpus");
     if (!sentence.text.empty()) {
         for (auto & item : sentence.targets) visit(item.second);
         finish(sentence);
@@ -244,5 +252,100 @@ void evaluate_pipeline(const Config & cfg, istream & gold, ostream & report) {
               "targets\tfeatures_correct\tpos_lemma_features_correct\n"
            << cfg.runtime.language << '\t' << n << '\t' << aligned << '\t' << pos << '\t' << covered << '\t' << identity
            << '\t' << correct << '\t' << labeled << '\t' << feats << '\t' << joint << '\n';
+}
+// Expose only surface text. In particular a multiword token carries
+// neither the number of components nor their annotated forms.
+void export_surfaces(istream & corpus, ostream & out) {
+    read_rows(
+        corpus, [](const Example &) {},
+        [&](const Surface & s) {
+            out << '[';
+            for (size_t i = 0; i < s.words.size(); ++i)
+                out << (i ? "," : "") << '"' << core_json::json_escape_strict(s.words[i].form) << '"';
+            out << "]\n";
+        },
+        true);
+    if (!out) throw runtime_error("surface export failed");
+}
+
+namespace {
+struct Comparison {
+    size_t n = 0, matched = 0, other = 0, both = 0;
+    void add(bool a, bool b) {
+        ++n;
+        matched += a;
+        other += b;
+        both += a && b;
+    }
+    void write(ostream & out, const string & name, bool paired) const {
+        out << name << '\t' << n << '\t' << matched << '\t';
+        if (n)
+            out << (n - (n - 1) / 20);
+        else
+            out << "_";
+        if (paired)
+            out << '\t' << other << '\t' << both << '\t' << matched - both << '\t' << other - both << '\t'
+                << n - matched - other + both;
+        out << '\n';
+    }
+};
+} // namespace
+void audit(const Config & cfg, istream & gold, istream * peer, ostream & out) {
+    Analyzer analyzer(cfg);
+    vector<vector<Word>> predictions;
+    if (peer)
+        read_rows(*peer, [](const Example &) {}, [&](const Surface & s) { predictions.push_back(s.words); }, true);
+    Comparison alignment, pos, lemma, covered, backoff, feats, joint;
+    size_t sentence = 0;
+    read_rows(
+        gold, [](const Example &) {},
+        [&](const Surface & s) {
+            if (peer && (sentence >= predictions.size() || predictions[sentence].size() != s.words.size()))
+                throw invalid_argument("peer length mismatch at sentence " + to_string(sentence + 1));
+            auto doc = analyzer.process(s.text);
+            size_t i = 0;
+            for (size_t j = 0; j < s.words.size(); ++j) {
+                const auto & word = s.words[j];
+                const Word empty{};
+                const auto & other = peer ? predictions[sentence][j] : empty;
+                if (peer && other.form != word.form)
+                    throw invalid_argument("peer form mismatch at sentence " + to_string(sentence + 1));
+                auto target = s.targets.find(word.start);
+                if (target == s.targets.end()) continue;
+                const auto & e = target->second;
+                auto & tokens = doc.native.tokens;
+                while (i < tokens.size() && tokens[i].start < word.start) ++i;
+                bool ok = i < tokens.size() && tokens[i].start == word.start && tokens[i].text == e.form &&
+                          tokens[i].end == word.start + e.form.size();
+                Reading missing;
+                auto & r = ok ? doc.readings.at(i) : missing;
+                bool a = ok && tokens[i].pos == e.pos, b = other.pos == e.pos;
+                bool c = ok && r.lemma == e.lemma, d = other.lemma == e.lemma;
+                bool has = ok && !r.lemma.empty(), supplied = !other.lemma.empty() && other.lemma != "_";
+                alignment.add(ok, peer != nullptr);
+                pos.add(a, b);
+                covered.add(has, supplied);
+                lemma.add(c, d);
+                backoff.add(c || (ok && !has && word.form == e.lemma),
+                            d || (peer && !supplied && word.form == e.lemma));
+                if (e.feats != "_") {
+                    bool g = ok && r.feats == e.feats, h = other.feats == e.feats;
+                    feats.add(g, h);
+                    joint.add(a && c && g, b && d && h);
+                }
+            }
+            ++sentence;
+        });
+    if (peer && predictions.size() != sentence) throw invalid_argument("extra peer sentences");
+    out << "metric\ttargets\tcrisp\tneeded_above_95";
+    if (peer) out << "\tpeer\tboth\tcrisp_only\tpeer_only\tneither";
+    out << '\n';
+    alignment.write(out, "aligned", peer);
+    pos.write(out, "upos", peer);
+    covered.write(out, "coverage", peer);
+    lemma.write(out, "lemma", peer);
+    backoff.write(out, "lemma_with_identity", peer);
+    feats.write(out, "features", peer);
+    joint.write(out, "joint", peer);
 }
 } // namespace crispnlp

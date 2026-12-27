@@ -9,4 +9,9 @@ for lang in grc he; do
     build/crispnlp evaluate "$lang" "$model" "$dev" | tee "out/$lang.split.metrics.tsv"
     build/crispnlp evaluate-pipeline "$lang" "inputs/$lang.gguf" "$model" "$dev" |
         tee "out/$lang.split.pipeline.metrics.tsv"
+    for variant in "$lang" "$lang.split"; do
+        build/crispnlp audit "$lang" "inputs/$lang.gguf" "out/$variant.morph" "$dev" |
+            tee "out/$variant.audit.metrics.tsv"
+    done
+    build/crispnlp surfaces "$lang" "$dev" > "out/$lang.surfaces.jsonl"
 done

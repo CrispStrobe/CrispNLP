@@ -15,6 +15,8 @@ int main(int argc, char ** argv) {
                     "crispnlp train-split LANG TRAIN.conllu > MODEL\n"
                     "crispnlp evaluate LANG MODEL DEV.conllu\n"
                     "crispnlp evaluate-pipeline LANG GGUF MODEL DEV.conllu\n"
+                    "crispnlp surfaces LANG INPUT.conllu\n"
+                    "crispnlp audit LANG GGUF MODEL DEV.conllu [PEER.conllu]\n"
                     "crispnlp train-ner LANG TRAIN.jsonl > MODEL\n"
                     "crispnlp evaluate-ner LANG GGUF MODEL DEV.jsonl\n"
                     "LANG is la, grc, he, ar or fa. Without TEXT, read UTF-8 stdin.\n";
@@ -35,6 +37,18 @@ int main(int argc, char ** argv) {
             cfg.morphology = argv[4];
             auto gold = open_file(argv[5]);
             evaluate_pipeline(cfg, gold, cout);
+        } else if (cmd == "surfaces" && argc == 4) {
+            auto corpus = open_file(argv[3]);
+            export_surfaces(corpus, cout);
+        } else if (cmd == "audit" && (argc == 6 || argc == 7)) {
+            Config cfg;
+            cfg.runtime.language = lang;
+            cfg.runtime.model = argv[3];
+            cfg.morphology = argv[4];
+            auto gold = open_file(argv[5]);
+            ifstream peer;
+            if (argc == 7) peer = open_file(argv[6]);
+            audit(cfg, gold, argc == 7 ? &peer : nullptr, cout);
         } else if (cmd == "train-ner" && argc == 4) {
             auto input = open_file(argv[3]);
             train_entities(lang, input, cout);
