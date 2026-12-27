@@ -11,10 +11,11 @@ for i in 1 2 3; do
     printf '1\trosae\trosa\tNOUN\t_\tCase=Dat\t_\t_\t_\t_\n2\taquam\taqua\tNOUN\t_\tCase=Acc\t_\t_\t_\t_\n\n'
 done > fit
 awk -F '\t' 'BEGIN { OFS=FS } NF { $3="other"; $7=0; $8="root" } { print }' fit > other
-for mode in simple agreement wide; do
+for mode in simple agreement wide compact; do
     opts=()
     if [[ $mode == agreement ]]; then opts=(--agreement); fi
     if [[ $mode == wide ]]; then opts=(--wide); fi
+    if [[ $mode == compact ]]; then opts=(--compact); fi
     "$cli" train-context la fit "${opts[@]}" > model
     "$cli" train-context la other "${opts[@]}" > repeat
     cmp model repeat
@@ -40,3 +41,9 @@ for bad in 'F\tw\t7\t1' 'L\tNOUN\trosae\t2' 'F\tw\t1\t9999999999999999999' 'F\tw
 done
 sed '$d' frozen > invalid
 if "$cli" "${args[@]}" --context-model invalid rosae; then exit 1; fi
+# Mask unsupported targets and multiword components while retaining surfaces.
+printf '1-2\tmecum\t_\t_\t_\t_\t_\t_\t_\t_\n1\tme\tego\tPRON\t_\tCase=Abl\t_\t_\t_\t_\n2\tcum\tcum\tADP\t_\t_\t_\t_\t_\t_\n3\tRoma\tRoma\tNOUN\t_\t_\t_\t_\t_\t_\n' > ranges
+"$cli" train-context la ranges --wide > masked
+printf 'CrispNLP-wide-1\tla\nB\tNOUN\t_\nEND\n' > expected
+cmp masked expected
+if "$cli" train-context la fit --unknown; then exit 1; fi

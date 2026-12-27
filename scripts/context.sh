@@ -36,12 +36,14 @@ for id in "${panels[@]}"; do
             if [[ $id == ar_qm ]]; then model=out/local/ar_qm; fi
             layers=("$model.morph" "$model.lemma" "$model.pos") ;;
     esac
+    modes+=(compact)
     models=()
     for mode in "${modes[@]}"; do
         options=()
         stem=$dest/$id
         if [[ $mode == agree ]]; then options=(--agreement); stem+=.agree; fi
         if [[ $mode == wide ]]; then options=(--wide); stem+=.wide; fi
+        if [[ $mode == compact ]]; then options=(--compact); stem+=.compact; fi
         "$cli" train-context "$lang" "$fit" "${options[@]}" > "$stem.ctx"
         models+=("$stem.ctx")
         audit=("$cli" audit-context "$lang" "inputs/$lang.gguf" "${layers[@]}" "$stem.ctx")
