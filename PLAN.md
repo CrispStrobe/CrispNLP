@@ -9,7 +9,7 @@ Track each language, period and task separately. For a claim above 95%, require 
 
 ## Native models
 
-- Validate [native lemma gains](validation/lemma/README.md) on independent Greek and Hebrew works. Investigate the 53 missed Hebrew Wiki boundaries and 726 POS misses, including boundary failures. Inspect lost readings before adjusting fallback priorities. Extend evaluation to unseen Latin, Arabic and Persian inflections.
+- Validate [native lemma gains](validation/lemma/README.md) on independent Greek and Hebrew works. Investigate the 53 missed Wiki boundaries and 473 remaining POS misses including boundary failures with the expanded Hebrew tagger. Inspect lost readings before adjusting fallback priorities.
 - Evaluate [CAMeL Tools](https://camel-tools.readthedocs.io/en/latest/api/disambig/bert.html) for Arabic clitic and feature ambiguity. Compare [UDPipe 1](https://ufal.mff.cuni.cz/udpipe/1) as a C++ reference. Audit annotation schemes before combining candidates.
 - Train a contextual parser with a full relation inventory and an explicit clitic segmentation stage. Compare with [existing reduced-label attachment](https://github.com/CrispStrobe/CrispEmbed/blob/639e6d40d1c65d539fc3c35358f1fb2e495126bc/docs/validation/nlp/trees/README.md) on identical inputs before testing raw text.
 
@@ -19,9 +19,10 @@ Track each language, period and task separately. For a claim above 95%, require 
   as the baseline.
 - Identify independently annotated Latin and Ancient Greek entity sources.
   Keep incidental names in historical texts separate from reviewed labels.
-- Expand supervised morphology for Latin, Arabic and Persian. Validate
-  clitic projections before scoring Hebrew multiword components. Preserve
-  the blind [CrispFolio review panels](https://github.com/CrispStrobe/CrispFolio/blob/358a7ecc558b0d0c8cf8b06cf2f0c7c05733e5c4/docs/nlp-review-panels.md).
-- Evaluate supervised Latin, Arabic and Persian morphology in isolated
-  optional layers. Screen development overlap, document source terms and
-  preserve all existing model files and defaults.
+- Move beyond the [development results](validation/corpora/README.md).
+  Validate Latin on independent non-documentary genres. Reconcile Persian
+  feature schemes and measure both directions again on unseen publications.
+  Test licensed Arabic running text with complete clitic analyses. Keep
+  isolated forms separate from prose, and check QuranMorph terms before
+  any distribution. Validate Hebrew multiword projections before scoring
+  components. Preserve the blind [CrispFolio review panels](https://github.com/CrispStrobe/CrispFolio/blob/358a7ecc558b0d0c8cf8b06cf2f0c7c05733e5c4/docs/nlp-review-panels.md).

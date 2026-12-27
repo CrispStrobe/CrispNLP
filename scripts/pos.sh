@@ -16,3 +16,7 @@ done
 build/crispnlp audit-pos grc inputs/grc.gguf out/grc.split.morph out/grc-fit.lemma out/grc-fit.pos \
     inputs/grc-dev.conllu inputs/grc.folio > out/grc-fit.pack.pos.tsv
 shasum -a 256 out/{grc-fit,he-fit,he-all}.pos > out/pos.sha256
+cmp validation/corpora/pos.sha256 out/pos.sha256
+for report in grc-fit grc-fit.pack he-fit he-all.he he-all.wiki; do
+    cmp "validation/corpora/$report.pos.tsv" "out/$report.pos.tsv"
+done

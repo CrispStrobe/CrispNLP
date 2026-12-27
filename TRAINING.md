@@ -300,3 +300,102 @@ training lexicon and try acute for grave accents in the inflection pack.
 POS, native readings, existing whole-form predictions and grammatical
 features are preserved. Tokens longer than 48 Unicode code points,
 punctuation, symbols and tokens without POS bypass the ranker.
+
+## Corpus-specific models
+
+Run after building the CLI and preparation tool and fetching the GGUFs.
+The starter paradigms are the comparison point. Read the
+[separate source terms](data/CORPORA.md) before distributing outputs.
+
+```sh
+scripts/fetch.sh training
+scripts/train.sh
+scripts/fetch.sh corpora
+scripts/corpora.sh
+scripts/check-corpora.sh
+```
+
+[Input hashes](data/corpora.tsv) cover only the selected source files.
+The scripts reserve all development inputs before training. The overlap
+filter compares normalized, length-delimited token sequences without
+reading gold labels. The filter ignores whitespace between CoNLL-U
+surfaces. It is an exact sequence check and cannot exclude paraphrases.
+Both Persian training sets are checked against **both** Persian development
+splits. Each corpus gets its own fitted layers.
+
+| Source | Unit | Kept for training | Removed for development overlap |
+| --- | --- | ---: | ---: |
+| LLCT | sentence | 6,835 | 454 |
+| Seraji | sentence | 4,791 | 7 |
+| PerDT | sentence | 26,194 | 2 |
+| UniMorph | isolated form | 124,711 | 749 |
+| QuranMorph, local only | verse | 5,643 | 26 |
+
+To reproduce the last stage on one corpus, use the generated fit split.
+
+```sh
+stem=out/extra/fa_perdt
+build/crispnlp train-pos fa inputs/ud/fa_perdt-fit.conllu > "$stem.pos"
+build/crispnlp audit-pos fa inputs/fa.gguf "$stem.morph" "$stem.lemma" "$stem.pos" inputs/ud/fa_perdt-ud-dev.conllu
+```
+
+`train-pos` fits an averaged multiclass perceptron in five passes.
+Inputs include raw and normalized surface spellings, affixes and immediate
+neighbors. Gold lemmas, morphology and adjacent gold tags are absent from
+the classifier inputs. The learner uses the same eligibility filter as
+the split trainer. Ignore punctuation, symbols, empty nodes, rows without
+POS or lemma and component words under multiword surfaces. Tokens remain
+in the input context where they have a surface. The predictions can
+differ from the GGUF. The analyzer retains native punctuation and symbol
+tags. [Paired counts](validation/corpora/README.md) include all regressions.
+
+### Arabic sources
+
+`crispnlp-prepare unimorph` reads only the original UniMorph `ara` file.
+It skips 1,708 rows with spaces, keeping 138,295 single-word pairs.
+Hold out all paradigms whose normalized headword hashes to zero modulo
+ten with 32-bit FNV-1a. Then exclude normalized training forms that appear
+in development. Labels preserve noun, verb or adjective and selected
+case, definiteness, number, gender and verb features. The adapter omits
+INFM and LGSPEC1. This is a projection for paradigm analysis.
+
+`train-lemma ar FIT.conllu --unpointed` requires unpointed headwords.
+The C++ model aligns unpointed forms and headwords by longest common
+subsequence, recording which letters to copy and insert. It votes over
+scripts shared by forms of the same length and vowel or affix pattern.
+The format has its own header. Standard rankers retain their original
+behavior. POS and feature prediction also use patterns from the original
+vocalized spelling. Unknown patterns can still fall back to the unpointed
+word. No dictionary of development headwords is consulted.
+
+After reviewing the [QuranMorph terms](data/CORPORA.md), the optional
+local research commands are
+
+```sh
+scripts/fetch.sh quranmorph
+scripts/corpora.sh quranmorph
+cmp out/local/ar_qm.pos.tsv validation/corpora/ar_qm.pos.tsv
+```
+
+The adapter restores position order within verses and reserves chapters
+divisible by ten. It removes combining marks and tatweel and maps alif
+wasla to plain alif. Qabas alternatives must agree on the first word of
+the citation after removing terminal sense digits. Unsupported tags,
+compound or ambiguous labels, conflicting citations and spaced forms
+remain in context with their targets masked. This leaves 74,806 of
+77,429 words across 6,236 verses before training exclusion. Of 6,416
+development words, 6,194 are scored. Only perfective, imperfective
+or imperative verbs have projected feature targets. The score therefore
+measures agreement with a simplified mapping of the source labels.
+All derived files stay under ignored input or local output paths.
+
+### POS ablations on Greek and Hebrew
+
+After the [native lemma fallback](#native-lemma-fallback) recipe, run
+`scripts/pos.sh` to fit the same tagger on the filtered Greek and Hebrew
+sources and reproduce [all paired runs](validation/corpora/README.md#does-replacing-pos-help-greek-and-hebrew).
+Pass `--pos-model out/grc-fit.pos` with the Greek split morphology and
+lemma files to try the Greek fit. The expanded Hebrew fit uses
+`--pos-model out/he-all.pos` together with `he.extended.morph` and
+`he-all.lemma`. The expanded Hebrew weights share the
+[Wiki derivative terms](data/HEBREW-WIKI.md).

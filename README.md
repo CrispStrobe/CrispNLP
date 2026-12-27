@@ -7,10 +7,11 @@ candidates, a trainable lemmatizer and morphological tagger, contextual named en
 noun chunks and CoNLL-U export.
 
 **Experimental.** All five languages have a GGUF for tokenization, contextual
-POS and coarse syntax. Entity supervision varies by checkpoint. Greek and
-Hebrew have corpus training recipes for morphology. Latin, Arabic and Persian
-start with small, original inflection tables. They cover a fraction of those
-languages. See [training and credits](TRAINING.md) before using any data.
+POS and coarse syntax. Entity supervision varies by checkpoint. All five languages
+have optional corpus models. The [Latin, Persian and Arabic comparison](validation/corpora/README.md)
+shows why the corpus matters. On Latin charters, POS reached 99.32%
+and lemmas 98.32%. Getting POS, lemma and features right together reached
+91.44%. The public Arabic inflection model covers isolated paradigms. See [training and credits](TRAINING.md) before using any data.
 
 [Development results](validation/README.md) include exact entity spans
 for Arabic, Hebrew and Persian, and lemma and feature accuracy for Greek
@@ -36,7 +37,7 @@ in ignored directories. Once downloaded, analysis works offline.
 scripts/fetch-runtime.sh
 cmake -S . -B build -DCRISPNLP_EMBED_SOURCE="$PWD/runtime" -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel 3 --target crispnlp-cli crisp-ar document-test lemma-test entities-test crispnlp-prepare crispnlp-ner-data
-ctest --test-dir build -R '^(document|lemma|entities|entity-data|exclude)$' --output-on-failure
+ctest --test-dir build -R '^(document|lemma|entities|entity-data|exclude|corpora)$' --output-on-failure
 scripts/fetch.sh models
 build/crispnlp analyze la --model inputs/la.gguf --entities data/entities.tsv 'Marcus in horto librum legit.'
 ```
@@ -86,6 +87,34 @@ diacritizer and Arabic Camel Morph options.
 No argument after the options reads a whole document from stdin. With
 `--lines`, the CLI keeps one model in memory, reads one document per line
 and produces JSON Lines by default. Separate workers need separate analyzers.
+
+### Use corpus-specific POS, lemma and morphology
+
+The [corpus recipe](TRAINING.md#corpus-specific-models) builds all three
+layers for each source. To use a successful workflow run, select its
+matching source revision and download a separate archive. Read the
+[attribution and license notes](data/CORPORA.md).
+
+```sh
+gh run download RUN_ID -n latin-persian-ud-cc-by-sa-4 -D ud
+(cd ud && shasum -a 256 -c SHA256SUMS)
+stem=ud/fa_perdt
+build/crispnlp analyze fa --model inputs/fa.gguf --pos-model "$stem.pos" \
+  --morph "$stem.morph" --lemma-model "$stem.lemma" --format conllu 'من هر روز کتاب می‌خوانم.'
+```
+
+Use `fa_seraji` for Seraji conventions and `la_llct` with language
+`la` and `inputs/la.gguf` for Latin charters. Keep all three files from
+the same fit. The Persian models lose accuracy when swapped.
+The `arabic-unimorph-cc-by-sa-3` archive has `ar_ara` layers for
+vocalized noun, adjective and verb paradigms. Keep the general Arabic
+GGUF tags for running prose.
+
+In C++, set `Config::pos_model` to the POS file. `doc.upos(i)` returns
+the tag used for morphology, noun chunks and CoNLL-U. With the optional
+tagger active, JSON includes `readings[i].upos`. The original tags,
+dependency heads and entity analysis remain in `doc.native`. Omit
+`--pos-model` or set `CRISPNLP_POS=0` to restore the prior behavior.
 
 ### Use the experimental Greek and Hebrew models
 
@@ -185,7 +214,7 @@ int main() {
     auto doc = analyzer.process("הוועדה דנה בהצעה.");
     for (size_t i = 0; i < doc.native.tokens.size(); ++i) {
         const auto &word = doc.native.tokens[i];
-        std::cout << word.text << " " << word.pos << " "
+        std::cout << word.text << " " << doc.upos(i) << " "
                   << doc.readings[i].lemma << " " << doc.readings[i].feats << "\n";
         for (auto child : doc.children[i])
             std::cout << "  " << doc.native.tokens[child].text << "\n";
