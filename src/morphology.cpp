@@ -296,7 +296,7 @@ void audit(const Config & cfg, istream & gold, istream * peer, ostream & out) {
     vector<vector<Word>> predictions;
     if (peer)
         read_rows(*peer, [](const Example &) {}, [&](const Surface & s) { predictions.push_back(s.words); }, true);
-    Comparison alignment, pos, lemma, covered, backoff, feats, joint;
+    Comparison alignment, pos, lemma, covered, backoff, feats, joint, lexical, unresolved, unaligned;
     size_t sentence = 0;
     read_rows(
         gold, [](const Example &) {},
@@ -328,6 +328,15 @@ void audit(const Config & cfg, istream & gold, istream * peer, ostream & out) {
                 pos.add(correct_pos, peer_pos);
                 covered.add(has_lemma, peer_has_lemma);
                 lemma.add(correct_lemma, peer_lemma);
+                // Partition by native evidence alone. This also permits an
+                // offline simulation of requesting help for uncertain words.
+                if (!aligned)
+                    unaligned.add(false, peer_lemma);
+                else if (r.source == "split-form" || r.source == "form" || r.source == "context" ||
+                         r.source == "native")
+                    lexical.add(correct_lemma, peer_lemma);
+                else
+                    unresolved.add(correct_lemma, peer_lemma);
                 backoff.add(correct_lemma || (aligned && !has_lemma && word.form == e.lemma),
                             peer_lemma || (peer && !peer_has_lemma && word.form == e.lemma));
                 if (e.feats != "_") {
@@ -350,5 +359,8 @@ void audit(const Config & cfg, istream & gold, istream * peer, ostream & out) {
     backoff.write(out, "lemma_with_identity", peer);
     feats.write(out, "features", peer);
     joint.write(out, "joint", peer);
+    lexical.write(out, "lemma_lexical", peer);
+    unresolved.write(out, "lemma_other_aligned", peer);
+    unaligned.write(out, "lemma_unaligned", peer);
 }
 } // namespace crispnlp
