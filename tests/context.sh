@@ -11,9 +11,10 @@ for i in 1 2 3; do
     printf '1\trosae\trosa\tNOUN\t_\tCase=Dat\t_\t_\t_\t_\n2\taquam\taqua\tNOUN\t_\tCase=Acc\t_\t_\t_\t_\n\n'
 done > fit
 awk -F '\t' 'BEGIN { OFS=FS } NF { $3="other"; $7=0; $8="root" } { print }' fit > other
-for mode in simple agreement; do
+for mode in simple agreement wide; do
     opts=()
     if [[ $mode == agreement ]]; then opts=(--agreement); fi
+    if [[ $mode == wide ]]; then opts=(--wide); fi
     "$cli" train-context la fit "${opts[@]}" > model
     "$cli" train-context la other "${opts[@]}" > repeat
     cmp model repeat
