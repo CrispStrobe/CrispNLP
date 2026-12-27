@@ -174,7 +174,7 @@ void train_pos(const string & lang, istream & input, ostream & model) {
     read_rows(input, [&](const Example & e) { samples.push_back(e); });
     fit_pos(lang, samples, model);
 }
-void train_context(const string & lang, istream & input, ostream & model) {
+void train_context(const string & lang, istream & input, ostream & model, bool agreement) {
     vector<ContextSentence> sentences;
     read_rows(
         input, [](const Example &) {},
@@ -183,7 +183,7 @@ void train_context(const string & lang, istream & input, ostream & model) {
             for (auto & word : s.words)
                 sentence.push_back({ word.form, word.pos, s.targets.count(word.start) ? word.feats : "" });
         });
-    ContextModel().fit(lang, sentences, model);
+    ContextModel().fit(lang, sentences, model, agreement);
 }
 void train_split(const string & lang, istream & input, ostream & model) {
     vector<Example> samples;
@@ -317,7 +317,7 @@ struct Comparison {
 void audit(const Config & cfg, istream & gold, istream * peer, ostream & out) {
     Analyzer analyzer(cfg);
     unique_ptr<Analyzer> baseline;
-    Comparison edited, lookup, copied, inflection, unmarked, complete;
+    Comparison edited, lookup, copied, inflection, unmarked, complete, ceiling, posOnly;
     bool contextual = !cfg.context_model.empty() && !peer;
     if (!peer && (contextual || !cfg.lemma_model.empty() || !cfg.pos_model.empty())) {
         Config original = cfg;
@@ -379,6 +379,10 @@ void audit(const Config & cfg, istream & gold, istream * peer, ostream & out) {
                     auto matches = [&](const string & value) {
                         return value == e.feats || (value.empty() && e.feats == "_");
                     };
+                    if (e.feats != "_") {
+                        posOnly.add(correct_pos, peer_pos);
+                        ceiling.add(correct_pos && correct_lemma, peer_pos && peer_lemma);
+                    }
                     if (e.feats == "_") unmarked.add(aligned && matches(r.feats), aligned && matches(prior.feats));
                     complete.add(correct_pos && correct_lemma && matches(r.feats),
                                  peer_pos && peer_lemma && matches(prior.feats));
@@ -426,6 +430,8 @@ void audit(const Config & cfg, istream & gold, istream * peer, ostream & out) {
     feats.write(out, "features", paired);
     joint.write(out, "joint", paired);
     if (contextual) {
+        posOnly.write(out, "upos_on_marked", true);
+        ceiling.write(out, "upos_lemma_on_marked", true);
         unmarked.write(out, "unmarked", true);
         complete.write(out, "joint_including_unmarked", true);
     }

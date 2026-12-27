@@ -23,10 +23,11 @@ class ContextModel {
     std::unordered_map<std::string, Row> weights;
     std::unordered_map<std::string, std::vector<size_t>> lexical;
 
+    bool agreement = false;
     void add(const std::string & pos, const std::string & bundle);
 
 public:
-    void fit(const std::string & lang, const std::vector<ContextSentence> & data, std::ostream & out);
+    void fit(const std::string & lang, const std::vector<ContextSentence> & data, std::ostream & out, bool refine);
     void load(const std::string & lang, std::istream & in);
     void apply(const std::string & lang, Document & doc, size_t begin, size_t end) const;
 };

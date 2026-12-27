@@ -91,6 +91,30 @@ size_t choose(const Labels & labels, const vector<int64_t> & scores, const vecto
     }
     return winner;
 }
+// These are first-pass predictions computed before any updates on the
+// current sentence. Both directions use the same frozen predictions.
+vector<string> neighbors(const ContextSentence & s, size_t i, const vector<string> & guesses) {
+    vector<string> x;
+    auto suffix = tail(py_str::from_utf8(s[i].form), 2);
+    auto add = [&](size_t j, const string & dir) {
+        if (guesses[j].empty() || guesses[j] == "_") return;
+        auto pair = dir + s[i].pos + ":" + s[j].pos + ":";
+        x.push_back(pair + guesses[j]);
+        istringstream parts(guesses[j]);
+        string part;
+        while (getline(parts, part, '|')) {
+            x.push_back(pair + part);
+            x.push_back(dir + part);
+            x.push_back(dir + suffix + ":" + part);
+        }
+    };
+    if (i > 0) add(i - 1, "<");
+    if (i + 1 < s.size()) add(i + 1, ">");
+    if (i > 1) add(i - 2, "<<");
+    if (i + 2 < s.size()) add(i + 2, ">>");
+    return x;
+}
+
 struct Weight {
     size_t id;
     int64_t value = 0, last = 0, total = 0;
@@ -102,7 +126,7 @@ struct Weight {
 };
 struct Item {
     const vector<size_t> * gold;
-    const string * pos;
+    size_t index;
     vector<size_t> inputs;
 };
 template <class T> T integer(const string & s) {
@@ -116,7 +140,8 @@ template <class T> T integer(const string & s) {
 
 void ContextModel::add(const string & pos, const string & name) {
     auto & labels = inventory[pos];
-    if (pos.empty() || name.empty() || (!labels.empty() && labels.back().name >= name))
+    if (pos.empty() || pos.find(':') != string::npos || name.empty() || name.back() == '|' ||
+        (!labels.empty() && labels.back().name >= name))
         throw invalid_argument("expected ordered context labels");
     auto id = [&](const string & key) { return components.emplace(key, components.size()).first->second; };
     Bundle b{ name, { id("=" + name) } };
@@ -131,12 +156,12 @@ void ContextModel::add(const string & pos, const string & name) {
     labels.push_back(move(b));
 }
 
-void ContextModel::fit(const string & lang, const vector<ContextSentence> & data, ostream & out) {
+void ContextModel::fit(const string & lang, const vector<ContextSentence> & data, ostream & out, bool refine) {
     map<string, set<string>> seen;
     for (auto & s : data)
         for (auto & w : s)
             if (!w.target.empty()) seen[w.pos].insert(w.target);
-    out << "CrispNLP-context-1\t" << lang << '\n';
+    out << (refine ? "CrispNLP-agreement-1\t" : "CrispNLP-context-1\t") << lang << '\n';
     for (auto & [pos, tags] : seen)
         for (auto & tag : tags) {
             add(pos, tag);
@@ -146,9 +171,15 @@ void ContextModel::fit(const string & lang, const vector<ContextSentence> & data
     // carrying the same attribute while retaining a whole-bundle score.
     unordered_map<string, size_t> ids;
     vector<vector<Weight>> rows;
-    vector<Item> items;
+    auto intern = [&](const string & x) {
+        auto [it, inserted] = ids.emplace(x, ids.size());
+        if (inserted) rows.emplace_back();
+        return it->second;
+    };
+    vector<vector<Item>> training;
     map<pair<string, string>, map<size_t, size_t>> counts;
-    for (auto & s : data)
+    for (auto & s : data) {
+        auto & items = training.emplace_back();
         for (size_t i = 0; i < s.size(); ++i) {
             auto & w = s[i];
             if (w.target.empty()) continue;
@@ -156,15 +187,12 @@ void ContextModel::fit(const string & lang, const vector<ContextSentence> & data
             auto gold =
                 lower_bound(labels.begin(), labels.end(), w.target, [](auto & b, auto & t) { return b.name < t; });
             ++counts[{ w.pos, w.form }][gold - labels.begin()];
-            if (labels.size() == 1) continue;
-            Item item{ &gold->parts, &w.pos, {} };
-            for (auto & x : attributes(s, i, lang)) {
-                auto [it, inserted] = ids.emplace(x, ids.size());
-                if (inserted) rows.emplace_back();
-                item.inputs.push_back(it->second);
-            }
+            Item item{ &gold->parts, i, {} };
+            if (labels.size() > 1)
+                for (auto & x : attributes(s, i, lang)) item.inputs.push_back(intern(x));
             items.push_back(move(item));
         }
+    }
     // Restrict frequent spellings to analyses observed for this POS.
     // Always use the entire inventory during fitting to learn backoffs.
     for (auto & [key, allowed] : counts) {
@@ -177,32 +205,49 @@ void ContextModel::fit(const string & lang, const vector<ContextSentence> & data
     }
     vector<int64_t> scores(components.size());
     int64_t step = 0;
+    auto predict = [&](const Item & item, const vector<Bundle> & labels) -> const Bundle & {
+        fill(scores.begin(), scores.end(), 0);
+        for (auto index : item.inputs)
+            for (auto & w : rows[index]) scores[w.id] += w.value;
+        return labels[choose(labels, scores)];
+    };
     for (int pass = 0; pass < 6; ++pass)
-        for (auto & item : items) {
-            fill(scores.begin(), scores.end(), 0);
-            for (auto index : item.inputs)
-                for (auto & w : rows[index]) scores[w.id] += w.value;
-            auto & labels = inventory.at(*item.pos);
-            auto & pred = labels[choose(labels, scores)].parts;
-            if (&pred != item.gold) {
-                auto change = [&](auto & parts, auto & other, int delta) {
-                    for (auto id : parts) {
-                        if (find(other.begin(), other.end(), id) != other.end()) continue;
-                        for (auto index : item.inputs) {
-                            auto & row = rows[index];
-                            auto it = find_if(row.begin(), row.end(), [&](auto & w) { return w.id == id; });
-                            if (it == row.end()) {
-                                row.push_back({ id });
-                                it = row.end() - 1;
-                            }
-                            it->change(step, delta);
-                        }
-                    }
-                };
-                change(*item.gold, pred, 1);
-                change(pred, *item.gold, -1);
+        for (size_t k = 0; k < data.size(); ++k) {
+            auto & s = data[k];
+            vector<string> guesses;
+            if (refine) {
+                guesses.resize(s.size());
+                for (auto & item : training[k])
+                    guesses[item.index] = predict(item, inventory.at(s[item.index].pos)).name;
             }
-            ++step;
+            for (auto & item : training[k]) {
+                auto & labels = inventory.at(s[item.index].pos);
+                if (labels.size() == 1) continue;
+                size_t original = item.inputs.size();
+                if (refine)
+                    for (auto & x : neighbors(s, item.index, guesses)) item.inputs.push_back(intern(x));
+                auto & pred = predict(item, labels).parts;
+                if (&pred != item.gold) {
+                    auto change = [&](auto & parts, auto & other, int delta) {
+                        for (auto id : parts) {
+                            if (find(other.begin(), other.end(), id) != other.end()) continue;
+                            for (auto index : item.inputs) {
+                                auto & row = rows[index];
+                                auto it = find_if(row.begin(), row.end(), [&](auto & w) { return w.id == id; });
+                                if (it == row.end()) {
+                                    row.push_back({ id });
+                                    it = row.end() - 1;
+                                }
+                                it->change(step, delta);
+                            }
+                        }
+                    };
+                    change(*item.gold, pred, 1);
+                    change(pred, *item.gold, -1);
+                }
+                ++step;
+                item.inputs.resize(original);
+            }
         }
     vector<const string *> names(rows.size());
     for (auto & [name, index] : ids) names[index] = &name;
@@ -223,8 +268,9 @@ void ContextModel::fit(const string & lang, const vector<ContextSentence> & data
 
 void ContextModel::load(const string & lang, istream & in) {
     string line;
-    if (!getline(in, line) || line != "CrispNLP-context-1\t" + lang)
-        throw invalid_argument("wrong context model header");
+    if (!getline(in, line)) throw invalid_argument("missing context model header");
+    agreement = line == "CrispNLP-agreement-1\t" + lang;
+    if (!agreement && line != "CrispNLP-context-1\t" + lang) throw invalid_argument("wrong context model header");
     bool labels = true;
     while (getline(in, line)) {
         if (line == "END" && !inventory.empty() && in.peek() == EOF && in.eof()) return;
@@ -251,7 +297,7 @@ void ContextModel::load(const string & lang, istream & in) {
             for (size_t j = 2; j < f.size(); j += 2) {
                 auto id = integer<size_t>(f[j]);
                 auto value = integer<int64_t>(f[j + 1]);
-                if (id >= components.size() || !seen.insert(id).second || value < -(1LL << 48) || value > (1LL << 48))
+                if (id >= components.size() || !seen.insert(id).second || value < -(1LL << 44) || value > (1LL << 44))
                     throw invalid_argument("invalid context weight");
                 row.emplace_back(id, value);
             }
@@ -265,21 +311,31 @@ void ContextModel::apply(const string & lang, Document & doc, size_t begin, size
     ContextSentence s;
     for (size_t i = begin; i < end; ++i) s.push_back({ doc.native.tokens[i].text, doc.upos(i), {} });
     vector<int64_t> scores(components.size());
-    for (size_t j = 0; j < s.size(); ++j) {
-        auto & w = s[j];
-        auto & reading = doc.readings[begin + j];
-        auto labels = inventory.find(w.pos);
-        if (labels == inventory.end() || reading.source == "native" || w.pos == "PUNCT" || w.pos == "SYM") continue;
-        auto known = lexical.find(lex(w));
-        auto allowed = known == lexical.end() ? nullptr : &known->second;
-        fill(scores.begin(), scores.end(), 0);
-        if (labels->second.size() > 1 && (!allowed || allowed->size() > 1))
-            for (auto & x : attributes(s, j, lang)) {
-                auto row = weights.find(x);
-                if (row != weights.end())
-                    for (auto & [id, value] : row->second) scores[id] += value;
+    vector<string> guesses(s.size());
+    for (int pass = agreement ? 0 : 1; pass <= 1; ++pass)
+        for (size_t j = 0; j < s.size(); ++j) {
+            auto & w = s[j];
+            auto & reading = doc.readings[begin + j];
+            auto labels = inventory.find(w.pos);
+            if (labels == inventory.end() || reading.source == "native" || w.pos == "PUNCT" || w.pos == "SYM") continue;
+            auto known = lexical.find(lex(w));
+            auto allowed = known == lexical.end() ? nullptr : &known->second;
+            fill(scores.begin(), scores.end(), 0);
+            if (labels->second.size() > 1 && (!pass || !allowed || allowed->size() > 1)) {
+                auto accumulate = [&](const vector<string> & features) {
+                    for (auto & x : features) {
+                        auto row = weights.find(x);
+                        if (row != weights.end())
+                            for (auto & [id, value] : row->second) scores[id] += value;
+                    }
+                };
+                accumulate(attributes(s, j, lang));
+                if (agreement && pass) accumulate(neighbors(s, j, guesses));
             }
-        reading.feats = labels->second[choose(labels->second, scores, allowed)].name;
-    }
+            if (!pass)
+                guesses[j] = labels->second[choose(labels->second, scores)].name;
+            else
+                reading.feats = labels->second[choose(labels->second, scores, allowed)].name;
+        }
 }
 } // namespace crispnlp
