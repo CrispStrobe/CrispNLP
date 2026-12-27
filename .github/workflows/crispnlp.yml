@@ -7,14 +7,14 @@ permissions:
 jobs:
   native:
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - run: scripts/fetch-runtime.sh
       - run: |
           cmake -S . -B build -DCRISPNLP_EMBED_SOURCE="$PWD/runtime" -DCMAKE_BUILD_TYPE=Release
           cmake --build build --parallel 3 --target crispnlp-cli crisp-ar document-test lemma-test entities-test crispnlp-prepare
-          ctest --test-dir build --output-on-failure -R '^(document|lemma|entities|entity-data|exclude|corpora|context)$'
+          ctest --test-dir build --output-on-failure -R '^(document|lemma|entities|entity-data|exclude|corpora|context|joint)$'
       - run: scripts/fetch.sh models && scripts/parity.sh
       - run: scripts/fetch.sh training && scripts/train.sh
       - run: scripts/split.sh
@@ -23,6 +23,7 @@ jobs:
       - run: scripts/fetch.sh lemma && scripts/lemma.sh && scripts/check-lemma.sh && scripts/pos.sh
       - name: Check Greek and Hebrew context models
         run: scripts/context.sh greek-hebrew
+      - run: scripts/joint.sh greek-hebrew
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -32,9 +33,9 @@ jobs:
       - name: Bundle optional trained layers with attribution
         run: |
           mkdir -p layers
-          cp out/*.ner out/??.morph out/grc.morph out/*.split.morph out/grc-fit.lemma out/he-fit.lemma out/he-plus.lemma out/grc-fit.pos out/context/grc.agree.ctx TRAINING.md LICENSE layers/
+          cp out/*.ner out/??.morph out/grc.morph out/*.split.morph out/grc-fit.lemma out/he-fit.lemma out/he-plus.lemma out/grc-fit.pos out/context/grc.agree.ctx out/joint/grc.joint TRAINING.md LICENSE layers/
           git rev-parse HEAD > layers/SOURCE
-          (cd layers && sha256sum *.ner *.morph *.lemma *.pos *.ctx TRAINING.md LICENSE SOURCE > SHA256SUMS)
+          (cd layers && sha256sum *.ner *.morph *.lemma *.pos *.ctx *.joint TRAINING.md LICENSE SOURCE > SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with:
           name: experimental-layers
@@ -43,8 +44,8 @@ jobs:
       - name: Bundle Hebrew Wiki derivatives with their own terms
         run: |
           mkdir -p wiki
-          cp out/context/he.ctx out/he-all.pos out/he-all.lemma out/he.extended.morph TRAINING.md data/HEBREW-WIKI.md layers/SOURCE wiki/
-          (cd wiki && sha256sum *.lemma *.morph *.pos *.ctx *.md SOURCE > SHA256SUMS)
+          cp out/context/he.ctx out/joint/he.joint out/he-all.pos out/he-all.lemma out/he.extended.morph TRAINING.md data/HEBREW-WIKI.md layers/SOURCE wiki/
+          (cd wiki && sha256sum *.lemma *.morph *.pos *.ctx *.joint *.md SOURCE > SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with:
           name: hebrew-wiki-cc-by-sa
@@ -54,14 +55,15 @@ jobs:
         run: scripts/fetch.sh corpora && scripts/corpora.sh && scripts/check-corpora.sh
       - name: Check Latin and Persian context models
         run: scripts/context.sh latin-persian
+      - run: scripts/joint.sh latin-persian
       - name: Keep source terms separate
         run: |
           mkdir -p ud unimorph
-          cp out/extra/{la_llct,fa_perdt,fa_seraji}.{morph,lemma,pos} out/context/la_llct.wide.ctx ud/
+          cp out/extra/{la_llct,fa_perdt,fa_seraji}.{morph,lemma,pos} out/context/la_llct.wide.ctx out/joint/{la_llct,fa_perdt,fa_seraji}.joint ud/
           cp out/extra/ar_ara.{morph,lemma,pos} unimorph/
           for dir in ud unimorph; do
             cp data/CORPORA.md data/corpora.tsv layers/SOURCE "$dir/"
-            (cd "$dir" && shopt -s nullglob && sha256sum *.lemma *.morph *.pos *.ctx CORPORA.md corpora.tsv SOURCE > SHA256SUMS)
+            (cd "$dir" && shopt -s nullglob && sha256sum *.lemma *.morph *.pos *.ctx *.joint CORPORA.md corpora.tsv SOURCE > SHA256SUMS)
           done
       - uses: actions/upload-artifact@v4
         with:

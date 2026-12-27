@@ -3,7 +3,8 @@
 The files listed below are derived from the indicated corpora. Each
 download includes a source revision, credits and SHA-256 checksums. The
 CrispNLP contributors filtered training overlaps, projected annotations
-and fitted new tag, lemma, morphology and contextual feature parameters in C++. Keep these
+and fitted new tag, lemma and morphology parameters in C++. The UD archive also
+includes contextual morphology and joint reading models. Keep these
 credits, changes and license links when redistributing the layers.
 [Input revisions and digests](https://github.com/CrispStrobe/CrispNLP/blob/main/data/corpora.tsv)
 pin the exact source files. No upstream endorsement is implied.

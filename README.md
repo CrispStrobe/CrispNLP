@@ -12,7 +12,9 @@ have optional corpus models. The [Latin, Persian and Arabic comparison](validati
 shows why the corpus matters. On Latin charters, POS reached 99.32%
 and lemmas 98.32%. Getting POS, lemma and features right together reached
 91.44% with the original split model and 93.52% with the
-[optional contextual model](validation/context/README.md). The public
+[optional contextual model](validation/context/README.md). The
+[joint decoder](validation/joint/README.md) brings this to 93.65%
+with exact feature accuracy of 95.04%. All are development results. The public
 Arabic inflection model covers isolated paradigms. See [training and credits](TRAINING.md) before using any data.
 
 [Development results](validation/README.md) include exact entity spans
@@ -39,7 +41,7 @@ in ignored directories. Once downloaded, analysis works offline.
 scripts/fetch-runtime.sh
 cmake -S . -B build -DCRISPNLP_EMBED_SOURCE="$PWD/runtime" -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel 3 --target crispnlp-cli crisp-ar document-test lemma-test entities-test crispnlp-prepare crispnlp-ner-data
-ctest --test-dir build -R '^(document|lemma|entities|entity-data|exclude|corpora|context)$' --output-on-failure
+ctest --test-dir build -R '^(document|lemma|entities|entity-data|exclude|corpora|context|joint)$' --output-on-failure
 scripts/fetch.sh models
 build/crispnlp analyze la --model inputs/la.gguf --entities data/entities.tsv 'Marcus in horto librum legit.'
 ```
@@ -117,6 +119,31 @@ the tag used for morphology, noun chunks and CoNLL-U. With the optional
 tagger active, JSON includes `readings[i].upos`. The original tags,
 dependency heads and entity analysis remain in `doc.native`. Omit
 `--pos-model` or set `CRISPNLP_POS=0` to restore the prior behavior.
+
+### Select POS, lemma and features together
+
+For Persian PerDT, use the same archive and GGUF as above.
+
+```sh
+stem=ud/fa_perdt
+build/crispnlp analyze fa --model inputs/fa.gguf --pos-model "$stem.pos" \
+  --morph "$stem.morph" --lemma-model "$stem.lemma" \
+  --joint-model "$stem.joint" --joint-retag --format conllu 'من هر روز کتاب می‌خوانم.'
+```
+
+With `--joint-retag`, the decoder replaces a reading only when it changes
+POS or lemma. Omit that switch to use the whole chosen reading wherever
+the model applies. The [paired audits](validation/joint/README.md) favor
+the latter for Seraji. For Latin, Greek and Hebrew add `--joint-retag`
+and `--joint-model` with `la_llct.joint`, `grc.joint` or `he.joint` to
+the matching context setup below. Each file is in its context archive.
+
+In C++, set `Config::joint_model` and optionally `Config::joint_retag`.
+Look for `joint-form` or `joint-sequence` in the JSON reading source.
+Unknown forms keep the earlier analysis with these files. Native output,
+entity spans and dictionary candidates remain available. Omit the model
+or set `CRISPNLP_JOINT=0` to restore the previous pipeline. See the
+[training recipe](TRAINING.md#joint-readings) for custom models.
 
 ### Refine morphology in context
 
