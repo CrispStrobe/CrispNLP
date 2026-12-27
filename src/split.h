@@ -19,7 +19,10 @@ struct SplitModel {
     std::unordered_map<std::string, Row> features;
 
     void load(std::istream & in);
+    std::string tag(const std::string & lang, const std::string & form, const std::string & left,
+                    const std::string & right) const;
     Reading predict(const std::string & lang, const Example & word) const;
 };
+void fit_pos(const std::string & lang, const std::vector<Example> & samples, std::ostream & output);
 void fit_split(const std::string & lang, const std::vector<Example> & samples, std::ostream & output);
 } // namespace crispnlp

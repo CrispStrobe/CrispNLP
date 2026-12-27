@@ -7,7 +7,8 @@ using namespace crispnlp;
 int main(int argc, char ** argv) {
     try {
         if (argc < 2 || string(argv[1]) == "--help") {
-            cout << "crispnlp analyze LANG [--model GGUF] [--morph FILE] [--lemma-model FILE] [--inflections "
+            cout << "crispnlp analyze LANG [--model GGUF] [--pos-model FILE] [--morph FILE] [--lemma-model FILE] "
+                    "[--inflections "
                     "FILE.folio]\n"
                     "    [--entities TSV] [--entity-model FILE] [--threads N] [--diacritizer GGUF] [--manifest FILE "
                     "--sha256 HASH]\n"
@@ -15,6 +16,8 @@ int main(int argc, char ** argv) {
                     "crispnlp train LANG TRAIN.conllu > MODEL\n"
                     "crispnlp train-lemma LANG FIT.conllu > MODEL\n"
                     "crispnlp audit-lemma LANG GGUF MORPH LEMMA DEV.conllu [PACK.folio]\n"
+                    "crispnlp train-pos LANG FIT.conllu > MODEL\n"
+                    "crispnlp audit-pos LANG GGUF MORPH LEMMA POS DEV.conllu\n"
                     "crispnlp train-split LANG TRAIN.conllu > MODEL\n"
                     "crispnlp evaluate LANG MODEL DEV.conllu\n"
                     "crispnlp evaluate-pipeline LANG GGUF MODEL DEV.conllu\n"
@@ -30,6 +33,18 @@ int main(int argc, char ** argv) {
         if ((cmd == "train" || cmd == "train-split") && argc == 4) {
             auto input = open_file(argv[3]);
             (cmd == "train" ? train : train_split)(lang, input, cout);
+        } else if (cmd == "train-pos" && argc == 4) {
+            auto input = open_file(argv[3]);
+            train_pos(lang, input, cout);
+        } else if (cmd == "audit-pos" && argc == 8) {
+            Config cfg;
+            cfg.runtime.language = lang;
+            cfg.runtime.model = argv[3];
+            cfg.morphology = argv[4];
+            cfg.lemma_model = argv[5];
+            cfg.pos_model = argv[6];
+            auto gold = open_file(argv[7]);
+            audit(cfg, gold, nullptr, cout);
         } else if (cmd == "train-lemma" && argc == 4) {
             auto input = open_file(argv[3]);
             train_lemma(lang, input, cout);
@@ -90,6 +105,8 @@ int main(int argc, char ** argv) {
                     o.model = value();
                 else if (arg == "--morph")
                     cfg.morphology = value();
+                else if (arg == "--pos-model")
+                    cfg.pos_model = value();
                 else if (arg == "--lemma-model")
                     cfg.lemma_model = value();
                 else if (arg == "--inflections")

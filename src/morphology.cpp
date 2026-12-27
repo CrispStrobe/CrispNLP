@@ -168,6 +168,11 @@ void train_lemma(const string & lang, istream & input, ostream & model) {
     read_rows(input, [&](const Example & e) { samples.push_back(e); });
     LemmaModel(lang).fit(samples, model);
 }
+void train_pos(const string & lang, istream & input, ostream & model) {
+    vector<Example> samples;
+    read_rows(input, [&](const Example & e) { samples.push_back(e); });
+    fit_pos(lang, samples, model);
+}
 void train_split(const string & lang, istream & input, ostream & model) {
     vector<Example> samples;
     read_rows(input, [&](const Example & e) { samples.push_back(e); });
@@ -244,13 +249,13 @@ void evaluate_pipeline(const Config & cfg, istream & gold, ostream & report) {
                 const auto & e = target->second;
                 if (t.end != t.start + e.form.size() || t.text != e.form) continue;
                 ++aligned;
-                pos += t.pos == e.pos;
+                pos += doc.upos(i) == e.pos;
                 auto & r = doc.readings.at(i);
                 covered += !r.lemma.empty();
                 correct += (r.lemma.empty() ? t.text : r.lemma) == e.lemma;
                 if (e.feats != "_") {
                     feats += r.feats == e.feats;
-                    joint += t.pos == e.pos && r.feats == e.feats && r.lemma == e.lemma;
+                    joint += doc.upos(i) == e.pos && r.feats == e.feats && r.lemma == e.lemma;
                 }
             }
         });
@@ -301,10 +306,14 @@ void audit(const Config & cfg, istream & gold, istream * peer, ostream & out) {
     Analyzer analyzer(cfg);
     unique_ptr<Analyzer> baseline;
     Comparison edited, lookup, copied, inflection;
-    if (!peer && !cfg.lemma_model.empty()) {
+    if (!peer && (!cfg.lemma_model.empty() || !cfg.pos_model.empty())) {
         Config original = cfg;
-        original.lemma_model.clear();
-        original.inflections.clear();
+        if (!cfg.pos_model.empty())
+            original.pos_model.clear();
+        else {
+            original.lemma_model.clear();
+            original.inflections.clear();
+        }
         baseline = make_unique<Analyzer>(original);
     }
     const bool paired = peer || baseline;
@@ -345,7 +354,7 @@ void audit(const Config & cfg, istream & gold, istream * peer, ostream & out) {
                 }
                 Reading missing;
                 auto & r = aligned ? doc.readings.at(i) : missing;
-                bool correct_pos = aligned && tokens[i].pos == e.pos, peer_pos = other.pos == e.pos;
+                bool correct_pos = aligned && doc.upos(i) == e.pos, peer_pos = other.pos == e.pos;
                 bool correct_lemma = aligned && r.lemma == e.lemma, peer_lemma = other.lemma == e.lemma;
                 bool has_lemma = aligned && !r.lemma.empty(),
                      peer_has_lemma = !other.lemma.empty() && other.lemma != "_";

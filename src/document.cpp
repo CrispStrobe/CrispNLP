@@ -24,6 +24,7 @@ struct Analyzer::Impl {
     string lang;
     Pipeline pipeline;
     Morphology morph;
+    unique_ptr<SplitModel> tagger;
     Inflections inflections;
     unique_ptr<LemmaModel> lemma;
     Trie ruler;
@@ -31,6 +32,15 @@ struct Analyzer::Impl {
     const bool extensions = !core_env::explicitly_off("CRISPNLP_EXTENSIONS");
     explicit Impl(const Config & cfg) : lang(cfg.runtime.language), pipeline(cfg.runtime), morph(lang) {
         if (!extensions) return;
+        if (!cfg.pos_model.empty() && !core_env::explicitly_off("CRISPNLP_POS")) {
+            auto input = open_file(cfg.pos_model);
+            string header;
+            if (!getline(input, header) || header != "CrispNLP-pos-1\t" + lang)
+                throw invalid_argument("wrong POS model header");
+            tagger = make_unique<SplitModel>();
+            tagger->load(input);
+            if (!tagger->lemmas.empty()) throw invalid_argument("unexpected lemma rules in POS model");
+        }
         if (!cfg.morphology.empty()) {
             auto input = open_file(cfg.morphology);
             morph.load(input);
@@ -75,14 +85,18 @@ struct Analyzer::Impl {
         for (auto s : doc.sentences) {
             for (size_t i = s.begin; i < s.end; ++i) {
                 auto & t = tokens[i];
-                auto r =
-                    morph.predict(t.text, t.pos, i == s.begin ? "^" : tokens[i - 1].pos,
-                                  i == s.begin ? "" : tokens[i - 1].text, i + 1 == s.end ? "" : tokens[i + 1].text);
+                const string left = i == s.begin ? "" : tokens[i - 1].text,
+                             right = i + 1 == s.end ? "" : tokens[i + 1].text;
+                string predicted;
+                if (tagger && t.pos != "PUNCT" && t.pos != "SYM") predicted = tagger->tag(lang, t.text, left, right);
+                auto & pos = predicted.empty() ? t.pos : predicted;
+                auto r = morph.predict(t.text, pos, i == s.begin ? "^" : out.upos(i - 1), left, right);
+                if (tagger) r.upos = pos;
                 r.candidates = inflections.lookup(forms[i]);
                 if (lemma && t.lemma.empty()) {
                     if (lang == "grc" && r.candidates.empty())
                         r.candidates = inflections.lookup(key(greek_lookup(t.text), lang));
-                    lemma->apply(t.text, t.pos, r);
+                    lemma->apply(t.text, pos, r);
                 }
                 if (!t.lemma.empty()) {
                     if (t.lemma != r.lemma) r.feats.clear();
@@ -113,10 +127,10 @@ struct Analyzer::Impl {
             }
             for (size_t i = s.begin; i < s.end; ++i) {
                 auto & t = tokens[i];
-                if (!extensions || (t.pos != "NOUN" && t.pos != "PROPN")) continue;
+                if (!extensions || (out.upos(i) != "NOUN" && out.upos(i) != "PROPN")) continue;
                 auto modifier = [&](size_t j) {
-                    const auto & m = tokens[j];
-                    return m.head == int(i) && (m.pos == "ADJ" || m.pos == "DET" || m.pos == "NUM");
+                    const auto & p = out.upos(j);
+                    return tokens[j].head == int(i) && (p == "ADJ" || p == "DET" || p == "NUM");
                 };
                 size_t a = i, b = i + 1;
                 while (a > s.begin && modifier(a - 1)) --a;
@@ -158,6 +172,10 @@ Document Analyzer::process(const string & text) {
     return doc;
 }
 
+const string & Document::upos(size_t i) const {
+    const auto & tag = readings.at(i).upos;
+    return tag.empty() ? native.tokens.at(i).pos : tag;
+}
 string Document::json() const {
     ostringstream out;
     out << "{\"native\":" << native.json() << ",\"readings\":[";
@@ -165,7 +183,9 @@ string Document::json() const {
     for (auto & r : readings) {
         if (comma) out << ',';
         comma = true;
-        out << "{\"lemma\":" << quote(r.lemma) << ",\"feats\":" << quote(r.feats) << ",\"source\":" << quote(r.source)
+        out << "{";
+        if (!r.upos.empty()) out << "\"upos\":" << quote(r.upos) << ',';
+        out << "\"lemma\":" << quote(r.lemma) << ",\"feats\":" << quote(r.feats) << ",\"source\":" << quote(r.source)
             << ",\"candidates\":[";
         for (size_t i = 0; i < r.candidates.size(); ++i) out << (i ? "," : "") << quote(r.candidates[i]);
         out << "]}";
@@ -200,7 +220,7 @@ string Document::conllu() const {
                 if (size_t(t.head) < s.begin || size_t(t.head) >= s.end) throw logic_error("cross-sentence head");
                 head = t.head == int(i) ? "0" : to_string(size_t(t.head) - s.begin + 1);
             }
-            out << i - s.begin + 1 << '\t' << t.text << '\t' << present(r.lemma) << '\t' << present(t.pos) << "\t_\t"
+            out << i - s.begin + 1 << '\t' << t.text << '\t' << present(r.lemma) << '\t' << present(upos(i)) << "\t_\t"
                 << present(r.feats) << '\t' << head << '\t' << (t.dep == "other" ? "dep" : present(t.dep))
                 << "\t_\tStartByte=" << t.start << "|EndByte=" << t.end;
             if (i + 1 < native.tokens.size() && native.tokens[i + 1].start == t.end) out << "|SpaceAfter=No";
