@@ -31,3 +31,6 @@ Track each language, period and task separately. For a claim above 95%, require 
   Hebrew segmentation and verb morphology, and Persian noun and adjective
   tagging. Compare on fixed feature-bearing targets with the published POS
   and lemma ceilings. Measure Arabic lemma errors separately from verb features.
+- Train a C++ model selecting full POS, lemma and morphology readings.
+  Compare Persian in both transfer directions and against the fixed pipeline
+  without changing earlier model files. Track unknowns and regressions.
