@@ -12,3 +12,7 @@ while IFS=$'\t' read -r lang sample; do
       all(.[]; (.native.tokens|length)==(.readings|length))' "out/$lang.jsonl"
     jq -c '[.native.tokens[].text], [.readings[] | [.lemma,.feats,.source]], .entities' "out/$lang.jsonl" | tail -3
 done < data/samples.tsv
+for lang in grc he; do
+    build/crispnlp evaluate-pipeline "$lang" "inputs/$lang.gguf" "out/$lang.morph" \
+      "inputs/$lang-dev.conllu" | tee "out/$lang.pipeline.metrics.tsv"
+done

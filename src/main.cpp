@@ -12,6 +12,7 @@ int main(int argc, char ** argv) {
                     "    [--format json|native|conllu] [--lines] [--] [TEXT]\n"
                     "crispnlp train LANG TRAIN.conllu > MODEL\n"
                     "crispnlp evaluate LANG MODEL DEV.conllu\n"
+                    "crispnlp evaluate-pipeline LANG GGUF MODEL DEV.conllu\n"
                     "LANG is la, grc, he, ar or fa. Without TEXT, read UTF-8 stdin.\n";
             return argc < 2;
         }
@@ -23,6 +24,13 @@ int main(int argc, char ** argv) {
         } else if (cmd == "evaluate" && argc == 5) {
             auto model = open_file(argv[3]), gold = open_file(argv[4]);
             evaluate(lang, model, gold, cout);
+        } else if (cmd == "evaluate-pipeline" && argc == 6) {
+            Config cfg;
+            cfg.runtime.language = lang;
+            cfg.runtime.model = argv[3];
+            cfg.morphology = argv[4];
+            auto gold = open_file(argv[5]);
+            evaluate_pipeline(cfg, gold, cout);
         } else if (cmd == "analyze") {
             Config cfg;
             auto & o = cfg.runtime;

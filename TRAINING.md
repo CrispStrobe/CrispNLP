@@ -98,3 +98,19 @@ line batching. These comparisons do not measure linguistic quality.
   apply to the [five downloads](data/models.tsv). See the
   [runtime evaluation](https://github.com/CrispStrobe/CrispEmbed/blob/aaa07319c2e602ce5279d93cc890e6021ba1b510/docs/multilingual-corpora.md)
   and [LatinCy notice](https://github.com/CrispStrobe/CrispEmbed/blob/aaa07319c2e602ce5279d93cc890e6021ba1b510/NOTICE.latincy).
+
+## Pipeline scores
+
+```sh
+build/crispnlp evaluate-pipeline he inputs/he.gguf out/he.morph inputs/he-dev.conllu
+```
+
+The second evaluation reconstructs each sentence from surface forms and
+`SpaceAfter=No`. It includes multiword surfaces as context but masks the
+components from scoring. The Greek projection uses a space between words
+and omits punctuation. The analyzer sees only the reconstructed text and
+predicts boundaries and POS. Only an exact byte span and spelling align.
+Unaligned targets count as misses, including for lemma and feature scores.
+The last column requires POS, lemma and features together. No optional
+dictionary contributes. This evaluates reconstructed sentences, so it
+cannot establish paragraph segmentation quality or original typography.

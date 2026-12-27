@@ -49,5 +49,14 @@ int main(int argc, char ** argv) {
     rejects([&] { train("ar", bad, model); });
     istringstream wrong(model.str());
     rejects([&] { evaluate("he", wrong, gold, score); });
+    Config empty;
+    empty.runtime.language = "la";
+    istringstream ranges("1-2\tmecum\t_\t_\t_\t_\t_\t_\t_\t_\n"
+                         "1\tme\tego\tPRON\t_\tCase=Abl\t0\troot\t_\t_\n"
+                         "2\tcum\tcum\tADP\t_\t_\t1\tcase\t_\t_\n"
+                         "3\tRoma\tRoma\tPROPN\t_\tCase=Nom\t1\tdep\t_\t_\n");
+    ostringstream raw;
+    evaluate_pipeline(empty, ranges, raw);
+    check(raw.str().find("la\t1\t1\t0\t0\t1\t1\t1\t0\t0\n") != string::npos);
     cerr << "Document contracts passed\n";
 }

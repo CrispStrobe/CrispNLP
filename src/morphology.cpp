@@ -39,13 +39,28 @@ size_t number(const string & s) {
 struct Example {
     string form, lemma, pos, feats, prev;
 };
-template <class F> size_t read_rows(istream & in, F visit) {
+struct Surface {
+    string text;
+    map<size_t, Example> targets;
+    bool space = false;
+    size_t append(const string & word, const string & misc) {
+        if (space) text += ' ';
+        size_t offset = text.size();
+        text += word;
+        space = misc.find("SpaceAfter=No") == string::npos;
+        return offset;
+    }
+};
+template <class F, class G> size_t read_rows(istream & in, F visit, G finish) {
+    Surface sentence;
     string line, prev = "^";
     size_t next = 1, through = 0, count = 0;
     while (getline(in, line)) {
         if (!line.empty() && line.back() == '\r') line.pop_back();
         if (line.empty()) {
             if (through >= next) throw invalid_argument("unfinished multiword token");
+            if (!sentence.text.empty()) finish(sentence);
+            sentence = {};
             next = 1;
             through = 0;
             prev = "^";
@@ -60,6 +75,7 @@ template <class F> size_t read_rows(istream & in, F visit) {
             if (number(f[0].substr(0, dash)) != next || through >= next ||
                 (through = number(f[0].substr(dash + 1))) <= next)
                 throw invalid_argument("bad multiword range");
+            sentence.append(f[1], f[9]);
             prev = "?";
             continue;
         }
@@ -72,14 +88,21 @@ template <class F> size_t read_rows(istream & in, F visit) {
         size_t id = number(f[0]);
         if (id != next++) throw invalid_argument("nonconsecutive CoNLL-U IDs");
         if (id <= through) continue;
+        size_t start = sentence.append(f[1], f[9]);
         if (f[2] != "_" && f[3] != "_" && f[3] != "PUNCT" && f[3] != "SYM") {
-            visit(Example{ f[1], f[2], f[3], f[5], prev });
+            Example example{ f[1], f[2], f[3], f[5], prev };
+            visit(example);
+            sentence.targets.emplace(start, std::move(example));
             ++count;
         }
         prev = f[3];
     }
     if (!in.eof() || through >= next || !count) throw invalid_argument("incomplete or empty corpus");
+    if (!sentence.text.empty()) finish(sentence);
     return count;
+}
+template <class F> size_t read_rows(istream & in, F visit) {
+    return read_rows(in, visit, [](const Surface &) {});
 }
 // Order the backoffs from most specific to least specific. The prefix
 // distinguishes a suffix from a whole word of the same length.
@@ -174,5 +197,39 @@ void evaluate(const string & lang, istream & model, istream & gold, ostream & re
               "correct\tjoint_correct\n"
            << lang << '\t' << n << '\t' << covered << '\t' << identity << '\t' << correct << '\t' << labeled << '\t'
            << feats << '\t' << joint << '\n';
+}
+
+void evaluate_pipeline(const Config & cfg, istream & gold, ostream & report) {
+    Analyzer analyzer(cfg);
+    size_t aligned = 0, pos = 0, covered = 0, correct = 0, identity = 0, labeled = 0, feats = 0, joint = 0;
+    auto n = read_rows(
+        gold,
+        [&](const Example & e) {
+            labeled += e.feats != "_";
+            identity += e.form == e.lemma;
+        },
+        [&](const Surface & sentence) {
+            auto doc = analyzer.process(sentence.text);
+            for (size_t i = 0; i < doc.native.tokens.size(); ++i) {
+                const auto & t = doc.native.tokens[i];
+                auto target = sentence.targets.find(t.start);
+                if (target == sentence.targets.end()) continue;
+                const auto & e = target->second;
+                if (t.end != t.start + e.form.size() || t.text != e.form) continue;
+                ++aligned;
+                pos += t.pos == e.pos;
+                auto & r = doc.readings.at(i);
+                covered += !r.lemma.empty();
+                correct += (r.lemma.empty() ? t.text : r.lemma) == e.lemma;
+                if (e.feats != "_") {
+                    feats += r.feats == e.feats;
+                    joint += t.pos == e.pos && r.feats == e.feats && r.lemma == e.lemma;
+                }
+            }
+        });
+    report << "language\twords\taligned\tpos_correct\tcovered\tidentity_correct\tlemma_correct_with_identity\tfeature_"
+              "targets\tfeatures_correct\tpos_lemma_features_correct\n"
+           << cfg.runtime.language << '\t' << n << '\t' << aligned << '\t' << pos << '\t' << covered << '\t' << identity
+           << '\t' << correct << '\t' << labeled << '\t' << feats << '\t' << joint << '\n';
 }
 } // namespace crispnlp

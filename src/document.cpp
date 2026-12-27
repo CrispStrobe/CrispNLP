@@ -71,7 +71,7 @@ struct Analyzer::Impl {
                     r.lemma = r.candidates.front();
                     r.source = "inflection";
                 }
-                out.readings.push_back(move(r));
+                out.readings.push_back(std::move(r));
                 if (t.head >= 0 && size_t(t.head) != i) out.children.at(t.head).push_back(i);
             }
             // Longest match at the leftmost start, bounded by the sentence.
