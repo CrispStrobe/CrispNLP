@@ -96,8 +96,8 @@ line batching. These comparisons do not measure linguistic quality.
   The reader normalizes lookup keys and keeps the original headwords.
 - [CrispNLP-GGUF](https://huggingface.co/cstr/CrispNLP-GGUF) credits
   apply to the [five downloads](data/models.tsv). See the
-  [runtime evaluation](https://github.com/CrispStrobe/CrispEmbed/blob/aaa07319c2e602ce5279d93cc890e6021ba1b510/docs/multilingual-corpora.md)
-  and [LatinCy notice](https://github.com/CrispStrobe/CrispEmbed/blob/aaa07319c2e602ce5279d93cc890e6021ba1b510/NOTICE.latincy).
+  [runtime evaluation](https://github.com/CrispStrobe/CrispEmbed/blob/639e6d40d1c65d539fc3c35358f1fb2e495126bc/docs/multilingual-corpora.md)
+  and [LatinCy notice](https://github.com/CrispStrobe/CrispEmbed/blob/639e6d40d1c65d539fc3c35358f1fb2e495126bc/NOTICE.latincy).
 
 ## Pipeline scores
 

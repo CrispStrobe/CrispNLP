@@ -14,7 +14,7 @@ jobs:
       - run: |
           cmake -S . -B build -DCRISPNLP_EMBED_SOURCE="$PWD/runtime" -DCMAKE_BUILD_TYPE=Release
           cmake --build build --parallel 3 --target crispnlp-cli crisp-ar document-test entities-test crispnlp-prepare
-          ctest --test-dir build --output-on-failure -R '^(document|entities|entity-data)$'
+          ctest --test-dir build --output-on-failure -R '^(document|entities|entity-data|exclude)$'
       - run: scripts/fetch.sh models && scripts/parity.sh
       - run: scripts/fetch.sh training && scripts/train.sh
       - run: scripts/fetch.sh ner && scripts/ner.sh
@@ -24,4 +24,15 @@ jobs:
         with:
           name: development-metrics
           path: out/*.metrics.tsv
+          if-no-files-found: error
+      - name: Bundle optional trained layers with attribution
+        run: |
+          mkdir -p layers
+          cp out/*.ner out/*.morph TRAINING.md LICENSE layers/
+          git rev-parse HEAD > layers/SOURCE
+          (cd layers && sha256sum *.ner *.morph TRAINING.md LICENSE SOURCE > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: experimental-layers
+          path: layers/
           if-no-files-found: error

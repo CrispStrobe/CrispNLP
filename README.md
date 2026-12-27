@@ -14,7 +14,7 @@ languages. See [training and credits](TRAINING.md) before using any data.
 
 ## Get started
 
-Use Git, CMake 3.18+, a C++17 compiler, Bash, curl, gzip and shasum. Run
+Use Git, CMake 3.18+, a C++17 compiler, Bash, curl, gzip, jq and shasum. Run
 these commands from a checkout of this repository. Large files stay local
 in ignored directories. Once downloaded, analysis works offline.
 
@@ -22,7 +22,7 @@ in ignored directories. Once downloaded, analysis works offline.
 scripts/fetch-runtime.sh
 cmake -S . -B build -DCRISPNLP_EMBED_SOURCE="$PWD/runtime" -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel 3 --target crispnlp-cli crisp-ar document-test entities-test crispnlp-prepare crispnlp-ner-data
-ctest --test-dir build -R '^(document|entities|entity-data)$' --output-on-failure
+ctest --test-dir build -R '^(document|entities|entity-data|exclude)$' --output-on-failure
 scripts/fetch.sh models
 build/crispnlp analyze la --model inputs/la.gguf --entities data/entities.tsv 'Marcus in horto librum legit.'
 ```
@@ -123,10 +123,10 @@ int main() {
 ## How this uses CrispEmbed
 
 The [runtime checkout](scripts/fetch-runtime.sh) pins
-[CrispEmbed aaa07319](https://github.com/CrispStrobe/CrispEmbed/tree/aaa07319c2e602ce5279d93cc890e6021ba1b510)
+[CrispEmbed 639e6d40](https://github.com/CrispStrobe/CrispEmbed/tree/639e6d40d1c65d539fc3c35358f1fb2e495126bc)
 and its ggml submodule. CMake builds the standalone `tools/arabic_nlp`
 target `crisparabic`. Despite the historical name it supports all five
-languages. The wrapper calls [Pipeline::process](https://github.com/CrispStrobe/CrispEmbed/blob/aaa07319c2e602ce5279d93cc890e6021ba1b510/src/nlp/pipeline.h)
+languages. The wrapper calls [Pipeline::process](https://github.com/CrispStrobe/CrispEmbed/blob/639e6d40d1c65d539fc3c35358f1fb2e495126bc/src/nlp/pipeline.h)
 in-process. It keeps the original document intact. No subprocess, Python
 interpreter or HTTP server is needed for inference or training.
 
@@ -140,8 +140,8 @@ build/crispnlp analyze ar --model inputs/ar.gguf --format native 'أين الك�
 A full NLP-enabled CrispEmbed build can instead run
 `crispembed --nlp ar nlp-ar-v3-continued 'أين الكتاب؟'`. Registry
 aliases belong to the full executable. Its optional encoder and external
-NER require that full build. The browser worker uses the earlier
-[WASM release](https://github.com/CrispStrobe/CrispEmbed/tree/crispnlp-wasm-v1)
+NER require that full build. The browser worker uses the published
+[WASM release](https://github.com/CrispStrobe/CrispEmbed/tree/crispnlp-wasm-v2)
 through `crispembed_nlp_init`, `crispembed_arabic_process` and
 `crispembed_arabic_free`. It does not load this wrapper's additions.
 Existing desktop consumers can keep their `crisp-ar` executable and flags.

@@ -7,8 +7,13 @@ for lang in la ar fa; do
     build/crispnlp-prepare "$lang" data/paradigms.tsv inputs
 done
 for lang in grc he la ar fa; do
-    build/crispnlp train "$lang" "inputs/$lang-train.conllu" > "out/$lang.morph"
-    wc -l "inputs/$lang-train.conllu" "out/$lang.morph"
+    corpus="inputs/$lang-train.conllu"
+    if [[ $lang == he || $lang == grc ]]; then
+        build/crispnlp-prepare exclude "$lang" conllu "$corpus" "inputs/$lang-dev.conllu" > "inputs/$lang-fit.conllu"
+        corpus="inputs/$lang-fit.conllu"
+    fi
+    build/crispnlp train "$lang" "$corpus" > "out/$lang.morph"
+    wc -l "$corpus" "out/$lang.morph"
     shasum -a 256 "out/$lang.morph"
 done
 for lang in grc he; do
