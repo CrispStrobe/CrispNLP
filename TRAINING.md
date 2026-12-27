@@ -1,0 +1,194 @@
+# Training and evaluation
+
+Build the four targets in the [quick start](README.md). C++ handles the
+corpus projection, fitting, scoring and inference. The shell scripts
+orchestrate Git, downloads, checksum checks and the executables.
+
+```sh
+scripts/fetch.sh training
+scripts/train.sh
+scripts/fetch.sh models
+scripts/parity.sh
+scripts/fetch.sh folio
+scripts/integration.sh
+```
+
+The integration script also uses jq. Successful CI runs retain the
+development reports and a separate archive with the fitted layers, source
+revision, checksums and credits. Corpus files, packs and weights stay
+outside Git. See the [measured development results](validation/README.md).
+
+## Inputs and split policy
+
+The [CrispFolio register](https://github.com/CrispStrobe/CrispFolio/blob/358a7ecc558b0d0c8cf8b06cf2f0c7c05733e5c4/docs/SOURCES.md)
+distinguishes labelled sources, inflection tables and plain texts. Use the
+original labelled files for training. The [download script](scripts/fetch.sh)
+pins revisions and digests. It never uses the test split for model selection.
+
+| Language | Data | Use |
+| --- | --- | --- |
+| Hebrew | [IAHLT Knesset](https://github.com/IAHLT/UD_Hebrew-IAHLTKnesset/tree/604cb05eacc95e2fc83a5b7b888815f22953b829) named-entity subset | CoNLL-U train and development files only. Modern parliamentary language. The entity recipe below uses the paired BIOSE files. |
+| Ancient Greek | [MACULA Greek](https://github.com/Clear-Bible/macula-greek/tree/8423afe47b9e8f24b7772e808af45c7159a6fe7e/SBLGNT/tsv) | Koine. Hold out Luke, Ephesians and Philippians for development. Exclude John and James from both splits. Keep verses together and deduplicate XML IDs. |
+| Latin, Arabic, Persian | [Original starter paradigms](data/paradigms.tsv) | Generate one example per stem and affix combination. These are small grammar examples with no independent accuracy estimate. |
+| All except Hebrew | [CrispFolio inflection packs](https://huggingface.co/datasets/cstr/crispfolio-sources/tree/b19dc9ccff504b28c79f89829f382187a2774fc9/packs) | Optional dictionary lookup at inference. Leave these share-alike tables out of training. |
+
+The Greek converter selects the written word, lemma, word class and
+morphology. It maps case, degree, gender, mood, number, person, tense and
+voice when available. It maps aorist to past and infinitives and participles
+to verb forms. These are lossy projections. Unsupported classes and words
+with embedded spaces are excluded from scoring. The converter discards all
+glosses and semantic domains. Development examples can share quotations
+with training books. A book split alone cannot exclude parallels.
+
+The [CrispFolio HF dataset](https://huggingface.co/datasets/cstr/crispfolio-sources)
+has many unlabelled editions. Treat those as candidates for annotation.
+Keep all editions of a passage together, record each source and licence,
+screen for overlap and reserve independent authors for evaluation. The
+[blind review panels](https://github.com/CrispStrobe/CrispFolio/blob/358a7ecc558b0d0c8cf8b06cf2f0c7c05733e5c4/docs/nlp-review-panels.md)
+stay out of training. No changes to the hosted dataset are required.
+
+## Fit another corpus
+
+```sh
+build/crispnlp-prepare exclude la conllu my-train.conllu my-dev.conllu > inputs/my-la-fit.conllu
+build/crispnlp train la inputs/my-la-fit.conllu > out/my-la.morph
+build/crispnlp evaluate la out/my-la.morph my-dev.conllu
+```
+
+The scripts exclude any training example whose full normalized token
+sequence matches a development example. The comparison uses CoNLL-U
+surface forms or JSON text alone. It leaves the original files unchanged.
+Use distinct paths for the source and derived files. The bare training
+commands do not perform this comparison.
+
+Supply ten tab-separated CoNLL-U columns and blank lines between sentences.
+The trainer uses ID, FORM, LEMMA, UPOS and FEATS. Keep features in canonical
+order. It skips punctuation, symbols, empty nodes, words with missing lemma
+or POS, and components of multiword ranges. The runtime has one reading per
+surface. Prefixes and clitics need separate evaluation before any projection
+to surface features.
+
+The model counts pairs of lemma edits and complete feature bundles. Each
+edit retains a prefix of the normalized, case-folded form and rewrites the
+remaining Unicode characters. Prefer a majority given the previous POS,
+current POS and form with at least two votes. Fall back to the majority for
+the current POS and form, then try the longest eligible suffix from six
+characters down to two. Suffix edits require a shared prefix of at least two
+characters in training, four votes and at least 75% agreement among eligible
+observations. These thresholds are heuristics. The transparent model stores
+one selected rule per key and a language/version header.
+
+The scorer supplies gold boundaries and POS, including the preceding POS.
+The identity baseline copies the input verbatim. The lemma column uses
+identity on abstention. Feature and joint exact matches count only examples
+with a supplied feature bundle and treat abstentions as misses. This measures
+the morphology component alone. The raw CLI exposes abstentions directly.
+
+`scripts/parity.sh` compares the raw native JSON byte for byte with
+`crisp-ar` on two copies of each example. `scripts/integration.sh` reloads the
+optional layers, checks that the original document survives and verifies
+line batching. These comparisons do not measure linguistic quality.
+
+## Credits and terms
+
+- [IAHLT and the Hebrew IAHLT Knesset contributors](https://github.com/IAHLT/UD_Hebrew-IAHLTKnesset/blob/604cb05eacc95e2fc83a5b7b888815f22953b829/README.md),
+  [CC BY 4.0](https://github.com/IAHLT/UD_Hebrew-IAHLTKnesset/blob/604cb05eacc95e2fc83a5b7b888815f22953b829/COPYING).
+- [MACULA Greek Linguistic Datasets](https://github.com/Clear-Bible/macula-greek/),
+  © 2022–2024 Biblica, Inc. [The Greek New Testament, SBL Edition](https://github.com/LogosBible/SBLGNT),
+  edited by Michael W. Holmes, © 2010 Society of Biblical Literature and
+  Logos Bible Software. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+  The projections and learned rules are modifications.
+- [English Wiktionary](https://en.wiktionary.org/) contributors,
+  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+  Extracted by Wiktextract (Tatu Ylonen, LREC 2022), [kaikki.org](https://kaikki.org/),
+  packaged by [CrispFolio](https://github.com/CrispStrobe/CrispFolio/blob/358a7ecc558b0d0c8cf8b06cf2f0c7c05733e5c4/packages/folio_import/lib/src/wiktionary.dart).
+  The reader normalizes lookup keys and keeps the original headwords.
+- [CrispNLP-GGUF](https://huggingface.co/cstr/CrispNLP-GGUF) credits
+  apply to the [five downloads](data/models.tsv). See the
+  [runtime evaluation](https://github.com/CrispStrobe/CrispEmbed/blob/639e6d40d1c65d539fc3c35358f1fb2e495126bc/docs/multilingual-corpora.md)
+  and [LatinCy notice](https://github.com/CrispStrobe/CrispEmbed/blob/639e6d40d1c65d539fc3c35358f1fb2e495126bc/NOTICE.latincy).
+
+## Pipeline scores
+
+```sh
+build/crispnlp evaluate-pipeline he inputs/he.gguf out/he.morph inputs/he-dev.conllu
+```
+
+The second evaluation reconstructs each sentence from surface forms and
+`SpaceAfter=No`. It includes multiword surfaces as context but masks the
+components from scoring. The Greek projection uses a space between words
+and omits punctuation. The analyzer sees only the reconstructed text and
+predicts boundaries and POS. Only an exact byte span and spelling align.
+Unaligned targets count as misses, including for lemma and feature scores.
+The last column requires POS, lemma and features together. No optional
+dictionary contributes. This evaluates reconstructed sentences, so it
+cannot establish paragraph segmentation quality or original typography.
+
+## Contextual named entities
+
+The optional C++ sequence model predicts people, locations and organizations.
+Use the build in the README, including the `crispnlp-ner-data` target.
+The model is separate from the POS and syntax GGUF. Training only needs
+the tokenizer, supplied labels and a CPU. Evaluation also needs the
+original model to score both systems on the same input.
+
+```sh
+scripts/fetch.sh models
+scripts/fetch.sh training
+scripts/fetch.sh ner
+scripts/ner.sh
+build/crispnlp analyze fa --model inputs/fa.gguf --entity-model out/fa.ner 'دانشگاه تهران در ایران است.'
+```
+
+All five language codes also accept your own UTF-8 JSON Lines. The following
+row marks one location. Offsets count Unicode scalar values from zero with
+an exclusive end. Preserve the exact characters when annotating. Analysis
+output uses UTF-8 byte offsets.
+
+```json
+{"text":"תל אביב","label":[[0,7,"LOC"]]}
+```
+
+```sh
+build/crispnlp-prepare exclude he jsonl inputs/he-train.jsonl inputs/he-dev.jsonl > inputs/he-fit.jsonl
+build/crispnlp train-ner he inputs/he-fit.jsonl > out/he.ner
+build/crispnlp evaluate-ner he inputs/he.gguf out/he.ner inputs/he-dev.jsonl
+```
+
+The trainer uses five passes of an averaged structured perceptron. It
+scores normalized words, neighbors, sentence boundaries, prefixes and
+suffixes up to four code points long, and transitions between BIO tags.
+Viterbi decoding forbids an inside tag without a matching preceding
+entity. Each sentence starts a fresh path. Training order is fixed.
+Integer sums of the weights across training steps avoid rounding during
+serialization. The common averaging denominator does not affect the best
+path. No confidence probabilities are produced.
+
+The supported labels are `PER`, `LOC` and `ORG`. `GPE` becomes `LOC`.
+Other labels are ignored. Overlaps favor longer spans, breaking ties by
+start then label. The trainer excludes a document if a selected span cuts
+a token or crosses a sentence. Evaluation retains such targets as possible
+misses. The report compares the original native spans with the sequence
+model, with no phrase rules. Precision, recall and F1 use exact byte
+boundaries and label, summed across documents. An adjacent pair of
+single-word predictions is two mentions. Native predictions are never
+joined using the reference. These are development metrics only.
+
+### Entity data and attribution
+
+The [download script](scripts/fetch.sh) verifies SHA-256 for IAHLT and
+Git blob IDs for MultiCoNER. The [C++ adapters](tools/ner_data.cpp)
+write derived examples and count excluded sentences. Keep the original
+train and development partitions. Never mix the test files into training.
+
+| Source | Projection |
+| --- | --- |
+| [Arabic IAHLT NER](https://huggingface.co/datasets/HebArabNlpProject/arabic-iahlt-NER/tree/f3b43f40dcef6ea30c46aee455ede12f8333601a), Israeli Association of Human Language Technologies, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Use original text and character spans from train and validation. Preserve combining marks. |
+| [Hebrew IAHLT Knesset](https://github.com/IAHLT/UD_Hebrew-IAHLTKnesset/tree/604cb05eacc95e2fc83a5b7b888815f22953b829), IAHLT and contributors, [CC BY 4.0](https://github.com/IAHLT/UD_Hebrew-IAHLTKnesset/blob/604cb05eacc95e2fc83a5b7b888815f22953b829/COPYING) | Pair the BIOSE and CoNLL-U files. Require component forms in the same order. Expand selected labels to entire printed multiword surfaces, including attached clitics. Exclude mismatched or unbalanced sentences. |
+| [MultiCoNER v2 Farsi](https://huggingface.co/datasets/MultiCoNER/multiconer_v2/tree/4be2d62c912977ee26ed14d2553a4fe17ca3d980/FA-Farsi), Fetahu, Kar, Chen, Rokhlenko and Malmasi (SemEval 2023), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Read BIO tags from the Farsi train and dev files. Fold the Person, Location and Group subtypes into PER, LOC and ORG. Group includes sports and music groups. Exclude broken BIO sequences. |
+
+Hebrew and Persian inputs reconstruct spaces between surfaces. This
+changes the original typography. The three sources also differ in what
+counts as a location or group. Compare models within each source.
+No trained entity checkpoint is selected by default. Latin and Greek
+still need independent, openly licensed span supervision.

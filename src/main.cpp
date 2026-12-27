@@ -8,10 +8,14 @@ int main(int argc, char ** argv) {
     try {
         if (argc < 2 || string(argv[1]) == "--help") {
             cout << "crispnlp analyze LANG [--model GGUF] [--morph FILE] [--inflections FILE.folio]\n"
-                    "    [--entities TSV] [--threads N] [--diacritizer GGUF] [--manifest FILE --sha256 HASH]\n"
+                    "    [--entities TSV] [--entity-model FILE] [--threads N] [--diacritizer GGUF] [--manifest FILE "
+                    "--sha256 HASH]\n"
                     "    [--format json|native|conllu] [--lines] [--] [TEXT]\n"
                     "crispnlp train LANG TRAIN.conllu > MODEL\n"
                     "crispnlp evaluate LANG MODEL DEV.conllu\n"
+                    "crispnlp evaluate-pipeline LANG GGUF MODEL DEV.conllu\n"
+                    "crispnlp train-ner LANG TRAIN.jsonl > MODEL\n"
+                    "crispnlp evaluate-ner LANG GGUF MODEL DEV.jsonl\n"
                     "LANG is la, grc, he, ar or fa. Without TEXT, read UTF-8 stdin.\n";
             return argc < 2;
         }
@@ -23,6 +27,23 @@ int main(int argc, char ** argv) {
         } else if (cmd == "evaluate" && argc == 5) {
             auto model = open_file(argv[3]), gold = open_file(argv[4]);
             evaluate(lang, model, gold, cout);
+        } else if (cmd == "evaluate-pipeline" && argc == 6) {
+            Config cfg;
+            cfg.runtime.language = lang;
+            cfg.runtime.model = argv[3];
+            cfg.morphology = argv[4];
+            auto gold = open_file(argv[5]);
+            evaluate_pipeline(cfg, gold, cout);
+        } else if (cmd == "train-ner" && argc == 4) {
+            auto input = open_file(argv[3]);
+            train_entities(lang, input, cout);
+        } else if (cmd == "evaluate-ner" && argc == 6) {
+            Config cfg;
+            cfg.runtime.language = lang;
+            cfg.runtime.model = argv[3];
+            cfg.entity_model = argv[4];
+            auto gold = open_file(argv[5]);
+            evaluate_entities(cfg, gold, cout);
         } else if (cmd == "analyze") {
             Config cfg;
             auto & o = cfg.runtime;
@@ -43,6 +64,8 @@ int main(int argc, char ** argv) {
                     cfg.inflections = value();
                 else if (arg == "--entities")
                     cfg.entities = value();
+                else if (arg == "--entity-model")
+                    cfg.entity_model = value();
                 else if (arg == "--diacritizer")
                     o.diacritizer = value();
                 else if (arg == "--manifest")

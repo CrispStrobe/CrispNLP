@@ -1,0 +1,46 @@
+## 27 December 2026, filtered training and Linux evaluation
+
+The [first main build](https://github.com/CrispStrobe/CrispNLP/actions/runs/52081374612)
+failed on a missing integer type. The branch uses unsigned character
+conversion. The [first entity build](https://github.com/CrispStrobe/CrispNLP/actions/runs/52083441361)
+passed both entity contracts but failed the Latin document check.
+[PR 2](https://github.com/CrispStrobe/CrispNLP/pull/2) supplied the
+lowercase fix and the new runtime pin. A source download also returned
+HTTP 503. Replaying the pinned Git object fallback produced identical
+SHA-256 hashes for the Greek TSV and both Hebrew CoNLL-U inputs.
+
+After integrating these changes, all five native comparisons passed.
+[Training and evaluation](validation/README.md) record the initial
+overlap, the corrected fit and the remaining limits. All eight fitted
+layers were byte-reproducible on the same hosted CPU worker.
+
+# Development history
+
+## 27 December 2026
+
+The [initial wrapper](https://github.com/CrispStrobe/CrispNLP/tree/a5d5da2)
+uses [CrispEmbed aaa07319](https://github.com/CrispStrobe/CrispEmbed/tree/aaa07319c2e602ce5279d93cc890e6021ba1b510)
+and ggml `1954f130d2ba20a40cd026b321edb61603b67906`. It keeps
+the five [demo model pins](data/models.tsv) and the original document
+serializer. [The training adapters](https://github.com/CrispStrobe/CrispNLP/tree/173dc6f)
+extend the pipeline without changing any GGUF. See [training](TRAINING.md)
+for splits and exclusions.
+
+[Initial Linux run](https://github.com/CrispStrobe/CrispNLP/actions/runs/52081374612)
+and [training run](https://github.com/CrispStrobe/CrispNLP/actions/runs/52081616292)
+were queued at the first check. The next workflow requests Linux ARM64.
+No linguistic score was inferred from the queue or from the earlier POS audit.
+
+## Entity training follow-up, 27 December 2026
+
+[The component and pipeline scorer](https://github.com/CrispStrobe/CrispNLP/tree/951379970b1aa25a1e25fadc366aa23ef48a48db)
+preceded the opt-in BIO decoder. The [hosted check](https://github.com/CrispStrobe/CrispNLP/actions/runs/52082215145)
+remained queued for over ten minutes. Static C++17 syntax checks with
+`-Wall -Wextra -Werror` passed on the changed sources, source adapters and
+contract tests. Shell syntax passed with `bash -n`. The [entity recipe](TRAINING.md#contextual-named-entities)
+records the sources and exact span protocol. No runtime score is claimed.
+
+The [ArmanPersoNER corpus](https://github.com/HaniehP/PersianNER/tree/82160588e3f80cb0fb4809208bd28e6b20546b44)
+was excluded because its source restricts use to academic research despite
+the different [dataset card](https://huggingface.co/datasets/HaniehPoostchi/persian_ner).
+MultiCoNER supplies the Persian train and dev examples.
