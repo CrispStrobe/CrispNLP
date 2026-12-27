@@ -1,4 +1,5 @@
 #include "internal.h"
+#include "context.h"
 #include "lemma.h"
 #include "core/json.h"
 #include "core/py_str.h"
@@ -173,6 +174,17 @@ void train_pos(const string & lang, istream & input, ostream & model) {
     read_rows(input, [&](const Example & e) { samples.push_back(e); });
     fit_pos(lang, samples, model);
 }
+void train_context(const string & lang, istream & input, ostream & model, ContextMode mode) {
+    vector<ContextSentence> sentences;
+    read_rows(
+        input, [](const Example &) {},
+        [&](const Surface & s) {
+            auto & sentence = sentences.emplace_back();
+            for (auto & word : s.words)
+                sentence.push_back({ word.form, word.pos, s.targets.count(word.start) ? word.feats : "" });
+        });
+    ContextModel().fit(lang, sentences, model, mode);
+}
 void train_split(const string & lang, istream & input, ostream & model) {
     vector<Example> samples;
     read_rows(input, [&](const Example & e) { samples.push_back(e); });
@@ -305,10 +317,14 @@ struct Comparison {
 void audit(const Config & cfg, istream & gold, istream * peer, ostream & out) {
     Analyzer analyzer(cfg);
     unique_ptr<Analyzer> baseline;
-    Comparison edited, lookup, copied, inflection;
-    if (!peer && (!cfg.lemma_model.empty() || !cfg.pos_model.empty())) {
+    Comparison edited, lookup, copied, inflection, unmarked, complete, ceiling, posOnly;
+    map<string, Comparison> by_tag, by_feature;
+    bool contextual = !cfg.context_model.empty() && !peer;
+    if (!peer && (contextual || !cfg.lemma_model.empty() || !cfg.pos_model.empty())) {
         Config original = cfg;
-        if (!cfg.pos_model.empty())
+        if (contextual)
+            original.context_model.clear();
+        else if (!cfg.pos_model.empty())
             original.pos_model.clear();
         else {
             original.lemma_model.clear();
@@ -348,7 +364,7 @@ void audit(const Config & cfg, istream & gold, istream * peer, ostream & out) {
                     const auto & original = old.native.tokens.at(i);
                     if (original.start != word.start || original.text != word.form || original.pos != tokens[i].pos)
                         throw runtime_error("changed native tokens in lemma audit");
-                    prior.pos = original.pos;
+                    prior.pos = old.upos(i);
                     prior.lemma = old.readings.at(i).lemma;
                     prior.feats = old.readings.at(i).feats;
                 }
@@ -358,6 +374,35 @@ void audit(const Config & cfg, istream & gold, istream * peer, ostream & out) {
                 bool correct_lemma = aligned && r.lemma == e.lemma, peer_lemma = other.lemma == e.lemma;
                 bool has_lemma = aligned && !r.lemma.empty(),
                      peer_has_lemma = !other.lemma.empty() && other.lemma != "_";
+                if (contextual) {
+                    if (aligned && (doc.upos(i) != prior.pos || r.lemma != prior.lemma))
+                        throw runtime_error("changed POS or lemma in context comparison");
+                    auto matches = [&](const string & value) {
+                        return value == e.feats || (value.empty() && e.feats == "_");
+                    };
+                    if (e.feats != "_") {
+                        posOnly.add(correct_pos, peer_pos);
+                        by_tag[e.pos].add(correct_pos && correct_lemma && matches(r.feats),
+                                          peer_pos && peer_lemma && matches(prior.feats));
+                        // Attribute recall is diagnostic. The joint metric still
+                        // requires the complete bundle including no extra fields.
+                        auto has = [&](const string & bundle, const string & part) {
+                            return aligned && ("|" + bundle + "|").find("|" + part + "|") != string::npos;
+                        };
+                        size_t start = 0;
+                        while (start < e.feats.size()) {
+                            auto end = e.feats.find('|', start);
+                            auto part = e.feats.substr(start, end - start);
+                            by_feature[part.substr(0, part.find('='))].add(has(r.feats, part), has(prior.feats, part));
+                            if (end == string::npos) break;
+                            start = end + 1;
+                        }
+                        ceiling.add(correct_pos && correct_lemma, peer_pos && peer_lemma);
+                    }
+                    if (e.feats == "_") unmarked.add(aligned && matches(r.feats), aligned && matches(prior.feats));
+                    complete.add(correct_pos && correct_lemma && matches(r.feats),
+                                 peer_pos && peer_lemma && matches(prior.feats));
+                }
                 alignment.add(aligned, peer || (baseline && aligned));
                 pos.add(correct_pos, peer_pos);
                 covered.add(has_lemma, peer_has_lemma);
@@ -400,6 +445,14 @@ void audit(const Config & cfg, istream & gold, istream * peer, ostream & out) {
     backoff.write(out, "lemma_with_identity", paired);
     feats.write(out, "features", paired);
     joint.write(out, "joint", paired);
+    if (contextual) {
+        posOnly.write(out, "upos_on_marked", true);
+        ceiling.write(out, "upos_lemma_on_marked", true);
+        unmarked.write(out, "unmarked", true);
+        complete.write(out, "joint_including_unmarked", true);
+        for (auto & [pos, row] : by_tag) row.write(out, "joint_" + pos, true);
+        for (auto & [feat, row] : by_feature) row.write(out, "recall_" + feat, true);
+    }
     lexical.write(out, "lemma_lexical", paired);
     unresolved.write(out, "lemma_other_aligned", paired);
     unaligned.write(out, "lemma_unaligned", paired);

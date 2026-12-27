@@ -8,7 +8,7 @@ int main(int argc, char ** argv) {
     try {
         if (argc < 2 || string(argv[1]) == "--help") {
             cout << "crispnlp analyze LANG [--model GGUF] [--pos-model FILE] [--morph FILE] [--lemma-model FILE] "
-                    "[--inflections "
+                    "[--context-model FILE] [--inflections "
                     "FILE.folio]\n"
                     "    [--entities TSV] [--entity-model FILE] [--threads N] [--diacritizer GGUF] [--manifest FILE "
                     "--sha256 HASH]\n"
@@ -16,6 +16,8 @@ int main(int argc, char ** argv) {
                     "crispnlp train LANG TRAIN.conllu > MODEL\n"
                     "crispnlp train-lemma LANG FIT.conllu [--unpointed] > MODEL\n"
                     "crispnlp audit-lemma LANG GGUF MORPH LEMMA DEV.conllu [PACK.folio]\n"
+                    "crispnlp train-context LANG FIT.conllu [--agreement|--wide|--compact] > MODEL\n"
+                    "crispnlp audit-context LANG GGUF MORPH LEMMA POS CONTEXT DEV.conllu [PACK.folio]\n"
                     "crispnlp train-pos LANG FIT.conllu > MODEL\n"
                     "crispnlp audit-pos LANG GGUF MORPH LEMMA POS DEV.conllu [PACK.folio]\n"
                     "crispnlp train-split LANG TRAIN.conllu > MODEL\n"
@@ -33,18 +35,36 @@ int main(int argc, char ** argv) {
         if ((cmd == "train" || cmd == "train-split") && argc == 4) {
             auto input = open_file(argv[3]);
             (cmd == "train" ? train : train_split)(lang, input, cout);
+        } else if (cmd == "train-context" && (argc == 4 || argc == 5)) {
+            ContextMode mode = ContextMode::Surface;
+            if (argc == 5) {
+                string option = argv[4];
+                if (option == "--wide")
+                    mode = ContextMode::Wide;
+                else if (option == "--agreement")
+                    mode = ContextMode::Agreement;
+                else if (option == "--compact")
+                    mode = ContextMode::Compact;
+                else
+                    throw invalid_argument("unknown context training option");
+            }
+            auto input = open_file(argv[3]);
+            train_context(lang, input, cout, mode);
         } else if (cmd == "train-pos" && argc == 4) {
             auto input = open_file(argv[3]);
             train_pos(lang, input, cout);
-        } else if (cmd == "audit-pos" && (argc == 8 || argc == 9)) {
+        } else if ((cmd == "audit-pos" && (argc == 8 || argc == 9)) ||
+                   (cmd == "audit-context" && (argc == 9 || argc == 10))) {
             Config cfg;
             cfg.runtime.language = lang;
             cfg.runtime.model = argv[3];
             cfg.morphology = argv[4];
             cfg.lemma_model = argv[5];
             cfg.pos_model = argv[6];
-            auto gold = open_file(argv[7]);
-            if (argc == 9) cfg.inflections = argv[8];
+            int arg = 7;
+            if (cmd == "audit-context") cfg.context_model = argv[arg++];
+            auto gold = open_file(argv[arg++]);
+            if (argc > arg) cfg.inflections = argv[arg];
             audit(cfg, gold, nullptr, cout);
         } else if (cmd == "train-lemma" && (argc == 4 || (argc == 5 && string(argv[4]) == "--unpointed"))) {
             auto input = open_file(argv[3]);
@@ -106,6 +126,8 @@ int main(int argc, char ** argv) {
                     o.model = value();
                 else if (arg == "--morph")
                     cfg.morphology = value();
+                else if (arg == "--context-model")
+                    cfg.context_model = value();
                 else if (arg == "--pos-model")
                     cfg.pos_model = value();
                 else if (arg == "--lemma-model")

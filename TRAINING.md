@@ -399,3 +399,73 @@ lemma files to try the Greek fit. The expanded Hebrew fit uses
 `--pos-model out/he-all.pos` together with `he.extended.morph` and
 `he-all.lemma`. The expanded Hebrew weights share the
 [Wiki derivative terms](data/HEBREW-WIKI.md).
+
+## Contextual morphology
+
+Use the [corpus fits](#corpus-specific-models) for Latin or Persian.
+For Greek and Hebrew, prepare the [POS comparisons](#pos-ablations-on-greek-and-hebrew)
+first. All training and prediction run in C++17. The optional context
+model replaces the feature string on supported tags. It preserves native
+lexical overrides, punctuation, symbols, unsupported tags, POS, lemmas,
+spans, heads and entity analysis. Load a matching tagger and annotation
+scheme. The loader checks the language, not the treebank.
+
+```sh
+scripts/context.sh latin-persian
+scripts/context.sh greek-hebrew
+```
+
+Each script repeats the fits, verifies SHA-256 digests and compares paired
+development reports byte for byte. It checks JSON with the new model
+enabled and disabled. To train one model from an already screened fit
+and compare it with exactly the same pipeline without that layer, run
+
+```sh
+mkdir -p out/context
+stem=out/extra/la_llct
+build/crispnlp train-context la inputs/ud/la_llct-fit.conllu --wide > out/context/la_llct.wide.ctx
+build/crispnlp audit-context la inputs/la.gguf "$stem.morph" "$stem.lemma" "$stem.pos" \
+  out/context/la_llct.wide.ctx inputs/ud/la_llct-ud-dev.conllu
+```
+
+The optional last argument of `audit-context` is a CrispFolio pack,
+used on both sides of the comparison. The Greek runs use the same
+`inputs/grc.folio` as the earlier Greek pipeline. After the optional
+[QuranMorph preparation and fit](#arabic-sources), run
+`scripts/context.sh quranmorph` for local evaluation. It keeps all models
+under `out/local`. Isolated Arabic UniMorph forms lack context and are
+outside this experiment.
+
+### How it works
+
+The averaged perceptron runs six passes in corpus order. Each candidate
+receives a score for its exact feature string plus scores shared by
+bundles containing the same individual attributes. Decoding chooses a
+complete bundle observed with the current POS. For a raw spelling and POS
+observed at least three times, the final pass restricts the choice to the
+bundles observed for that pair. The training search and preliminary
+agreement predictions use the entire POS inventory.
+
+- The default trainer uses spelling, Unicode affixes, neighboring words
+  and tags, including two positions to either side. Training uses the
+  corpus POS labels. Analysis uses the pipeline's predicted POS.
+- `--agreement` first predicts feature bundles for the entire sentence,
+  then uses those predictions up to two positions to either side. The
+  first guesses are frozen before making updates on that sentence or
+  refining any token. This avoids feeding a gold neighbor bundle into
+  prediction. It does not impose mandatory grammatical agreement.
+- `--wide` adds word combinations, context up to four positions away
+  and the nearest adposition and verb or auxiliary within six positions
+  in each direction, stopping that search at punctuation.
+- `--compact` fits the wide model after removing static features seen
+  only once among examples with competing labels. Agreement features
+  are generated during training and remain eligible.
+
+Development examples use the same alignment and eligibility rules as
+the [earlier paired comparisons](validation/corpora/README.md).
+The underscore is a possible training output, distinct from a masked
+target. Reference morphology, lemma and dependency labels never serve
+as input features. A row requires an annotated POS and lemma to supply
+a target. [Results and diagnostics](validation/context/README.md)
+separate the ceiling imposed by the existing POS and lemma decisions
+from the remaining feature errors.
