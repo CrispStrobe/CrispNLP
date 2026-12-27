@@ -17,7 +17,7 @@ int main(int argc, char ** argv) {
                     "crispnlp train-lemma LANG FIT.conllu [--unpointed] > MODEL\n"
                     "crispnlp audit-lemma LANG GGUF MORPH LEMMA DEV.conllu [PACK.folio]\n"
                     "crispnlp train-pos LANG FIT.conllu > MODEL\n"
-                    "crispnlp audit-pos LANG GGUF MORPH LEMMA POS DEV.conllu\n"
+                    "crispnlp audit-pos LANG GGUF MORPH LEMMA POS DEV.conllu [PACK.folio]\n"
                     "crispnlp train-split LANG TRAIN.conllu > MODEL\n"
                     "crispnlp evaluate LANG MODEL DEV.conllu\n"
                     "crispnlp evaluate-pipeline LANG GGUF MODEL DEV.conllu\n"
@@ -36,7 +36,7 @@ int main(int argc, char ** argv) {
         } else if (cmd == "train-pos" && argc == 4) {
             auto input = open_file(argv[3]);
             train_pos(lang, input, cout);
-        } else if (cmd == "audit-pos" && argc == 8) {
+        } else if (cmd == "audit-pos" && (argc == 8 || argc == 9)) {
             Config cfg;
             cfg.runtime.language = lang;
             cfg.runtime.model = argv[3];
@@ -44,6 +44,7 @@ int main(int argc, char ** argv) {
             cfg.lemma_model = argv[5];
             cfg.pos_model = argv[6];
             auto gold = open_file(argv[7]);
+            if (argc == 9) cfg.inflections = argv[8];
             audit(cfg, gold, nullptr, cout);
         } else if (cmd == "train-lemma" && (argc == 4 || (argc == 5 && string(argv[4]) == "--unpointed"))) {
             auto input = open_file(argv[3]);

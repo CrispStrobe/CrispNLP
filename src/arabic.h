@@ -2,7 +2,10 @@
 #include "core/py_str.h"
 #include "core/unicode_categ.h"
 #include <algorithm>
+#include <cstdint>
 #include <map>
+#include <string>
+#include <vector>
 #include <string_view>
 
 namespace crispnlp {

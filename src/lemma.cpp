@@ -208,10 +208,12 @@ void LemmaModel::load(istream & input) {
         if (line == "END" && !dictionary.empty() && input.peek() == EOF && input.eof()) return;
         auto f = fields(line);
         if (f.size() == 4 && f[0] == "T" && !f[1].empty() && !f[2].empty() && !f[3].empty()) {
+            if (plain_arabic && arabic_unpointed(f[3]) != f[3])
+                throw invalid_argument("expected unpointed Arabic lemmas");
             observe(f[1], f[2], f[3]);
             continue;
         }
-        if (f.size() == 3 && f[0] == "W" && !f[1].empty()) {
+        if (!plain_arabic && f.size() == 3 && f[0] == "W" && !f[1].empty()) {
             int64_t w = 0;
             auto end = f[2].data() + f[2].size();
             auto r = from_chars(f[2].data(), end, w);
