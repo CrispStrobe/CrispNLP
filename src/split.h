@@ -13,7 +13,8 @@ struct SplitModel {
         size_t remove;
         std::string append;
     };
-    using Row = std::map<std::string, int64_t>;
+    using Row = std::map<size_t, int64_t>;
+    std::vector<std::string> labels;
     std::unordered_map<std::string, Edit> lemmas;
     std::unordered_map<std::string, Row> features;
 

@@ -94,5 +94,12 @@ int main(int argc, char ** argv) {
         istringstream input(example), system(invalid);
         rejects([&] { audit(empty, input, &system, paired); });
     }
+    // Exactly 19/20 is insufficient for a strictly greater than 95% target.
+    string twenty;
+    for (int i = 0; i < 20; ++i) twenty += example + "\n";
+    istringstream twenty_rows(twenty);
+    ostringstream threshold;
+    audit(empty, twenty_rows, nullptr, threshold);
+    check(threshold.str().find("joint\t20\t0\t20\n") != string::npos);
     cerr << "Document contracts passed\n";
 }

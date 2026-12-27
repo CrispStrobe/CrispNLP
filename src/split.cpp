@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <charconv>
 #include <limits>
+#include <set>
 
 namespace crispnlp {
 using namespace std;
@@ -55,21 +56,28 @@ struct Weight {
         weight += delta;
     }
 };
-using Trainer = map<string, map<string, Weight>>;
-template <class Table, class Value> string choose(const Table & weights, const vector<string> & x, Value value) {
-    unordered_map<string, int64_t> scores;
+// Intern long feature bundles once. Within a token the hot loop only
+// adds integer weights. Missing classes stay out of the competition.
+using Trainer = map<string, map<size_t, Weight>>;
+template <class Table, class Value>
+size_t choose(const Table & weights, const vector<string> & x, const vector<string> & labels, Value value) {
+    constexpr auto missing = numeric_limits<int64_t>::min();
+    vector<int64_t> scores(labels.size(), missing);
     for (const auto & name : x) {
         auto row = weights.find(name);
         if (row == weights.end()) continue;
-        for (auto & [label, w] : row->second) scores[label] += value(w);
-    }
-    string winner;
-    int64_t best = numeric_limits<int64_t>::min();
-    for (auto & [label, score] : scores)
-        if (score > best || (score == best && label < winner)) {
-            best = score;
-            winner = label;
+        for (auto & [id, w] : row->second) {
+            if (scores[id] == missing) scores[id] = 0;
+            scores[id] += value(w);
         }
+    }
+    size_t winner = labels.size();
+    for (size_t id = 0; id < scores.size(); ++id) {
+        if (scores[id] == missing) continue;
+        if (winner == labels.size() || scores[id] > scores[winner] ||
+            (scores[id] == scores[winner] && labels[id] < labels[winner]))
+            winner = id;
+    }
     return winner;
 }
 template <class T> T integer(const string & s) {
@@ -109,16 +117,19 @@ void fit_split(const string & lang, const vector<Example> & samples, ostream & o
     }
     // Lazy averaged multiclass perceptron. The lemma is deliberately
     // absent from the input, so training never sees a privileged lemma.
+    set<string> names;
+    for (auto & e : samples) names.insert(e.feats);
+    vector<string> labels(names.begin(), names.end());
     Trainer weights;
     int64_t step = 0;
     for (int pass = 0; pass < 5; ++pass) {
         for (size_t i = 0; i < samples.size(); ++i) {
-            auto & gold = samples[i].feats;
-            auto guess = choose(weights, x[i], [](const Weight & w) { return w.weight; });
+            size_t gold = lower_bound(labels.begin(), labels.end(), samples[i].feats) - labels.begin();
+            auto guess = choose(weights, x[i], labels, [](const Weight & w) { return w.weight; });
             if (guess != gold)
                 for (auto & name : x[i]) {
                     weights[name][gold].change(step, 1);
-                    if (!guess.empty()) weights[name][guess].change(step, -1);
+                    if (guess != labels.size()) weights[name][guess].change(step, -1);
                 }
             ++step;
         }
@@ -126,13 +137,14 @@ void fit_split(const string & lang, const vector<Example> & samples, ostream & o
     for (auto & [name, row] : weights)
         for (auto & [label, w] : row) {
             w.change(step, 0);
-            if (w.sum) out << "F\t" << name << '\t' << label << '\t' << w.sum << '\n';
+            if (w.sum) out << "F\t" << name << '\t' << labels[label] << '\t' << w.sum << '\n';
         }
     if (!out) throw runtime_error("cannot write split model");
 }
 
 void SplitModel::load(istream & in) {
     string line;
+    map<string, size_t> ids;
     while (getline(in, line)) {
         auto f = fields(line);
         if (f.size() == 4 && !f[1].empty()) {
@@ -143,7 +155,10 @@ void SplitModel::load(istream & in) {
                     continue;
             } else if (f[0] == "F" && !f[2].empty()) {
                 auto weight = integer<int64_t>(f[3]);
-                if (weight >= -(1LL << 55) && weight <= (1LL << 55) && features[f[1]].emplace(f[2], weight).second)
+                auto [it, inserted] = ids.emplace(f[2], labels.size());
+                if (inserted) labels.push_back(f[2]);
+                if (weight >= -(1LL << 55) && weight <= (1LL << 55) &&
+                    features[f[1]].emplace(it->second, weight).second)
                     continue;
             }
         }
@@ -154,7 +169,8 @@ void SplitModel::load(istream & in) {
 Reading SplitModel::predict(const string & lang, const Example & e) const {
     if (e.pos.empty() || e.pos == "_" || e.pos == "PUNCT" || e.pos == "SYM") return {};
     Reading r;
-    r.feats = choose(features, attributes(e, lang), [](int64_t w) { return w; });
+    auto id = choose(features, attributes(e, lang), labels, [](int64_t w) { return w; });
+    if (id < labels.size()) r.feats = labels[id];
     for (auto & name : lemma_keys(e, key(e.form, lang))) {
         auto found = lemmas.find(name);
         if (found == lemmas.end()) continue;

@@ -42,7 +42,7 @@ struct Surface {
     string text;
     map<size_t, Example> targets;
     bool space = false;
-
+    // Points into the stable map until the next surface or a sentence reset.
     Example * pending = nullptr;
     size_t append(const vector<string> & f) {
         const auto &word = f[1], &misc = f[9];
@@ -279,13 +279,14 @@ struct Comparison {
     }
     void write(ostream & out, const string & name, bool paired) const {
         out << name << '\t' << n << '\t' << matched << '\t';
+        // floor(0.95 * n) + 1 without floating point or multiplication overflow.
         if (n)
             out << (n - (n - 1) / 20);
         else
             out << "_";
         if (paired)
             out << '\t' << other << '\t' << both << '\t' << matched - both << '\t' << other - both << '\t'
-                << n - matched - other + both;
+                << n - matched - (other - both);
         out << '\n';
     }
 };
@@ -315,23 +316,25 @@ void audit(const Config & cfg, istream & gold, istream * peer, ostream & out) {
                 const auto & e = target->second;
                 auto & tokens = doc.native.tokens;
                 while (i < tokens.size() && tokens[i].start < word.start) ++i;
-                bool ok = i < tokens.size() && tokens[i].start == word.start && tokens[i].text == e.form &&
-                          tokens[i].end == word.start + e.form.size();
+                bool aligned = i < tokens.size() && tokens[i].start == word.start && tokens[i].text == e.form &&
+                               tokens[i].end == word.start + e.form.size();
                 Reading missing;
-                auto & r = ok ? doc.readings.at(i) : missing;
-                bool a = ok && tokens[i].pos == e.pos, b = other.pos == e.pos;
-                bool c = ok && r.lemma == e.lemma, d = other.lemma == e.lemma;
-                bool has = ok && !r.lemma.empty(), supplied = !other.lemma.empty() && other.lemma != "_";
-                alignment.add(ok, peer != nullptr);
-                pos.add(a, b);
-                covered.add(has, supplied);
-                lemma.add(c, d);
-                backoff.add(c || (ok && !has && word.form == e.lemma),
-                            d || (peer && !supplied && word.form == e.lemma));
+                auto & r = aligned ? doc.readings.at(i) : missing;
+                bool correct_pos = aligned && tokens[i].pos == e.pos, peer_pos = other.pos == e.pos;
+                bool correct_lemma = aligned && r.lemma == e.lemma, peer_lemma = other.lemma == e.lemma;
+                bool has_lemma = aligned && !r.lemma.empty(),
+                     peer_has_lemma = !other.lemma.empty() && other.lemma != "_";
+                alignment.add(aligned, peer != nullptr);
+                pos.add(correct_pos, peer_pos);
+                covered.add(has_lemma, peer_has_lemma);
+                lemma.add(correct_lemma, peer_lemma);
+                backoff.add(correct_lemma || (aligned && !has_lemma && word.form == e.lemma),
+                            peer_lemma || (peer && !peer_has_lemma && word.form == e.lemma));
                 if (e.feats != "_") {
-                    bool g = ok && r.feats == e.feats, h = other.feats == e.feats;
-                    feats.add(g, h);
-                    joint.add(a && c && g, b && d && h);
+                    bool correct_features = aligned && r.feats == e.feats, peer_features = other.feats == e.feats;
+                    feats.add(correct_features, peer_features);
+                    joint.add(correct_pos && correct_lemma && correct_features,
+                              peer_pos && peer_lemma && peer_features);
                 }
             }
             ++sentence;
