@@ -1,7 +1,6 @@
 #include "lemma.h"
 #include "internal.h"
 #include "core/nfc.h"
-#include "core/unicode_categ.h"
 #include "core/py_str.h"
 #include <algorithm>
 #include <charconv>
@@ -57,22 +56,15 @@ template <class Map> string best(const Map & choices, const map<string, int64_t>
     return answer;
 }
 } // namespace
-string arabic_unpointed(const string & s) {
-    string result;
-    for (auto c : py_str::from_utf8(s)) {
-        if (core_unicode::category(c) == core_unicode::CAT_M || c == 0x640) continue;
-        py_str::append_utf8(result, c == 0x671 ? 0x627 : c);
-    }
-    return result;
-}
 string greek_lookup(const string & s) {
     return greek(s, false);
 }
 
 void LemmaModel::observe(const string & form, const string & pos, const string & lemma) {
     ++dictionary[spelling(form, lang)][lemma];
+    if (plain_arabic) return patterns.observe(form, pos, lemma);
     ++heads[spelling(lemma, lang)][lemma];
-    auto w = py_str::from_utf8(plain_arabic ? arabic_unpointed(form) : form), l = py_str::from_utf8(lemma);
+    auto w = py_str::from_utf8(form), l = py_str::from_utf8(lemma);
     if (w.size() > 48 || l.size() > 48) return;
     // Keep a shared stem and learn the two affix substitutions together.
     size_t keep = 0, start = 0, target = 0;
@@ -99,10 +91,8 @@ void LemmaModel::observe(const string & form, const string & pos, const string &
 
 LemmaModel::Options LemmaModel::alternatives(const string & form, const string & pos) const {
     Options out;
-    auto base = plain_arabic ? arabic_unpointed(form) : form;
-    if (base.empty()) base = form;
-    auto word = py_str::from_utf8(base);
-    out[base].push_back("copy");
+    auto word = py_str::from_utf8(form);
+    out[form].push_back("copy");
     if (lang == "grc") out[greek_lookup(form)].push_back("acute");
     for (size_t a = 0; a <= 3 && a + 2 <= word.size(); ++a)
         for (size_t b = 0; b <= 7 && a + b + 2 <= word.size(); ++b) {
@@ -144,7 +134,7 @@ LemmaModel::Options LemmaModel::alternatives(const string & form, const string &
         for (size_t n = 1; n <= 4 && n <= word.size(); ++n) {
             auto suffix = py_str::to_utf8(word.substr(word.size() - n));
             auto prefix = py_str::to_utf8(word.substr(0, n));
-            string kind = lemma == base ? "I" : "E";
+            string kind = lemma == form ? "I" : "E";
             x.push_back(kind + "s" + suffix);
             x.push_back(kind + "p" + prefix);
             if (n <= l.size()) {
@@ -168,8 +158,13 @@ void LemmaModel::fit(const vector<Example> & samples, ostream & output) {
             if (arabic_unpointed(sample.lemma) != sample.lemma)
                 throw invalid_argument("expected unpointed Arabic lemmas");
     }
-    output << (plain_arabic ? "CrispNLP-lemma-plain-1\t" : "CrispNLP-lemma-1\t") << lang << '\n';
+    output << (plain_arabic ? "CrispNLP-lemma-pattern-1\t" : "CrispNLP-lemma-1\t") << lang << '\n';
     for (auto & [word, pos, lemma] : types) output << "T\t" << word << '\t' << pos << '\t' << lemma << '\n';
+    if (plain_arabic) {
+        output << "END\n";
+        if (!output) throw runtime_error("cannot write Arabic pattern model");
+        return;
+    }
     // Fit on predictions from held-out spellings only, then serialize all
     // training types for use at inference. Average after each scored type.
     map<string, int64_t> last, totals;
@@ -182,7 +177,7 @@ void LemmaModel::fit(const vector<Example> & samples, ostream & output) {
         }
     };
     for (size_t group = 0; group < 5; ++group) {
-        LemmaModel partial(lang, plain_arabic);
+        LemmaModel partial(lang);
         for (auto & [w, p, l] : types)
             if (fold(spelling(w, lang)) != group) partial.observe(w, p, l);
         for (auto & [w, p, l] : types) {
@@ -207,7 +202,7 @@ void LemmaModel::fit(const vector<Example> & samples, ostream & output) {
 void LemmaModel::load(istream & input) {
     string line;
     if (!getline(input, line)) throw invalid_argument("missing lemma model header");
-    plain_arabic = lang == "ar" && line == "CrispNLP-lemma-plain-1\tar";
+    plain_arabic = lang == "ar" && line == "CrispNLP-lemma-pattern-1\tar";
     if (!plain_arabic && line != "CrispNLP-lemma-1\t" + lang) throw invalid_argument("wrong lemma model header");
     while (getline(input, line)) {
         if (line == "END" && !dictionary.empty() && input.peek() == EOF && input.eof()) return;
@@ -239,8 +234,7 @@ void LemmaModel::apply(const string & form, const string & pos, Reading & r) con
         r.source = "lemma-lexicon";
         return;
     }
-    auto options = alternatives(form, pos);
-    auto guess = best(options, weights);
+    auto guess = plain_arabic ? patterns.predict(form, pos) : best(alternatives(form, pos), weights);
     if (r.candidates.size() == 1) {
         guess = lang == "grc" ? greek_lookup(r.candidates.front()) : r.candidates.front();
         r.source = "lemma-inflection";

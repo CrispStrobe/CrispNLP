@@ -1,5 +1,6 @@
 #pragma once
 #include "split.h"
+#include "arabic.h"
 #include <tuple>
 
 namespace crispnlp {
@@ -17,6 +18,7 @@ class LemmaModel {
     std::map<std::string, int64_t> weights;
     std::string lang;
     bool plain_arabic;
+    ArabicPatterns patterns;
     using Options = std::map<std::string, std::vector<std::string>>;
     Options alternatives(const std::string & form, const std::string & pos) const;
     void observe(const std::string & form, const std::string & pos, const std::string & lemma);
@@ -27,6 +29,5 @@ public:
     void load(std::istream & input);
     void apply(const std::string & form, const std::string & pos, Reading & reading) const;
 };
-std::string arabic_unpointed(const std::string & form);
 std::string greek_lookup(const std::string & form);
 } // namespace crispnlp
