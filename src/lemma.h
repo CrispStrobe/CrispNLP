@@ -16,15 +16,17 @@ class LemmaModel {
     std::map<std::string, Counts> dictionary, heads;
     std::map<std::string, int64_t> weights;
     std::string lang;
+    bool plain_arabic;
     using Options = std::map<std::string, std::vector<std::string>>;
     Options alternatives(const std::string & form, const std::string & pos) const;
     void observe(const std::string & form, const std::string & pos, const std::string & lemma);
 
 public:
-    explicit LemmaModel(std::string language) : lang(std::move(language)) {}
+    explicit LemmaModel(std::string language, bool plain = false) : lang(std::move(language)), plain_arabic(plain) {}
     void fit(const std::vector<Example> & samples, std::ostream & output);
     void load(std::istream & input);
     void apply(const std::string & form, const std::string & pos, Reading & reading) const;
 };
+std::string arabic_unpointed(const std::string & form);
 std::string greek_lookup(const std::string & form);
 } // namespace crispnlp

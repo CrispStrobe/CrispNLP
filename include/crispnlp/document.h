@@ -43,7 +43,7 @@ public:
 // Count contextual readings from CoNLL-U. Multiword ranges and their
 // component words are excluded because they have different boundaries.
 void train(const std::string & language, std::istream & input, std::ostream & model);
-void train_lemma(const std::string & language, std::istream & input, std::ostream & output);
+void train_lemma(const std::string & language, std::istream & input, std::ostream & output, bool unpointed = false);
 void train_pos(const std::string & language, std::istream & input, std::ostream & model);
 void train_split(const std::string & language, std::istream & input, std::ostream & model);
 void evaluate(const std::string & language, std::istream & model, std::istream & gold, std::ostream & report);

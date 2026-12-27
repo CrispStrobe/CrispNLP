@@ -1,7 +1,6 @@
 #pragma once
 #include "internal.h"
-#include "core/py_str.h"
-#include "core/unicode_categ.h"
+#include "lemma.h"
 #include <charconv>
 #include <iostream>
 #include <set>
@@ -92,14 +91,6 @@ inline vector<string> csv(const string & s) {
         if (s[i++] != ',') throw invalid_argument("expected comma");
     }
 }
-inline string unpointed(const string & s) {
-    string result;
-    for (auto c : py_str::from_utf8(s)) {
-        if (core_unicode::category(c) == core_unicode::CAT_M || c == 0x640) continue;
-        py_str::append_utf8(result, c == 0x671 ? 0x627 : c);
-    }
-    return result;
-}
 inline string citation(const string & field) {
     istringstream alternatives(field);
     string part, lemma;
@@ -108,7 +99,7 @@ inline string citation(const string & field) {
         string form;
         words >> form;
         while (!form.empty() && form.back() >= '0' && form.back() <= '9') form.pop_back();
-        auto candidate = unpointed(form);
+        auto candidate = arabic_unpointed(form);
         if (candidate.empty() || (!lemma.empty() && candidate != lemma)) return "_";
         lemma = candidate;
     }
@@ -147,7 +138,7 @@ inline void quranmorph(istream & in, ostream & train, ostream & dev) {
         auto f = csv(line);
         if (f.size() != 9) throw invalid_argument("expected nine QuranMorph fields");
         auto & verse = verses[{ index_field(f[1]), index_field(f[2]) }];
-        Entry v{ unpointed(f[5]), citation(f[8]), "_", "_" };
+        Entry v{ arabic_unpointed(f[5]), citation(f[8]), "_", "_" };
         if (v.form.empty()) throw invalid_argument("empty QuranMorph word");
         if (tags.count(f[6]) && v.lemma != "_" && v.form.find(' ') == string::npos) {
             v.pos = tags.at(f[6]);

@@ -45,9 +45,9 @@ int main(int argc, char ** argv) {
             cfg.pos_model = argv[6];
             auto gold = open_file(argv[7]);
             audit(cfg, gold, nullptr, cout);
-        } else if (cmd == "train-lemma" && argc == 4) {
+        } else if (cmd == "train-lemma" && (argc == 4 || (argc == 5 && string(argv[4]) == "--unpointed"))) {
             auto input = open_file(argv[3]);
-            train_lemma(lang, input, cout);
+            train_lemma(lang, input, cout, argc == 5);
         } else if (cmd == "audit-lemma" && (argc == 7 || argc == 8)) {
             Config cfg;
             cfg.runtime.language = lang;
