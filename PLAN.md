@@ -1,5 +1,9 @@
 # Open work
 
+- Claimed on `codex/nlp-training` for native entity sequence training,
+  corpus alignment and exact span comparisons. Keep the existing GGUF
+  and optional phrase rules available.
+
 - Qualify native analysis against the five pinned CrispEmbed Q8 models.
 - Measure lemma and feature prediction on development data separately from raw text.
 - Expand supervised morphology and entity training by genre. Preserve the blind
