@@ -1,5 +1,6 @@
 #include "internal.h"
 #include "context.h"
+#include "joint.h"
 #include "lemma.h"
 #include "entities.h"
 #include "core/json.h"
@@ -27,6 +28,7 @@ struct Analyzer::Impl {
     Morphology morph;
     unique_ptr<SplitModel> tagger;
     unique_ptr<ContextModel> context;
+    unique_ptr<JointModel> joint;
     Inflections inflections;
     unique_ptr<LemmaModel> lemma;
     Trie ruler;
@@ -42,6 +44,11 @@ struct Analyzer::Impl {
             tagger = make_unique<SplitModel>();
             tagger->load(input);
             if (!tagger->lemmas.empty()) throw invalid_argument("unexpected lemma rules in POS model");
+        }
+        if (!cfg.joint_model.empty() && !core_env::explicitly_off("CRISPNLP_JOINT")) {
+            auto input = open_file(cfg.joint_model);
+            joint = make_unique<JointModel>();
+            joint->load(lang, input);
         }
         if (!cfg.context_model.empty() && !core_env::explicitly_off("CRISPNLP_CONTEXT")) {
             auto input = open_file(cfg.context_model);
@@ -117,6 +124,7 @@ struct Analyzer::Impl {
                 if (t.head >= 0 && size_t(t.head) != i) out.children.at(t.head).push_back(i);
             }
             if (context) context->apply(lang, out, s.begin, s.end);
+            if (joint) joint->apply(out, s.begin, s.end);
             // Longest match at the leftmost start, bounded by the sentence.
             for (size_t i = s.begin; i < s.end;) {
                 const Trie * node = &ruler;

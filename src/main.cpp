@@ -8,7 +8,7 @@ int main(int argc, char ** argv) {
     try {
         if (argc < 2 || string(argv[1]) == "--help") {
             cout << "crispnlp analyze LANG [--model GGUF] [--pos-model FILE] [--morph FILE] [--lemma-model FILE] "
-                    "[--context-model FILE] [--inflections "
+                    "[--joint-model FILE] [--context-model FILE] [--inflections "
                     "FILE.folio]\n"
                     "    [--entities TSV] [--entity-model FILE] [--threads N] [--diacritizer GGUF] [--manifest FILE "
                     "--sha256 HASH]\n"
@@ -16,6 +16,9 @@ int main(int argc, char ** argv) {
                     "crispnlp train LANG TRAIN.conllu > MODEL\n"
                     "crispnlp train-lemma LANG FIT.conllu [--unpointed] > MODEL\n"
                     "crispnlp audit-lemma LANG GGUF MORPH LEMMA DEV.conllu [PACK.folio]\n"
+                    "crispnlp train-joint LANG FIT.conllu > MODEL\n"
+                    "crispnlp audit-joint LANG GGUF MORPH LEMMA POS JOINT DEV.conllu [--context-model FILE] "
+                    "[--inflections FILE]\n"
                     "crispnlp train-context LANG FIT.conllu [--agreement|--wide|--compact] > MODEL\n"
                     "crispnlp audit-context LANG GGUF MORPH LEMMA POS CONTEXT DEV.conllu [PACK.folio]\n"
                     "crispnlp train-pos LANG FIT.conllu > MODEL\n"
@@ -50,10 +53,10 @@ int main(int argc, char ** argv) {
             }
             auto input = open_file(argv[3]);
             train_context(lang, input, cout, mode);
-        } else if (cmd == "train-pos" && argc == 4) {
+        } else if ((cmd == "train-pos" || cmd == "train-joint") && argc == 4) {
             auto input = open_file(argv[3]);
-            train_pos(lang, input, cout);
-        } else if ((cmd == "audit-pos" && (argc == 8 || argc == 9)) ||
+            (cmd == "train-pos" ? train_pos : train_joint)(lang, input, cout);
+        } else if ((cmd == "audit-joint" && argc >= 9) || (cmd == "audit-pos" && (argc == 8 || argc == 9)) ||
                    (cmd == "audit-context" && (argc == 9 || argc == 10))) {
             Config cfg;
             cfg.runtime.language = lang;
@@ -63,8 +66,21 @@ int main(int argc, char ** argv) {
             cfg.pos_model = argv[6];
             int arg = 7;
             if (cmd == "audit-context") cfg.context_model = argv[arg++];
+            if (cmd == "audit-joint") cfg.joint_model = argv[arg++];
             auto gold = open_file(argv[arg++]);
-            if (argc > arg) cfg.inflections = argv[arg];
+            if (cmd == "audit-joint") {
+                while (arg < argc) {
+                    string option = argv[arg++];
+                    if (arg == argc) throw invalid_argument("missing audit option value");
+                    if (option == "--context-model")
+                        cfg.context_model = argv[arg++];
+                    else if (option == "--inflections")
+                        cfg.inflections = argv[arg++];
+                    else
+                        throw invalid_argument("unknown joint audit option");
+                }
+            } else if (argc > arg)
+                cfg.inflections = argv[arg];
             audit(cfg, gold, nullptr, cout);
         } else if (cmd == "train-lemma" && (argc == 4 || (argc == 5 && string(argv[4]) == "--unpointed"))) {
             auto input = open_file(argv[3]);
@@ -126,6 +142,8 @@ int main(int argc, char ** argv) {
                     o.model = value();
                 else if (arg == "--morph")
                     cfg.morphology = value();
+                else if (arg == "--joint-model")
+                    cfg.joint_model = value();
                 else if (arg == "--context-model")
                     cfg.context_model = value();
                 else if (arg == "--pos-model")
