@@ -191,7 +191,7 @@ void ContextModel::add(const string & pos, const string & name) {
 
 void ContextModel::fit(const string & lang, const vector<ContextSentence> & data, ostream & out, ContextMode mode) {
     const bool refine = mode != ContextMode::Surface;
-    wide = mode == ContextMode::Wide;
+    wide = mode == ContextMode::Wide || mode == ContextMode::Compact;
     map<string, set<string>> seen;
     for (auto & s : data)
         for (auto & w : s)
@@ -227,6 +227,19 @@ void ContextModel::fit(const string & lang, const vector<ContextSentence> & data
                 for (auto & x : attributes(s, i, lang, wide)) item.inputs.push_back(intern(x));
             items.push_back(move(item));
         }
+    }
+    if (mode == ContextMode::Compact) {
+        // Remove one-off surface features before fitting. The agreement
+        // features depend on predictions and are generated during training.
+        vector<size_t> frequency(rows.size());
+        for (auto & sentence : training)
+            for (auto & item : sentence)
+                for (auto index : item.inputs) ++frequency[index];
+        for (auto & sentence : training)
+            for (auto & item : sentence) {
+                auto & x = item.inputs;
+                x.erase(remove_if(x.begin(), x.end(), [&](size_t index) { return frequency[index] < 2; }), x.end());
+            }
     }
     // Restrict frequent spellings to analyses observed for this POS.
     // Always use the entire inventory during fitting to learn backoffs.

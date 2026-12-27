@@ -45,7 +45,7 @@ public:
 void train(const std::string & language, std::istream & input, std::ostream & model);
 void train_lemma(const std::string & language, std::istream & input, std::ostream & output, bool unpointed = false);
 void train_pos(const std::string & language, std::istream & input, std::ostream & model);
-enum class ContextMode { Surface, Agreement, Wide };
+enum class ContextMode { Surface, Agreement, Wide, Compact };
 void train_context(const std::string & language, std::istream & input, std::ostream & model,
                    ContextMode mode = ContextMode::Surface);
 void train_split(const std::string & language, std::istream & input, std::ostream & model);

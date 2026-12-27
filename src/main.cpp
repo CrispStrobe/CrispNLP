@@ -16,7 +16,7 @@ int main(int argc, char ** argv) {
                     "crispnlp train LANG TRAIN.conllu > MODEL\n"
                     "crispnlp train-lemma LANG FIT.conllu [--unpointed] > MODEL\n"
                     "crispnlp audit-lemma LANG GGUF MORPH LEMMA DEV.conllu [PACK.folio]\n"
-                    "crispnlp train-context LANG FIT.conllu [--agreement|--wide] > MODEL\n"
+                    "crispnlp train-context LANG FIT.conllu [--agreement|--wide|--compact] > MODEL\n"
                     "crispnlp audit-context LANG GGUF MORPH LEMMA POS CONTEXT DEV.conllu [PACK.folio]\n"
                     "crispnlp train-pos LANG FIT.conllu > MODEL\n"
                     "crispnlp audit-pos LANG GGUF MORPH LEMMA POS DEV.conllu [PACK.folio]\n"
@@ -35,13 +35,21 @@ int main(int argc, char ** argv) {
         if ((cmd == "train" || cmd == "train-split") && argc == 4) {
             auto input = open_file(argv[3]);
             (cmd == "train" ? train : train_split)(lang, input, cout);
-        } else if (cmd == "train-context" &&
-                   (argc == 4 || (argc == 5 && (string(argv[4]) == "--agreement" || string(argv[4]) == "--wide")))) {
+        } else if (cmd == "train-context" && (argc == 4 || argc == 5)) {
+            ContextMode mode = ContextMode::Surface;
+            if (argc == 5) {
+                string option = argv[4];
+                if (option == "--wide")
+                    mode = ContextMode::Wide;
+                else if (option == "--agreement")
+                    mode = ContextMode::Agreement;
+                else if (option == "--compact")
+                    mode = ContextMode::Compact;
+                else
+                    throw invalid_argument("unknown context training option");
+            }
             auto input = open_file(argv[3]);
-            train_context(lang, input, cout,
-                          argc == 4                     ? ContextMode::Surface
-                          : string(argv[4]) == "--wide" ? ContextMode::Wide
-                                                        : ContextMode::Agreement);
+            train_context(lang, input, cout, mode);
         } else if (cmd == "train-pos" && argc == 4) {
             auto input = open_file(argv[3]);
             train_pos(lang, input, cout);
