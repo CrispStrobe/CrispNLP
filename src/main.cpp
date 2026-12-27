@@ -16,7 +16,7 @@ int main(int argc, char ** argv) {
                     "crispnlp train LANG TRAIN.conllu > MODEL\n"
                     "crispnlp train-lemma LANG FIT.conllu [--unpointed] > MODEL\n"
                     "crispnlp audit-lemma LANG GGUF MORPH LEMMA DEV.conllu [PACK.folio]\n"
-                    "crispnlp train-joint LANG FIT.conllu > MODEL\n"
+                    "crispnlp train-joint LANG FIT.conllu [--suffixes] > MODEL\n"
                     "crispnlp audit-joint LANG GGUF MORPH LEMMA POS JOINT DEV.conllu [--context-model FILE] "
                     "[--inflections FILE]\n"
                     "crispnlp train-context LANG FIT.conllu [--agreement|--wide|--compact] > MODEL\n"
@@ -53,9 +53,12 @@ int main(int argc, char ** argv) {
             }
             auto input = open_file(argv[3]);
             train_context(lang, input, cout, mode);
-        } else if ((cmd == "train-pos" || cmd == "train-joint") && argc == 4) {
+        } else if (cmd == "train-joint" && (argc == 4 || (argc == 5 && string(argv[4]) == "--suffixes"))) {
             auto input = open_file(argv[3]);
-            (cmd == "train-pos" ? train_pos : train_joint)(lang, input, cout);
+            train_joint(lang, input, cout, argc == 5);
+        } else if (cmd == "train-pos" && argc == 4) {
+            auto input = open_file(argv[3]);
+            train_pos(lang, input, cout);
         } else if ((cmd == "audit-joint" && argc >= 9) || (cmd == "audit-pos" && (argc == 8 || argc == 9)) ||
                    (cmd == "audit-context" && (argc == 9 || argc == 10))) {
             Config cfg;

@@ -175,7 +175,7 @@ void train_pos(const string & lang, istream & input, ostream & model) {
     read_rows(input, [&](const Example & e) { samples.push_back(e); });
     fit_pos(lang, samples, model);
 }
-void train_joint(const string & lang, istream & input, ostream & model) {
+void train_joint(const string & lang, istream & input, ostream & model, bool suffixes) {
     vector<JointSentence> data;
     read_rows(
         input, [](const Example &) {},
@@ -184,7 +184,7 @@ void train_joint(const string & lang, istream & input, ostream & model) {
             for (auto & w : s.words)
                 sentence.push_back({ w.form, s.targets.count(w.start) ? w.pos : "", w.lemma, w.feats });
         });
-    JointModel().fit(lang, data, model);
+    JointModel().fit(lang, data, model, suffixes);
 }
 void train_context(const string & lang, istream & input, ostream & model, ContextMode mode) {
     vector<ContextSentence> sentences;
@@ -398,6 +398,7 @@ void audit(const Config & cfg, istream & gold, istream * peer, ostream & out) {
                     if (e.feats != "_") {
                         if (joint_layer) {
                             string group = !aligned                       ? "unaligned"
+                                           : r.source == "joint-suffix"   ? "suffix"
                                            : r.source == "joint-form"     ? "single"
                                            : r.source == "joint-sequence" ? "ambiguous"
                                                                           : "fallback";
@@ -440,8 +441,8 @@ void audit(const Config & cfg, istream & gold, istream * peer, ostream & out) {
                 // offline simulation of requesting help for uncertain words.
                 if (!aligned)
                     unaligned.add(false, peer_lemma);
-                else if (r.source == "split-form" || r.source == "form" || r.source == "context" ||
-                         r.source == "native")
+                else if (r.source == "joint-form" || r.source == "joint-sequence" || r.source == "split-form" ||
+                         r.source == "form" || r.source == "context" || r.source == "native")
                     lexical.add(correct_lemma, peer_lemma);
                 else
                     unresolved.add(correct_lemma, peer_lemma);

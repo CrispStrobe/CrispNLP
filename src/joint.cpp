@@ -36,9 +36,58 @@ struct JointToken {
     string majority;
     size_t size() const { return choices ? choices->size() : 1; }
 };
-JointToken token(const Lexicon & lex, const string & form, bool enabled) {
+// A portable ending rewrites the suffix and copies at least one
+// Unicode scalar. A form contributes only one vote per distinct reading.
+Lexicon learn_endings(const Lexicon & lex) {
+    map<string, map<Triple, size_t>> counts;
+    for (auto & [form, tags] : lex) {
+        auto w = py_str::from_utf8(form);
+        for (auto & tag : tags) {
+            auto lemma = py_str::from_utf8(tag.lemma);
+            for (size_t n = 1; n <= 5 && n < w.size(); ++n) {
+                auto keep = w.size() - n;
+                if (lemma.size() < keep || lemma.compare(0, keep, w, 0, keep) != 0 || lemma.size() - keep > 5) continue;
+                auto tail = py_str::to_utf8(w.substr(keep));
+                ++counts[tail][{ tag.pos, py_str::to_utf8(lemma.substr(keep)), tag.feats }];
+            }
+        }
+    }
+    Lexicon endings;
+    for (auto & [tail, entries] : counts) {
+        vector<Analysis> options;
+        size_t support = 0;
+        for (auto & [key, n] : entries) {
+            if (n < 2) continue;
+            auto & [pos, end, features] = key;
+            options.push_back({ pos, end, features, n });
+            support += n;
+        }
+        if (support < 6) continue;
+        stable_sort(options.begin(), options.end(), [](auto & a, auto & b) { return a.count > b.count; });
+        if (options.size() > 6) options.resize(6);
+        endings.emplace(tail, move(options));
+    }
+    return endings;
+}
+JointToken token(const Lexicon & lex, const Lexicon & endings, const string & form, bool enabled,
+                 vector<Analysis> & generated, bool fit = false) {
+    JointToken missing{ &form, nullptr, "?" };
+    if (!enabled) return missing;
     auto it = lex.find(form);
-    if (!enabled || it == lex.end()) return { &form, nullptr, "?" };
+    if (!endings.empty() && (it == lex.end() || (fit && it->second.size() == 1 && it->second[0].count == 1))) {
+        auto w = py_str::from_utf8(form);
+        if (w.size() < 2) return missing;
+        for (size_t n = min<size_t>(5, w.size() - 1); n > 0; --n) {
+            auto rules = endings.find(py_str::to_utf8(w.substr(w.size() - n)));
+            if (rules == endings.end()) continue;
+            auto stem = py_str::to_utf8(w.substr(0, w.size() - n));
+            for (auto & rule : rules->second)
+                generated.push_back({ rule.pos, stem + rule.lemma, rule.feats, rule.count });
+            return { &form, &generated, generated.front().pos };
+        }
+        return missing;
+    }
+    if (it == lex.end()) return missing;
     auto & choices = it->second;
     auto top = max_element(choices.begin(), choices.end(), [](auto & a, auto & b) { return a.count < b.count; });
     return { &form, &choices, top->pos };
@@ -183,12 +232,12 @@ struct ExamplePath {
 };
 } // namespace
 
-void JointModel::fit(const string & lang, const vector<JointSentence> & data, ostream & out) {
+void JointModel::fit(const string & lang, const vector<JointSentence> & data, ostream & out, bool suffixes) {
     map<string, map<Triple, size_t>> counts;
     for (auto & s : data)
         for (auto & w : s)
             if (!w.pos.empty()) ++counts[w.form][{ w.pos, w.lemma, w.feats }];
-    out << "CrispNLP-joint-1\t" << lang << '\n';
+    out << (suffixes ? "CrispNLP-joint-suffix-1\t" : "CrispNLP-joint-1\t") << lang << '\n';
     for (auto & [form, tags] : counts) {
         if (tags.size() > max_choices) continue;
         for (auto & [triple, n] : tags) {
@@ -197,6 +246,7 @@ void JointModel::fit(const string & lang, const vector<JointSentence> & data, os
             out << "R\t" << form << '\t' << pos << '\t' << lemma << '\t' << feats << '\t' << n << '\n';
         }
     }
+    if (suffixes) endings = learn_endings(dictionary);
     unordered_map<Key, size_t> ids;
     vector<Weight> params;
     auto intern = [&](Key key) {
@@ -207,20 +257,27 @@ void JointModel::fit(const string & lang, const vector<JointSentence> & data, os
     vector<ExamplePath> examples;
     for (auto & s : data) {
         vector<JointToken> tokens;
+        vector<vector<Analysis>> generated(s.size());
         vector<size_t> gold;
         bool ambiguous = false;
         for (auto & w : s) {
-            auto & t = tokens.emplace_back(token(dictionary, w.form, !w.pos.empty()));
+            auto & t =
+                tokens.emplace_back(token(dictionary, endings, w.form, !w.pos.empty(), generated[tokens.size()], true));
             size_t label = 0;
-            if (t.size() > 1) {
-                ambiguous = true;
+            if (t.choices) {
                 auto & choices = *t.choices;
                 while (label < choices.size()) {
                     auto & a = choices[label];
                     if (a.pos == w.pos && a.lemma == w.lemma && a.feats == w.feats) break;
                     ++label;
                 }
-                if (label == choices.size()) throw logic_error("missing supervised joint state");
+                if (label == choices.size()) {
+                    // A singleton whose gold analysis is absent supplies
+                    // surface context only. Never inject an oracle candidate.
+                    t = { &w.form, nullptr, "?" };
+                    label = 0;
+                } else if (t.size() > 1)
+                    ambiguous = true;
             }
             gold.push_back(label);
         }
@@ -259,9 +316,14 @@ void JointModel::fit(const string & lang, const vector<JointSentence> & data, os
 
 void JointModel::load(const string & lang, istream & in) {
     string line;
-    if (!getline(in, line) || line != "CrispNLP-joint-1\t" + lang) throw invalid_argument("wrong joint model header");
+    if (!getline(in, line)) throw invalid_argument("missing joint model header");
+    bool suffixes = line == "CrispNLP-joint-suffix-1\t" + lang;
+    if (!suffixes && line != "CrispNLP-joint-1\t" + lang) throw invalid_argument("wrong joint model header");
     while (getline(in, line)) {
-        if (line == "END" && !dictionary.empty() && in.peek() == EOF && in.eof()) return;
+        if (line == "END" && !dictionary.empty() && in.peek() == EOF && in.eof()) {
+            if (suffixes) endings = learn_endings(dictionary);
+            return;
+        }
         auto f = fields(line);
         if (f.size() == 6 && f[0] == "R" && !f[1].empty() && !f[2].empty() && f[2] != "_" && f[2] != "PUNCT" &&
             f[2] != "SYM" && !f[3].empty() && f[3] != "_" && !f[4].empty()) {
@@ -286,10 +348,12 @@ void JointModel::load(const string & lang, istream & in) {
 
 void JointModel::apply(Document & doc, size_t begin, size_t end) const {
     vector<JointToken> sentence;
+    vector<vector<Analysis>> generated(end - begin);
     for (size_t i = begin; i < end; ++i) {
         auto & pos = doc.upos(i);
-        sentence.push_back(token(dictionary, doc.native.tokens[i].text,
-                                 doc.readings[i].source != "native" && pos != "PUNCT" && pos != "SYM"));
+        sentence.push_back(token(dictionary, endings, doc.native.tokens[i].text,
+                                 doc.readings[i].source != "native" && pos != "PUNCT" && pos != "SYM",
+                                 generated[i - begin]));
     }
     auto graph = compile<int64_t>(sentence, [&](Key key) {
         auto it = weights.find(key);
@@ -303,7 +367,7 @@ void JointModel::apply(Document & doc, size_t begin, size_t end) const {
         r.upos = a.pos;
         r.feats = a.feats;
         r.lemma = a.lemma;
-        r.source = sentence[i].size() > 1 ? "joint-sequence" : "joint-form";
+        r.source = !generated[i].empty() ? "joint-suffix" : sentence[i].size() > 1 ? "joint-sequence" : "joint-form";
     }
 }
 } // namespace crispnlp
