@@ -16,6 +16,11 @@ languages. See [training and credits](TRAINING.md) before using any data.
 for Arabic, Hebrew and Persian, and lemma and feature accuracy for Greek
 and Hebrew. [Runtime compatibility](RUNTIME.md) covers the GGUF decoder.
 
+The [native fallback results](validation/lemma/README.md) include 97.33%
+explicit lemma accuracy on Koine Greek with CrispFolio and 95.37% on
+Hebrew Knesset with expanded training data. Hebrew Wiki reached 92.19%
+with expanded morphology. These are development results.
+
 [Progress toward 95%](validation/accuracy/README.md) measures explicit
 lemmas, complete grammatical readings and the effect of using Stanza
 as an offline reference. [Next experiments](PLAN.md) cover all five
@@ -30,8 +35,8 @@ in ignored directories. Once downloaded, analysis works offline.
 ```sh
 scripts/fetch-runtime.sh
 cmake -S . -B build -DCRISPNLP_EMBED_SOURCE="$PWD/runtime" -DCMAKE_BUILD_TYPE=Release
-cmake --build build --parallel 3 --target crispnlp-cli crisp-ar document-test entities-test crispnlp-prepare crispnlp-ner-data
-ctest --test-dir build -R '^(document|entities|entity-data|exclude)$' --output-on-failure
+cmake --build build --parallel 3 --target crispnlp-cli crisp-ar document-test lemma-test entities-test crispnlp-prepare crispnlp-ner-data
+ctest --test-dir build -R '^(document|lemma|entities|entity-data|exclude)$' --output-on-failure
 scripts/fetch.sh models
 build/crispnlp analyze la --model inputs/la.gguf --entities data/entities.tsv 'Marcus in horto librum legit.'
 ```
@@ -93,6 +98,36 @@ after training above. Both versions use the same API.
 build/crispnlp analyze he --model inputs/he.gguf --morph out/he.split.morph 'הוועדה דנה בהצעה.'
 build/crispnlp analyze grc --model inputs/grc.gguf --morph out/grc.split.morph 'Ὁ παῖς γράφει.'
 ```
+
+### Improve unfamiliar Greek and Hebrew forms
+
+The optional C++ [lemma ranker](TRAINING.md#native-lemma-fallback)
+uses the same five-language pipeline. The measured models cover Greek
+and modern Hebrew. After downloading `experimental-layers` into `out`
+and running `scripts/fetch.sh folio`, use the Greek model as follows.
+
+```sh
+build/crispnlp analyze grc --model inputs/grc.gguf --morph out/grc.split.morph \
+  --lemma-model out/grc-fit.lemma --inflections inputs/grc.folio 'Ὁ παῖς γράφει.'
+```
+
+For Hebrew, use `out/he-plus.lemma` with `out/he.split.morph` for the
+parliamentary training data alone. To include Wiki training data,
+download the second archive from the same run and keep the
+[included terms](data/HEBREW-WIKI.md) with the model files.
+
+```sh
+gh run download RUN_ID -n hebrew-wiki-cc-by-sa -D wiki
+(cd wiki && shasum -a 256 -c SHA256SUMS)
+cmp out/SOURCE wiki/SOURCE
+build/crispnlp analyze he --model inputs/he.gguf --morph wiki/he.extended.morph \
+  --lemma-model wiki/he-all.lemma 'הוועדה דנה בהצעה.'
+```
+
+In C++, set `config.lemma_model` before constructing the analyzer. The
+new sources are `lemma-lexicon`, `lemma-inflection`, `lemma-edit` and
+`lemma-copy`. Omit the option or set `CRISPNLP_LEMMA=0` for the previous
+behavior. The base GGUF and browser demo are unchanged.
 
 ### Recognize names in context
 

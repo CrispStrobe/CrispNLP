@@ -56,3 +56,16 @@ hosted CPU contracts passed. The native parity script matched all five
 languages. A separate combined Hebrew reference run lost its connection
 and supplied no scores. The earlier Perseus comparison was rerun on
 completed model files after a concurrent rebuild interrupted its audit.
+
+## 27 December 2026, native lemma fallback
+
+[Fixed panel results](validation/lemma/README.md) and [training instructions](TRAINING.md#native-lemma-fallback)
+cover the five-fold ranker, lexical sources, whole-document resampling
+and gains and losses. The first incremental build needed a CMake
+reconfiguration to discover the new test target. All five tests passed
+after configuration. The original CLI matched CrispEmbed in all five
+languages. The first evaluation used two tables in one file. The
+[paired scorer](https://github.com/CrispStrobe/CrispNLP/commit/87a56c5)
+instead gives every metric the same columns. New runs reproduced the
+ranker digests and lemma counts. The additional Hebrew Wiki fit is
+packaged separately. The Hebrew Wiki development panel remains below 95%.

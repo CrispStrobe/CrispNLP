@@ -9,7 +9,7 @@ Track each language, period and task separately. For a claim above 95%, require 
 
 ## Native models
 
-- Start with the [observed whole-form gap](validation/accuracy/README.md). Generate missing lemma candidates from character edits, lexicons and permitted unlabeled texts. Use Stanza and [greCy](https://github.com/jmyerston/greCy) as offline reviewers. Check terms and screen overlap before retaining any predictions. Train a C++ ranker on out-of-fold predictions, preserve human labels and measure corrections and regressions on unseen works.
+- Validate [native lemma gains](validation/lemma/README.md) on independent Greek and Hebrew works. Investigate the 53 missed Hebrew Wiki boundaries and 726 POS misses, including boundary failures. Inspect lost readings before adjusting fallback priorities. Extend evaluation to unseen Latin, Arabic and Persian inflections.
 - Evaluate [CAMeL Tools](https://camel-tools.readthedocs.io/en/latest/api/disambig/bert.html) for Arabic clitic and feature ambiguity. Compare [UDPipe 1](https://ufal.mff.cuni.cz/udpipe/1) as a C++ reference. Audit annotation schemes before combining candidates.
 - Train a contextual parser with a full relation inventory and an explicit clitic segmentation stage. Compare with [existing reduced-label attachment](https://github.com/CrispStrobe/CrispEmbed/blob/639e6d40d1c65d539fc3c35358f1fb2e495126bc/docs/validation/nlp/trees/README.md) on identical inputs before testing raw text.
 
@@ -22,6 +22,3 @@ Track each language, period and task separately. For a claim above 95%, require 
 - Expand supervised morphology for Latin, Arabic and Persian. Validate
   clitic projections before scoring Hebrew multiword components. Preserve
   the blind [CrispFolio review panels](https://github.com/CrispStrobe/CrispFolio/blob/358a7ecc558b0d0c8cf8b06cf2f0c7c05733e5c4/docs/nlp-review-panels.md).
-- Evaluate a native fallback for Greek and Hebrew words without a
-  confident whole-form lemma. Preserve the split models and measure
-  corrected and lost readings on the existing development panels.
