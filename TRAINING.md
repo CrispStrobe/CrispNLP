@@ -21,11 +21,11 @@ reports. Corpus files, packs and fitted weights stay outside Git.
 The [CrispFolio register](https://github.com/CrispStrobe/CrispFolio/blob/358a7ecc558b0d0c8cf8b06cf2f0c7c05733e5c4/docs/SOURCES.md)
 distinguishes labelled sources, inflection tables and plain texts. Use the
 original labelled files for training. The [download script](scripts/fetch.sh)
-pins revisions and SHA-256. It never uses the test split for model selection.
+pins revisions and digests. It never uses the test split for model selection.
 
 | Language | Data | Use |
 | --- | --- | --- |
-| Hebrew | [IAHLT Knesset](https://github.com/IAHLT/UD_Hebrew-IAHLTKnesset/tree/604cb05eacc95e2fc83a5b7b888815f22953b829) named-entity subset | CoNLL-U train and development files only. Modern parliamentary language. The separate entity files are unused. |
+| Hebrew | [IAHLT Knesset](https://github.com/IAHLT/UD_Hebrew-IAHLTKnesset/tree/604cb05eacc95e2fc83a5b7b888815f22953b829) named-entity subset | CoNLL-U train and development files only. Modern parliamentary language. The entity recipe below uses the paired BIOSE files. |
 | Ancient Greek | [MACULA Greek](https://github.com/Clear-Bible/macula-greek/tree/8423afe47b9e8f24b7772e808af45c7159a6fe7e/SBLGNT/tsv) | Koine. Hold out Luke, Ephesians and Philippians for development. Exclude John and James from both splits. Keep verses together and deduplicate XML IDs. |
 | Latin, Arabic, Persian | [Original starter paradigms](data/paradigms.tsv) | Generate one example per stem and affix combination. These are small grammar examples with no independent accuracy estimate. |
 | All except Hebrew | [CrispFolio inflection packs](https://huggingface.co/datasets/cstr/crispfolio-sources/tree/b19dc9ccff504b28c79f89829f382187a2774fc9/packs) | Optional dictionary lookup at inference. Leave these share-alike tables out of training. |
@@ -114,3 +114,71 @@ Unaligned targets count as misses, including for lemma and feature scores.
 The last column requires POS, lemma and features together. No optional
 dictionary contributes. This evaluates reconstructed sentences, so it
 cannot establish paragraph segmentation quality or original typography.
+
+## Contextual named entities
+
+The optional C++ sequence model predicts people, locations and organizations.
+Use the build in the README, including the `crispnlp-ner-data` target.
+The model is separate from the POS and syntax GGUF. Training only needs
+the tokenizer, supplied labels and a CPU. Evaluation also needs the
+original model to score both systems on the same input.
+
+```sh
+scripts/fetch.sh models
+scripts/fetch.sh training
+scripts/fetch.sh ner
+scripts/ner.sh
+build/crispnlp analyze fa --model inputs/fa.gguf --entity-model out/fa.ner 'دانشگاه تهران در ایران است.'
+```
+
+All five language codes also accept your own UTF-8 JSON Lines. The following
+row marks one location. Offsets count Unicode scalar values from zero with
+an exclusive end. Preserve the exact characters when annotating. Analysis
+output uses UTF-8 byte offsets.
+
+```json
+{"text":"תל אביב","label":[[0,7,"LOC"]]}
+```
+
+```sh
+build/crispnlp train-ner he inputs/he-train.jsonl > out/he.ner
+build/crispnlp evaluate-ner he inputs/he.gguf out/he.ner inputs/he-dev.jsonl
+```
+
+The trainer uses five passes of an averaged structured perceptron. It
+scores normalized words, neighbors, sentence boundaries, prefixes and
+suffixes up to four code points long, and transitions between BIO tags.
+Viterbi decoding forbids an inside tag without a matching preceding
+entity. Each sentence starts a fresh path. Training order is fixed.
+Integer sums of the weights across training steps avoid rounding during
+serialization. The common averaging denominator does not affect the best
+path. No confidence probabilities are produced.
+
+The supported labels are `PER`, `LOC` and `ORG`. `GPE` becomes `LOC`.
+Other labels are ignored. Overlaps favor longer spans, breaking ties by
+start then label. The trainer excludes a document if a selected span cuts
+a token or crosses a sentence. Evaluation retains such targets as possible
+misses. The report compares the original native spans with the sequence
+model, with no phrase rules. Precision, recall and F1 use exact byte
+boundaries and label, summed across documents. An adjacent pair of
+single-word predictions is two mentions. Native predictions are never
+joined using the reference. These are development metrics only.
+
+### Entity data and attribution
+
+The [download script](scripts/fetch.sh) verifies SHA-256 for IAHLT and
+Git blob IDs for MultiCoNER. The [C++ adapters](tools/ner_data.cpp)
+write derived examples and count excluded sentences. Keep the original
+train and development partitions. Never mix the test files into training.
+
+| Source | Projection |
+| --- | --- |
+| [Arabic IAHLT NER](https://huggingface.co/datasets/HebArabNlpProject/arabic-iahlt-NER/tree/f3b43f40dcef6ea30c46aee455ede12f8333601a), Israeli Association of Human Language Technologies, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Use original text and character spans from train and validation. Preserve combining marks. |
+| [Hebrew IAHLT Knesset](https://github.com/IAHLT/UD_Hebrew-IAHLTKnesset/tree/604cb05eacc95e2fc83a5b7b888815f22953b829), IAHLT and contributors, [CC BY 4.0](https://github.com/IAHLT/UD_Hebrew-IAHLTKnesset/blob/604cb05eacc95e2fc83a5b7b888815f22953b829/COPYING) | Pair the BIOSE and CoNLL-U files. Require component forms in the same order. Expand selected labels to entire printed multiword surfaces, including attached clitics. Exclude mismatched or unbalanced sentences. |
+| [MultiCoNER v2 Farsi](https://huggingface.co/datasets/MultiCoNER/multiconer_v2/tree/4be2d62c912977ee26ed14d2553a4fe17ca3d980/FA-Farsi), Fetahu, Kar, Chen, Rokhlenko and Malmasi (SemEval 2023), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Read BIO tags from the Farsi train and dev files. Fold the Person, Location and Group subtypes into PER, LOC and ORG. Group includes sports and music groups. Exclude broken BIO sequences. |
+
+Hebrew and Persian inputs reconstruct spaces between surfaces. This
+changes the original typography. The three sources also differ in what
+counts as a location or group. Compare models within each source.
+No trained entity checkpoint is selected by default. Latin and Greek
+still need independent, openly licensed span supervision.

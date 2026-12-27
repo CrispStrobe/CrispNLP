@@ -25,7 +25,7 @@ struct Document {
 
 struct Config {
     Options runtime;
-    std::string morphology, inflections, entities;
+    std::string morphology, inflections, entities, entity_model;
 };
 
 class Analyzer {
@@ -43,4 +43,7 @@ public:
 void train(const std::string & language, std::istream & input, std::ostream & model);
 void evaluate(const std::string & language, std::istream & model, std::istream & gold, std::ostream & report);
 void evaluate_pipeline(const Config & cfg, std::istream & gold, std::ostream & report);
+// One JSON object per line. Entity boundaries are Unicode scalar offsets.
+void train_entities(const std::string & language, std::istream & input, std::ostream & model);
+void evaluate_entities(const Config & config, std::istream & gold, std::ostream & report);
 } // namespace crispnlp

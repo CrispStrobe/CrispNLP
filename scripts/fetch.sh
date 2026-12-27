@@ -11,6 +11,7 @@ download() {
     fi
     printf '%s  %s\n' "$digest" "$file" | shasum -a 256 -c -
 }
+he=https://raw.githubusercontent.com/IAHLT/UD_Hebrew-IAHLTKnesset/604cb05eacc95e2fc83a5b7b888815f22953b829
 case ${1:-} in
 models)
     while IFS=$'\t' read -r lang url sha; do
@@ -22,10 +23,24 @@ folio)
         download "https://huggingface.co/datasets/cstr/crispfolio-sources/resolve/b19dc9ccff504b28c79f89829f382187a2774fc9/packs/$file" "inputs/$file" "$sha"
         gzip -dc "inputs/$file" > "inputs/$lang.folio"
     done < data/folio.tsv ;;
+ner)
+    download "$he/he_iahltknesset-ne-ud-train.biose" inputs/he-train.biose 7f5df7a4b732e2e828192444c25f4863cf6847e25f7d83f3f8ca11a11ed546bf
+    download "$he/he_iahltknesset-ne-ud-dev.biose" inputs/he-dev.biose d26da55b6434097b6c51da1837e59bc3c152553da6ceea3633abd8b56fd0d115
+    ar=https://huggingface.co/datasets/HebArabNlpProject/arabic-iahlt-NER/resolve/f3b43f40dcef6ea30c46aee455ede12f8333601a
+    download "$ar/iahlt_ner_train.jsonl" inputs/ar-train.jsonl 20f7df8133499c988bd4703b6574f684198138fc3d0482c0912fd8221f5d65ee
+    download "$ar/iahlt_ner_val.jsonl" inputs/ar-dev.jsonl fde6df7118c13d50cb147bb0552ae509a5894e40556dd5cfb2f0c2f9b144e2b0
+    fa=https://huggingface.co/datasets/MultiCoNER/multiconer_v2/resolve/4be2d62c912977ee26ed14d2553a4fe17ca3d980/FA-Farsi
+    for split in train dev; do
+        digest=434dcd0a988a701143aeebc6f61b07953ca67657
+        if [[ $split == dev ]]; then digest=967ac4e257d87fb46b5c00c3d23ab56db3fda2a6; fi
+        file=inputs/fa-$split.conll
+        curl --fail --location --retry 3 "$fa/fa_${split}.conll" -o "$file.part"
+        [[ $(git hash-object --no-filters "$file.part") == "$digest" ]] || { echo "Wrong MultiCoNER $split blob" >&2; exit 1; }
+        mv "$file.part" "$file"
+    done ;;
 training)
-    he=https://raw.githubusercontent.com/IAHLT/UD_Hebrew-IAHLTKnesset/604cb05eacc95e2fc83a5b7b888815f22953b829
     download "$he/he_iahltknesset-ne-ud-train.conllu" inputs/he-train.conllu bf081634dbefb2eca1cb4ed5e576f8274de923ffaa07b8e15aae33545bfb4f40
     download "$he/he_iahltknesset-ne-ud-dev.conllu" inputs/he-dev.conllu f07b403c446f98f229246147fa79255f9f7e66aa3ae8e927e98c4d749104910b
     download https://raw.githubusercontent.com/Clear-Bible/macula-greek/8423afe47b9e8f24b7772e808af45c7159a6fe7e/SBLGNT/tsv/macula-greek-SBLGNT.tsv inputs/grc.tsv 7f71504fdee8659bdd9f85342e4103d645864c2851b8205915bb298f0c004cc5 ;;
-*) echo "usage: $0 models|training|folio" >&2; exit 1 ;;
+*) echo "usage: $0 models|training|folio|ner" >&2; exit 1 ;;
 esac

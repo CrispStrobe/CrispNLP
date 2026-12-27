@@ -3,7 +3,7 @@
 A C++17 library and CLI for **Latin, Ancient Greek, Hebrew, Arabic and Persian**.
 The [sentence explorer](https://crispstrobe.github.io/CrispEmbed/nlp/) shows
 the underlying CrispEmbed pipeline. The native wrapper adds dictionary
-candidates, a trainable lemmatizer and morphological tagger, phrase entities,
+candidates, a trainable lemmatizer and morphological tagger, contextual named entities,
 noun chunks and CoNLL-U export.
 
 **Experimental.** All five languages have a GGUF for tokenization, contextual
@@ -21,8 +21,8 @@ in ignored directories. Once downloaded, analysis works offline.
 ```sh
 scripts/fetch-runtime.sh
 cmake -S . -B build -DCRISPNLP_EMBED_SOURCE="$PWD/runtime" -DCMAKE_BUILD_TYPE=Release
-cmake --build build --parallel 3 --target crispnlp-cli crisp-ar document-test crispnlp-prepare
-ctest --test-dir build -R '^document$' --output-on-failure
+cmake --build build --parallel 3 --target crispnlp-cli crisp-ar document-test entities-test crispnlp-prepare crispnlp-ner-data
+ctest --test-dir build -R '^(document|entities|entity-data)$' --output-on-failure
 scripts/fetch.sh models
 build/crispnlp analyze la --model inputs/la.gguf --entities data/entities.tsv 'Marcus in horto librum legit.'
 ```
@@ -56,6 +56,24 @@ No argument after the options reads a whole document from stdin. With
 `--lines`, the CLI keeps one model in memory, reads one document per line
 and produces JSON Lines by default. Separate workers need separate analyzers.
 
+### Recognize names in context
+
+After downloading the training inputs above, fit the optional entity
+models for Arabic, Hebrew and Persian. The [entity recipe](TRAINING.md#contextual-named-entities)
+also accepts your own labelled passages in any of the five languages.
+
+```sh
+scripts/fetch.sh ner
+scripts/ner.sh
+build/crispnlp analyze ar --model inputs/ar.gguf --entity-model out/ar.ner 'زار ابن سينا بغداد.'
+```
+
+The C++ equivalent is `config.entity_model = "out/ar.ner"` before creating
+the analyzer. With this option the sequence model supplies the entity
+spans. Phrase rules still override overlaps. Omit the option to use the
+original GGUF predictions. The original spans always remain available in
+`native.entities`.
+
 ### Read the result
 
 - `native` contains the exact CrispEmbed document. Tokens have UTF-8 byte
@@ -64,10 +82,10 @@ and produces JSON Lines by default. Separate workers need separate analyzers.
 - `readings[i]` corresponds to `native.tokens[i]`. It contains a lemma,
   a feature string, a source and zero or more dictionary candidates. An
   empty lemma means the analyzer abstained. A native lemma takes precedence.
-- `entities` combines exact token-aligned model predictions with the
+- `entities` combines token-aligned model predictions with the
   [phrase rules](data/entities.tsv). Add tab-separated language, label and
   phrase rows. Matches stay in a sentence. The leftmost longest rule wins
-  over overlapping native predictions, which remain in `native.entities`.
+  over overlapping predictions.
 - `noun_chunks` groups nouns and proper names with contiguous directly
   attached determiners, adjectives and numerals. Spans use half-open token
   indices and byte offsets. These are heuristic base phrases.
@@ -129,7 +147,7 @@ through `crispembed_nlp_init`, `crispembed_arabic_process` and
 Existing desktop consumers can keep their `crisp-ar` executable and flags.
 
 Set `CRISPNLP_EXTENSIONS=0` to disable the optional morphology, dictionary,
-phrase and chunk processing. `CRISPEMBED_ARABIC_NLP=0` disables the
+sequence, phrase and chunk processing. `CRISPEMBED_ARABIC_NLP=0` disables the
 underlying document pipeline. Both accept false, off and no as well.
 
 [Reproduction and credits](TRAINING.md) · [Open work](PLAN.md) ·

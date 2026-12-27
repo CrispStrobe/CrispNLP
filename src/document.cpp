@@ -1,4 +1,5 @@
 #include "internal.h"
+#include "entities.h"
 #include "core/json.h"
 #include "core/env_gate.h"
 #include <algorithm>
@@ -24,6 +25,7 @@ struct Analyzer::Impl {
     Morphology morph;
     Inflections inflections;
     Trie ruler;
+    unique_ptr<EntityModel> sequence;
     const bool extensions = !core_env::explicitly_off("CRISPNLP_EXTENSIONS");
     explicit Impl(const Config & cfg) : lang(cfg.runtime.language), pipeline(cfg.runtime), morph(lang) {
         if (!extensions) return;
@@ -32,6 +34,11 @@ struct Analyzer::Impl {
             morph.load(input);
         }
         if (!cfg.inflections.empty()) inflections.load(cfg.inflections, lang);
+        if (!cfg.entity_model.empty()) {
+            auto input = open_file(cfg.entity_model);
+            sequence = make_unique<EntityModel>();
+            sequence->load(input, lang);
+        }
         if (!cfg.entities.empty()) {
             auto input = open_file(cfg.entities);
             string line;
@@ -107,14 +114,24 @@ struct Analyzer::Impl {
         // overridden by an explicit phrase rule.
         vector<bool> occupied(tokens.size());
         for (auto & s : out.entities) fill(occupied.begin() + s.begin, occupied.begin() + s.end, true);
-        for (auto & e : doc.entities) {
-            auto a = lower_bound(tokens.begin(), tokens.end(), e.start, [](auto & t, size_t p) { return t.start < p; });
-            auto b = lower_bound(tokens.begin(), tokens.end(), e.end, [](auto & t, size_t p) { return t.end < p; });
-            if (a == tokens.end() || b == tokens.end() || b < a || a->start != e.start || b->end != e.end) continue;
-            size_t i = a - tokens.begin(), j = b - tokens.begin() + 1;
-            if (find(occupied.begin() + i, occupied.begin() + j, true) == occupied.begin() + j)
-                out.entities.push_back({ i, j, e.label });
-        }
+        if (sequence) {
+            for (auto sentence : doc.sentences) {
+                for (auto & span : sequence->predict(forms, sentence)) {
+                    if (find(occupied.begin() + span.begin, occupied.begin() + span.end, true) ==
+                        occupied.begin() + span.end)
+                        out.entities.push_back(std::move(span));
+                }
+            }
+        } else
+            for (auto & e : doc.entities) {
+                auto a =
+                    lower_bound(tokens.begin(), tokens.end(), e.start, [](auto & t, size_t p) { return t.start < p; });
+                auto b = lower_bound(tokens.begin(), tokens.end(), e.end, [](auto & t, size_t p) { return t.end < p; });
+                if (a == tokens.end() || b == tokens.end() || b < a || a->start != e.start || b->end != e.end) continue;
+                size_t i = a - tokens.begin(), j = b - tokens.begin() + 1;
+                if (find(occupied.begin() + i, occupied.begin() + j, true) == occupied.begin() + j)
+                    out.entities.push_back({ i, j, e.label });
+            }
         sort(out.entities.begin(), out.entities.end(), [](auto & a, auto & b) { return a.begin < b.begin; });
     }
 };

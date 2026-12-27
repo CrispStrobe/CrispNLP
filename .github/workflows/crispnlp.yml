@@ -7,18 +7,20 @@ permissions:
 jobs:
   native:
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - run: scripts/fetch-runtime.sh
       - run: |
           cmake -S . -B build -DCRISPNLP_EMBED_SOURCE="$PWD/runtime" -DCMAKE_BUILD_TYPE=Release
-          cmake --build build --parallel 3 --target crispnlp-cli crisp-ar document-test crispnlp-prepare
-          ctest --test-dir build --output-on-failure -R '^document$'
+          cmake --build build --parallel 3 --target crispnlp-cli crisp-ar document-test entities-test crispnlp-prepare
+          ctest --test-dir build --output-on-failure -R '^(document|entities|entity-data)$'
       - run: scripts/fetch.sh models && scripts/parity.sh
       - run: scripts/fetch.sh training && scripts/train.sh
+      - run: scripts/fetch.sh ner && scripts/ner.sh
       - run: scripts/fetch.sh folio && scripts/integration.sh
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: development-metrics
           path: out/*.metrics.tsv

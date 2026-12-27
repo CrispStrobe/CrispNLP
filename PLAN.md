@@ -1,8 +1,9 @@
 # Open work
 
-- Claimed on `codex/nlp-training` for native entity sequence training,
-  corpus alignment and exact span comparisons. Keep the existing GGUF
-  and optional phrase rules available.
+- Verify entity projections and compare exact spans on IAHLT Arabic,
+  IAHLT Hebrew Knesset and MultiCoNER Farsi before recommending a model.
+- Identify independently annotated Latin and Ancient Greek entity sources.
+  Keep incidental names in historical texts separate from reviewed labels.
 
 - Qualify native analysis against the five pinned CrispEmbed Q8 models.
 - Measure lemma and feature prediction on development data separately from raw text.

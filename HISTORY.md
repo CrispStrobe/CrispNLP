@@ -14,3 +14,17 @@ for splits and exclusions.
 and [training run](https://github.com/CrispStrobe/CrispNLP/actions/runs/52081616292)
 were queued at the first check. The next workflow requests Linux ARM64.
 No linguistic score was inferred from the queue or from the earlier POS audit.
+
+## Entity training follow-up, 27 December 2026
+
+[The component and pipeline scorer](https://github.com/CrispStrobe/CrispNLP/tree/951379970b1aa25a1e25fadc366aa23ef48a48db)
+preceded the opt-in BIO decoder. The [hosted check](https://github.com/CrispStrobe/CrispNLP/actions/runs/52082215145)
+remained queued for over ten minutes. Static C++17 syntax checks with
+`-Wall -Wextra -Werror` passed on the changed sources, source adapters and
+contract tests. Shell syntax passed with `bash -n`. The [entity recipe](TRAINING.md#contextual-named-entities)
+records the sources and exact span protocol. No runtime score is claimed.
+
+The [ArmanPersoNER corpus](https://github.com/HaniehP/PersianNER/tree/82160588e3f80cb0fb4809208bd28e6b20546b44)
+was excluded because its source restricts use to academic research despite
+the different [dataset card](https://huggingface.co/datasets/HaniehPoostchi/persian_ner).
+MultiCoNER supplies the Persian train and dev examples.
