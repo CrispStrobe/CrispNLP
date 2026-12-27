@@ -81,3 +81,15 @@ limit where these models should be used. The C++ Arabic pattern model
 improved the unseen-lemma experiment from 57 to 9,723 correct. The
 [training recipe](TRAINING.md#corpus-specific-models) keeps the base
 runtime, previous fits and default behavior intact. No new runtime release.
+
+## 27 December 2026, context and agreement
+
+The [native context comparison](validation/context/README.md) holds POS,
+lemma and the base runtime fixed. The surface model adds 193 complete
+Latin readings. Frozen agreement increases the gain to 286 and wider
+context to 339. The compact fit loses 35 relative to wide. The same
+methods give mixed results on the other languages. The [training
+commands](TRAINING.md#contextual-morphology) reproduce the paired audits
+and preserve the previous model files and defaults. Latin wide, Greek
+agreement and Hebrew surface are separate optional files. No runtime
+release or dataset changes.

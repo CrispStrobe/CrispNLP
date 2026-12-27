@@ -26,6 +26,8 @@ Track each language, period and task separately. For a claim above 95%, require 
   isolated forms separate from prose, and check QuranMorph terms before
   any distribution. Validate Hebrew multiword projections before scoring
   components. Preserve the blind [CrispFolio review panels](https://github.com/CrispStrobe/CrispFolio/blob/358a7ecc558b0d0c8cf8b06cf2f0c7c05733e5c4/docs/nlp-review-panels.md).
-- Evaluate a C++ contextual morphology layer for ambiguous surface forms.
-  Keep POS and lemma predictions fixed, audit full readings and unannotated
-  rows, compare to the pinned corpus models and preserve rollback.
+- Validate [contextual morphology](validation/context/README.md) on independent
+  material. Prioritize Latin proper names, the Greek verb and tense regression,
+  Hebrew segmentation and verb morphology, and Persian noun and adjective
+  tagging. Compare on fixed feature-bearing targets with the published POS
+  and lemma ceilings. Measure Arabic lemma errors separately from verb features.

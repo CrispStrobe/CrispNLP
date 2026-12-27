@@ -11,7 +11,9 @@ POS and coarse syntax. Entity supervision varies by checkpoint. All five languag
 have optional corpus models. The [Latin, Persian and Arabic comparison](validation/corpora/README.md)
 shows why the corpus matters. On Latin charters, POS reached 99.32%
 and lemmas 98.32%. Getting POS, lemma and features right together reached
-91.44%. The public Arabic inflection model covers isolated paradigms. See [training and credits](TRAINING.md) before using any data.
+91.44% with the original split model and 93.52% with the
+[optional contextual model](validation/context/README.md). The public
+Arabic inflection model covers isolated paradigms. See [training and credits](TRAINING.md) before using any data.
 
 [Development results](validation/README.md) include exact entity spans
 for Arabic, Hebrew and Persian, and lemma and feature accuracy for Greek
@@ -37,7 +39,7 @@ in ignored directories. Once downloaded, analysis works offline.
 scripts/fetch-runtime.sh
 cmake -S . -B build -DCRISPNLP_EMBED_SOURCE="$PWD/runtime" -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel 3 --target crispnlp-cli crisp-ar document-test lemma-test entities-test crispnlp-prepare crispnlp-ner-data
-ctest --test-dir build -R '^(document|lemma|entities|entity-data|exclude|corpora)$' --output-on-failure
+ctest --test-dir build -R '^(document|lemma|entities|entity-data|exclude|corpora|context)$' --output-on-failure
 scripts/fetch.sh models
 build/crispnlp analyze la --model inputs/la.gguf --entities data/entities.tsv 'Marcus in horto librum legit.'
 ```
@@ -115,6 +117,35 @@ the tag used for morphology, noun chunks and CoNLL-U. With the optional
 tagger active, JSON includes `readings[i].upos`. The original tags,
 dependency heads and entity analysis remain in `doc.native`. Omit
 `--pos-model` or set `CRISPNLP_POS=0` to restore the prior behavior.
+
+### Refine morphology in context
+
+Use the Latin archive above for this example. The additional layer
+selects a complete feature bundle after POS and lemma prediction.
+
+```sh
+stem=ud/la_llct
+build/crispnlp analyze la --model inputs/la.gguf --pos-model "$stem.pos" \
+  --morph "$stem.morph" --lemma-model "$stem.lemma" \
+  --context-model "$stem.wide.ctx" --format conllu 'in nomine domini'
+```
+
+In C++, set `config.context_model` before constructing the analyzer.
+Read `doc.readings[i].feats`. Omit the option or set `CRISPNLP_CONTEXT=0`
+to restore the original feature predictions. The
+[training examples](TRAINING.md#contextual-morphology) cover custom data.
+The additional models are experimental. In particular, Greek verb readings
+lost accuracy even though the overall joint score improved.
+
+| Archive | Optional file | Use with |
+| --- | --- | --- |
+| `latin-persian-ud-cc-by-sa-4` | `la_llct.wide.ctx` | Latin LLCT layers |
+| `experimental-layers` | `grc.agree.ctx` | Greek split morphology, fitted POS and lemma, CrispFolio |
+| `hebrew-wiki-cc-by-sa` | `he.ctx` | Expanded Hebrew morphology, POS and lemma |
+
+For Persian, keep the split model. The same context experiments yielded
+mixed results. For Arabic, only the local QuranMorph study had sentence
+context. See the [paired results](validation/context/README.md).
 
 ### Use the experimental Greek and Hebrew models
 
