@@ -13,8 +13,13 @@ jobs:
       - run: scripts/fetch-runtime.sh
       - run: |
           cmake -S . -B build -DCRISPNLP_EMBED_SOURCE="$PWD/runtime" -DCMAKE_BUILD_TYPE=Release
-          cmake --build build --parallel 3 --target crispnlp-cli crisp-ar document-test
+          cmake --build build --parallel 3 --target crispnlp-cli crisp-ar document-test crispnlp-prepare
           ctest --test-dir build --output-on-failure -R '^document$'
       - run: scripts/fetch.sh models && scripts/parity.sh
-      - run: scripts/fetch.sh training
-      - run: scripts/fetch.sh folio
+      - run: scripts/fetch.sh training && scripts/train.sh
+      - run: scripts/fetch.sh folio && scripts/integration.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: development-metrics
+          path: out/*.metrics.tsv
+          if-no-files-found: error

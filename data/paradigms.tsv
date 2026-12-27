@@ -1,0 +1,23 @@
+# lang UPOS prefix suffix lemma-suffix features stems (or stem/lemma)
+la	NOUN	-	am	a	Case=Acc|Gender=Fem|Number=Sing	puell	vit	terr	ros	port	vi	ecclesi	anim	mens	caus	lun	aqu	litter	silv
+la	NOUN	-	as	a	Case=Acc|Gender=Fem|Number=Plur	puell	vit	terr	ros	port	vi	ecclesi	anim	mens	caus	lun	aqu	litter	silv
+la	NOUN	-	arum	a	Case=Gen|Gender=Fem|Number=Plur	puell	vit	terr	ros	port	vi	ecclesi	anim	mens	caus	lun	aqu	litter	silv
+la	NOUN	-	um	us	Case=Acc|Gender=Masc|Number=Sing	amic	domin	serv	fili	hort	mund	lup	libr/liber	puer/puer	discipul
+la	NOUN	-	os	us	Case=Acc|Gender=Masc|Number=Plur	amic	domin	serv	fili	hort	mund	lup	libr/liber	puer/puer	discipul
+la	NOUN	-	orum	us	Case=Gen|Gender=Masc|Number=Plur	amic	domin	serv	fili	hort	mund	lup	libr/liber	puer/puer	discipul
+la	VERB	-	at	o	Mood=Ind|Number=Sing|Person=3|Tense=Pres|Voice=Act	am	laud	port	voc	clam	don	rog	cant	ambul	narr
+la	VERB	-	ant	o	Mood=Ind|Number=Plur|Person=3|Tense=Pres|Voice=Act	am	laud	port	voc	clam	don	rog	cant	ambul	narr
+la	VERB	-	are	o	VerbForm=Inf|Voice=Act	am	laud	port	voc	clam	don	rog	cant	ambul	narr
+la	VERB	-	it	o	Number=Sing|Person=3	leg	dic	duc	scrib	ag	vinc	pet	curr
+la	VERB	-	unt	o	Mood=Ind|Number=Plur|Person=3|Tense=Pres|Voice=Act	leg	dic	duc	scrib	ag	vinc	pet	curr
+ar	VERB	-	وا	-	Aspect=Perf|Gender=Masc|Number=Plur|Person=3	كتب	ذهب	خرج	دخل	درس	جلس	عمل	فتح	سمع	طلب	نظر	شرب
+ar	VERB	ي	ون	-	Aspect=Imp|Gender=Masc|Number=Plur|Person=3	كتب	ذهب	خرج	دخل	درس	جلس	عمل	فتح	سمع	طلب	نظر	شرب
+ar	NOUN	ال	-	-	Definite=Def|Number=Sing	كتاب	بيت	يوم	رجل	قلم	مدينة	مدرسة	عالم	فيلسوف	رسالة	علم	باب	طفل	امرأة
+ar	NOUN	ال	-	-	Definite=Def|Number=Plur	كتب/كتاب	رجال/رجل	أولاد/ولد	أطفال/طفل	بيوت/بيت	أبواب/باب	أيام/يوم
+ar	NOUN	-	ات	ة	Gender=Fem|Number=Plur	معلم	طالب	كاتب	سيار	جامع	كلم	مكتب	رسال
+fa	NOUN	-	‌ها	-	Number=Plur	کتاب	خانه	دوست	درخت	روز	دانشگاه	کودک	شهر	مدرسه	نامه
+fa	NOUN	-	ها	-	Number=Plur	کتاب	خانه	دوست	درخت	روز	دانشگاه	کودک	شهر	مدرسه	نامه
+fa	ADJ	-	تر	-	Degree=Cmp	بزرگ	کوچک	زیبا	سریع	روشن	سرد	گرم	بلند
+fa	VERB	می‌	م	-	Mood=Ind|Number=Sing|Person=1|Tense=Pres	خوان/خواندن	نویس/نوشتن	رو/رفتن	بین/دیدن	کن/کردن	خور/خوردن	گوی/گفتن	دان/دانستن
+fa	VERB	می‌	د	-	Mood=Ind|Number=Sing|Person=3|Tense=Pres	خوان/خواندن	نویس/نوشتن	رو/رفتن	بین/دیدن	کن/کردن	خور/خوردن	گوی/گفتن	دان/دانستن
+fa	VERB	می‌	ند	-	Mood=Ind|Number=Plur|Person=3|Tense=Pres	خوان/خواندن	نویس/نوشتن	رو/رفتن	بین/دیدن	کن/کردن	خور/خوردن	گوی/گفتن	دان/دانستن

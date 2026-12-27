@@ -22,7 +22,8 @@ size_t integer(const value & v) {
 size_t read_le(string_view bytes, size_t index, size_t width = 4) {
     check(index < bytes.size() / width);
     size_t result = 0;
-    for (size_t i = 0; i < width; ++i) result |= size_t(uint8_t(bytes[index * width + i])) << (8 * i);
+    for (size_t i = 0; i < width; ++i)
+        result |= size_t(static_cast<unsigned char>(bytes[index * width + i])) << (8 * i);
     return result;
 }
 struct Table {

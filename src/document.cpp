@@ -24,8 +24,9 @@ struct Analyzer::Impl {
     Morphology morph;
     Inflections inflections;
     Trie ruler;
+    const bool extensions = !core_env::explicitly_off("CRISPNLP_EXTENSIONS");
     explicit Impl(const Config & cfg) : lang(cfg.runtime.language), pipeline(cfg.runtime), morph(lang) {
-        if (core_env::explicitly_off("CRISPNLP_EXTENSIONS")) return;
+        if (!extensions) return;
         if (!cfg.morphology.empty()) {
             auto input = open_file(cfg.morphology);
             morph.load(input);
@@ -91,7 +92,7 @@ struct Analyzer::Impl {
             }
             for (size_t i = s.begin; i < s.end; ++i) {
                 auto & t = tokens[i];
-                if (t.pos != "NOUN" && t.pos != "PROPN") continue;
+                if (!extensions || (t.pos != "NOUN" && t.pos != "PROPN")) continue;
                 auto modifier = [&](size_t j) {
                     const auto & m = tokens[j];
                     return m.head == int(i) && (m.pos == "ADJ" || m.pos == "DET" || m.pos == "NUM");

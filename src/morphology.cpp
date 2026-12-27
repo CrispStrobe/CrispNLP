@@ -63,7 +63,12 @@ template <class F> size_t read_rows(istream & in, F visit) {
             prev = "?";
             continue;
         }
-        if (f[0].find('.') != string::npos) continue;
+        auto dot = f[0].find('.');
+        if (dot != string::npos) {
+            if (number(f[0].substr(0, dot)) != next - 1 || !number(f[0].substr(dot + 1)))
+                throw invalid_argument("invalid empty node");
+            continue;
+        }
         size_t id = number(f[0]);
         if (id != next++) throw invalid_argument("nonconsecutive CoNLL-U IDs");
         if (id <= through) continue;
@@ -81,7 +86,7 @@ template <class F> size_t read_rows(istream & in, F visit) {
 vector<string> keys(const u32string & word, const string & pos, const string & prev) {
     const string form = py_str::to_utf8(word);
     vector<string> k{ "C:" + prev + ":" + pos + ":" + form, "W:" + pos + ":" + form };
-    for (size_t n = min<size_t>(6, word.size()); n >= 2 && n < word.size() + 1; --n)
+    for (size_t n = min<size_t>(6, word.size()); n >= 2; --n)
         if (n < word.size()) k.push_back("S:" + pos + ":" + py_str::to_utf8(word.substr(word.size() - n)));
     return k;
 }

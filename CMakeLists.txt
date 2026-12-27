@@ -22,3 +22,7 @@ if(BUILD_TESTING)
     target_link_libraries(document-test PRIVATE crispnlp)
     add_test(NAME document COMMAND document-test ${CMAKE_CURRENT_SOURCE_DIR}/data/entities.tsv)
 endif()
+
+add_executable(crispnlp-prepare EXCLUDE_FROM_ALL tools/prepare.cpp)
+target_include_directories(crispnlp-prepare PRIVATE src)
+target_link_libraries(crispnlp-prepare PRIVATE crispnlp)
