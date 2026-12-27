@@ -1,4 +1,5 @@
 #include "internal.h"
+#include "lemma.h"
 #include "core/json.h"
 #include "core/py_str.h"
 #include "core/spm_norm.h"
@@ -162,6 +163,11 @@ void train(const string & lang, istream & input, ostream & model) {
     }
     if (!written || !total || !model) throw runtime_error("no usable model written");
 }
+void train_lemma(const string & lang, istream & input, ostream & model) {
+    vector<Example> samples;
+    read_rows(input, [&](const Example & e) { samples.push_back(e); });
+    LemmaModel(lang).fit(samples, model);
+}
 void train_split(const string & lang, istream & input, ostream & model) {
     vector<Example> samples;
     read_rows(input, [&](const Example & e) { samples.push_back(e); });
@@ -293,6 +299,14 @@ struct Comparison {
 } // namespace
 void audit(const Config & cfg, istream & gold, istream * peer, ostream & out) {
     Analyzer analyzer(cfg);
+    unique_ptr<Analyzer> baseline;
+    Comparison delta, identity, edited, lookup, copied;
+    if (!cfg.lemma_model.empty()) {
+        Config original = cfg;
+        original.lemma_model.clear();
+        original.inflections.clear();
+        baseline = make_unique<Analyzer>(original);
+    }
     vector<vector<Word>> predictions;
     if (peer)
         read_rows(*peer, [](const Example &) {}, [&](const Surface & s) { predictions.push_back(s.words); }, true);
@@ -304,6 +318,8 @@ void audit(const Config & cfg, istream & gold, istream * peer, ostream & out) {
             if (peer && (sentence >= predictions.size() || predictions[sentence].size() != s.words.size()))
                 throw invalid_argument("peer length mismatch at sentence " + to_string(sentence + 1));
             auto doc = analyzer.process(s.text);
+            Document old;
+            if (baseline) old = baseline->process(s.text);
             size_t i = 0;
             for (size_t j = 0; j < s.words.size(); ++j) {
                 const auto & word = s.words[j];
@@ -328,6 +344,16 @@ void audit(const Config & cfg, istream & gold, istream * peer, ostream & out) {
                 pos.add(correct_pos, peer_pos);
                 covered.add(has_lemma, peer_has_lemma);
                 lemma.add(correct_lemma, peer_lemma);
+                if (baseline) {
+                    const auto & before = aligned ? old.readings.at(i) : missing;
+                    bool was = aligned && before.lemma == e.lemma;
+                    delta.add(correct_lemma, was);
+                    identity.add(correct_lemma,
+                                 aligned && (before.lemma.empty() ? word.form : before.lemma) == e.lemma);
+                    if (r.source == "lemma-edit") edited.add(correct_lemma, was);
+                    if (r.source == "lemma-copy") copied.add(correct_lemma, was);
+                    if (r.source == "lemma-inflection" || r.source == "lemma-lexicon") lookup.add(correct_lemma, was);
+                }
                 // Partition by native evidence alone. This also permits an
                 // offline simulation of requesting help for uncertain words.
                 if (!aligned)
@@ -362,5 +388,13 @@ void audit(const Config & cfg, istream & gold, istream * peer, ostream & out) {
     lexical.write(out, "lemma_lexical", peer);
     unresolved.write(out, "lemma_other_aligned", peer);
     unaligned.write(out, "lemma_unaligned", peer);
+    if (baseline) {
+        out << "comparison\ttargets\tcrisp\tneeded_above_95\tprior\tboth\tcorrected\tlost\tneither\n";
+        delta.write(out, "explicit", true);
+        identity.write(out, "vs_identity_backoff", true);
+        lookup.write(out, "lookup", true);
+        edited.write(out, "edit", true);
+        copied.write(out, "copy", true);
+    }
 }
 } // namespace crispnlp

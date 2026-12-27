@@ -25,7 +25,7 @@ struct Document {
 
 struct Config {
     Options runtime;
-    std::string morphology, inflections, entities, entity_model;
+    std::string morphology, inflections, entities, entity_model, lemma_model;
 };
 
 class Analyzer {
@@ -41,6 +41,7 @@ public:
 // Count contextual readings from CoNLL-U. Multiword ranges and their
 // component words are excluded because they have different boundaries.
 void train(const std::string & language, std::istream & input, std::ostream & model);
+void train_lemma(const std::string & language, std::istream & input, std::ostream & output);
 void train_split(const std::string & language, std::istream & input, std::ostream & model);
 void evaluate(const std::string & language, std::istream & model, std::istream & gold, std::ostream & report);
 void evaluate_pipeline(const Config & cfg, std::istream & gold, std::ostream & report);
