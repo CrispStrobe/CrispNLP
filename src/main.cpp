@@ -14,7 +14,7 @@ int main(int argc, char ** argv) {
                     "--sha256 HASH]\n"
                     "    [--format json|native|conllu] [--lines] [--] [TEXT]\n"
                     "crispnlp train LANG TRAIN.conllu > MODEL\n"
-                    "crispnlp train-lemma LANG FIT.conllu > MODEL\n"
+                    "crispnlp train-lemma LANG FIT.conllu [--unpointed] > MODEL\n"
                     "crispnlp audit-lemma LANG GGUF MORPH LEMMA DEV.conllu [PACK.folio]\n"
                     "crispnlp train-pos LANG FIT.conllu > MODEL\n"
                     "crispnlp audit-pos LANG GGUF MORPH LEMMA POS DEV.conllu\n"

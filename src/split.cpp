@@ -1,9 +1,11 @@
 #include "internal.h"
 #include "core/py_str.h"
+#include "core/unicode_categ.h"
 #include <algorithm>
 #include <charconv>
 #include <limits>
 #include <set>
+#include <string_view>
 
 namespace crispnlp {
 using namespace std;
@@ -19,6 +21,30 @@ vector<pair<string, size_t>> endings(const u32string & w, const string & pos) {
         if (n < w.size()) result.emplace_back("S:" + pos + ":" + py_str::to_utf8(w.substr(w.size() - n)), n);
     return result;
 }
+// Distinguish vocalized inflections even when their normalized form is
+// identical. Share patterns across stems, keeping affix letters at the edges.
+void vocalization(vector<string> & x, const u32string & raw) {
+    u32string shape, edges;
+    bool pointed = false;
+    for (auto c : raw) {
+        bool mark = core_unicode::category(c) == core_unicode::CAT_M;
+        pointed |= mark;
+        shape += mark ? c : U'#';
+        edges += mark || u32string_view(U"اأإآوتنيهةمس").find(c) != u32string_view::npos ? c : U'#';
+    }
+    if (!pointed) return;
+    auto first = py_str::to_utf8(raw.substr(0, 2));
+    x.push_back("v:" + py_str::to_utf8(shape));
+    x.push_back("vA:" + py_str::to_utf8(edges));
+    x.push_back("vP:" + first + py_str::to_utf8(shape));
+    for (size_t n = 2; n <= 6 && n <= raw.size(); ++n) {
+        auto ending = py_str::to_utf8(raw.substr(raw.size() - n));
+        x.push_back("vB:" + first + ":" + ending);
+        x.push_back("vE:" + py_str::to_utf8(edges.substr(edges.size() - n)));
+        x.push_back("vS:" + py_str::to_utf8(edges.substr(0, n)));
+    }
+}
+
 vector<string> attributes(const Example & e, const string & lang) {
     auto form = key(e.form, lang);
     auto left = key(e.left, lang), right = key(e.right, lang);
@@ -34,6 +60,7 @@ vector<string> attributes(const Example & e, const string & lang) {
                       "B" + left + ":" + form,
                       "D" + form + ":" + right };
     auto raw = py_str::from_utf8(e.form);
+    if (lang == "ar") vocalization(x, raw);
     auto w = py_str::from_utf8(form);
     for (size_t n = 1; n <= 5 && n <= w.size(); ++n) {
         auto suffix = py_str::to_utf8(w.substr(w.size() - n));
@@ -106,6 +133,7 @@ vector<string> pos_attributes(const string & lang, const string & raw, const str
     }
     for (size_t n = 1; n <= 4 && n <= original.size(); ++n)
         x.push_back("u" + py_str::to_utf8(original.substr(original.size() - n)));
+    if (lang == "ar") vocalization(x, original);
     auto prev = py_str::from_utf8(l), next = py_str::from_utf8(r);
     for (size_t n = 1; n <= 2; ++n) {
         if (prev.size() >= n) x.push_back("P" + py_str::to_utf8(prev.substr(prev.size() - n)));
