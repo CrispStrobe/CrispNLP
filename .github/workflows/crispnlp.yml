@@ -20,7 +20,7 @@ jobs:
       - run: scripts/split.sh
       - run: scripts/fetch.sh ner && scripts/ner.sh
       - run: scripts/fetch.sh folio && scripts/integration.sh
-      - run: scripts/fetch.sh lemma && scripts/lemma.sh
+      - run: scripts/fetch.sh lemma && scripts/lemma.sh && scripts/check-lemma.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
