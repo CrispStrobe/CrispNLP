@@ -1,0 +1,282 @@
+{
+  "cff244d093a50ba994768019e177df97f9b5d6bd": {
+    "metrics": {
+      "ar.ner": [
+        {
+          "model": "native",
+          "documents": 4914,
+          "gold": 11261,
+          "predicted": 16704,
+          "correct": 3529,
+          "precision": 0.211267,
+          "recall": 0.313382,
+          "f1": 0.252387
+        },
+        {
+          "model": "sequence",
+          "documents": 4914,
+          "gold": 11261,
+          "predicted": 9445,
+          "correct": 7857,
+          "precision": 0.831869,
+          "recall": 0.697718,
+          "f1": 0.75891
+        }
+      ],
+      "fa.ner": [
+        {
+          "model": "native",
+          "documents": 855,
+          "gold": 822,
+          "predicted": 459,
+          "correct": 45,
+          "precision": 0.0980392,
+          "recall": 0.0547445,
+          "f1": 0.0702576
+        },
+        {
+          "model": "sequence",
+          "documents": 855,
+          "gold": 822,
+          "predicted": 435,
+          "correct": 313,
+          "precision": 0.71954,
+          "recall": 0.380779,
+          "f1": 0.498011
+        }
+      ],
+      "grc": [
+        {
+          "language": "grc",
+          "words": 20244,
+          "covered": 19154,
+          "identity_correct": 3185,
+          "lemma_correct_with_identity": 18538,
+          "feature_targets": 17265,
+          "features_correct": 14528,
+          "joint_correct": 14337
+        }
+      ],
+      "grc.pipeline": [
+        {
+          "language": "grc",
+          "words": 20244,
+          "aligned": 20244,
+          "pos_correct": 19645,
+          "covered": 18881,
+          "identity_correct": 3185,
+          "lemma_correct_with_identity": 18224,
+          "feature_targets": 17265,
+          "features_correct": 14332,
+          "pos_lemma_features_correct": 14091
+        }
+      ],
+      "he": [
+        {
+          "language": "he",
+          "words": 2439,
+          "covered": 1934,
+          "identity_correct": 1504,
+          "lemma_correct_with_identity": 2106,
+          "feature_targets": 1810,
+          "features_correct": 1163,
+          "joint_correct": 1153
+        }
+      ],
+      "he.ner": [
+        {
+          "model": "native",
+          "documents": 268,
+          "gold": 146,
+          "predicted": 125,
+          "correct": 52,
+          "precision": 0.416,
+          "recall": 0.356164,
+          "f1": 0.383764
+        },
+        {
+          "model": "sequence",
+          "documents": 268,
+          "gold": 146,
+          "predicted": 84,
+          "correct": 63,
+          "precision": 0.75,
+          "recall": 0.431507,
+          "f1": 0.547826
+        }
+      ],
+      "he.pipeline": [
+        {
+          "language": "he",
+          "words": 2439,
+          "aligned": 2429,
+          "pos_correct": 2202,
+          "covered": 1925,
+          "identity_correct": 1504,
+          "lemma_correct_with_identity": 2073,
+          "feature_targets": 1810,
+          "features_correct": 1109,
+          "pos_lemma_features_correct": 1092
+        }
+      ]
+    },
+    "sha256": {
+      "ar.morph": "f623366f1a5a5c92c6b1fac18edb1c249d98811a9870967fe243ac24a6585b3a",
+      "ar.ner": "bfd5e4ffb4fc34e1ecd591cad21195c9ceedbdaea619d9eb72504a32efc33196",
+      "fa.morph": "7966b1242726431fa57f5506d17254e1cc00aab99f5e602d95a033523a0e0cc0",
+      "fa.ner": "288e1a46eb844f3a9ff536ee211600a9edf989a7f8ccc93b6f032969c7bd38f1",
+      "grc.morph": "de48c836a865a39f0f671cde8b6ff9a5dfb5832eb20b1dbfae87ac359f0fffb5",
+      "he.morph": "b8bfb523281eb66cc9fa382c656a8cf41757b45d5a9f1f8c1c2c8329a27a781b",
+      "he.ner": "6dd7fd26d5be000f1c90326f0eb229fbba90a70fff6762485fd9e17de24e9a28",
+      "la.morph": "dcff09844f3911e40e2da7fecfc41844b869133d420fb8f72fddf47fbe86097d"
+    }
+  },
+  "c8848d916fe2d8ddfdb5cf552cdd30d491bfa625": {
+    "metrics": {
+      "ar.ner": [
+        {
+          "model": "native",
+          "documents": 4914,
+          "gold": 11261,
+          "predicted": 16704,
+          "correct": 3529,
+          "precision": 0.211267,
+          "recall": 0.313382,
+          "f1": 0.252387
+        },
+        {
+          "model": "sequence",
+          "documents": 4914,
+          "gold": 11261,
+          "predicted": 9490,
+          "correct": 7869,
+          "precision": 0.829189,
+          "recall": 0.698783,
+          "f1": 0.758421
+        }
+      ],
+      "fa.ner": [
+        {
+          "model": "native",
+          "documents": 855,
+          "gold": 822,
+          "predicted": 459,
+          "correct": 45,
+          "precision": 0.0980392,
+          "recall": 0.0547445,
+          "f1": 0.0702576
+        },
+        {
+          "model": "sequence",
+          "documents": 855,
+          "gold": 822,
+          "predicted": 416,
+          "correct": 307,
+          "precision": 0.737981,
+          "recall": 0.373479,
+          "f1": 0.495961
+        }
+      ],
+      "grc": [
+        {
+          "language": "grc",
+          "words": 20244,
+          "covered": 19151,
+          "identity_correct": 3185,
+          "lemma_correct_with_identity": 18535,
+          "feature_targets": 17265,
+          "features_correct": 14522,
+          "joint_correct": 14331
+        }
+      ],
+      "grc.pipeline": [
+        {
+          "language": "grc",
+          "words": 20244,
+          "aligned": 20244,
+          "pos_correct": 19645,
+          "covered": 18878,
+          "identity_correct": 3185,
+          "lemma_correct_with_identity": 18221,
+          "feature_targets": 17265,
+          "features_correct": 14328,
+          "pos_lemma_features_correct": 14087
+        }
+      ],
+      "he": [
+        {
+          "language": "he",
+          "words": 2439,
+          "covered": 1934,
+          "identity_correct": 1504,
+          "lemma_correct_with_identity": 2106,
+          "feature_targets": 1810,
+          "features_correct": 1163,
+          "joint_correct": 1153
+        }
+      ],
+      "he.ner": [
+        {
+          "model": "native",
+          "documents": 268,
+          "gold": 146,
+          "predicted": 125,
+          "correct": 52,
+          "precision": 0.416,
+          "recall": 0.356164,
+          "f1": 0.383764
+        },
+        {
+          "model": "sequence",
+          "documents": 268,
+          "gold": 146,
+          "predicted": 84,
+          "correct": 63,
+          "precision": 0.75,
+          "recall": 0.431507,
+          "f1": 0.547826
+        }
+      ],
+      "he.pipeline": [
+        {
+          "language": "he",
+          "words": 2439,
+          "aligned": 2429,
+          "pos_correct": 2202,
+          "covered": 1925,
+          "identity_correct": 1504,
+          "lemma_correct_with_identity": 2073,
+          "feature_targets": 1810,
+          "features_correct": 1109,
+          "pos_lemma_features_correct": 1092
+        }
+      ]
+    },
+    "sha256": {
+      "ar.morph": "f623366f1a5a5c92c6b1fac18edb1c249d98811a9870967fe243ac24a6585b3a",
+      "ar.ner": "5d463eda6c970eb663e5d2a9a6982f77e4fb213410dc7ac88285a3eb86842de3",
+      "fa.morph": "7966b1242726431fa57f5506d17254e1cc00aab99f5e602d95a033523a0e0cc0",
+      "fa.ner": "3aad57fd92854de8452e190c99f08f6f8962a0c7f4c86dc1280d09a6ac3e3c2e",
+      "grc.morph": "ff5217097ab4efd113bf745516b2c1479fe98cee368f6839ad391eb6834fbb4e",
+      "he.morph": "a1ad98f6896f6087354651849edc188271b122e905a6ff235081b526bead774b",
+      "he.ner": "5412a87c1ec1823734487178a704dabe1d4b1f2d0d26796973e18653275be6ae",
+      "la.morph": "dcff09844f3911e40e2da7fecfc41844b869133d420fb8f72fddf47fbe86097d"
+    }
+  },
+  "native_and_reference_sha256": {
+    "la": "f42204f66a0c17b677717d385c19d180dfbfcfd448f393662bb55ebc58e22a33",
+    "ar": "6dc5fa06abc926763a372d0044327903f8a239ab5185416a9a5477666045ebfb",
+    "grc": "5d35ce1cd4bc6a610bc961034285afd8a1fcc5ffd06c9c7e26374344f20e0046",
+    "he": "5bce0dbd41f009e99ae6541f83b79e516a30c81d26ea11529fb475b8366aa013",
+    "fa": "da3409cfdd8193eb058992d527ac8b98446e9b48470fff9059f64a0be3cd9e2c"
+  },
+  "runtime": "639e6d40d1c65d539fc3c35358f1fb2e495126bc",
+  "ggml": "1954f130d2ba20a40cd026b321edb61603b67906",
+  "fit_sha256": {
+    "ar-fit.jsonl": "6c9a89d0417eccc766d5fd774a974b770163f6249d96d7118e51da98ce420d12",
+    "fa-fit.jsonl": "7e2bc417b3594e6f64b4e8aea873d187a8e874976898afecbed370dd44af94a8",
+    "grc-fit.conllu": "5980079fcef92f87cc0cecef3dd6140bdd6df21a90052ec64a41a2fa2a887db2",
+    "he-fit.conllu": "65bd31a3913accf73f5ba6b7fa18a5a049312f499c57595504ca56d0b2527e5f",
+    "he-fit.jsonl": "386894d546e4d06c8c6d6ac3823ae36816e7285f5fd9d310b604f6ddf6bf3378"
+  }
+}

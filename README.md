@@ -12,6 +12,10 @@ Hebrew have corpus training recipes for morphology. Latin, Arabic and Persian
 start with small, original inflection tables. They cover a fraction of those
 languages. See [training and credits](TRAINING.md) before using any data.
 
+[Development results](validation/README.md) include exact entity spans
+for Arabic, Hebrew and Persian, and lemma and feature accuracy for Greek
+and Hebrew. [Runtime compatibility](RUNTIME.md) covers the GGUF decoder.
+
 ## Get started
 
 Use Git, CMake 3.18+, a C++17 compiler, Bash, curl, gzip, jq and shasum. Run
@@ -34,6 +38,23 @@ build/crispnlp analyze la --model inputs/la.gguf --entities data/entities.tsv 'M
 | Hebrew | `he` | [Hebrew](https://crispstrobe.github.io/CrispEmbed/nlp/#he) |
 | Arabic | `ar` | [Arabic](https://crispstrobe.github.io/CrispEmbed/nlp/#ar) |
 | Persian (Farsi) | `fa` | [Persian](https://crispstrobe.github.io/CrispEmbed/nlp/#fa) |
+
+### Use fitted layers from a successful workflow
+
+The [CrispNLP workflow](https://github.com/CrispStrobe/CrispNLP/actions/workflows/crispnlp.yml)
+retains `experimental-layers` and `development-metrics` for successful runs.
+To use the fitted layers without retraining, download the former for the
+same source revision into an empty directory and verify the checksums.
+This example uses GitHub CLI from the repository root.
+
+```sh
+gh run download RUN_ID -n experimental-layers -D out
+(cd out && shasum -a 256 -c SHA256SUMS)
+cat out/SOURCE
+```
+
+Keep the included credits with the layers. GGUF base models and
+CrispFolio dictionaries are separate downloads.
 
 ### Add grammatical readings
 

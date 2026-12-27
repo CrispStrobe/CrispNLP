@@ -13,8 +13,10 @@ scripts/fetch.sh folio
 scripts/integration.sh
 ```
 
-The integration script also uses jq. The CI job retains the development
-reports. Corpus files, packs and fitted weights stay outside Git.
+The integration script also uses jq. Successful CI runs retain the
+development reports and a separate archive with the fitted layers, source
+revision, checksums and credits. Corpus files, packs and weights stay
+outside Git. See the [measured development results](validation/README.md).
 
 ## Inputs and split policy
 
@@ -48,9 +50,16 @@ stay out of training. No changes to the hosted dataset are required.
 ## Fit another corpus
 
 ```sh
-build/crispnlp train la my-train.conllu > out/my-la.morph
+build/crispnlp-prepare exclude la conllu my-train.conllu my-dev.conllu > inputs/my-la-fit.conllu
+build/crispnlp train la inputs/my-la-fit.conllu > out/my-la.morph
 build/crispnlp evaluate la out/my-la.morph my-dev.conllu
 ```
+
+The scripts exclude any training example whose full normalized token
+sequence matches a development example. The comparison uses CoNLL-U
+surface forms or JSON text alone. It leaves the original files unchanged.
+Use distinct paths for the source and derived files. The bare training
+commands do not perform this comparison.
 
 Supply ten tab-separated CoNLL-U columns and blank lines between sentences.
 The trainer uses ID, FORM, LEMMA, UPOS and FEATS. Keep features in canonical
@@ -141,7 +150,8 @@ output uses UTF-8 byte offsets.
 ```
 
 ```sh
-build/crispnlp train-ner he inputs/he-train.jsonl > out/he.ner
+build/crispnlp-prepare exclude he jsonl inputs/he-train.jsonl inputs/he-dev.jsonl > inputs/he-fit.jsonl
+build/crispnlp train-ner he inputs/he-fit.jsonl > out/he.ner
 build/crispnlp evaluate-ner he inputs/he.gguf out/he.ner inputs/he-dev.jsonl
 ```
 

@@ -1,3 +1,19 @@
+## 27 December 2026, filtered training and Linux evaluation
+
+The [first main build](https://github.com/CrispStrobe/CrispNLP/actions/runs/52081374612)
+failed on a missing integer type. The branch uses unsigned character
+conversion. The [first entity build](https://github.com/CrispStrobe/CrispNLP/actions/runs/52083441361)
+passed both entity contracts but failed the Latin document check.
+[PR 2](https://github.com/CrispStrobe/CrispNLP/pull/2) supplied the
+lowercase fix and the new runtime pin. A source download also returned
+HTTP 503. Replaying the pinned Git object fallback produced identical
+SHA-256 hashes for the Greek TSV and both Hebrew CoNLL-U inputs.
+
+After integrating these changes, all five native comparisons passed.
+[Training and evaluation](validation/README.md) record the initial
+overlap, the corrected fit and the remaining limits. All eight fitted
+layers were byte-reproducible on the same hosted CPU worker.
+
 # Development history
 
 ## 27 December 2026
