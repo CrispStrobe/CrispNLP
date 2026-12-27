@@ -1,0 +1,2 @@
+language	words	aligned	pos_correct	covered	identity_correct	lemma_correct_with_identity	feature_targets	features_correct	pos_lemma_features_correct
+grc	20244	20244	19645	19971	3185	18821	17265	15718	14615
