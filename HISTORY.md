@@ -93,3 +93,21 @@ commands](TRAINING.md#contextual-morphology) reproduce the paired audits
 and preserve the previous model files and defaults. Latin wide, Greek
 agreement and Hebrew surface are separate optional files. No runtime
 release or dataset changes.
+
+## 27 December 2026, joint readings
+
+The first decoder build collided with a runtime token type. Renaming
+the internal type and accommodating the PerDT reading inventory allowed
+the [C++ model](src/joint.cpp) to run on all five languages. In a trial
+parallel preparation two writers shared the Persian exclusion file.
+The wrong Seraji digests exposed seven missing exclusions. We discarded
+that fit, rebuilt the shared list once, verified PerDT was unchanged,
+retrained Seraji and checked all nine Latin and Persian baseline digests.
+The [published recipe](scripts/corpora.sh) prepares inputs sequentially.
+
+Full replacement lost 107 complete Latin readings. Applying the new
+reading only when POS or lemma differed gained 20 over the fixed context
+model. Suffix guesses lost 522 Greek and 166 Arabic readings. See the
+[paired results](validation/joint/README.md) for all modes, both Persian
+transfer directions and evaluation limits. The joint files are optional.
+No runtime release or dataset changes.

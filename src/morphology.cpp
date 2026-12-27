@@ -1,5 +1,6 @@
 #include "internal.h"
 #include "context.h"
+#include "joint.h"
 #include "lemma.h"
 #include "core/json.h"
 #include "core/py_str.h"
@@ -174,6 +175,17 @@ void train_pos(const string & lang, istream & input, ostream & model) {
     read_rows(input, [&](const Example & e) { samples.push_back(e); });
     fit_pos(lang, samples, model);
 }
+void train_joint(const string & lang, istream & input, ostream & model, bool suffixes) {
+    vector<JointSentence> data;
+    read_rows(
+        input, [](const Example &) {},
+        [&](const Surface & s) {
+            auto & sentence = data.emplace_back();
+            for (auto & w : s.words)
+                sentence.push_back({ w.form, s.targets.count(w.start) ? w.pos : "", w.lemma, w.feats });
+        });
+    JointModel().fit(lang, data, model, suffixes);
+}
 void train_context(const string & lang, istream & input, ostream & model, ContextMode mode) {
     vector<ContextSentence> sentences;
     read_rows(
@@ -318,11 +330,14 @@ void audit(const Config & cfg, istream & gold, istream * peer, ostream & out) {
     Analyzer analyzer(cfg);
     unique_ptr<Analyzer> baseline;
     Comparison edited, lookup, copied, inflection, unmarked, complete, ceiling, posOnly;
-    map<string, Comparison> by_tag, by_feature;
+    map<string, Comparison> by_tag, by_feature, by_source;
+    bool joint_layer = !cfg.joint_model.empty() && !peer;
     bool contextual = !cfg.context_model.empty() && !peer;
-    if (!peer && (contextual || !cfg.lemma_model.empty() || !cfg.pos_model.empty())) {
+    if (!peer && (joint_layer || contextual || !cfg.lemma_model.empty() || !cfg.pos_model.empty())) {
         Config original = cfg;
-        if (contextual)
+        if (joint_layer)
+            original.joint_model.clear();
+        else if (contextual)
             original.context_model.clear();
         else if (!cfg.pos_model.empty())
             original.pos_model.clear();
@@ -374,13 +389,23 @@ void audit(const Config & cfg, istream & gold, istream * peer, ostream & out) {
                 bool correct_lemma = aligned && r.lemma == e.lemma, peer_lemma = other.lemma == e.lemma;
                 bool has_lemma = aligned && !r.lemma.empty(),
                      peer_has_lemma = !other.lemma.empty() && other.lemma != "_";
-                if (contextual) {
-                    if (aligned && (doc.upos(i) != prior.pos || r.lemma != prior.lemma))
+                if (contextual || joint_layer) {
+                    if (!joint_layer && aligned && (doc.upos(i) != prior.pos || r.lemma != prior.lemma))
                         throw runtime_error("changed POS or lemma in context comparison");
                     auto matches = [&](const string & value) {
                         return value == e.feats || (value.empty() && e.feats == "_");
                     };
                     if (e.feats != "_") {
+                        if (joint_layer) {
+                            string group = !aligned                       ? "unaligned"
+                                           : r.source == "joint-suffix"   ? "suffix"
+                                           : r.source == "joint-form"     ? "single"
+                                           : r.source == "joint-sequence" ? "ambiguous"
+                                           : cfg.joint_retag              ? "unchanged"
+                                                                          : "fallback";
+                            by_source[group].add(correct_pos && correct_lemma && matches(r.feats),
+                                                 peer_pos && peer_lemma && matches(prior.feats));
+                        }
                         posOnly.add(correct_pos, peer_pos);
                         by_tag[e.pos].add(correct_pos && correct_lemma && matches(r.feats),
                                           peer_pos && peer_lemma && matches(prior.feats));
@@ -417,8 +442,8 @@ void audit(const Config & cfg, istream & gold, istream * peer, ostream & out) {
                 // offline simulation of requesting help for uncertain words.
                 if (!aligned)
                     unaligned.add(false, peer_lemma);
-                else if (r.source == "split-form" || r.source == "form" || r.source == "context" ||
-                         r.source == "native")
+                else if (r.source == "joint-form" || r.source == "joint-sequence" || r.source == "split-form" ||
+                         r.source == "form" || r.source == "context" || r.source == "native")
                     lexical.add(correct_lemma, peer_lemma);
                 else
                     unresolved.add(correct_lemma, peer_lemma);
@@ -445,7 +470,8 @@ void audit(const Config & cfg, istream & gold, istream * peer, ostream & out) {
     backoff.write(out, "lemma_with_identity", paired);
     feats.write(out, "features", paired);
     joint.write(out, "joint", paired);
-    if (contextual) {
+    if (contextual || joint_layer) {
+        for (auto & [source, row] : by_source) row.write(out, "path_" + source, true);
         posOnly.write(out, "upos_on_marked", true);
         ceiling.write(out, "upos_lemma_on_marked", true);
         unmarked.write(out, "unmarked", true);

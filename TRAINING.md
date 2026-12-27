@@ -469,3 +469,61 @@ as input features. A row requires an annotated POS and lemma to supply
 a target. [Results and diagnostics](validation/context/README.md)
 separate the ceiling imposed by the existing POS and lemma decisions
 from the remaining feature errors.
+
+## Joint readings
+
+Run the [context recipe](#contextual-morphology) first, including its
+upstream fits. The following checks retrain from the same screened files,
+verify [model hashes](validation/joint/SHA256SUMS), compare the earlier
+scores and check that disabling the layer restores the earlier output.
+
+```sh
+scripts/joint.sh greek-hebrew
+scripts/joint.sh latin-persian
+```
+
+For a single example, use the screened PerDT training file and the matching
+split morphology, lemma and POS files.
+
+```sh
+mkdir -p out/joint
+stem=out/extra/fa_perdt
+build/crispnlp train-joint fa inputs/ud/fa_perdt-fit.conllu > out/joint/fa_perdt.joint
+build/crispnlp audit-joint fa inputs/fa.gguf "$stem.morph" "$stem.lemma" "$stem.pos" \
+  out/joint/fa_perdt.joint inputs/ud/fa_perdt-ud-dev.conllu --joint-retag
+```
+
+For custom training pass ten-column CoNLL-U with the intended surface
+spellings and consistent feature order. Reserve evaluation works before
+fitting. The C++ trainer uses complete triples of UPOS, lemma and FEATS
+(including `_` for empty FEATS). It skips punctuation, symbols, empty
+nodes, multiword components and rows without an explicit lemma or POS.
+Multiword surfaces supply context. It ignores dependency annotations.
+Forms with more than 48 readings are omitted from the lexicon.
+
+A structured averaged perceptron makes six passes over sentences with
+ambiguous readings. It scores neighboring spellings, affixes, frequent
+tags from the training lexicon, reading counts, tag and feature transitions
+and pairs of lemmas. Viterbi decoding finds the highest scoring path in
+each sentence. Unknown or protected words break the transitions. The
+decoder leaves native lexical readings, punctuation and symbols alone.
+`--joint-retag` applies a selected triple only if POS or lemma changes.
+This keeps earlier feature predictions for agreeing analyses. The decoder
+runs after optional context refinement and before noun chunk extraction.
+
+The separate `train-joint --suffixes` experiment learns replacements of
+up to five Unicode characters, preserving at least one stem character.
+The longest supported ending supplies up to six alternatives for unseen
+words. Each rule needs two distinct forms, with at least six supporting
+votes across retained rule types before truncation. Training simulates
+unknowns on singletons and masks the target if no proposed reading
+matches. The [comparisons](validation/joint/README.md) show regressions.
+These models stay out of the archives.
+
+`audit-joint` accepts `--context-model FILE` and `--inflections FILE` for
+both sides of a comparison. The [script](scripts/joint.sh) lists each
+configuration. Greek uses the CrispFolio pack at inference. Keep its
+[credits](#credits-and-terms) separate. For the optional local Arabic projection
+run `scripts/joint.sh quranmorph` after the QuranMorph corpus recipe.
+That fit stays under `out/local`. Never bundle it with the isolated
+Arabic inflections.

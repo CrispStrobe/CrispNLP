@@ -1,0 +1,27 @@
+#pragma once
+#include "crispnlp/document.h"
+#include <cstdint>
+#include <map>
+#include <unordered_map>
+
+namespace crispnlp {
+struct JointWord {
+    std::string form, pos, lemma, feats;
+};
+using JointSentence = std::vector<JointWord>;
+
+struct Analysis {
+    std::string pos, lemma, feats;
+    size_t count;
+};
+
+class JointModel {
+    std::map<std::string, std::vector<Analysis>> dictionary, endings;
+    std::unordered_map<uint64_t, int64_t> weights;
+
+public:
+    void fit(const std::string & lang, const std::vector<JointSentence> & data, std::ostream & output, bool suffixes);
+    void load(const std::string & lang, std::istream & input);
+    void apply(Document & doc, size_t begin, size_t end, bool retag) const;
+};
+} // namespace crispnlp

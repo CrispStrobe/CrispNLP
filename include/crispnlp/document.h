@@ -27,7 +27,8 @@ struct Document {
 
 struct Config {
     Options runtime;
-    std::string morphology, inflections, entities, entity_model, lemma_model, pos_model, context_model;
+    std::string morphology, inflections, entities, entity_model, lemma_model, pos_model, context_model, joint_model;
+    bool joint_retag = false; // Preserve features if POS and lemma already agree.
 };
 
 class Analyzer {
@@ -48,6 +49,7 @@ void train_pos(const std::string & language, std::istream & input, std::ostream 
 enum class ContextMode { Surface, Agreement, Wide, Compact };
 void train_context(const std::string & language, std::istream & input, std::ostream & model,
                    ContextMode mode = ContextMode::Surface);
+void train_joint(const std::string & language, std::istream & input, std::ostream & model, bool suffixes = false);
 void train_split(const std::string & language, std::istream & input, std::ostream & model);
 void evaluate(const std::string & language, std::istream & model, std::istream & gold, std::ostream & report);
 void evaluate_pipeline(const Config & cfg, std::istream & gold, std::ostream & report);

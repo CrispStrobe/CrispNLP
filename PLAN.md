@@ -31,3 +31,8 @@ Track each language, period and task separately. For a claim above 95%, require 
   Hebrew segmentation and verb morphology, and Persian noun and adjective
   tagging. Compare on fixed feature-bearing targets with the published POS
   and lemma ceilings. Measure Arabic lemma errors separately from verb features.
+- Validate the [joint decoder](validation/joint/README.md) on reserved
+  works. Audit Greek fallback lemmas and Hebrew boundaries against an
+  offline peer. Compare learned selection between the prior and the
+  joint reading using only out-of-fold training predictions. Prioritize
+  Persian POS errors and evaluate transfer with harmonized labels.
