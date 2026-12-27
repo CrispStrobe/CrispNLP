@@ -12,7 +12,7 @@ namespace {
 using Key = uint64_t;
 using Lexicon = map<string, vector<Analysis>>;
 using Triple = tuple<string, string, string>;
-constexpr size_t max_choices = 32;
+constexpr size_t max_choices = 48;
 
 // Stable 64-bit feature identifiers keep the sparse model portable.
 Key hash_text(const string & s) {
@@ -30,22 +30,22 @@ template <class T> T integer(const string & s) {
     if (result.ec != errc{} || result.ptr != end) throw invalid_argument("invalid joint model integer");
     return n;
 }
-struct Token {
+struct JointToken {
     const string * form;
     const vector<Analysis> * choices;
     string majority;
     size_t size() const { return choices ? choices->size() : 1; }
 };
-Token token(const Lexicon & lex, const string & form, bool enabled) {
+JointToken token(const Lexicon & lex, const string & form, bool enabled) {
     auto it = lex.find(form);
     if (!enabled || it == lex.end()) return { &form, nullptr, "?" };
     auto & choices = it->second;
     auto top = max_element(choices.begin(), choices.end(), [](auto & a, auto & b) { return a.count < b.count; });
     return { &form, &choices, top->pos };
 }
-vector<Key> evidence(const vector<Token> & s, size_t i) {
+vector<Key> evidence(const vector<JointToken> & s, size_t i) {
     string boundary = "#";
-    Token edge{ &boundary, nullptr, boundary };
+    JointToken edge{ &boundary, nullptr, boundary };
     auto & l = i ? s[i - 1] : edge;
     auto & r = i + 1 < s.size() ? s[i + 1] : edge;
     auto & ll = i > 1 ? s[i - 2] : edge;
@@ -91,7 +91,7 @@ template <class Id> struct State {
     vector<vector<Id>> incoming;
 };
 template <class Id> using Lattice = vector<vector<State<Id>>>;
-template <class Id, class Index> Lattice<Id> compile(const vector<Token> & sentence, Index index) {
+template <class Id, class Index> Lattice<Id> compile(const vector<JointToken> & sentence, Index index) {
     Lattice<Id> graph(sentence.size());
     for (size_t i = 0; i < sentence.size(); ++i) {
         auto & t = sentence[i];
@@ -206,7 +206,7 @@ void JointModel::fit(const string & lang, const vector<JointSentence> & data, os
     };
     vector<ExamplePath> examples;
     for (auto & s : data) {
-        vector<Token> tokens;
+        vector<JointToken> tokens;
         vector<size_t> gold;
         bool ambiguous = false;
         for (auto & w : s) {
@@ -285,7 +285,7 @@ void JointModel::load(const string & lang, istream & in) {
 }
 
 void JointModel::apply(Document & doc, size_t begin, size_t end) const {
-    vector<Token> sentence;
+    vector<JointToken> sentence;
     for (size_t i = begin; i < end; ++i) {
         auto & pos = doc.upos(i);
         sentence.push_back(token(dictionary, doc.native.tokens[i].text,
