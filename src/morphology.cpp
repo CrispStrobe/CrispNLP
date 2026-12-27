@@ -1,6 +1,6 @@
 #include "internal.h"
 #include "core/py_str.h"
-#include "core/unicode_lower.h"
+#include "core/spm_norm.h"
 #include <algorithm>
 #include <charconv>
 #include <tuple>
@@ -8,14 +8,10 @@
 namespace crispnlp {
 using namespace std;
 string key(const string & text, const string & language) {
-    auto u = py_str::from_utf8(normalize(text, language));
-    using namespace core_unicode_lower;
-    for (auto & ch : u) {
-        auto r = lower_bound(ROWS, ROWS + N_ROWS, ch, [](const Row & a, char32_t b) { return a.cp < b; });
-        if (r != ROWS + N_ROWS && r->cp == ch && r->payload < 0x110000) ch = r->payload;
-        if (ch == U'ς') ch = U'σ';
-    }
-    return py_str::to_utf8(u);
+    string normalized;
+    for (auto ch : py_str::from_utf8(normalize(text, language)))
+        core_spm::lower_cp(ch == U'ς' ? U'σ' : ch, normalized);
+    return normalized;
 }
 
 vector<string> fields(const string & line) {

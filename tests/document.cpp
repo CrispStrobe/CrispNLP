@@ -38,6 +38,12 @@ int main(int argc, char ** argv) {
         check(a.process("").conllu().empty());
         check(d.conllu().find("# sent_id = 2\n1\t") != string::npos);
     }
+    Config latin;
+    latin.runtime.language = "la";
+    latin.entities = argv[1];
+    Analyzer names(latin);
+    check(names.process("MARCUS TULLIUS CICERO").entities.size() == 1);
+    check(names.process("roma").entities.size() == 1);
     istringstream corpus("1\tpuellas\tpuella\tNOUN\t_\tCase=Acc|Number=Plur\t0\troot\t_\t_\n");
     ostringstream model;
     train("la", corpus, model);
