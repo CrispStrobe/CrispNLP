@@ -68,7 +68,9 @@ struct Analyzer::Impl {
         for (auto s : doc.sentences) {
             for (size_t i = s.begin; i < s.end; ++i) {
                 auto & t = tokens[i];
-                auto r = morph.predict(t.text, t.pos, i == s.begin ? "^" : tokens[i - 1].pos);
+                auto r =
+                    morph.predict(t.text, t.pos, i == s.begin ? "^" : tokens[i - 1].pos,
+                                  i == s.begin ? "" : tokens[i - 1].text, i + 1 == s.end ? "" : tokens[i + 1].text);
                 r.candidates = inflections.lookup(forms[i]);
                 if (!t.lemma.empty()) {
                     if (t.lemma != r.lemma) r.feats.clear();

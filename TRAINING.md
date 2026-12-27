@@ -192,3 +192,35 @@ changes the original typography. The three sources also differ in what
 counts as a location or group. Compare models within each source.
 No trained entity checkpoint is selected by default. Latin and Greek
 still need independent, openly licensed span supervision.
+
+## Split lemma and bundle training
+
+After `scripts/fetch.sh models`, `scripts/fetch.sh training` and
+`scripts/train.sh`, run `scripts/split.sh`. This fits Greek and Hebrew
+from the same filtered files as the earlier models. To run one language
+or a new corpus, use the same commands as below with its code and paths.
+
+```sh
+build/crispnlp train-split grc inputs/grc-fit.conllu > out/grc.split.morph
+build/crispnlp audit grc inputs/grc.gguf out/grc.split.morph inputs/grc-dev.conllu
+build/crispnlp analyze grc --model inputs/grc.gguf --morph out/grc.split.morph 'Ὁ παῖς γράφει.'
+```
+
+The `CrispNLP-split-1` file holds two predictors. The lemma predictor
+requires a strict majority on the exact form and POS, normalized form
+and POS, exact form alone or normalized form alone, in order. It falls
+back to raw Unicode suffixes up to eight characters long. Generalized
+edits must preserve at least two training characters, remove at most the
+suffix length and win at least three votes and 75% of eligible observations.
+
+A separate averaged perceptron predicts a complete feature string or
+underscore using the two neighboring surfaces, previous and current POS,
+word forms and character affixes. Training uses the supplied POS and
+five passes in corpus order. Deployment uses predicted POS. Bundle
+decisions can survive lemma abstention. Their consistency with the
+lemma requires evaluation. The model uses integer sums and lexical tie
+breaking. Original morphology files remain readable.
+
+The [paired audit](validation/accuracy/README.md) explains how to
+evaluate pretokenized CoNLL-U output from a separate system such as
+Stanza. This step is optional. No reference model runs inside CrispNLP.

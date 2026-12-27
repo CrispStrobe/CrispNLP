@@ -1,5 +1,6 @@
 #pragma once
 #include "crispnlp/document.h"
+#include "split.h"
 #include <unordered_map>
 #include <stdexcept>
 #include <fstream>
@@ -19,11 +20,13 @@ class Morphology {
     };
     std::unordered_map<std::string, Rule> rules;
     std::string lang;
+    SplitModel split;
 
 public:
     explicit Morphology(std::string language) : lang(std::move(language)) {}
     void load(std::istream &);
-    Reading predict(const std::string & text, const std::string & pos, const std::string & prev) const;
+    Reading predict(const std::string & text, const std::string & pos, const std::string & prev,
+                    const std::string & left, const std::string & right) const;
 };
 class Inflections {
     std::unordered_map<std::string, std::vector<std::string>> forms;

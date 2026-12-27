@@ -44,3 +44,15 @@ The [ArmanPersoNER corpus](https://github.com/HaniehP/PersianNER/tree/82160588e3
 was excluded because its source restricts use to academic research despite
 the different [dataset card](https://huggingface.co/datasets/HaniehPoostchi/persian_ner).
 MultiCoNER supplies the Persian train and dev examples.
+
+## 27 December 2026, paired morphology audit
+
+[Measured results](validation/accuracy/README.md) cover the split
+predictor, Stanza diagnostics and the UD 2.17 overlap screen. Initial
+Greek training repeatedly hashed full feature bundles. Interning labels
+on [the next revision](https://github.com/CrispStrobe/CrispNLP/commit/3138d9b8a925d1503337359fb8ee3d47e49afc5d)
+reproduced both model bytes and every common score report. All four
+hosted CPU contracts passed. The native parity script matched all five
+languages. A separate combined Hebrew reference run lost its connection
+and supplied no scores. The earlier Perseus comparison was rerun on
+completed model files after a concurrent rebuild interrupted its audit.

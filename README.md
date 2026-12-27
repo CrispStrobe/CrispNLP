@@ -16,6 +16,11 @@ languages. See [training and credits](TRAINING.md) before using any data.
 for Arabic, Hebrew and Persian, and lemma and feature accuracy for Greek
 and Hebrew. [Runtime compatibility](RUNTIME.md) covers the GGUF decoder.
 
+[Progress toward 95%](validation/accuracy/README.md) measures explicit
+lemmas, complete grammatical readings and the effect of using Stanza
+as an offline reference. [Next experiments](PLAN.md) cover all five
+languages.
+
 ## Get started
 
 Use Git, CMake 3.18+, a C++17 compiler, Bash, curl, gzip, jq and shasum. Run
@@ -76,6 +81,18 @@ diacritizer and Arabic Camel Morph options.
 No argument after the options reads a whole document from stdin. With
 `--lines`, the CLI keeps one model in memory, reads one document per line
 and produces JSON Lines by default. Separate workers need separate analyzers.
+
+### Use the experimental Greek and Hebrew models
+
+The [split trainer](TRAINING.md#split-lemma-and-bundle-training) separates
+the lemma decision from grammatical feature prediction. Use the
+`*.split.morph` files from the hosted archive or run `scripts/split.sh`
+after training above. Both versions use the same API.
+
+```sh
+build/crispnlp analyze he --model inputs/he.gguf --morph out/he.split.morph 'הוועדה דנה בהצעה.'
+build/crispnlp analyze grc --model inputs/grc.gguf --morph out/grc.split.morph 'Ὁ παῖς γράφει.'
+```
 
 ### Recognize names in context
 

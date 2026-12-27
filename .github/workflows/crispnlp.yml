@@ -17,6 +17,7 @@ jobs:
           ctest --test-dir build --output-on-failure -R '^(document|entities|entity-data|exclude)$'
       - run: scripts/fetch.sh models && scripts/parity.sh
       - run: scripts/fetch.sh training && scripts/train.sh
+      - run: scripts/split.sh
       - run: scripts/fetch.sh ner && scripts/ner.sh
       - run: scripts/fetch.sh folio && scripts/integration.sh
       - uses: actions/upload-artifact@v4
