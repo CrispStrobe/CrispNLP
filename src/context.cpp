@@ -19,7 +19,7 @@ string tail(const u32string & w, size_t n) {
 
 // Only surface forms and tags enter these features. Inputs never include
 // a neighbor's reference bundle, a lemma, or a reference dependency.
-vector<string> attributes(const ContextSentence & s, size_t i, const string & lang) {
+vector<string> attributes(const ContextSentence & s, size_t i, const string & lang, bool wide) {
     const ContextWord bound{ "", "#", "" };
     auto & w = s[i];
     auto & l = i ? s[i - 1] : bound;
@@ -72,6 +72,39 @@ vector<string> attributes(const ContextSentence & s, size_t i, const string & la
             f.push_back("y" + p + tail(right, n));
             f.push_back("Y" + tail(right, n) + ":" + e);
         }
+    }
+    if (wide) {
+        // Skip over modifiers to find local prepositions and predicates.
+        // Include both directions for languages with different word order.
+        for (int dir : { -1, 1 }) {
+            string side = dir < 0 ? "-" : "+";
+            bool verb = false, adp = false;
+            for (size_t n = 1; n <= 6; ++n) {
+                if (dir < 0 ? i < n : i + n >= s.size()) break;
+                auto & other = s[dir < 0 ? i - n : i + n];
+                if (other.pos == "PUNCT") break;
+                if (n >= 2 && n <= 4) {
+                    auto distance = side + to_string(n);
+                    f.push_back(distance + p + other.form);
+                    f.push_back(distance + other.pos + ":" + e);
+                    f.push_back(distance + other.form + ":" + w.form);
+                }
+                if ((!adp && other.pos == "ADP") || (!verb && (other.pos == "VERB" || other.pos == "AUX"))) {
+                    auto link = side + other.pos + ":" + other.form + ":";
+                    f.push_back(link + p);
+                    f.push_back(link + e);
+                    f.push_back(link + w.form);
+                    if (other.pos == "ADP")
+                        adp = true;
+                    else
+                        verb = true;
+                }
+            }
+        }
+        f.push_back("2L" + ll.form + ":" + l.form + ":" + p);
+        f.push_back("2R" + r.form + ":" + rr.form + ":" + p);
+        f.push_back("2C" + ll.form + ":" + r.form + ":" + e);
+        f.push_back("2D" + l.form + ":" + rr.form + ":" + e);
     }
     return f;
 }
@@ -156,12 +189,14 @@ void ContextModel::add(const string & pos, const string & name) {
     labels.push_back(move(b));
 }
 
-void ContextModel::fit(const string & lang, const vector<ContextSentence> & data, ostream & out, bool refine) {
+void ContextModel::fit(const string & lang, const vector<ContextSentence> & data, ostream & out, ContextMode mode) {
+    const bool refine = mode != ContextMode::Surface;
+    wide = mode == ContextMode::Wide;
     map<string, set<string>> seen;
     for (auto & s : data)
         for (auto & w : s)
             if (!w.target.empty()) seen[w.pos].insert(w.target);
-    out << (refine ? "CrispNLP-agreement-1\t" : "CrispNLP-context-1\t") << lang << '\n';
+    out << (wide ? "CrispNLP-wide-1\t" : refine ? "CrispNLP-agreement-1\t" : "CrispNLP-context-1\t") << lang << '\n';
     for (auto & [pos, tags] : seen)
         for (auto & tag : tags) {
             add(pos, tag);
@@ -189,7 +224,7 @@ void ContextModel::fit(const string & lang, const vector<ContextSentence> & data
             ++counts[{ w.pos, w.form }][gold - labels.begin()];
             Item item{ &gold->parts, i, {} };
             if (labels.size() > 1)
-                for (auto & x : attributes(s, i, lang)) item.inputs.push_back(intern(x));
+                for (auto & x : attributes(s, i, lang, wide)) item.inputs.push_back(intern(x));
             items.push_back(move(item));
         }
     }
@@ -269,7 +304,8 @@ void ContextModel::fit(const string & lang, const vector<ContextSentence> & data
 void ContextModel::load(const string & lang, istream & in) {
     string line;
     if (!getline(in, line)) throw invalid_argument("missing context model header");
-    agreement = line == "CrispNLP-agreement-1\t" + lang;
+    wide = line == "CrispNLP-wide-1\t" + lang;
+    agreement = wide || line == "CrispNLP-agreement-1\t" + lang;
     if (!agreement && line != "CrispNLP-context-1\t" + lang) throw invalid_argument("wrong context model header");
     bool labels = true;
     while (getline(in, line)) {
@@ -329,7 +365,7 @@ void ContextModel::apply(const string & lang, Document & doc, size_t begin, size
                             for (auto & [id, value] : row->second) scores[id] += value;
                     }
                 };
-                accumulate(attributes(s, j, lang));
+                accumulate(attributes(s, j, lang, wide));
                 if (agreement && pass) accumulate(neighbors(s, j, guesses));
             }
             if (!pass)
