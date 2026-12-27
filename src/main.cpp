@@ -12,6 +12,7 @@ int main(int argc, char ** argv) {
                     "--sha256 HASH]\n"
                     "    [--format json|native|conllu] [--lines] [--] [TEXT]\n"
                     "crispnlp train LANG TRAIN.conllu > MODEL\n"
+                    "crispnlp train-split LANG TRAIN.conllu > MODEL\n"
                     "crispnlp evaluate LANG MODEL DEV.conllu\n"
                     "crispnlp evaluate-pipeline LANG GGUF MODEL DEV.conllu\n"
                     "crispnlp train-ner LANG TRAIN.jsonl > MODEL\n"
@@ -21,9 +22,9 @@ int main(int argc, char ** argv) {
         }
         if (argc < 3 || !supported_language(argv[2])) throw invalid_argument("expected la, grc, he, ar or fa");
         string cmd = argv[1], lang = argv[2];
-        if (cmd == "train" && argc == 4) {
+        if ((cmd == "train" || cmd == "train-split") && argc == 4) {
             auto input = open_file(argv[3]);
-            train(lang, input, cout);
+            (cmd == "train" ? train : train_split)(lang, input, cout);
         } else if (cmd == "evaluate" && argc == 5) {
             auto model = open_file(argv[3]), gold = open_file(argv[4]);
             evaluate(lang, model, gold, cout);

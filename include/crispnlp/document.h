@@ -41,6 +41,7 @@ public:
 // Count contextual readings from CoNLL-U. Multiword ranges and their
 // component words are excluded because they have different boundaries.
 void train(const std::string & language, std::istream & input, std::ostream & model);
+void train_split(const std::string & language, std::istream & input, std::ostream & model);
 void evaluate(const std::string & language, std::istream & model, std::istream & gold, std::ostream & report);
 void evaluate_pipeline(const Config & cfg, std::istream & gold, std::ostream & report);
 // One JSON object per line. Entity boundaries are Unicode scalar offsets.

@@ -9,8 +9,7 @@ namespace crispnlp {
 using namespace std;
 string key(const string & text, const string & language) {
     string normalized;
-    for (auto ch : py_str::from_utf8(normalize(text, language)))
-        core_spm::lower_cp(ch == U'ς' ? U'σ' : ch, normalized);
+    for (auto ch : py_str::from_utf8(normalize(text, language))) core_spm::lower_cp(ch == U'ς' ? U'σ' : ch, normalized);
     return normalized;
 }
 
@@ -32,14 +31,17 @@ size_t number(const string & s) {
     if (r.ec != errc{} || r.ptr != s.data() + s.size()) throw invalid_argument("invalid integer: " + s);
     return n;
 }
-struct Example {
-    string form, lemma, pos, feats, prev;
-};
+
 struct Surface {
     string text;
     map<size_t, Example> targets;
     bool space = false;
+    string last;
+    Example * pending = nullptr;
     size_t append(const string & word, const string & misc) {
+        if (pending) pending->right = word;
+        pending = nullptr;
+        last = word;
         if (space) text += ' ';
         size_t offset = text.size();
         text += word;
@@ -55,7 +57,10 @@ template <class F, class G> size_t read_rows(istream & in, F visit, G finish) {
         if (!line.empty() && line.back() == '\r') line.pop_back();
         if (line.empty()) {
             if (through >= next) throw invalid_argument("unfinished multiword token");
-            if (!sentence.text.empty()) finish(sentence);
+            if (!sentence.text.empty()) {
+                for (auto & item : sentence.targets) visit(item.second);
+                finish(sentence);
+            }
             sentence = {};
             next = 1;
             through = 0;
@@ -84,17 +89,20 @@ template <class F, class G> size_t read_rows(istream & in, F visit, G finish) {
         size_t id = number(f[0]);
         if (id != next++) throw invalid_argument("nonconsecutive CoNLL-U IDs");
         if (id <= through) continue;
+        auto left = sentence.last;
         size_t start = sentence.append(f[1], f[9]);
         if (f[2] != "_" && f[3] != "_" && f[3] != "PUNCT" && f[3] != "SYM") {
-            Example example{ f[1], f[2], f[3], f[5], prev };
-            visit(example);
-            sentence.targets.emplace(start, std::move(example));
+            Example example{ f[1], f[2], f[3], f[5], prev, left, {} };
+            sentence.pending = &sentence.targets.emplace(start, std::move(example)).first->second;
             ++count;
         }
         prev = f[3];
     }
     if (!in.eof() || through >= next || !count) throw invalid_argument("incomplete or empty corpus");
-    if (!sentence.text.empty()) finish(sentence);
+    if (!sentence.text.empty()) {
+        for (auto & item : sentence.targets) visit(item.second);
+        finish(sentence);
+    }
     return count;
 }
 template <class F> size_t read_rows(istream & in, F visit) {
@@ -146,9 +154,16 @@ void train(const string & lang, istream & input, ostream & model) {
     }
     if (!written || !total || !model) throw runtime_error("no usable model written");
 }
+void train_split(const string & lang, istream & input, ostream & model) {
+    vector<Example> samples;
+    read_rows(input, [&](const Example & e) { samples.push_back(e); });
+    fit_split(lang, samples, model);
+}
 void Morphology::load(istream & in) {
     string line;
-    if (!getline(in, line) || line != header(lang)) throw invalid_argument("wrong morphology language or format");
+    if (!getline(in, line)) throw invalid_argument("missing morphology header");
+    if (line == "CrispNLP-split-1\t" + lang) return split.load(in);
+    if (line != header(lang)) throw invalid_argument("wrong morphology language or format");
     while (getline(in, line)) {
         auto f = fields(line);
         if (f.size() != 4 || f[0].size() < 3 || string("CWS").find(f[0][0]) == string::npos || f[0][1] != ':' ||
@@ -157,7 +172,9 @@ void Morphology::load(istream & in) {
     }
     if (!in.eof() || rules.empty()) throw invalid_argument("empty or incomplete morphology");
 }
-Reading Morphology::predict(const string & text, const string & pos, const string & prev) const {
+Reading Morphology::predict(const string & text, const string & pos, const string & prev, const string & left,
+                            const string & right) const {
+    if (!split.features.empty()) return split.predict(lang, { text, {}, pos, {}, prev, left, right });
     if (rules.empty()) return {};
     auto w = py_str::from_utf8(key(text, lang));
     for (auto & k : keys(w, pos, prev)) {
@@ -179,7 +196,7 @@ void evaluate(const string & lang, istream & model, istream & gold, ostream & re
     m.load(model);
     size_t covered = 0, correct = 0, identity = 0, feats = 0, labeled = 0, joint = 0;
     size_t n = read_rows(gold, [&](const Example & e) {
-        Reading r = m.predict(e.form, e.pos, e.prev);
+        Reading r = m.predict(e.form, e.pos, e.prev, e.left, e.right);
         covered += !r.lemma.empty();
         identity += e.form == e.lemma;
         correct += (r.lemma.empty() ? e.form : r.lemma) == e.lemma;

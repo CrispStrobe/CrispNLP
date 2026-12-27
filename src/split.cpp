@@ -1,0 +1,178 @@
+#include "internal.h"
+#include "core/py_str.h"
+#include <algorithm>
+#include <charconv>
+#include <limits>
+
+namespace crispnlp {
+using namespace std;
+namespace {
+// Raw forms preserve breathing, accent and case. A normalized lookup
+// can still recover a reading after the POS model makes a mistake.
+vector<string> lemma_keys(const Example & e, const string & normalized) {
+    return { "R:" + e.pos + ":" + e.form, "W:" + e.pos + ":" + normalized, "A:" + e.form, "N:" + normalized };
+}
+vector<pair<string, size_t>> endings(const u32string & w, const string & pos) {
+    vector<pair<string, size_t>> result;
+    for (size_t n = min<size_t>(8, w.size()); n >= 1; --n)
+        if (n < w.size()) result.emplace_back("S:" + pos + ":" + py_str::to_utf8(w.substr(w.size() - n)), n);
+    return result;
+}
+vector<string> attributes(const Example & e, const string & lang) {
+    auto form = key(e.form, lang);
+    auto left = key(e.left, lang), right = key(e.right, lang);
+    vector<string> x{ "p" + e.pos,
+                      "w" + form,
+                      "r" + e.form,
+                      "t" + e.pos + ":" + form,
+                      "l" + left,
+                      "n" + right,
+                      "b" + e.prev + ":" + e.pos,
+                      "L" + left + ":" + e.pos,
+                      "R" + right + ":" + e.pos,
+                      "B" + left + ":" + form,
+                      "D" + form + ":" + right };
+    auto raw = py_str::from_utf8(e.form);
+    auto w = py_str::from_utf8(form);
+    for (size_t n = 1; n <= 5 && n <= w.size(); ++n) {
+        auto suffix = py_str::to_utf8(w.substr(w.size() - n));
+        x.push_back("s" + suffix);
+        x.push_back("c" + e.pos + ":" + suffix);
+        if (n <= 3) {
+            x.push_back("a" + py_str::to_utf8(w.substr(0, n)));
+            x.push_back("g" + left + ":" + suffix);
+        }
+    }
+    for (size_t n = 1; n <= 5 && n <= raw.size(); ++n) x.push_back("u" + py_str::to_utf8(raw.substr(raw.size() - n)));
+    return x;
+}
+
+struct Weight {
+    int64_t weight = 0, sum = 0, last = 0;
+    void change(int64_t step, int delta) {
+        sum += (step - last) * weight;
+        last = step;
+        weight += delta;
+    }
+};
+using Trainer = map<string, map<string, Weight>>;
+template <class Table, class Value> string choose(const Table & weights, const vector<string> & x, Value value) {
+    unordered_map<string, int64_t> scores;
+    for (const auto & name : x) {
+        auto row = weights.find(name);
+        if (row == weights.end()) continue;
+        for (auto & [label, w] : row->second) scores[label] += value(w);
+    }
+    string winner;
+    int64_t best = numeric_limits<int64_t>::min();
+    for (auto & [label, score] : scores)
+        if (score > best || (score == best && label < winner)) {
+            best = score;
+            winner = label;
+        }
+    return winner;
+}
+template <class T> T integer(const string & s) {
+    T v{};
+    auto end = s.data() + s.size();
+    auto r = from_chars(s.data(), end, v);
+    if (r.ec != errc{} || r.ptr != end) throw invalid_argument("invalid split model number");
+    return v;
+}
+} // namespace
+
+void fit_split(const string & lang, const vector<Example> & samples, ostream & out) {
+    using Change = pair<size_t, string>;
+    map<string, map<Change, size_t>> counts;
+    vector<vector<string>> x;
+    for (auto & e : samples) {
+        for (auto & name : lemma_keys(e, key(e.form, lang))) ++counts[name][{ 0, e.lemma }];
+        auto w = py_str::from_utf8(e.form), l = py_str::from_utf8(e.lemma);
+        size_t common = 0;
+        while (common < w.size() && common < l.size() && w[common] == l[common]) ++common;
+        Change edit{ w.size() - common, py_str::to_utf8(l.substr(common)) };
+        for (auto & [name, length] : endings(w, e.pos))
+            if (common >= 2 && edit.first <= length) ++counts[name][edit];
+        x.push_back(attributes(e, lang));
+    }
+    out << "CrispNLP-split-1\t" << lang << '\n';
+    for (auto & [name, options] : counts) {
+        auto best = options.begin();
+        size_t total = 0;
+        for (auto it = options.begin(); it != options.end(); ++it) {
+            total += it->second;
+            if (it->second > best->second) best = it;
+        }
+        if (name[0] == 'S' && (best->second < 3 || best->second * 4 < total * 3)) continue;
+        if (best->second * 2 <= total) continue;
+        out << "L\t" << name << '\t' << best->first.first << '\t' << best->first.second << '\n';
+    }
+    // Lazy averaged multiclass perceptron. The lemma is deliberately
+    // absent from the input, so training never sees a privileged lemma.
+    Trainer weights;
+    int64_t step = 0;
+    for (int pass = 0; pass < 5; ++pass) {
+        for (size_t i = 0; i < samples.size(); ++i) {
+            auto & gold = samples[i].feats;
+            auto guess = choose(weights, x[i], [](const Weight & w) { return w.weight; });
+            if (guess != gold)
+                for (auto & name : x[i]) {
+                    weights[name][gold].change(step, 1);
+                    if (!guess.empty()) weights[name][guess].change(step, -1);
+                }
+            ++step;
+        }
+    }
+    for (auto & [name, row] : weights)
+        for (auto & [label, w] : row) {
+            w.change(step, 0);
+            if (w.sum) out << "F\t" << name << '\t' << label << '\t' << w.sum << '\n';
+        }
+    if (!out) throw runtime_error("cannot write split model");
+}
+
+void SplitModel::load(istream & in) {
+    string line;
+    while (getline(in, line)) {
+        auto f = fields(line);
+        if (f.size() == 4 && !f[1].empty()) {
+            if (f[0] == "L" && f[1].size() > 2 && f[1][1] == ':' && string("RWANS").find(f[1][0]) != string::npos) {
+                auto remove = integer<size_t>(f[2]);
+                if ((f[1][0] == 'S' ? remove <= 8 : remove == 0 && !f[3].empty()) &&
+                    lemmas.emplace(f[1], Edit{ remove, f[3] }).second)
+                    continue;
+            } else if (f[0] == "F" && !f[2].empty()) {
+                auto weight = integer<int64_t>(f[3]);
+                if (weight >= -(1LL << 55) && weight <= (1LL << 55) && features[f[1]].emplace(f[2], weight).second)
+                    continue;
+            }
+        }
+        throw invalid_argument("bad split model row");
+    }
+    if (!in.eof() || features.empty()) throw invalid_argument("incomplete split model");
+}
+Reading SplitModel::predict(const string & lang, const Example & e) const {
+    if (e.pos.empty() || e.pos == "_" || e.pos == "PUNCT" || e.pos == "SYM") return {};
+    Reading r;
+    r.feats = choose(features, attributes(e, lang), [](int64_t w) { return w; });
+    for (auto & name : lemma_keys(e, key(e.form, lang))) {
+        auto found = lemmas.find(name);
+        if (found == lemmas.end()) continue;
+        r.lemma = found->second.append;
+        r.source = "split-form";
+        return r;
+    }
+    auto word = py_str::from_utf8(e.form);
+    for (auto & [name, length] : endings(word, e.pos)) {
+        auto found = lemmas.find(name);
+        if (found == lemmas.end()) continue;
+        auto & edit = found->second;
+        if (edit.remove > length) throw invalid_argument("invalid split edit");
+        r.lemma = py_str::to_utf8(word.substr(0, word.size() - edit.remove)) + edit.append;
+        r.source = "split-suffix";
+        return r;
+    }
+    if (!r.feats.empty()) r.source = "split-features";
+    return r;
+}
+} // namespace crispnlp

@@ -51,6 +51,19 @@ int main(int argc, char ** argv) {
     ostringstream score;
     evaluate("la", m, gold, score);
     check(score.str().find("la\t1\t1\t0\t1\t1\t1\t1\n") != string::npos);
+    // Two distinct grammatical readings must not cancel the shared lemma.
+    string ambiguous = "1\trosae\trosa\tNOUN\t_\tCase=Gen\t0\troot\t_\t_\n\n"
+                       "1\trosae\trosa\tNOUN\t_\tCase=Dat\t0\troot\t_\t_\n";
+    istringstream split_train(ambiguous), split_gold(ambiguous), repeat_train(ambiguous);
+    ostringstream split_out, repeat_out, split_score;
+    train_split("la", split_train, split_out);
+    train_split("la", repeat_train, repeat_out);
+    check(split_out.str() == repeat_out.str());
+    istringstream split_in(split_out.str());
+    evaluate("la", split_in, split_gold, split_score);
+    check(split_score.str().find("la\t2\t2\t0\t2\t2\t1\t1\n") != string::npos);
+    istringstream broken("CrispNLP-split-1\tla\nF\tx\tbad\t9999999999999999999\n");
+    rejects([&] { evaluate("la", broken, split_gold, split_score); });
     istringstream bad("1\tbad\n");
     rejects([&] { train("ar", bad, model); });
     istringstream wrong(model.str());
