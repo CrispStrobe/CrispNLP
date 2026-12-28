@@ -653,3 +653,71 @@ target. By default it can change features only on other spellings.
 protect native lexical readings, punctuation, symbols and words with
 no predicted lemma. The [paired audits](validation/paradigm/README.md)
 keep earlier models, token boundaries, POS and lemmas fixed.
+
+## Latin, Persian and Arabic inflections
+
+Start from the [corpus fits](#corpus-specific-models). For Latin and
+Persian, also run the [joint models](#joint-readings) and train the
+[Seraji selector](#choosing-among-readings). The comparison checks the
+prior correct counts and unchanged alignment, POS and lemmas. It tests
+both scopes on the same passages and verifies the disable switch.
+
+```sh
+for id in ar_ara la_llct fa_seraji fa_perdt; do scripts/paradigm.sh "$id"; done
+shasum -a 256 -c validation/inflections/SHA256SUMS
+for report in validation/inflections/*.tsv; do cmp "$report" "out/paradigm/${report##*/}"; done
+```
+
+For a standalone comparison without a joint model, pass the predicted
+POS, lemma and morphology models to `audit-paradigm`. This example uses
+the [UniMorph fit](validation/corpora/README.md#arabic-error-analysis)
+with unpointed headwords. Add `--paradigm-all` to include seen spellings.
+
+```sh
+stem=out/extra/ar_ara
+build/crispnlp audit-paradigm ar inputs/ar.gguf "$stem.morph" "$stem.lemma" \
+  "$stem.pos" out/paradigm/ar_ara.paradigm inputs/ud/ar_ara-ud-dev.conllu
+```
+
+The feature model uses separate vowel patterns for the observed Arabic
+word and predicted headword. It encodes the positions of vowel marks,
+affix letters and endings alongside the existing edit and context features.
+The [full results](validation/inflections/README.md) include a feature
+regression on isolated Arabic words and a comparison with Latin and
+Persian. The Latin fit is available through the recipe only.
+
+## Arabic news
+
+This separate research experiment uses [UD Arabic PADT](https://github.com/UniversalDependencies/UD_Arabic-PADT/tree/e9744f8efb593ce746c46df3edfbfb102957b38a).
+Review the [source credits and noncommercial terms](data/CORPORA.md#arabic-news-research)
+before opting in. The regular workflow never fetches this corpus or
+uploads the learned layers. The [manifest](data/padt.tsv) lists only
+training and development files. The [aggregate reports](validation/padt/README.md)
+and digests are sufficient to check a fresh run.
+
+```sh
+scripts/fetch.sh models
+scripts/fetch.sh padt
+scripts/padt.sh
+```
+
+The recipe screens training passages against development text and
+compares the fitted POS layer with the original GGUF tags. It also
+tests replacing entire readings, retagging and predicting feature
+bundles from the predicted lemma. All PADT models stay in `out/local`.
+
+For Arabic sources with vocalized **headwords**, fit a separate lemma
+ranker. In C++ pass `LemmaMode::Vocalized` to `train_lemma`.
+
+```sh
+build/crispnlp train-lemma ar inputs/ud/ar_padt-fit.conllu --vocalized > out/local/ar_padt.vocalized.lemma
+```
+
+Within each training fold the model aligns form and lemma consonants,
+learns which letters to copy and where to insert vowels, and proposes
+a candidate without an initial definite article when present. The
+ranker compares these proposals with the usual spelling edits, attested
+headwords and the original form. The held-out spelling and all its
+POS alternatives remain outside that fold's candidate tables.
+A distinct header selects this behavior at load time. Use
+`--unpointed` for the separate UniMorph recipe with unpointed lemmas.

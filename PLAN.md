@@ -41,7 +41,12 @@ Track each language, period and task separately. For a claim above 95%, require 
   on reserved material. Investigate the 886 Greek feature errors with
   correct POS and lemma, particularly verbs. Measure whether Hebrew
   clitic segmentation improves POS without losing surface alignment.
-- In progress on `codex/nlp-arabic` from `eb908f9`. Measure Arabic
-  running text and isolated forms separately. Compare the predicted-lemma
-  feature model with fixed POS and lemma predictions on Arabic, Latin
-  and both Persian sources. Preserve prior reports and distribution terms.
+- Validate [Arabic news](validation/padt/README.md) on independent
+  documents and score the 8,263 excluded development components after
+  clitic segmentation. Investigate the 859 unseen spellings with
+  incorrect complete readings and compare vocalized headwords against
+  a second analyzer. Separate case and lemma errors.
+- Check [Persian feature gains](validation/inflections/README.md)
+  outside the source treebanks. Improve the POS and lemma ceilings.
+  Recover the lost Latin and isolated Arabic feature bundles before
+  recommending broader use.

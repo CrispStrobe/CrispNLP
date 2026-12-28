@@ -4,7 +4,8 @@ The files listed below are derived from the indicated corpora. Each
 download includes a source revision, credits and SHA-256 checksums. The
 CrispNLP contributors filtered training overlaps, projected annotations
 and fitted new tag, lemma and morphology parameters in C++. The UD archive also
-includes contextual morphology, joint reading models and reading selection weights. Keep these
+includes contextual morphology, joint reading models, Persian
+lemma-conditioned features and reading selection weights. Keep these
 credits, changes and license links when redistributing the layers.
 [Input revisions and digests](https://github.com/CrispStrobe/CrispNLP/blob/main/data/corpora.tsv)
 pin the exact source files. No upstream endorsement is implied.
@@ -28,6 +29,20 @@ Only the original `ara` table is used. It supplies isolated inflections,
 without sentence context. The adapter maps UniMorph categories to a
 subset of UD-style fields. The downloadable tagger predicts only noun,
 adjective and verb classes. **Use it only for isolated paradigm forms.**
+The optional `ar_ara.paradigm` model improves complete readings but
+reduces exact feature accuracy. See the [paired comparison](https://github.com/CrispStrobe/CrispNLP/tree/main/validation/inflections).
+
+## Arabic news research
+
+No archive includes PADT text or fitted parameters. The optional
+[UD Arabic PADT](https://github.com/UniversalDependencies/UD_Arabic-PADT/tree/e9744f8efb593ce746c46df3edfbfb102957b38a)
+experiment uses the Prague Arabic Dependency Treebank from Charles
+University, coordinated by Otakar Smrž. The UD contributors include
+Daniel Zeman, Zdeněk Žabokrtský and Shadi Saleh. The source lists
+[CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/).
+Review the [source terms](https://github.com/UniversalDependencies/UD_Arabic-PADT/blob/e9744f8efb593ce746c46df3edfbfb102957b38a/LICENSE.txt)
+before opting in. The recipe excludes overlapping training passages,
+learns new parameters and reports aggregate development counts.
 
 ## Separate local Arabic evaluation
 
