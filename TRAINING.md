@@ -605,3 +605,51 @@ stem=out/extra/fa_seraji
 build/crispnlp audit-inventory fa inputs/fa.gguf "$stem.morph" "$stem.lemma" \
   "$stem.pos" out/joint/fa_seraji.joint inputs/ud/fa_seraji-ud-dev.conllu
 ```
+
+## Morphology from the predicted lemma
+
+Run the [joint recipe](#joint-readings) for Greek and Hebrew first.
+The two commands below train one C++ model per language. They score
+unseen spellings and full application separately, verify the prior
+counts and exercise the disable switch.
+
+```sh
+scripts/paradigm.sh grc
+scripts/paradigm.sh he
+```
+
+For custom training, pass a screened ten-column CoNLL-U file with
+consistent surface forms, lemmas, POS tags and feature bundles.
+
+```sh
+mkdir -p out/paradigm
+build/crispnlp train-paradigm grc inputs/grc-fit.conllu > out/paradigm/grc.paradigm
+build/crispnlp audit-joint grc inputs/grc.gguf out/grc.split.morph \
+  out/grc-fit.lemma out/grc-fit.pos out/joint/grc.joint inputs/grc-dev.conllu \
+  --context-model out/context/grc.agree.ctx --inflections inputs/grc.folio \
+  --joint-retag --paradigm-model out/paradigm/grc.paradigm
+```
+
+The trainer uses the [context model](#contextual-morphology) with a
+second pass for agreement. For each supervised word, it learns from
+the annotated lemma during training. During analysis and evaluation
+it receives the pipeline's predicted POS and explicit lemma. An
+incorrect lemma can therefore cause a feature error. No reference
+head, relation or neighboring reference bundle enters a predictor.
+The Greek CrispFolio pack supplies candidates at inference only.
+
+The model compares lemma and surface endings, tests identity, and
+records the prefix and suffix edits around the longest shared substring.
+It limits the substring search to inputs with at most 48 Unicode
+characters on each side. Greek stem comparisons ignore combining
+marks. The original spelling is still available for accent-sensitive
+predictions. Multiword components and rows missing a POS or lemma
+supply no supervised reading. An underscore in FEATS is a valid
+outcome.
+
+The model records every exact spelling that supplied a training
+target. By default it can change features only on other spellings.
+`--paradigm-all` also permits changes on seen spellings. Both modes
+protect native lexical readings, punctuation, symbols and words with
+no predicted lemma. The [paired audits](validation/paradigm/README.md)
+keep earlier models, token boundaries, POS and lemmas fixed.

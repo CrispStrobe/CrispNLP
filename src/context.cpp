@@ -1,6 +1,7 @@
 #include "context.h"
 #include "internal.h"
 #include "core/py_str.h"
+#include "core/nfc.h"
 #include <algorithm>
 #include <charconv>
 #include <limits>
@@ -17,9 +18,64 @@ string tail(const u32string & w, size_t n) {
     return py_str::to_utf8(w.substr(w.size() > n ? w.size() - n : 0));
 }
 
-// Only surface forms and tags enter these features. Inputs never include
-// a neighbor's reference bundle, a lemma, or a reference dependency.
-vector<string> attributes(const ContextSentence & s, size_t i, const string & lang, bool wide) {
+// Keep the accented surface cues in the base model. The extra edit
+// features also compare stems without Greek accents and breathing marks.
+u32string stem_key(const string & text, const string & lang) {
+    auto chars = py_str::from_utf8(key(text, lang));
+    if (lang != "grc") return chars;
+    vector<uint32_t> parts;
+    for (auto c : chars) core_nfc::decompose(c, parts);
+    u32string result;
+    for (auto c : parts)
+        if (!core_nfc::combining_class(c)) result.push_back(c);
+    return result;
+}
+
+void add_paradigm(vector<string> & f, const ContextWord & w, const string & lang) {
+    if (w.lemma.empty() || w.lemma == "_") return;
+    auto word = stem_key(w.form, lang), base = stem_key(w.lemma, lang);
+    if (word.empty() || base.empty()) return;
+    auto add = [&](const string & name) { f.push_back("@" + w.pos + ":" + name); };
+    auto ending = tail(word, 2);
+    add("lemma=" + w.lemma);
+    add("base=" + py_str::to_utf8(base));
+    add("surface=" + py_str::to_utf8(word));
+    add("pair=" + w.lemma + ":" + ending);
+    add(word == base ? "identity" : "changed");
+    for (size_t n = 1; n <= 4 && n <= base.size(); ++n) {
+        auto lemma_tail = tail(base, n);
+        add("l=" + lemma_tail);
+        add("e=" + lemma_tail + ":" + tail(word, n));
+        add("x=" + lemma_tail + ":" + ending);
+    }
+    // Longest shared contiguous stem. Bounded work even for long inputs.
+    if (word.size() > 48 || base.size() > 48) return;
+    size_t best = 0, iword = 0, ibase = 0;
+    for (size_t i = 0; i < word.size(); ++i)
+        for (size_t j = 0; j < base.size(); ++j) {
+            if (i && j && word[i - 1] == base[j - 1]) continue;
+            size_t n = 0;
+            while (i + n < word.size() && j + n < base.size() && word[i + n] == base[j + n]) ++n;
+            if (n > best) {
+                best = n;
+                iword = i;
+                ibase = j;
+            }
+        }
+    if (!best) return;
+    auto pre = py_str::to_utf8(base.substr(0, ibase)) + ">" + py_str::to_utf8(word.substr(0, iword));
+    auto post = py_str::to_utf8(base.substr(ibase + best)) + ">" + py_str::to_utf8(word.substr(iword + best));
+    add("prefix=" + pre);
+    add("suffix=" + post);
+    add("edit=" + pre + ":" + post);
+    add("start=" + pre + ":" + ending);
+    add("end=" + post + ":" + ending);
+    add("class=" + tail(base, 2) + ":" + post);
+}
+
+// Only the optional paradigm mode reads the current lemma. No reference
+// dependencies or reference feature bundles are used as predictors.
+vector<string> attributes(const ContextSentence & s, size_t i, const string & lang, bool wide, bool paradigm) {
     const ContextWord bound{ "", "#", "" };
     auto & w = s[i];
     auto & l = i ? s[i - 1] : bound;
@@ -73,6 +129,7 @@ vector<string> attributes(const ContextSentence & s, size_t i, const string & la
             f.push_back("Y" + tail(right, n) + ":" + e);
         }
     }
+    if (paradigm) add_paradigm(f, w, lang);
     if (wide) {
         // Skip over modifiers to find local prepositions and predicates.
         // Include both directions for languages with different word order.
@@ -190,13 +247,18 @@ void ContextModel::add(const string & pos, const string & name) {
 }
 
 void ContextModel::fit(const string & lang, const vector<ContextSentence> & data, ostream & out, ContextMode mode) {
+    paradigm = mode == ContextMode::Paradigm;
     const bool refine = mode != ContextMode::Surface;
     wide = mode == ContextMode::Wide || mode == ContextMode::Compact;
     map<string, set<string>> seen;
     for (auto & s : data)
         for (auto & w : s)
             if (!w.target.empty()) seen[w.pos].insert(w.target);
-    out << (wide ? "CrispNLP-wide-1\t" : refine ? "CrispNLP-agreement-1\t" : "CrispNLP-context-1\t") << lang << '\n';
+    out << (paradigm ? "CrispNLP-paradigm-1\t"
+            : wide   ? "CrispNLP-wide-1\t"
+            : refine ? "CrispNLP-agreement-1\t"
+                     : "CrispNLP-context-1\t")
+        << lang << '\n';
     for (auto & [pos, tags] : seen)
         for (auto & tag : tags) {
             add(pos, tag);
@@ -224,7 +286,7 @@ void ContextModel::fit(const string & lang, const vector<ContextSentence> & data
             ++counts[{ w.pos, w.form }][gold - labels.begin()];
             Item item{ &gold->parts, i, {} };
             if (labels.size() > 1)
-                for (auto & x : attributes(s, i, lang, wide)) item.inputs.push_back(intern(x));
+                for (auto & x : attributes(s, i, lang, wide, paradigm)) item.inputs.push_back(intern(x));
             items.push_back(move(item));
         }
     }
@@ -240,6 +302,11 @@ void ContextModel::fit(const string & lang, const vector<ContextSentence> & data
                 auto & x = item.inputs;
                 x.erase(remove_if(x.begin(), x.end(), [&](size_t index) { return frequency[index] < 2; }), x.end());
             }
+    }
+    if (paradigm) {
+        set<string> forms;
+        for (auto & entry : counts) forms.insert(entry.first.second);
+        for (auto & form : forms) out << "K\t" << form << '\n';
     }
     // Restrict frequent spellings to analyses observed for this POS.
     // Always use the entire inventory during fitting to learn backoffs.
@@ -314,23 +381,28 @@ void ContextModel::fit(const string & lang, const vector<ContextSentence> & data
     if (!out || inventory.empty()) throw runtime_error("cannot write context model");
 }
 
-void ContextModel::load(const string & lang, istream & in) {
+void ContextModel::load(const string & lang, istream & in, bool expect_paradigm) {
     string line;
     if (!getline(in, line)) throw invalid_argument("missing context model header");
     wide = line == "CrispNLP-wide-1\t" + lang;
-    agreement = wide || line == "CrispNLP-agreement-1\t" + lang;
+    paradigm = line == "CrispNLP-paradigm-1\t" + lang;
+    if (paradigm != expect_paradigm) throw invalid_argument("wrong paradigm model header");
+    agreement = paradigm || wide || line == "CrispNLP-agreement-1\t" + lang;
     if (!agreement && line != "CrispNLP-context-1\t" + lang) throw invalid_argument("wrong context model header");
     bool labels = true;
     while (getline(in, line)) {
-        if (line == "END" && !inventory.empty() && in.peek() == EOF && in.eof()) return;
+        if (line == "END" && (!paradigm || !seen_forms.empty()) && !inventory.empty() && in.peek() == EOF && in.eof())
+            return;
         auto f = fields(line);
-        if (f.size() < 3 || f[1].empty()) throw invalid_argument("bad context model row");
+        if (f.size() < 2 || f[1].empty()) throw invalid_argument("bad context model row");
         if (f[0] == "B" && labels && f.size() == 3) {
             add(f[1], f[2]);
             continue;
         }
         labels = false;
-        if (f[0] == "L" && f.size() >= 4 && inventory.count(f[1]) && !f[2].empty()) {
+        if (paradigm && f[0] == "K" && f.size() == 2) {
+            if (!seen_forms.insert(f[1]).second) throw invalid_argument("duplicate paradigm form");
+        } else if (f[0] == "L" && f.size() >= 4 && inventory.count(f[1]) && !f[2].empty()) {
             auto & row = lexical[f[1] + ":" + f[2]];
             if (!row.empty()) throw invalid_argument("duplicate context form");
             for (size_t j = 3; j < f.size(); ++j) {
@@ -356,9 +428,10 @@ void ContextModel::load(const string & lang, istream & in) {
     throw invalid_argument("incomplete context model");
 }
 
-void ContextModel::apply(const string & lang, Document & doc, size_t begin, size_t end) const {
+void ContextModel::apply(const string & lang, Document & doc, size_t begin, size_t end, bool all_forms) const {
     ContextSentence s;
-    for (size_t i = begin; i < end; ++i) s.push_back({ doc.native.tokens[i].text, doc.upos(i), {} });
+    for (size_t i = begin; i < end; ++i)
+        s.push_back({ doc.native.tokens[i].text, doc.upos(i), {}, paradigm ? doc.readings[i].lemma : string{} });
     vector<int64_t> scores(components.size());
     vector<string> guesses(s.size());
     for (int pass = agreement ? 0 : 1; pass <= 1; ++pass)
@@ -367,6 +440,8 @@ void ContextModel::apply(const string & lang, Document & doc, size_t begin, size
             auto & reading = doc.readings[begin + j];
             auto labels = inventory.find(w.pos);
             if (labels == inventory.end() || reading.source == "native" || w.pos == "PUNCT" || w.pos == "SYM") continue;
+            bool seen = paradigm && seen_forms.count(w.form);
+            if (paradigm && (w.lemma.empty() || w.lemma == "_" || (pass && seen && !all_forms))) continue;
             auto known = lexical.find(lex(w));
             auto allowed = known == lexical.end() ? nullptr : &known->second;
             fill(scores.begin(), scores.end(), 0);
@@ -378,13 +453,15 @@ void ContextModel::apply(const string & lang, Document & doc, size_t begin, size
                             for (auto & [id, value] : row->second) scores[id] += value;
                     }
                 };
-                accumulate(attributes(s, j, lang, wide));
+                accumulate(attributes(s, j, lang, wide, paradigm));
                 if (agreement && pass) accumulate(neighbors(s, j, guesses));
             }
             if (!pass)
                 guesses[j] = labels->second[choose(labels->second, scores)].name;
-            else
+            else {
                 reading.feats = labels->second[choose(labels->second, scores, allowed)].name;
+                if (paradigm) reading.feature_source = seen ? "paradigm-seen" : "paradigm-unseen";
+            }
         }
 }
 } // namespace crispnlp

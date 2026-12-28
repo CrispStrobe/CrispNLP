@@ -137,3 +137,19 @@ Seraji readings with pairwise selection and three with ranking.
 The revised ranker gains one PerDT reading and loses 15 Latin readings.
 Only the Seraji pairwise selector joins the UD archive. The existing
 GGUFs, pipeline defaults and corpora are unchanged. No runtime release.
+
+## 28 December 2026, Greek and Hebrew paradigms
+
+The earlier [joint decoder](validation/joint/README.md) got 1,250 of
+2,418 Greek fallback readings right. The [conditional feature model](validation/paradigm/README.md)
+uses the predicted lemma and the original spelling. It adds 166 complete
+readings on those targets and another 120 on known spellings when
+applied to all eligible words. Correct verb readings increase by 181.
+
+On Hebrew the broader mode loses five complete readings on Knesset
+and gains one on Wiki. Limiting changes to unseen spellings gains four
+and eleven respectively, with three fewer exact Knesset feature bundles.
+The [training recipe](TRAINING.md#morphology-from-the-predicted-lemma)
+keeps the previous fits, runtime pin and default analysis intact.
+Both new files are optional and follow their source archives. No
+runtime release or dataset changes.

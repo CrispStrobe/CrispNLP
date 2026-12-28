@@ -7,7 +7,8 @@ namespace crispnlp {
 struct Reading {
     std::string lemma, feats, source;
     std::vector<std::string> candidates;
-    std::string upos{}; // Optional corpus prediction. Native tags stay in Doc.
+    std::string upos{};           // Optional corpus prediction. Native tags stay in Doc.
+    std::string feature_source{}; // Populated only by conditional morphology.
 };
 
 struct Span {
@@ -30,6 +31,8 @@ struct Config {
     std::string morphology, inflections, entities, entity_model, lemma_model, pos_model, context_model, joint_model;
     bool joint_retag = false; // Preserve features if POS and lemma already agree.
     std::string selector_model;
+    std::string paradigm_model;
+    bool paradigm_all = false;
 };
 
 class Analyzer {
@@ -47,7 +50,7 @@ public:
 void train(const std::string & language, std::istream & input, std::ostream & model);
 void train_lemma(const std::string & language, std::istream & input, std::ostream & output, bool unpointed = false);
 void train_pos(const std::string & language, std::istream & input, std::ostream & model);
-enum class ContextMode { Surface, Agreement, Wide, Compact };
+enum class ContextMode { Surface, Agreement, Wide, Compact, Paradigm };
 void train_context(const std::string & language, std::istream & input, std::ostream & model,
                    ContextMode mode = ContextMode::Surface);
 void train_joint(const std::string & language, std::istream & input, std::ostream & model, bool suffixes = false);

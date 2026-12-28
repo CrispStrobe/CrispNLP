@@ -41,7 +41,7 @@ in ignored directories. Once downloaded, analysis works offline.
 scripts/fetch-runtime.sh
 cmake -S . -B build -DCRISPNLP_EMBED_SOURCE="$PWD/runtime" -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel 3 --target crispnlp-cli crisp-ar document-test lemma-test entities-test crispnlp-prepare crispnlp-ner-data
-ctest --test-dir build -R '^(document|lemma|entities|entity-data|exclude|corpora|context|joint|folds|selector)$' --output-on-failure
+ctest --test-dir build -R '^(document|lemma|entities|entity-data|exclude|corpora|context|joint|folds|selector|paradigm)$' --output-on-failure
 scripts/fetch.sh models
 build/crispnlp analyze la --model inputs/la.gguf --entities data/entities.tsv 'Marcus in horto librum legit.'
 ```
@@ -176,6 +176,41 @@ another dictionary reading (`joint-ranked` in JSON). Set `CRISPNLP_SELECTOR=0` f
 replacement or `CRISPNLP_JOINT=0` to disable both. See the [paired
 results and available readings](validation/selector/README.md) and
 [training commands](TRAINING.md#choosing-among-readings).
+
+### Predict features from the lemma
+
+The optional [lemma-conditioned model](validation/paradigm/README.md)
+raises joint accuracy from 88.77% to 90.43% on the Koine Greek
+development panel. With `experimental-layers` unpacked into `out`
+and the base GGUFs downloaded, run
+
+```sh
+scripts/fetch.sh folio
+build/crispnlp analyze grc --model inputs/grc.gguf --pos-model out/grc-fit.pos \
+  --morph out/grc.split.morph --lemma-model out/grc-fit.lemma \
+  --inflections inputs/grc.folio --context-model out/grc.agree.ctx \
+  --joint-model out/grc.joint --joint-retag \
+  --paradigm-model out/grc.paradigm --paradigm-all 'Ὁ παῖς γράφει.'
+```
+
+For modern Hebrew, use the separate `hebrew-wiki-cc-by-sa` archive
+unpacked into `wiki`. The default limits updates to unseen spellings.
+This helped joint accuracy on both Hebrew panels, with a small decrease
+in exact feature accuracy on Knesset.
+
+```sh
+build/crispnlp analyze he --model inputs/he.gguf --pos-model wiki/he-all.pos \
+  --morph wiki/he.extended.morph --lemma-model wiki/he-all.lemma \
+  --context-model wiki/he.ctx --joint-model wiki/he.joint --joint-retag \
+  --paradigm-model wiki/he.paradigm 'הוועדה דנה בהצעה.'
+```
+
+Omit `--joint-retag` to reproduce the Wiki configuration. In C++ use
+`Config::paradigm_model` and optionally `Config::paradigm_all`. The JSON
+field `readings[i].feature_source` identifies where the model supplied
+features. POS, lemma and their original provenance stay fixed. Set
+`CRISPNLP_PARADIGM=0` to disable the layer. See the [training
+recipe](TRAINING.md#morphology-from-the-predicted-lemma).
 
 ### Refine morphology in context
 

@@ -28,7 +28,8 @@ struct Analyzer::Impl {
     Pipeline pipeline;
     Morphology morph;
     unique_ptr<SplitModel> tagger;
-    unique_ptr<ContextModel> context;
+    unique_ptr<ContextModel> context, paradigm;
+    bool paradigm_all = false;
     unique_ptr<JointModel> joint;
     unique_ptr<Selector> selector;
     bool retag = false;
@@ -60,6 +61,14 @@ struct Analyzer::Impl {
                 selector = make_unique<Selector>();
                 selector->load(lang, selected);
             }
+        }
+        if (cfg.paradigm_all && cfg.paradigm_model.empty())
+            throw invalid_argument("--paradigm-all needs a paradigm model");
+        if (!cfg.paradigm_model.empty() && !core_env::explicitly_off("CRISPNLP_PARADIGM")) {
+            auto input = open_file(cfg.paradigm_model);
+            paradigm = make_unique<ContextModel>();
+            paradigm->load(lang, input, true);
+            paradigm_all = cfg.paradigm_all;
         }
         if (!cfg.context_model.empty() && !core_env::explicitly_off("CRISPNLP_CONTEXT")) {
             auto input = open_file(cfg.context_model);
@@ -142,6 +151,7 @@ struct Analyzer::Impl {
                              });
             } else if (joint)
                 joint->apply(out, s.begin, s.end, retag);
+            if (paradigm) paradigm->apply(lang, out, s.begin, s.end, paradigm_all);
             // Longest match at the leftmost start, bounded by the sentence.
             for (size_t i = s.begin; i < s.end;) {
                 const Trie * node = &ruler;
@@ -217,6 +227,7 @@ string Document::json() const {
         if (comma) out << ',';
         comma = true;
         out << "{";
+        if (!r.feature_source.empty()) out << "\"feature_source\":" << quote(r.feature_source) << ',';
         if (!r.upos.empty()) out << "\"upos\":" << quote(r.upos) << ',';
         out << "\"lemma\":" << quote(r.lemma) << ",\"feats\":" << quote(r.feats) << ",\"source\":" << quote(r.source)
             << ",\"candidates\":[";
