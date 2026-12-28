@@ -56,6 +56,10 @@ public:
 };
 
 void train_words(const std::string & language, std::istream & input, std::ostream & output);
+// Offline peers see only the decoder's ordered forms. One sentence per passage.
+void export_words(const Config & cfg, std::istream & corpus, std::ostream & output);
+void compare_words(const Config & cfg, std::istream & corpus, std::istream & peer, std::ostream & output,
+                   bool review = false);
 void audit_words(const Config & cfg, std::istream & gold, std::ostream & report);
 void train_clitics(const std::string & language, std::istream & input, std::ostream & output);
 void audit_clitics(const Config & cfg, std::istream & gold, std::ostream & report);

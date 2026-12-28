@@ -50,3 +50,36 @@ if "$cli" "${args[@]}" --word-model words-he 'وكتب'; then exit 1; fi
 "$cli" audit-words he '' split-he words-he hebrew > report
 grep -qx $'all_joint\t3\t3\t3\t3\t3\t0\t0\t0' report
 grep -qx $'single_case\t1\t1\t1\t1\t1\t0\t0\t0' report
+
+# A peer receives only predicted forms. Altering the reference segmentation
+# without changing its printed text must leave the export unchanged.
+"$cli" export-words ar '' ar train > forms
+printf '%s\n' '["و","كتب"]' '["بيت"]' | cmp forms -
+cat > unexpanded <<'DATA'
+1	وكتب	وكتب	VERB	_	Voice=Act	0	root	_	_
+
+1	بيت	بيت	NOUN	_	Case=Nom	0	root	_	_
+DATA
+"$cli" export-words ar '' ar unexpanded | cmp forms -
+tail -n +2 train > peer
+compare=("$cli" compare-words ar '' ar words)
+"${compare[@]}" train peer > report
+grep -qx $'all_joint\t3\t3\t3\t3\t3\t0\t0\t0' report
+"${compare[@]}" unexpanded peer > report
+grep -qx $'all_joint\t2\t1\t2\t1\t1\t0\t0\t1' report
+grep -qx $'agreed_joint_predictions\t3\t1\t3\t1\t1\t0\t0\t2' report
+sed 's/Voice=Act/Voice=Pass/;s/Case=Nom/Case=Gen/' peer > changed
+"${compare[@]}" train changed > report
+grep -qx $'joint_peer_features\t3\t3\t3\t1\t1\t2\t0\t0' report
+grep -qx $'joint_peer_lemma\t3\t3\t3\t3\t3\t0\t0\t0' report
+"${compare[@]}" train changed --review > review
+grep -qx $'1\t0\t8\t2\tكتب\tVERB\tكَتَبَ\tVoice=Act\tVERB\tكَتَبَ\tVoice=Pass' review
+test "$(wc -l < review)" -eq 3
+sed 's/كتب/قرأ/' peer > spelling
+sed '2s/^2/1/' peer > ids
+head -n 2 peer > short
+cat peer peer > extra
+for bad in train spelling ids short extra; do
+    if "${compare[@]}" train "$bad"; then exit 1; fi
+done
+if CRISPNLP_CLITICS=0 "$cli" export-words ar '' ar train; then exit 1; fi
