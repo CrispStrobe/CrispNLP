@@ -83,3 +83,25 @@ for bad in train spelling ids short extra; do
     if "${compare[@]}" train "$bad"; then exit 1; fi
 done
 if CRISPNLP_CLITICS=0 "$cli" export-words ar '' ar train; then exit 1; fi
+
+# A one-label case model can change an existing attribute but cannot
+# introduce case on a verb, change the lemma or drop other attributes.
+sed 's/Case=Nom/Animacy=Inan|Case=Nom|Number=Sing/' train > rich
+"$cli" train-clitics ar rich > rich-clitics
+"$cli" train-words ar rich > rich-words
+sed 's/Case=Nom/Case=Gen/' rich > gen
+"$cli" train-case ar gen > cases
+richargs=(analyze ar --clitic-model rich-clitics --word-model rich-words)
+"$cli" "${richargs[@]}" --case-model cases 'بيت' |
+  jq -e '.words[0].feats=="Animacy=Inan|Case=Gen|Number=Sing" and .words[0].lemma=="بيت"'
+"$cli" audit-words ar '' rich-clitics rich-words rich --case-model cases > report
+grep -qx $'single_case\t1\t0\t1\t1\t0\t0\t1\t0' report
+grep -qx $'component_joint\t2\t2\t2\t2\t2\t0\t0\t0' report
+CRISPNLP_CASE=0 "$cli" "${richargs[@]}" --case-model missing 'بيت' |
+  jq -e '.words[0].feats=="Animacy=Inan|Case=Nom|Number=Sing"'
+if "$cli" train-case he hebrew; then exit 1; fi
+if "$cli" "${args[@]}" --case-model cases 'بيت'; then exit 1; fi
+if "$cli" "${richargs[@]}" --case-model cases --word-backoff 'بيت'; then exit 1; fi
+if "$cli" "${richargs[@]}" --case-model rich-words 'بيت'; then exit 1; fi
+sed 's/Case=Gen/Case=Gen|Number=Sing/' cases > bad
+if "$cli" "${richargs[@]}" --case-model bad 'بيت'; then exit 1; fi

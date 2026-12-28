@@ -726,10 +726,10 @@ void audit_clitics(const Config & cfg, istream & gold, ostream & report) {
     for (auto & [k, n] : metrics) report << k << '\t' << n[0] << '\t' << n[1] << '\t' << n[2] << '\n';
     if (!report) throw runtime_error("cannot write clitic audit");
 }
-void train_words(const string & lang, istream & input, ostream & model) {
+namespace {
+vector<ContextSentence> read_word_sentences(const string & lang, istream & input) {
     if (lang != "ar" && lang != "he") throw invalid_argument("word models require ar or he");
     vector<ContextSentence> data;
-    vector<Example> samples;
     bool ranges = false;
     read_rows(
         input, [](const Example &) {},
@@ -744,15 +744,34 @@ void train_words(const string & lang, istream & input, ostream & model) {
                                          word_role(j, parts.size()) });
                 }
             }
-            for (size_t i = 0; i < sentence.size(); ++i) {
-                auto & w = sentence[i];
-                if (w.target.empty()) continue;
-                samples.push_back({ w.form, w.lemma, w.pos, w.target, "", i ? sentence[i - 1].form : "",
-                                    i + 1 < sentence.size() ? sentence[i + 1].form : "" });
-            }
         },
         true);
-    if (!ranges || samples.empty()) throw invalid_argument("need annotated words and multiword ranges");
+    if (!ranges) throw invalid_argument("need multiword ranges");
+    return data;
+}
+} // namespace
+void train_case(const string & lang, istream & input, ostream & model) {
+    if (lang != "ar") throw invalid_argument("case correction requires Arabic");
+    auto data = read_word_sentences(lang, input);
+    for (auto & s : data)
+        for (auto & w : s) {
+            case_cues(w, w.target);
+            auto c = case_value(w.target);
+            w.target = c.empty() ? "" : "Case=" + c;
+        }
+    ContextModel(true).fit(lang, data, model, ContextMode::Agreement);
+}
+void train_words(const string & lang, istream & input, ostream & model) {
+    auto data = read_word_sentences(lang, input);
+    vector<Example> samples;
+    for (auto & sentence : data)
+        for (size_t i = 0; i < sentence.size(); ++i) {
+            auto & w = sentence[i];
+            if (w.target.empty()) continue;
+            samples.push_back({ w.form, w.lemma, w.pos, w.target, "", i ? sentence[i - 1].form : "",
+                                i + 1 < sentence.size() ? sentence[i + 1].form : "" });
+        }
+    if (samples.empty()) throw invalid_argument("need annotated words and multiword ranges");
     model << "CrispNLP-words-1\t" << lang << "\n";
     fit_pos(lang, samples, model);
     model << "LEMMAS\n";
@@ -774,14 +793,6 @@ void require_same_forms(const Document & a, const Document & b) {
         for (size_t j = 0; j < a.words[i].size(); ++j)
             if (a.words[i][j].form != b.words[i][j].form) throw logic_error("word model changed forms");
     }
-}
-string case_value(const string & feats) {
-    auto s = "|" + feats;
-    auto i = s.find("|Case=");
-    if (i == string::npos) return {};
-    i += 6;
-    auto end = s.find('|', i);
-    return s.substr(i, end == string::npos ? end : end - i);
 }
 using WordGroups = vector<vector<AnalyzedWord>>;
 using Comparisons = map<string, Comparison>;
@@ -834,8 +845,8 @@ void score_words(const Surface & s, const Document & doc, const WordGroups & oth
     }
 }
 void check_word_config(const Config & cfg, bool need_readings) {
-    if (cfg.clitic_model.empty() || core_env::explicitly_off("CRISPNLP_CLITICS") ||
-        core_env::explicitly_off("CRISPNLP_EXTENSIONS") ||
+    if ((!cfg.case_model.empty() && core_env::explicitly_off("CRISPNLP_CASE")) || cfg.clitic_model.empty() ||
+        core_env::explicitly_off("CRISPNLP_CLITICS") || core_env::explicitly_off("CRISPNLP_EXTENSIONS") ||
         (need_readings && (cfg.word_model.empty() || core_env::explicitly_off("CRISPNLP_WORDS"))))
         throw invalid_argument("required word analysis models missing or disabled");
 }
@@ -876,7 +887,10 @@ bool complete(const AnalyzedWord & w) {
 void audit_words(const Config & cfg, istream & gold, ostream & report) {
     check_word_config(cfg, true);
     auto base = cfg;
-    base.word_model.clear();
+    if (cfg.case_model.empty())
+        base.word_model.clear();
+    else
+        base.case_model.clear();
     base.word_backoff = false;
     Analyzer prior(base), current(cfg);
     Comparisons metrics;

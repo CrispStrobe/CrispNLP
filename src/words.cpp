@@ -33,6 +33,10 @@ void WordModel::load(istream & input) {
     features.load(lang, input, true);
 }
 
+void WordModel::load_case(istream & input) {
+    cases = make_unique<ContextModel>(true);
+    cases->load(lang, input);
+}
 void WordModel::apply(Document & flat, const vector<WordRole> & roles, bool backoff_only) const {
     // All boundaries and role flags come from the already decoded split.
     auto & tokens = flat.native.tokens;
@@ -69,5 +73,6 @@ void WordModel::apply(Document & flat, const vector<WordRole> & roles, bool back
     }
     features.apply(lang, flat, 0, tokens.size(), true, roles);
     for (auto & [i, feats] : keep) flat.readings[i].feats = move(feats);
+    if (cases) cases->apply(lang, flat, 0, tokens.size(), true, roles);
 }
 } // namespace crispnlp

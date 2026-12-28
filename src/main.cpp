@@ -12,14 +12,16 @@ int main(int argc, char ** argv) {
                    "[--joint-model FILE] [--joint-retag | --selector-model FILE] [--context-model FILE] [--inflections "
                    "FILE.folio]\n"
                    "    [--paradigm-model FILE [--paradigm-all]] [--clitic-model FILE [--word-model FILE "
-                   "[--word-backoff]]]\n"
+                   "[--word-backoff | --case-model FILE]]]\n"
                    "    [--entities TSV] [--entity-model FILE] [--threads N] [--diacritizer GGUF] [--manifest FILE "
                    "--sha256 HASH]\n"
                    "    [--format json|native|conllu|expanded] [--lines] [--] [TEXT]\n"
+                   "crispnlp train-case ar FIT.conllu > MODEL\n"
                    "crispnlp train-words LANG FIT.conllu > MODEL\n"
                    "crispnlp export-words LANG GGUF CLITICS INPUT.conllu\n"
-                   "crispnlp compare-words LANG GGUF CLITICS WORDS INPUT.conllu PEER.conllu [--review]\n"
-                   "crispnlp audit-words LANG GGUF CLITICS WORDS DEV.conllu [--word-backoff]\n"
+                   "crispnlp compare-words LANG GGUF CLITICS WORDS INPUT.conllu PEER.conllu [--review | --case-model "
+                   "FILE]\n"
+                   "crispnlp audit-words LANG GGUF CLITICS WORDS DEV.conllu [--word-backoff | --case-model FILE]\n"
                    "crispnlp train-clitics LANG FIT.conllu > MODEL\n"
                    "crispnlp audit-clitics LANG GGUF MODEL DEV.conllu\n"
                    "crispnlp train LANG TRAIN.conllu > MODEL\n"
@@ -56,6 +58,9 @@ int main(int argc, char ** argv) {
         if ((cmd == "train" || cmd == "train-split") && argc == 4) {
             auto input = open_file(argv[3]);
             (cmd == "train" ? train : train_split)(lang, input, cout);
+        } else if (cmd == "train-case" && argc == 4) {
+            auto input = open_file(argv[3]);
+            train_case(lang, input, cout);
         } else if (cmd == "train-words" && argc == 4) {
             auto input = open_file(argv[3]);
             train_words(lang, input, cout);
@@ -66,14 +71,20 @@ int main(int argc, char ** argv) {
             cfg.clitic_model = argv[4];
             auto corpus = open_file(argv[5]);
             export_words(cfg, corpus, cout);
-        } else if ((cmd == "audit-words" && (argc == 7 || argc == 8)) ||
-                   (cmd == "compare-words" && (argc == 8 || argc == 9))) {
+        } else if ((cmd == "audit-words" && argc >= 7 && argc <= 9) ||
+                   (cmd == "compare-words" && argc >= 8 && argc <= 10)) {
             Config cfg;
             cfg.runtime.language = lang;
             cfg.runtime.model = argv[3];
             cfg.clitic_model = argv[4];
             cfg.word_model = argv[5];
             auto gold = open_file(argv[6]);
+            int start = cmd == "compare-words" ? 8 : 7;
+            if (argc == start + 2) {
+                if (string(argv[start]) != "--case-model" || !*argv[start + 1])
+                    throw invalid_argument("expected --case-model FILE");
+                cfg.case_model = argv[start + 1];
+            }
             if (cmd == "compare-words") {
                 if (argc == 9 && string(argv[8]) != "--review") throw invalid_argument("unknown comparison option");
                 auto peer = open_file(argv[7]);
@@ -245,6 +256,8 @@ int main(int argc, char ** argv) {
                 };
                 if (arg == "--model")
                     o.model = value();
+                else if (arg == "--case-model")
+                    cfg.case_model = value();
                 else if (arg == "--word-model")
                     cfg.word_model = value();
                 else if (arg == "--word-backoff")

@@ -67,6 +67,8 @@ struct Analyzer::Impl {
                 selector->load(lang, selected);
             }
         }
+        if (!cfg.case_model.empty() && (lang != "ar" || cfg.word_model.empty() || cfg.word_backoff))
+            throw invalid_argument("case correction requires the full Arabic word model");
         if (!cfg.word_model.empty() && cfg.clitic_model.empty())
             throw invalid_argument("word model requires a clitic model");
         if (cfg.word_backoff && cfg.word_model.empty()) throw invalid_argument("--word-backoff requires a word model");
@@ -78,6 +80,10 @@ struct Analyzer::Impl {
                 auto file = open_file(cfg.word_model);
                 words = make_unique<WordModel>(lang);
                 words->load(file);
+                if (!cfg.case_model.empty() && !core_env::explicitly_off("CRISPNLP_CASE")) {
+                    auto cases = open_file(cfg.case_model);
+                    words->load_case(cases);
+                }
                 word_backoff = cfg.word_backoff;
             }
         }

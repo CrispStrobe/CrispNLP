@@ -43,6 +43,7 @@ struct Config {
     std::string clitic_model;
     std::string word_model;
     bool word_backoff = false;
+    std::string case_model; // Optional case correction on expanded Arabic words.
 };
 
 class Analyzer {
@@ -55,6 +56,7 @@ public:
     Document process(const std::string & text);
 };
 
+void train_case(const std::string & language, std::istream & input, std::ostream & output);
 void train_words(const std::string & language, std::istream & input, std::ostream & output);
 // Offline peers see only the decoder's ordered forms. One sentence per passage.
 void export_words(const Config & cfg, std::istream & corpus, std::ostream & output);
