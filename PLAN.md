@@ -37,3 +37,6 @@ Track each language, period and task separately. For a claim above 95%, require 
   more context for ambiguous Latin and Persian words against the
   [selector results and candidate ceilings](validation/selector/README.md).
   Prioritize Persian POS errors and evaluate transfer with harmonized labels.
+- Train a conditional morphology model using lemma and surface cues.
+  Isolate unseen spellings and compare with full application on Greek
+  and both Hebrew panels. Preserve POS and explicit lemma predictions.
