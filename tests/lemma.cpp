@@ -30,6 +30,14 @@ int main() {
     predictor.apply("ἀγαθὸν", "ADJ", dictionary);
     check(dictionary.lemma == "ἀγαθός" && dictionary.source == "lemma-inflection");
     check(greek_lookup("καὶ") == "καί");
+    // A held-out consonant sequence inherits vowel positions from a
+    // different verb. Only the pattern hypothesis has positive weight.
+    istringstream ar("CrispNLP-lemma-vocalized-1\tar\nT\tكتبوا\tVERB\tكَتَبَ\nW\tvocalized\t10\nEND\n");
+    LemmaModel arabic("ar");
+    arabic.load(ar);
+    Reading pattern;
+    arabic.apply("درسوا", "VERB", pattern);
+    check(pattern.lemma == "دَرَسَ" && pattern.source == "lemma-edit");
     Reading blank;
     predictor.apply("γράφει", "", blank);
     check(blank.lemma.empty());

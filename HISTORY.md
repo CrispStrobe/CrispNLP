@@ -153,3 +153,28 @@ The [training recipe](TRAINING.md#morphology-from-the-predicted-lemma)
 keeps the previous fits, runtime pin and default analysis intact.
 Both new files are optional and follow their source archives. No
 runtime release or dataset changes.
+
+## Arabic news and cross-language morphology
+
+Starting from [eb908f9](https://github.com/CrispStrobe/CrispNLP/tree/eb908f9),
+[88e06fd](https://github.com/CrispStrobe/CrispNLP/tree/88e06fd) added
+separate Arabic word and headword vowel cues and a standalone paired
+audit. [982e7d0](https://github.com/CrispStrobe/CrispNLP/tree/982e7d0)
+added a fold-trained option for vocalized headwords and reproduced
+the initial news results. All 11 native tests passed on the remote
+CPU, including active and passive forms with the same consonants.
+
+The [news comparison](validation/padt/README.md) gained 923 complete
+readings over the GGUF starting point. The fitted POS model lost 35
+before joint decoding. The strongest run used GGUF tags, vocalized
+lemmas, full joint decoding and a feature pass on all eligible words.
+Only aggregate reports, code, credits and digests are published for
+PADT. The [research recipe](TRAINING.md#arabic-news) remains separate
+from the workflow.
+
+On [other development panels](validation/inflections/README.md)
+the feature pass gained 17 complete readings on Seraji and 37 on
+PerDT. Isolated Arabic forms gained 116 but lost 154 exact bundles.
+Their model remains optional. Latin gained four on unseen spellings
+but lost 23 bundles. Keep its earlier fit in the download. No default
+analysis, runtime pin, release or source dataset changes.

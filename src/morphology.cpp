@@ -168,9 +168,12 @@ void train(const string & lang, istream & input, ostream & model) {
     if (!written || !total || !model) throw runtime_error("no usable model written");
 }
 void train_lemma(const string & lang, istream & input, ostream & model, bool unpointed) {
+    train_lemma(lang, input, model, unpointed ? LemmaMode::Unpointed : LemmaMode::Standard);
+}
+void train_lemma(const string & lang, istream & input, ostream & model, LemmaMode mode) {
     vector<Example> samples;
     read_rows(input, [&](const Example & e) { samples.push_back(e); });
-    LemmaModel(lang, unpointed).fit(samples, model);
+    LemmaModel(lang, mode).fit(samples, model);
 }
 void train_pos(const string & lang, istream & input, ostream & model) {
     vector<Example> samples;

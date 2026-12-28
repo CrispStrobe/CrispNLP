@@ -15,7 +15,10 @@ and lemmas 98.32%. Getting POS, lemma and features right together reached
 [optional contextual model](validation/context/README.md). The
 [joint decoder](validation/joint/README.md) brings this to 93.65%
 with exact feature accuracy of 95.04%. All are development results. The public
-Arabic inflection model covers isolated paradigms. See [training and credits](TRAINING.md) before using any data.
+Arabic inflection model covers isolated paradigms. The separate
+[Arabic news experiment](validation/padt/README.md) reaches 83.20% on
+complete surface readings with a vocalized lemma ranker. See
+[training and credits](TRAINING.md) before using any data.
 
 [Development results](validation/README.md) include exact entity spans
 for Arabic, Hebrew and Persian, and lemma and feature accuracy for Greek
@@ -211,6 +214,32 @@ field `readings[i].feature_source` identifies where the model supplied
 features. POS, lemma and their original provenance stay fixed. Set
 `CRISPNLP_PARADIGM=0` to disable the layer. See the [training
 recipe](TRAINING.md#morphology-from-the-predicted-lemma).
+
+### Persian and Arabic morphology
+
+On Persian development text, use `--paradigm-model "$stem.paradigm"`
+with the Seraji selector example above. For PerDT, add both
+`--paradigm-model "$stem.paradigm"` and `--paradigm-all` to the
+PerDT joint example. Both models are in `latin-persian-ud-cc-by-sa-4`.
+Keep the earlier Latin layer. The [comparisons](validation/inflections/README.md)
+show why the preferred setting varies with the source.
+
+For **isolated vocalized Arabic inflections**, the optional feature
+model improves complete readings but loses exact feature bundles.
+Omit the final model option if exact bundles are the priority.
+
+```sh
+gh run download RUN_ID -n arabic-unimorph-cc-by-sa-3 -D unimorph
+(cd unimorph && shasum -a 256 -c SHA256SUMS)
+stem=unimorph/ar_ara
+build/crispnlp analyze ar --model inputs/ar.gguf --pos-model "$stem.pos" \
+  --morph "$stem.morph" --lemma-model "$stem.lemma" \
+  --paradigm-model "$stem.paradigm" 'كَتَبُوا'
+```
+
+For running Arabic text, see the [news experiment](validation/padt/README.md)
+and [optional training recipe](TRAINING.md#arabic-news).
+The news models are excluded from the downloadable archives.
 
 ### Refine morphology in context
 

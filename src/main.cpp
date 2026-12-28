@@ -16,7 +16,7 @@ int main(int argc, char ** argv) {
                    "--sha256 HASH]\n"
                    "    [--format json|native|conllu] [--lines] [--] [TEXT]\n"
                    "crispnlp train LANG TRAIN.conllu > MODEL\n"
-                   "crispnlp train-lemma LANG FIT.conllu [--unpointed] > MODEL\n"
+                   "crispnlp train-lemma LANG FIT.conllu [--unpointed|--vocalized] > MODEL\n"
                    "crispnlp audit-lemma LANG GGUF MORPH LEMMA DEV.conllu [PACK.folio]\n"
                    "crispnlp train-joint LANG FIT.conllu [--suffixes] > MODEL\n"
                    "crispnlp train-selector LANG EXAMPLES0 EXAMPLES1 [--rank] > MODEL\n"
@@ -28,6 +28,7 @@ int main(int argc, char ** argv) {
                    "FILE [--prior-retag]] [--paradigm-model FILE [--paradigm-all]] [--context-model "
                    "FILE] "
                    "[--inflections FILE]\n"
+                   "crispnlp audit-paradigm LANG GGUF MORPH LEMMA POS PARADIGM DEV.conllu [--paradigm-all]\n"
                    "crispnlp train-paradigm LANG FIT.conllu > MODEL\n"
                    "crispnlp train-context LANG FIT.conllu [--agreement|--wide|--compact] > MODEL\n"
                    "crispnlp audit-context LANG GGUF MORPH LEMMA POS CONTEXT DEV.conllu [PACK.folio]\n"
@@ -76,6 +77,7 @@ int main(int argc, char ** argv) {
             auto a = open_file(argv[3]), b = open_file(argv[4]);
             train_selector(lang, a, b, cout, argc == 6);
         } else if (((cmd == "audit-joint" || cmd == "select-examples" || cmd == "audit-inventory") && argc >= 9) ||
+                   (cmd == "audit-paradigm" && (argc == 9 || argc == 10)) ||
                    (cmd == "audit-pos" && (argc == 8 || argc == 9)) ||
                    (cmd == "audit-context" && (argc == 9 || argc == 10))) {
             Config cfg;
@@ -85,6 +87,7 @@ int main(int argc, char ** argv) {
             cfg.lemma_model = argv[5];
             cfg.pos_model = argv[6];
             int arg = 7;
+            if (cmd == "audit-paradigm") cfg.paradigm_model = argv[arg++];
             if (cmd == "audit-context") cfg.context_model = argv[arg++];
             bool use_joint = cmd == "audit-joint" || cmd == "select-examples" || cmd == "audit-inventory";
             bool prior_retag = false;
@@ -117,6 +120,12 @@ int main(int argc, char ** argv) {
                     else
                         throw invalid_argument("unknown joint audit option");
                 }
+            } else if (cmd == "audit-paradigm") {
+                if (cfg.paradigm_model.empty()) throw invalid_argument("missing paradigm model");
+                if (argc > arg) {
+                    if (string(argv[arg]) != "--paradigm-all") throw invalid_argument("unknown paradigm audit option");
+                    cfg.paradigm_all = true;
+                }
             } else if (argc > arg)
                 cfg.inflections = argv[arg];
             if (prior_retag && !cfg.paradigm_model.empty())
@@ -127,9 +136,15 @@ int main(int argc, char ** argv) {
                 select_examples(cfg, gold, cout, cmd == "audit-inventory");
             else
                 audit(cfg, gold, nullptr, cout, prior_retag);
-        } else if (cmd == "train-lemma" && (argc == 4 || (argc == 5 && string(argv[4]) == "--unpointed"))) {
+        } else if (cmd == "train-lemma" && (argc == 4 || argc == 5)) {
+            string mode = argc == 5 ? argv[4] : "";
+            if (argc == 5 && mode != "--unpointed" && mode != "--vocalized")
+                throw invalid_argument("unknown lemma training option");
             auto input = open_file(argv[3]);
-            train_lemma(lang, input, cout, argc == 5);
+            train_lemma(lang, input, cout,
+                        mode == "--unpointed"   ? LemmaMode::Unpointed
+                        : mode == "--vocalized" ? LemmaMode::Vocalized
+                                                : LemmaMode::Standard);
         } else if (cmd == "audit-lemma" && (argc == 7 || argc == 8)) {
             Config cfg;
             cfg.runtime.language = lang;

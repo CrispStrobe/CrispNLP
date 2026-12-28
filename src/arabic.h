@@ -18,6 +18,30 @@ inline std::string arabic_unpointed(const std::string & s) {
     return result;
 }
 
+// Distinguish vocalized inflections even when their normalized form is
+// identical. Share patterns across stems, keeping affix letters at the edges.
+inline void arabic_vocalization(std::vector<std::string> & x, const std::u32string & raw) {
+    std::u32string shape, edges;
+    bool pointed = false;
+    for (auto c : raw) {
+        bool mark = core_unicode::category(c) == core_unicode::CAT_M;
+        pointed |= mark;
+        shape += mark ? c : U'#';
+        edges += mark || std::u32string_view(U"اأإآوتنيهةمس").find(c) != std::u32string_view::npos ? c : U'#';
+    }
+    if (!pointed) return;
+    auto first = py_str::to_utf8(raw.substr(0, 2));
+    x.push_back("v:" + py_str::to_utf8(shape));
+    x.push_back("vA:" + py_str::to_utf8(edges));
+    x.push_back("vP:" + first + py_str::to_utf8(shape));
+    for (size_t n = 2; n <= 6 && n <= raw.size(); ++n) {
+        auto ending = py_str::to_utf8(raw.substr(raw.size() - n));
+        x.push_back("vB:" + first + ":" + ending);
+        x.push_back("vE:" + py_str::to_utf8(edges.substr(edges.size() - n)));
+        x.push_back("vS:" + py_str::to_utf8(edges.substr(0, n)));
+    }
+}
+
 // Align consonants by longest common subsequence. A script copies positions
 // from the input or inserts literal letters, including internal weak letters.
 class ArabicPatterns {

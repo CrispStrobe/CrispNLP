@@ -66,14 +66,20 @@ jobs:
         run: |
           for id in la_llct fa_seraji fa_perdt; do scripts/selector.sh "$id"; done
           scripts/check-selector.sh
+      - name: Check Latin, Persian and isolated Arabic morphology
+        run: |
+          for id in ar_ara la_llct fa_seraji fa_perdt; do scripts/paradigm.sh "$id"; done
+          shasum -a 256 -c validation/inflections/SHA256SUMS
+          for report in validation/inflections/*.tsv; do cmp "$report" "out/paradigm/${report##*/}"; done
       - name: Keep source terms separate
         run: |
           mkdir -p ud unimorph
           cp out/extra/{la_llct,fa_perdt,fa_seraji}.{morph,lemma,pos} out/context/la_llct.wide.ctx out/joint/{la_llct,fa_perdt,fa_seraji}.joint out/selector/fa_seraji.sel ud/
-          cp out/extra/ar_ara.{morph,lemma,pos} unimorph/
+          cp out/paradigm/{fa_seraji,fa_perdt}.paradigm ud/
+          cp out/extra/ar_ara.{morph,lemma,pos} out/paradigm/ar_ara.paradigm unimorph/
           for dir in ud unimorph; do
             cp data/CORPORA.md data/corpora.tsv layers/SOURCE "$dir/"
-            (cd "$dir" && shopt -s nullglob && sha256sum *.lemma *.morph *.pos *.ctx *.joint *.sel CORPORA.md corpora.tsv SOURCE > SHA256SUMS)
+            (cd "$dir" && shopt -s nullglob && sha256sum *.lemma *.morph *.pos *.ctx *.joint *.sel *.paradigm CORPORA.md corpora.tsv SOURCE > SHA256SUMS)
           done
       - uses: actions/upload-artifact@v4
         with:
