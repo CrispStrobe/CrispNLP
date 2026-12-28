@@ -49,15 +49,15 @@ Track each language, period and task separately. For a claim above 95%, require 
   Recover the lost Latin and isolated Arabic feature bundles before
   recommending broader use.
 - Verify [Arabic and Hebrew clitic readings](validation/clitics/README.md)
-  on independent documents with confidence bounds. Recover the Arabic
-  single-word regressions, measure case errors on attached words, and
-  address the 31 Hebrew ranges missed at the printed token boundaries.
-  Compare attachment labels after expansion on aligned words.
-
+  and [the optional word model](validation/words/README.md) on
+  independent documents with confidence bounds. Investigate the 80
+  lost Arabic X readings and Hebrew verb features. Address the 31
+  Hebrew ranges missed at printed boundaries and compare attachment
+  labels on aligned words after expansion.
 
 ## AR-LEX: Offline lexical services (Arabic first, multilingual)
 
-Audit 2026-12-28 — main `f13f3af` (CrispNLP), CrispFolio `3d1d9ae`, and CrispEmbed's current Arabic morphology C ABI v3. This supersedes the initial proposal to build a new Rust linguistic runtime. Keep CrispNLP's C++17 document API, CrispEmbed's existing morphology engine, and CrispFolio's portable packs and reader. No new Python runtime in apps. Python stdlib is acceptable for reproducible offline pack conversion. Existing `codex/nlp-word-readings` (3 commits ahead, in progress) owns fixed clitic expansion; do not overwrite or duplicate it. The two older divergent Tafsir docs branches are superseded in the main README; review separately.
+Audit 2026-12-28 — main `f13f3af` (CrispNLP), CrispFolio `3d1d9ae`, and CrispEmbed's current Arabic morphology C ABI v3. This supersedes the initial proposal to build a new Rust linguistic runtime. Keep CrispNLP's C++17 document API, CrispEmbed's existing morphology engine, and CrispFolio's portable packs and reader. No new Python runtime in apps. Python stdlib is acceptable for reproducible offline pack conversion. Reuse the [word decoder](validation/words/README.md) for fixed clitic expansions. The two older divergent Tafsir docs branches are superseded in the main README; review separately.
 
 ### Actual coverage and gaps
 

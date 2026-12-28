@@ -41,6 +41,8 @@ struct Config {
     std::string paradigm_model;
     bool paradigm_all = false;
     std::string clitic_model;
+    std::string word_model;
+    bool word_backoff = false;
 };
 
 class Analyzer {
@@ -53,6 +55,8 @@ public:
     Document process(const std::string & text);
 };
 
+void train_words(const std::string & language, std::istream & input, std::ostream & output);
+void audit_words(const Config & cfg, std::istream & gold, std::ostream & report);
 void train_clitics(const std::string & language, std::istream & input, std::ostream & output);
 void audit_clitics(const Config & cfg, std::istream & gold, std::ostream & report);
 

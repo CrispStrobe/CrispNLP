@@ -193,3 +193,18 @@ remain below 86%. More permissive rules and word position information
 also lost 44 Arabic single-word readings relative to the second run.
 This is development evidence only. Keep the existing defaults,
 runtime pin and PADT distribution exclusion.
+
+## Arabic and Hebrew readings on fixed expansions
+
+Starting from [f13f3af](https://github.com/CrispStrobe/CrispNLP/tree/f13f3af),
+the optional [C++ word model](TRAINING.md#word-readings) adds POS
+and lemma backoff plus agreement features on predicted component
+sequences. The [paired audits](validation/words/README.md) preserve
+the initial results, two alternatives and the selected policy.
+All 13 tests passed on a hosted x86 CPU. The selected full mode
+gained 1,104 complete readings on Arabic PADT, 61 on Hebrew Knesset
+and 66 on Hebrew Wiki. The gains include 165, 26 and 29 readings
+inside reference ranges. Arabic lost 80 readings tagged X. No panel
+cleared 95% for complete readings. The default analysis, source data,
+runtime pin and release are unchanged. Only the Hebrew weights enter
+the separate Wiki archive.

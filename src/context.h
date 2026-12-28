@@ -1,5 +1,5 @@
 #pragma once
-#include "crispnlp/document.h"
+#include "joint.h"
 #include <cstdint>
 #include <map>
 #include <unordered_map>
@@ -11,6 +11,7 @@ struct ContextWord {
     // Empty excludes the word from supervision. "_" is a real training outcome.
     std::string target;
     std::string lemma{};
+    WordRole role = WordRole::None;
 };
 using ContextSentence = std::vector<ContextWord>;
 
@@ -32,6 +33,7 @@ class ContextModel {
 public:
     void fit(const std::string & lang, const std::vector<ContextSentence> & data, std::ostream & out, ContextMode mode);
     void load(const std::string & lang, std::istream & in, bool expect_paradigm = false);
-    void apply(const std::string & lang, Document & doc, size_t begin, size_t end, bool all_forms = false) const;
+    void apply(const std::string & lang, Document & doc, size_t begin, size_t end, bool all_forms = false,
+               const std::vector<WordRole> & roles = {}) const;
 };
 } // namespace crispnlp

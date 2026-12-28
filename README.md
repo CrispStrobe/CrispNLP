@@ -43,8 +43,8 @@ in ignored directories. Once downloaded, analysis works offline.
 ```sh
 scripts/fetch-runtime.sh
 cmake -S . -B build -DCRISPNLP_EMBED_SOURCE="$PWD/runtime" -DCMAKE_BUILD_TYPE=Release
-cmake --build build --parallel 3 --target crispnlp-cli crisp-ar document-test lemma-test entities-test crispnlp-prepare crispnlp-ner-data
-ctest --test-dir build -R '^(document|lemma|entities|entity-data|exclude|corpora|context|joint|folds|selector|paradigm|clitics)$' --output-on-failure
+cmake --build build --parallel 3 --target crispnlp-cli crisp-ar document-test lemma-test entities-test lexicon-test crispnlp-lexicon crispnlp-prepare crispnlp-ner-data
+ctest --test-dir build -R '^(document|lemma|entities|entity-data|exclude|corpora|context|joint|folds|selector|paradigm|clitics|words|lexicon)$' --output-on-failure
 scripts/fetch.sh models
 build/crispnlp analyze la --model inputs/la.gguf --entities data/entities.tsv 'Marcus in horto librum legit.'
 ```
@@ -128,6 +128,24 @@ Word-level dependency columns are blank (`_`) because the parser
 predicts surface heads. Use `--format conllu` for the original surface
 analysis. Omit the model or set `CRISPNLP_CLITICS=0` to disable it.
 See the [segmentation and reading results](validation/clitics/README.md).
+
+### Refine word readings
+
+Add `--word-model` to predict readings for unfamiliar words and
+reconsider features such as case on the expanded sentence. The
+printed tokens, chosen expansions and surface annotations stay fixed.
+
+```sh
+build/crispnlp analyze he --model inputs/he.gguf --clitic-model wiki/he.clitics \
+  --word-model wiki/he.words --format expanded 'הוועדה התכנסה בבית.'
+```
+
+For Arabic, [train both files](TRAINING.md#word-readings) and add
+`--word-model out/local/ar.words` to the Arabic example above.
+Use `--word-backoff` to preserve complete dictionary readings.
+The C++ options are `Config::word_model` and `Config::word_backoff`.
+Set `CRISPNLP_WORDS=0` to keep just the clitic decoder. See the
+[paired results](validation/words/README.md) for gains and losses.
 
 ### Add grammatical readings
 

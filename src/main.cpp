@@ -11,10 +11,13 @@ int main(int argc, char ** argv) {
                 << "crispnlp analyze LANG [--model GGUF] [--pos-model FILE] [--morph FILE] [--lemma-model FILE] "
                    "[--joint-model FILE] [--joint-retag | --selector-model FILE] [--context-model FILE] [--inflections "
                    "FILE.folio]\n"
-                   "    [--paradigm-model FILE [--paradigm-all]] [--clitic-model FILE]\n"
+                   "    [--paradigm-model FILE [--paradigm-all]] [--clitic-model FILE [--word-model FILE "
+                   "[--word-backoff]]]\n"
                    "    [--entities TSV] [--entity-model FILE] [--threads N] [--diacritizer GGUF] [--manifest FILE "
                    "--sha256 HASH]\n"
                    "    [--format json|native|conllu|expanded] [--lines] [--] [TEXT]\n"
+                   "crispnlp train-words LANG FIT.conllu > MODEL\n"
+                   "crispnlp audit-words LANG GGUF CLITICS WORDS DEV.conllu [--word-backoff]\n"
                    "crispnlp train-clitics LANG FIT.conllu > MODEL\n"
                    "crispnlp audit-clitics LANG GGUF MODEL DEV.conllu\n"
                    "crispnlp train LANG TRAIN.conllu > MODEL\n"
@@ -51,6 +54,19 @@ int main(int argc, char ** argv) {
         if ((cmd == "train" || cmd == "train-split") && argc == 4) {
             auto input = open_file(argv[3]);
             (cmd == "train" ? train : train_split)(lang, input, cout);
+        } else if (cmd == "train-words" && argc == 4) {
+            auto input = open_file(argv[3]);
+            train_words(lang, input, cout);
+        } else if (cmd == "audit-words" && (argc == 7 || argc == 8)) {
+            Config cfg;
+            cfg.runtime.language = lang;
+            cfg.runtime.model = argv[3];
+            cfg.clitic_model = argv[4];
+            cfg.word_model = argv[5];
+            if (argc == 8 && string(argv[7]) != "--word-backoff") throw invalid_argument("unknown word audit option");
+            cfg.word_backoff = argc == 8;
+            auto gold = open_file(argv[6]);
+            audit_words(cfg, gold, cout);
         } else if (cmd == "train-clitics" && argc == 4) {
             auto input = open_file(argv[3]);
             train_clitics(lang, input, cout);
@@ -212,6 +228,10 @@ int main(int argc, char ** argv) {
                 };
                 if (arg == "--model")
                     o.model = value();
+                else if (arg == "--word-model")
+                    cfg.word_model = value();
+                else if (arg == "--word-backoff")
+                    cfg.word_backoff = true;
                 else if (arg == "--clitic-model")
                     cfg.clitic_model = value();
                 else if (arg == "--morph")

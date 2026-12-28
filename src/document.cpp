@@ -1,5 +1,6 @@
 #include "internal.h"
 #include "clitics.h"
+#include "words.h"
 #include "context.h"
 #include "joint.h"
 #include "selector.h"
@@ -33,6 +34,8 @@ struct Analyzer::Impl {
     bool paradigm_all = false;
     unique_ptr<JointModel> joint;
     unique_ptr<Clitics> clitics;
+    unique_ptr<WordModel> words;
+    bool word_backoff = false;
     unique_ptr<Selector> selector;
     bool retag = false;
     Inflections inflections;
@@ -64,10 +67,19 @@ struct Analyzer::Impl {
                 selector->load(lang, selected);
             }
         }
+        if (!cfg.word_model.empty() && cfg.clitic_model.empty())
+            throw invalid_argument("word model requires a clitic model");
+        if (cfg.word_backoff && cfg.word_model.empty()) throw invalid_argument("--word-backoff requires a word model");
         if (!cfg.clitic_model.empty() && !core_env::explicitly_off("CRISPNLP_CLITICS")) {
             auto input = open_file(cfg.clitic_model);
             clitics = make_unique<Clitics>();
             clitics->load(lang, input);
+            if (!cfg.word_model.empty() && !core_env::explicitly_off("CRISPNLP_WORDS")) {
+                auto file = open_file(cfg.word_model);
+                words = make_unique<WordModel>(lang);
+                words->load(file);
+                word_backoff = cfg.word_backoff;
+            }
         }
         if (cfg.paradigm_all && cfg.paradigm_model.empty())
             throw invalid_argument("--paradigm-all needs a paradigm model");
@@ -210,7 +222,7 @@ struct Analyzer::Impl {
                 if (find(occupied.begin() + i, occupied.begin() + j, true) == occupied.begin() + j)
                     out.entities.push_back({ i, j, e.label });
             }
-        if (clitics) clitics->apply(out);
+        if (clitics) clitics->apply(out, Clitics::Mode::Context, words.get(), word_backoff);
         sort(out.entities.begin(), out.entities.end(), [](auto & a, auto & b) { return a.begin < b.begin; });
     }
 };
