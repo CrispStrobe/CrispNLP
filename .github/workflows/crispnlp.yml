@@ -63,7 +63,7 @@ jobs:
       - name: Keep source terms separate
         run: |
           mkdir -p ud unimorph
-          cp out/extra/{la_llct,fa_perdt,fa_seraji}.{morph,lemma,pos} out/context/la_llct.wide.ctx out/joint/{la_llct,fa_perdt,fa_seraji}.joint out/selector/fa_seraji.rank.sel ud/
+          cp out/extra/{la_llct,fa_perdt,fa_seraji}.{morph,lemma,pos} out/context/la_llct.wide.ctx out/joint/{la_llct,fa_perdt,fa_seraji}.joint out/selector/fa_seraji.sel ud/
           cp out/extra/ar_ara.{morph,lemma,pos} unimorph/
           for dir in ud unimorph; do
             cp data/CORPORA.md data/corpora.tsv layers/SOURCE "$dir/"

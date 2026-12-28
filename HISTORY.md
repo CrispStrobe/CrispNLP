@@ -122,8 +122,18 @@ It gave 15,223 pairwise and 15,220 ranked complete readings. We discarded
 those fits, linked whole charters, checked document separation and refitted
 both. They reached 15,221 and 15,203 against 15,225 with retagging.
 
-[Matched development reports](validation/selector/README.md) show a
-13-word net Seraji gain. PerDT tied the previous joint count with 92
-corrections and 92 losses. The Latin and Persian archive includes only
-the new Seraji ranker alongside earlier layers. The existing GGUFs,
-pipeline defaults and corpora are unchanged. No runtime release.
+The [first ARM check](https://github.com/CrispStrobe/CrispNLP/actions/runs/52236602528)
+reproduced the split sizes, counts of informative choices, all three
+pairwise model hashes and the Latin ranker. Both Persian ranker hashes
+differed. Relative to the [x86 reports](https://github.com/CrispStrobe/CrispNLP/tree/02d8308e386d0795d4f738b42e81e5d23709573c/validation/selector),
+the ARM run got 9,703 instead of 9,704 complete Seraji readings and
+12,143 instead of 12,145 on PerDT. The logs do not identify the first
+divergent token. The revised ranker uses the discrete joint path and
+frozen corpus tags in place of its direct GGUF tag features. A regression
+test requires both decisions to see the same sentence as during training.
+
+The [updated comparison](validation/selector/README.md) gains 12
+Seraji readings with pairwise selection and three with ranking.
+The revised ranker gains one PerDT reading and loses 15 Latin readings.
+Only the Seraji pairwise selector joins the UD archive. The existing
+GGUFs, pipeline defaults and corpora are unchanged. No runtime release.

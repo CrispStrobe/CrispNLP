@@ -584,11 +584,14 @@ empty feature bundle. The intermediate files contain derived training
 data. Keep them with the source corpus.
 
 Both variants use an averaged perceptron with eight passes. Evidence
-includes the original GGUF tag, the two predicted readings, their
-differences, form, neighbors, suffixes and training counts. The ranker
-also uses neighboring GGUF tags, lexical context paired with the feature
-bundle and the joint decoder's preferred reading. It scores alternatives
-after sentence decoding. It does not rerun Viterbi after a change.
+includes the predicted readings, their differences, form, neighbors,
+suffixes and training counts. The pairwise selector uses the original
+GGUF tag as another vote. The ranker uses the joint decoder's preferred
+reading, contextual words paired with the feature bundle and neighboring
+corpus POS tags. It scores every alternative before changing any tags,
+then applies the decisions in a second pass. It does not rerun Viterbi
+after a change. Recreate both fold files with this version before fitting.
+The reader rejects earlier rank files with different feature definitions.
 
 ### Paired scoring
 

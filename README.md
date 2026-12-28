@@ -145,24 +145,24 @@ entity spans and dictionary candidates remain available. Omit the model
 or set `CRISPNLP_JOINT=0` to restore the previous pipeline. See the
 [training recipe](TRAINING.md#joint-readings) for custom models.
 
-### Rank additional Persian readings
+### Choose between Persian readings
 
 The same Latin and Persian archive includes an experimental selector
-for Seraji. It improves complete readings from 93.58% to 93.70% on
+for Seraji. It improves complete readings from 93.58% to 93.69% on
 Seraji development text. Keep the PerDT example above for PerDT data.
 
 ```sh
 stem=ud/fa_seraji
 build/crispnlp analyze fa --model inputs/fa.gguf --pos-model "$stem.pos" \
   --morph "$stem.morph" --lemma-model "$stem.lemma" \
-  --joint-model "$stem.joint" --selector-model "$stem.rank.sel" \
+  --joint-model "$stem.joint" --selector-model "$stem.sel" \
   --format conllu 'من هر روز کتاب می‌خوانم.'
 ```
 
 Set `Config::selector_model` with `Config::joint_model` and leave
-`joint_retag` false. The selector can retain an earlier prediction,
-accept the joint decoder's choice or pick another dictionary reading
-(`joint-ranked` in JSON). Set `CRISPNLP_SELECTOR=0` for full joint
+`joint_retag` false. This selector chooses between the earlier prediction
+and the joint decoder's choice. A separate experimental ranker can pick
+another dictionary reading (`joint-ranked` in JSON). Set `CRISPNLP_SELECTOR=0` for full joint
 replacement or `CRISPNLP_JOINT=0` to disable both. See the [paired
 results and available readings](validation/selector/README.md) and
 [training commands](TRAINING.md#choosing-among-readings).

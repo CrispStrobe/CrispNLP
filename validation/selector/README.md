@@ -2,10 +2,11 @@
 
 [Training commands](../../TRAINING.md#choosing-among-readings) · [Inputs and earlier scores](../joint/README.md) · [Model digests](SHA256SUMS)
 
-On Persian Seraji the ranker corrects 38 complete readings and loses 25.
-That brings the joint score from **93.58% to 93.70%**. It needs another
-135 correct readings on this panel to exceed 95%. The other in-domain
-comparisons favor keeping the existing Latin and PerDT configurations.
+On Persian Seraji the pairwise selector corrects 29 complete readings
+and loses 17. That brings the joint score from **93.58% to 93.69%**.
+It needs another 136 correct readings on this panel to exceed 95%.
+Keep the existing Latin and PerDT configurations. The revised PerDT
+ranker gains one joint reading while losing 13 correct feature bundles.
 
 ## Matched development results
 
@@ -17,21 +18,21 @@ fits. Both new models choose among complete readings. The pairwise
 selector can only retain the pre-joint reading or accept the Viterbi
 winner. The ranker can additionally select another listed reading.
 
-| Training → evaluation | Targets | Prior correct | Pairwise | Ranker | Ranker fixes | Ranker losses | Ranker accuracy |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| LLCT → LLCT | 16,258 | 15,225 | [15,221](la_llct.tsv) | [15,203](la_llct.rank.tsv) | 47 | 69 | 93.51% |
-| Seraji → Seraji | 10,356 | 9,691 | [9,703](fa_seraji.tsv) | [9,704](fa_seraji.rank.tsv) | 38 | 25 | 93.70% |
-| PerDT → PerDT | 13,213 | 12,145 | [12,133](fa_perdt.tsv) | [12,145](fa_perdt.rank.tsv) | 92 | 92 | 91.92% |
-| Seraji → PerDT | 13,213 | 7,798 | [7,798](fa_seraji.on-fa_perdt.tsv) | [7,799](fa_seraji.rank.on-fa_perdt.tsv) | 18 | 17 | 59.03% |
-| PerDT → Seraji | 10,356 | 5,063 | [5,058](fa_perdt.on-fa_seraji.tsv) | [5,059](fa_perdt.rank.on-fa_seraji.tsv) | 45 | 49 | 48.85% |
+| Training → evaluation | Targets | Prior correct | Pairwise | Fixes / losses | Ranker | Fixes / losses |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| LLCT → LLCT | 16,258 | 15,225 | [15,221](la_llct.tsv) | 44 / 48 | [15,210](la_llct.rank.tsv) | 42 / 57 |
+| Seraji → Seraji | 10,356 | 9,691 | [9,703](fa_seraji.tsv) | 29 / 17 | [9,694](fa_seraji.rank.tsv) | 25 / 22 |
+| PerDT → PerDT | 13,213 | 12,145 | [12,133](fa_perdt.tsv) | 68 / 80 | [12,146](fa_perdt.rank.tsv) | 85 / 84 |
+| Seraji → PerDT | 13,213 | 7,798 | [7,798](fa_seraji.on-fa_perdt.tsv) | 14 / 14 | [7,785](fa_seraji.rank.on-fa_perdt.tsv) | 11 / 24 |
+| PerDT → Seraji | 10,356 | 5,063 | [5,058](fa_perdt.on-fa_seraji.tsv) | 38 / 43 | [5,057](fa_perdt.rank.on-fa_seraji.tsv) | 51 / 57 |
 
-On Seraji, the ranker gets 13,770 of 14,320 POS tags right (96.16%),
-14,061 lemmas (98.19%) and 9,891 of 10,356 marked feature bundles
-(95.51%). It loses one correct lemma overall. Of the 16 marked words
-where it picked a different joint candidate, eight improved and eight
-regressed. All 13 net gains came from retaining earlier predictions.
-The one-word advantage over the pairwise method needs independent
-validation. Neither variant resolves the Persian transfer problem.
+On Seraji, the pairwise selector gets 13,765 of 14,320 POS tags right
+(96.12%), 14,062 lemmas (98.20%) and 9,887 of 10,356 marked feature
+bundles (95.47%). Its net gains come from retaining earlier predictions.
+The ranker chose a different listed reading on six marked words. Two
+improved and three regressed. Neither method resolves the Persian
+transfer problem. See the [experiment history](../../HISTORY.md) for
+the earlier ranker's cross-platform failure.
 
 ## Where additional answers could help
 
