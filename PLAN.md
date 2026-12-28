@@ -58,7 +58,9 @@ Track each language, period and task separately. For a claim above 95%, require 
 - In progress on `codex/nlp-word-peer` from `955a354`. Compare native
   readings and an offline peer on identical predicted word sequences.
   Count segmentation failures, paired gains, losses and agreement
-  coverage separately for Arabic PADT and both Hebrew panels.
+  coverage separately for Arabic PADT and both Hebrew panels. Follow
+  the case error gap with a native Arabic case-only pass, keeping the
+  frozen word model and excluding external predictions from training.
 
 ## AR-LEX: Offline lexical services (Arabic first, multilingual)
 
