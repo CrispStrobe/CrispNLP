@@ -111,3 +111,19 @@ model. Suffix guesses lost 522 Greek and 166 Arabic readings. See the
 [paired results](validation/joint/README.md) for all modes, both Persian
 transfer directions and evaluation limits. The joint files are optional.
 No runtime release or dataset changes.
+
+## 28 December 2026, choosing complete readings
+
+Trained a pairwise selector and a ranker on predictions from opposing
+halves of each screened training set. The [training recipe](TRAINING.md#choosing-among-readings)
+fits all corpus layers within each half. The first Latin trial grouped
+duplicate sentences and missed the LLCT charter IDs in reference comments.
+It gave 15,223 pairwise and 15,220 ranked complete readings. We discarded
+those fits, linked whole charters, checked document separation and refitted
+both. They reached 15,221 and 15,203 against 15,225 with retagging.
+
+[Matched development reports](validation/selector/README.md) show a
+13-word net Seraji gain. PerDT tied the previous joint count with 92
+corrections and 92 losses. The Latin and Persian archive includes only
+the new Seraji ranker alongside earlier layers. The existing GGUFs,
+pipeline defaults and corpora are unchanged. No runtime release.

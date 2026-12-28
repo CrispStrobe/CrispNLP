@@ -41,7 +41,7 @@ in ignored directories. Once downloaded, analysis works offline.
 scripts/fetch-runtime.sh
 cmake -S . -B build -DCRISPNLP_EMBED_SOURCE="$PWD/runtime" -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel 3 --target crispnlp-cli crisp-ar document-test lemma-test entities-test crispnlp-prepare crispnlp-ner-data
-ctest --test-dir build -R '^(document|lemma|entities|entity-data|exclude|corpora|context|joint)$' --output-on-failure
+ctest --test-dir build -R '^(document|lemma|entities|entity-data|exclude|corpora|context|joint|folds|selector)$' --output-on-failure
 scripts/fetch.sh models
 build/crispnlp analyze la --model inputs/la.gguf --entities data/entities.tsv 'Marcus in horto librum legit.'
 ```
@@ -144,6 +144,28 @@ Unknown forms keep the earlier analysis with these files. Native output,
 entity spans and dictionary candidates remain available. Omit the model
 or set `CRISPNLP_JOINT=0` to restore the previous pipeline. See the
 [training recipe](TRAINING.md#joint-readings) for custom models.
+
+### Rank additional Persian readings
+
+The same Latin and Persian archive includes an experimental selector
+for Seraji. It improves complete readings from 93.58% to 93.70% on
+Seraji development text. Keep the PerDT example above for PerDT data.
+
+```sh
+stem=ud/fa_seraji
+build/crispnlp analyze fa --model inputs/fa.gguf --pos-model "$stem.pos" \
+  --morph "$stem.morph" --lemma-model "$stem.lemma" \
+  --joint-model "$stem.joint" --selector-model "$stem.rank.sel" \
+  --format conllu 'من هر روز کتاب می‌خوانم.'
+```
+
+Set `Config::selector_model` with `Config::joint_model` and leave
+`joint_retag` false. The selector can retain an earlier prediction,
+accept the joint decoder's choice or pick another dictionary reading
+(`joint-ranked` in JSON). Set `CRISPNLP_SELECTOR=0` for full joint
+replacement or `CRISPNLP_JOINT=0` to disable both. See the [paired
+results and available readings](validation/selector/README.md) and
+[training commands](TRAINING.md#choosing-among-readings).
 
 ### Refine morphology in context
 

@@ -33,9 +33,7 @@ Track each language, period and task separately. For a claim above 95%, require 
   and lemma ceilings. Measure Arabic lemma errors separately from verb features.
 - Validate the [joint decoder](validation/joint/README.md) on reserved
   works. Audit Greek fallback lemmas and Hebrew boundaries against an
-  offline peer. Compare learned selection between the prior and the
-  joint reading using only out-of-fold training predictions. Prioritize
-  Persian POS errors and evaluate transfer with harmonized labels.
-- Fit a C++ selector on held-out training folds for Latin and Persian.
-  Compare full and selective replacement on the same development targets
-  and keep the original decoders available.
+  offline peer. Evaluate new readings on uncovered forms and test
+  more context for ambiguous Latin and Persian words against the
+  [selector results and candidate ceilings](validation/selector/README.md).
+  Prioritize Persian POS errors and evaluate transfer with harmonized labels.

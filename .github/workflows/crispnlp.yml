@@ -7,14 +7,14 @@ permissions:
 jobs:
   native:
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 60
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@v4
       - run: scripts/fetch-runtime.sh
       - run: |
           cmake -S . -B build -DCRISPNLP_EMBED_SOURCE="$PWD/runtime" -DCMAKE_BUILD_TYPE=Release
           cmake --build build --parallel 3 --target crispnlp-cli crisp-ar document-test lemma-test entities-test crispnlp-prepare
-          ctest --test-dir build --output-on-failure -R '^(document|lemma|entities|entity-data|exclude|corpora|context|joint)$'
+          ctest --test-dir build --output-on-failure -R '^(document|lemma|entities|entity-data|exclude|corpora|context|joint|folds|selector)$'
       - run: scripts/fetch.sh models && scripts/parity.sh
       - run: scripts/fetch.sh training && scripts/train.sh
       - run: scripts/split.sh
@@ -56,14 +56,18 @@ jobs:
       - name: Check Latin and Persian context models
         run: scripts/context.sh latin-persian
       - run: scripts/joint.sh latin-persian
+      - name: Train selectors on opposing folds and verify reading inventories
+        run: |
+          for id in la_llct fa_seraji fa_perdt; do scripts/selector.sh "$id"; done
+          scripts/check-selector.sh
       - name: Keep source terms separate
         run: |
           mkdir -p ud unimorph
-          cp out/extra/{la_llct,fa_perdt,fa_seraji}.{morph,lemma,pos} out/context/la_llct.wide.ctx out/joint/{la_llct,fa_perdt,fa_seraji}.joint ud/
+          cp out/extra/{la_llct,fa_perdt,fa_seraji}.{morph,lemma,pos} out/context/la_llct.wide.ctx out/joint/{la_llct,fa_perdt,fa_seraji}.joint out/selector/fa_seraji.rank.sel ud/
           cp out/extra/ar_ara.{morph,lemma,pos} unimorph/
           for dir in ud unimorph; do
             cp data/CORPORA.md data/corpora.tsv layers/SOURCE "$dir/"
-            (cd "$dir" && shopt -s nullglob && sha256sum *.lemma *.morph *.pos *.ctx *.joint CORPORA.md corpora.tsv SOURCE > SHA256SUMS)
+            (cd "$dir" && shopt -s nullglob && sha256sum *.lemma *.morph *.pos *.ctx *.joint *.sel CORPORA.md corpora.tsv SOURCE > SHA256SUMS)
           done
       - uses: actions/upload-artifact@v4
         with:
