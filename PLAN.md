@@ -53,3 +53,7 @@ Track each language, period and task separately. For a claim above 95%, require 
   single-word regressions, measure case errors on attached words, and
   address the 31 Hebrew ranges missed at the printed token boundaries.
   Compare attachment labels after expansion on aligned words.
+- In progress on `codex/nlp-word-readings` from `f13f3af`. Hold the
+  Arabic and Hebrew clitic expansions fixed. Fit word-level fallback
+  and agreement models and measure complete readings and case errors
+  separately on attached and standalone words.
