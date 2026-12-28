@@ -60,3 +60,20 @@ for bad in 'W\t12\t0' 'W\t12\t1\nW\t12\t1' 'W\t12\t-99999999999999999' 'W\tno\t4
 done
 sed '$d' Gen.sel > incomplete
 if "$cli" "${analyze[@]}" --selector-model incomplete rosae; then exit 1; fi
+# The first change to VERB must not affect scoring the second word.
+# The two FNV-1a keys are "new:VERB" and "lpos:NOUN>ADJ:NOUN".
+cat > neighbors <<'DATA'
+CrispNLP-joint-1	la
+R	amat	VERB	amo	Mood=Ind	1
+R	bona	ADJ	bonus	Case=Nom	1
+END
+DATA
+cat > frozen <<'DATA'
+CrispNLP-rank-2	la
+W	1154676616089200444	1
+W	1297004132253656658	1
+END
+DATA
+"$cli" analyze la --pos-model pos --joint-model neighbors --selector-model frozen --format conllu 'amat bona' > sentence
+grep -q $'^1\tamat\tamo\tVERB\t' sentence
+grep -q $'^2\tbona\tbonus\tADJ\t' sentence
