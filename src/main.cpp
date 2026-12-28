@@ -16,7 +16,7 @@ int main(int argc, char ** argv) {
                    "--sha256 HASH]\n"
                    "    [--format json|native|conllu] [--lines] [--] [TEXT]\n"
                    "crispnlp train LANG TRAIN.conllu > MODEL\n"
-                   "crispnlp train-lemma LANG FIT.conllu [--unpointed] > MODEL\n"
+                   "crispnlp train-lemma LANG FIT.conllu [--unpointed|--vocalized] > MODEL\n"
                    "crispnlp audit-lemma LANG GGUF MORPH LEMMA DEV.conllu [PACK.folio]\n"
                    "crispnlp train-joint LANG FIT.conllu [--suffixes] > MODEL\n"
                    "crispnlp train-selector LANG EXAMPLES0 EXAMPLES1 [--rank] > MODEL\n"
@@ -136,9 +136,15 @@ int main(int argc, char ** argv) {
                 select_examples(cfg, gold, cout, cmd == "audit-inventory");
             else
                 audit(cfg, gold, nullptr, cout, prior_retag);
-        } else if (cmd == "train-lemma" && (argc == 4 || (argc == 5 && string(argv[4]) == "--unpointed"))) {
+        } else if (cmd == "train-lemma" && (argc == 4 || argc == 5)) {
+            string mode = argc == 5 ? argv[4] : "";
+            if (argc == 5 && mode != "--unpointed" && mode != "--vocalized")
+                throw invalid_argument("unknown lemma training option");
             auto input = open_file(argv[3]);
-            train_lemma(lang, input, cout, argc == 5);
+            train_lemma(lang, input, cout,
+                        mode == "--unpointed"   ? LemmaMode::Unpointed
+                        : mode == "--vocalized" ? LemmaMode::Vocalized
+                                                : LemmaMode::Standard);
         } else if (cmd == "audit-lemma" && (argc == 7 || argc == 8)) {
             Config cfg;
             cfg.runtime.language = lang;

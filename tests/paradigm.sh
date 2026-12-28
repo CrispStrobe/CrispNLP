@@ -80,3 +80,34 @@ printf 'CrispNLP-morph-1\tla\nW:NOUN:mensae\t0\t\tCase=Acc\n' > identity
     jq -e '.readings[0].lemma=="mensae" and .readings[0].feats=="Case=Gen"'
 sed '/^K/d' controlled > without_forms
 if "$cli" "${args[@]}" --paradigm-model without_forms mensae; then exit 1; fi
+
+# Same unpointed verb and lemma. Only the vowel pattern gives away
+# the passive voice. No joint model or supplied POS tags are needed.
+printf 'CrispNLP-pos-1\tar\nF\tbias\tVERB\t1\n' > ar.pos
+printf 'CrispNLP-lemma-1\tar\nT\tكتب\tVERB\tكتب\nEND\n' > ar.lemma
+cat > ar.paradigm <<'MODEL'
+CrispNLP-paradigm-1	ar
+B	VERB	Voice=Act
+B	VERB	Voice=Pass
+K	كَتَبَ
+F	@VERB:form-v:#ُ#ِ#َ	2	10
+END
+MODEL
+printf '1\tكَتَبَ\tكتب\tVERB\t_\tVoice=Act\t_\t_\t_\t_\n\n1\tكُتِبَ\tكتب\tVERB\t_\tVoice=Pass\t_\t_\t_\t_\n' > ar.dev
+sed 's/Voice=Pass/Voice=Act/' ar.dev > ar.baseline
+"$cli" train ar ar.baseline > ar.morph
+audit=(audit-paradigm ar '' ar.morph ar.lemma ar.pos ar.paradigm ar.dev)
+"$cli" "${audit[@]}" > ar.unseen
+"$cli" "${audit[@]}" --paradigm-all > ar.all
+for report in ar.unseen ar.all; do
+    grep -qx $'joint\t2\t2\t2\t1\t1\t1\t0\t0' "$report"
+    grep -qx $'path_unseen\t1\t1\t1\t0\t0\t1\t0\t0' "$report"
+done
+grep -q $'^path_retained\t1\t' ar.unseen
+grep -q $'^path_seen\t1\t' ar.all
+if "$cli" "${audit[@]}" --joint-retag; then exit 1; fi
+if "$cli" train-lemma la fit --vocalized; then exit 1; fi
+if "$cli" train-lemma ar ar.dev --unknown; then exit 1; fi
+"$cli" train-lemma ar ar.dev --vocalized > ar.vowel
+grep -qx $'CrispNLP-lemma-vocalized-1\tar' ar.vowel
+if "$cli" analyze fa --lemma-model ar.vowel 'در'; then exit 1; fi

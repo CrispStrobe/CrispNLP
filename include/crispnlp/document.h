@@ -49,6 +49,8 @@ public:
 // component words are excluded because they have different boundaries.
 void train(const std::string & language, std::istream & input, std::ostream & model);
 void train_lemma(const std::string & language, std::istream & input, std::ostream & output, bool unpointed = false);
+enum class LemmaMode { Standard, Unpointed, Vocalized };
+void train_lemma(const std::string & language, std::istream & input, std::ostream & output, LemmaMode mode);
 void train_pos(const std::string & language, std::istream & input, std::ostream & model);
 enum class ContextMode { Surface, Agreement, Wide, Compact, Paradigm };
 void train_context(const std::string & language, std::istream & input, std::ostream & model,

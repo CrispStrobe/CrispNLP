@@ -18,11 +18,11 @@ download() {
 }
 he=https://raw.githubusercontent.com/IAHLT/UD_Hebrew-IAHLTKnesset/604cb05eacc95e2fc83a5b7b888815f22953b829
 case ${1:-} in
-corpora)
+corpora|padt)
     mkdir -p inputs/ud
     while read -r file repo revision sha blob; do
         download "https://raw.githubusercontent.com/$repo/$revision/$file" "inputs/ud/$file" "$sha" "$repo/git/blobs/$blob"
-    done < data/corpora.tsv ;;
+    done < "data/$1.tsv" ;;
 quranmorph)
     mkdir -p inputs/ud
     download https://raw.githubusercontent.com/taziksh/quran-frequencies/079cdc74cd494ec1b35011363288d80cae047c51/data/quranmorph/quran-dataset.csv inputs/ud/qm.csv ced8fd50a369ed7524cd551ad36ea278e38bfca5a2886a971ca46be25152dee3 taziksh/quran-frequencies/git/blobs/bb2c88af9eadf44b043759a2235896f69844199e ;;
@@ -60,5 +60,5 @@ training)
     download "$he/he_iahltknesset-ne-ud-train.conllu" inputs/he-train.conllu bf081634dbefb2eca1cb4ed5e576f8274de923ffaa07b8e15aae33545bfb4f40 IAHLT/UD_Hebrew-IAHLTKnesset/git/blobs/8d4d2ee31d1d969786f6bd98973f644b6d5be643
     download "$he/he_iahltknesset-ne-ud-dev.conllu" inputs/he-dev.conllu f07b403c446f98f229246147fa79255f9f7e66aa3ae8e927e98c4d749104910b IAHLT/UD_Hebrew-IAHLTKnesset/git/blobs/633e1dc20fe52ee9efac9395ee059a4765f590e9
     download https://raw.githubusercontent.com/Clear-Bible/macula-greek/8423afe47b9e8f24b7772e808af45c7159a6fe7e/SBLGNT/tsv/macula-greek-SBLGNT.tsv inputs/grc.tsv 7f71504fdee8659bdd9f85342e4103d645864c2851b8205915bb298f0c004cc5 Clear-Bible/macula-greek/git/blobs/542e91a27c63319e065a4d9dbb81a969f0ebd38c ;;
-*) echo "usage: $0 models|training|folio|ner|lemma|corpora|quranmorph" >&2; exit 1 ;;
+*) echo "usage: $0 models|training|folio|ner|lemma|corpora|padt|quranmorph" >&2; exit 1 ;;
 esac
