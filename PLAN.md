@@ -55,6 +55,11 @@ Track each language, period and task separately. For a claim above 95%, require 
   Hebrew ranges missed at printed boundaries and compare attachment
   labels on aligned words after expansion.
 
+- In progress on `codex/nlp-word-peer` from `955a354`. Compare native
+  readings and an offline peer on identical predicted word sequences.
+  Count segmentation failures, paired gains, losses and agreement
+  coverage separately for Arabic PADT and both Hebrew panels.
+
 ## AR-LEX: Offline lexical services (Arabic first, multilingual)
 
 Audit 2026-12-28 — main `f13f3af` (CrispNLP), CrispFolio `3d1d9ae`, and CrispEmbed's current Arabic morphology C ABI v3. This supersedes the initial proposal to build a new Rust linguistic runtime. Keep CrispNLP's C++17 document API, CrispEmbed's existing morphology engine, and CrispFolio's portable packs and reader. No new Python runtime in apps. Python stdlib is acceptable for reproducible offline pack conversion. Reuse the [word decoder](validation/words/README.md) for fixed clitic expansions. The two older divergent Tafsir docs branches are superseded in the main README; review separately.
