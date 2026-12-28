@@ -29,6 +29,7 @@ struct Config {
     Options runtime;
     std::string morphology, inflections, entities, entity_model, lemma_model, pos_model, context_model, joint_model;
     bool joint_retag = false; // Preserve features if POS and lemma already agree.
+    std::string selector_model;
 };
 
 class Analyzer {
@@ -50,11 +51,14 @@ enum class ContextMode { Surface, Agreement, Wide, Compact };
 void train_context(const std::string & language, std::istream & input, std::ostream & model,
                    ContextMode mode = ContextMode::Surface);
 void train_joint(const std::string & language, std::istream & input, std::ostream & model, bool suffixes = false);
+void select_examples(const Config & cfg, std::istream & held_out, std::ostream & output);
+void train_selector(const std::string & language, std::istream & first, std::istream & second, std::ostream & output);
 void train_split(const std::string & language, std::istream & input, std::ostream & model);
 void evaluate(const std::string & language, std::istream & model, std::istream & gold, std::ostream & report);
 void evaluate_pipeline(const Config & cfg, std::istream & gold, std::ostream & report);
 void export_surfaces(std::istream & corpus, std::ostream & output);
-void audit(const Config & cfg, std::istream & gold, std::istream * peer, std::ostream & output);
+void audit(const Config & cfg, std::istream & gold, std::istream * peer, std::ostream & output,
+           bool prior_retag = false);
 // One JSON object per line. Entity boundaries are Unicode scalar offsets.
 void train_entities(const std::string & language, std::istream & input, std::ostream & model);
 void evaluate_entities(const Config & config, std::istream & gold, std::ostream & report);

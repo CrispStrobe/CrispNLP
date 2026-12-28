@@ -346,7 +346,7 @@ void JointModel::load(const string & lang, istream & in) {
     throw invalid_argument("incomplete joint model");
 }
 
-void JointModel::apply(Document & doc, size_t begin, size_t end, bool retag) const {
+void JointModel::apply(Document & doc, size_t begin, size_t end, bool retag, const Filter & accept) const {
     vector<JointToken> sentence;
     vector<vector<Analysis>> generated(end - begin);
     for (size_t i = begin; i < end; ++i) {
@@ -365,6 +365,7 @@ void JointModel::apply(Document & doc, size_t begin, size_t end, bool retag) con
         auto & a = sentence[i].choices->at(path[i]);
         auto & r = doc.readings[begin + i];
         if (retag && doc.upos(begin + i) == a.pos && r.lemma == a.lemma) continue;
+        if (accept && !accept(begin + i, a, sentence[i].size())) continue;
         r.upos = a.pos;
         r.feats = a.feats;
         r.lemma = a.lemma;

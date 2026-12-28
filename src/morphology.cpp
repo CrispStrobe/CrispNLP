@@ -1,6 +1,7 @@
 #include "internal.h"
 #include "context.h"
 #include "joint.h"
+#include "selector.h"
 #include "lemma.h"
 #include "core/json.h"
 #include "core/py_str.h"
@@ -326,7 +327,49 @@ struct Comparison {
     }
 };
 } // namespace
-void audit(const Config & cfg, istream & gold, istream * peer, ostream & out) {
+void select_examples(const Config & cfg, istream & held_out, ostream & out) {
+    auto base = cfg;
+    base.joint_model.clear();
+    Analyzer analyzer(base);
+    JointModel joint;
+    auto model = open_file(cfg.joint_model);
+    auto & lang = cfg.runtime.language;
+    joint.load(lang, model);
+    out << "CrispNLP-choices-1\t" << lang << '\n';
+    read_rows(
+        held_out, [](const Example &) {},
+        [&](const Surface & s) {
+            auto doc = analyzer.process(s.text);
+            for (auto span : doc.native.sentences) {
+                joint.apply(
+                    doc, span.begin, span.end, false, [&](size_t i, const Analysis & candidate, size_t choices) {
+                        auto & token = doc.native.tokens[i];
+                        auto it = s.targets.find(token.start);
+                        if (it == s.targets.end() || token.text != it->second.form ||
+                            token.end != token.start + token.text.size())
+                            return false;
+                        auto & target = it->second;
+                        auto & old = doc.readings[i];
+                        bool before = doc.upos(i) == target.pos && old.lemma == target.lemma &&
+                                      (old.feats == target.feats || (old.feats.empty() && target.feats == "_"));
+                        bool after = candidate.pos == target.pos && candidate.lemma == target.lemma &&
+                                     candidate.feats == target.feats;
+                        if (before != after) {
+                            out << (after ? 1 : -1);
+                            for (auto key : Selector::features(doc, i, span.begin, span.end, candidate, choices))
+                                out << '\t' << key;
+                            out << '\n';
+                        }
+                        // Compare without mutating earlier readings.
+                        return false;
+                    });
+            }
+        });
+    out << "END\n";
+    if (!out) throw runtime_error("cannot write selector examples");
+}
+
+void audit(const Config & cfg, istream & gold, istream * peer, ostream & out, bool prior_retag) {
     Analyzer analyzer(cfg);
     unique_ptr<Analyzer> baseline;
     Comparison edited, lookup, copied, inflection, unmarked, complete, ceiling, posOnly;
@@ -335,7 +378,10 @@ void audit(const Config & cfg, istream & gold, istream * peer, ostream & out) {
     bool contextual = !cfg.context_model.empty() && !peer;
     if (!peer && (joint_layer || contextual || !cfg.lemma_model.empty() || !cfg.pos_model.empty())) {
         Config original = cfg;
-        if (joint_layer)
+        if (!cfg.selector_model.empty()) {
+            original.selector_model.clear();
+            original.joint_retag = prior_retag;
+        } else if (joint_layer)
             original.joint_model.clear();
         else if (contextual)
             original.context_model.clear();
@@ -397,12 +443,12 @@ void audit(const Config & cfg, istream & gold, istream * peer, ostream & out) {
                     };
                     if (e.feats != "_") {
                         if (joint_layer) {
-                            string group = !aligned                       ? "unaligned"
-                                           : r.source == "joint-suffix"   ? "suffix"
-                                           : r.source == "joint-form"     ? "single"
-                                           : r.source == "joint-sequence" ? "ambiguous"
-                                           : cfg.joint_retag              ? "unchanged"
-                                                                          : "fallback";
+                            string group = !aligned                                           ? "unaligned"
+                                           : r.source == "joint-suffix"                       ? "suffix"
+                                           : r.source == "joint-form"                         ? "single"
+                                           : r.source == "joint-sequence"                     ? "ambiguous"
+                                           : (cfg.joint_retag || !cfg.selector_model.empty()) ? "unchanged"
+                                                                                              : "fallback";
                             by_source[group].add(correct_pos && correct_lemma && matches(r.feats),
                                                  peer_pos && peer_lemma && matches(prior.feats));
                         }

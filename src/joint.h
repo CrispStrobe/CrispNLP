@@ -1,6 +1,7 @@
 #pragma once
 #include "crispnlp/document.h"
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <unordered_map>
 
@@ -22,6 +23,7 @@ class JointModel {
 public:
     void fit(const std::string & lang, const std::vector<JointSentence> & data, std::ostream & output, bool suffixes);
     void load(const std::string & lang, std::istream & input);
-    void apply(Document & doc, size_t begin, size_t end, bool retag) const;
+    using Filter = std::function<bool(size_t, const Analysis &, size_t)>;
+    void apply(Document & doc, size_t begin, size_t end, bool retag, const Filter & accept = {}) const;
 };
 } // namespace crispnlp

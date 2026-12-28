@@ -1,6 +1,7 @@
 #include "internal.h"
 #include "context.h"
 #include "joint.h"
+#include "selector.h"
 #include "lemma.h"
 #include "entities.h"
 #include "core/json.h"
@@ -29,6 +30,7 @@ struct Analyzer::Impl {
     unique_ptr<SplitModel> tagger;
     unique_ptr<ContextModel> context;
     unique_ptr<JointModel> joint;
+    unique_ptr<Selector> selector;
     bool retag = false;
     Inflections inflections;
     unique_ptr<LemmaModel> lemma;
@@ -46,11 +48,18 @@ struct Analyzer::Impl {
             tagger->load(input);
             if (!tagger->lemmas.empty()) throw invalid_argument("unexpected lemma rules in POS model");
         }
+        if (!cfg.selector_model.empty() && (cfg.joint_model.empty() || cfg.joint_retag))
+            throw invalid_argument("a selector requires a joint model without --joint-retag");
         if (!cfg.joint_model.empty() && !core_env::explicitly_off("CRISPNLP_JOINT")) {
             auto input = open_file(cfg.joint_model);
             retag = cfg.joint_retag;
             joint = make_unique<JointModel>();
             joint->load(lang, input);
+            if (!cfg.selector_model.empty() && !core_env::explicitly_off("CRISPNLP_SELECTOR")) {
+                auto selected = open_file(cfg.selector_model);
+                selector = make_unique<Selector>();
+                selector->load(lang, selected);
+            }
         }
         if (!cfg.context_model.empty() && !core_env::explicitly_off("CRISPNLP_CONTEXT")) {
             auto input = open_file(cfg.context_model);
@@ -126,7 +135,12 @@ struct Analyzer::Impl {
                 if (t.head >= 0 && size_t(t.head) != i) out.children.at(t.head).push_back(i);
             }
             if (context) context->apply(lang, out, s.begin, s.end);
-            if (joint) joint->apply(out, s.begin, s.end, retag);
+            if (selector) {
+                joint->apply(out, s.begin, s.end, false, [&](size_t i, const Analysis & proposed, size_t choices) {
+                    return selector->accept(Selector::features(out, i, s.begin, s.end, proposed, choices));
+                });
+            } else if (joint)
+                joint->apply(out, s.begin, s.end, retag);
             // Longest match at the leftmost start, bounded by the sentence.
             for (size_t i = s.begin; i < s.end;) {
                 const Trie * node = &ruler;
