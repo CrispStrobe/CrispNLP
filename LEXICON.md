@@ -244,3 +244,31 @@ heap copy; a browser adapter must explicitly manage its own storage strategy.
 The ABI-4 combined Arabic dictionary now returns `masdarCandidates` on verb candidates only. These are separate from `generated` principal forms. It accepts known ChainBank v1.3 verbal-noun, mīm-maṣdar and other nominal maṣdar class edges from exact vocalized verb parents with a matching analyzer root; targets must be nouns of that same root. It does not accept a generic root-family member, instrument, place, participle, artificial abstract noun or unrelated homograph. Each edge preserves the exact class (`relation`), parent/target entry IDs, source row reference, revision, licence and `evidence: unreviewed-derivation`. An empty list means no matching evidence, not that the verb has no maṣdar. Some `n_verb_i` and `masdar_m` nouns are lexicalized objects or senses: present only as candidates, never canonical/independently attested maṣdars.
 
 Offline test against the pinned ChainBank CSV and verified Camel Morph proofing DB: 24 selected words (strong, weak, derived, geminate, homographic, quadriliteral, out-of-vocabulary), 56 verb candidates, 40 nonempty, 105 direct source edges. `tests/arabic_masdar.py` compares each candidate with the source rows and the entire combined output on text and compact packs. All passed, plus the original combined dictionary integration. The 16 empty candidates remain abstentions. No representative accuracy claim or human-reviewed classical validation. Example: exact `ٱِسْتَغْفَر` can list `ٱِسْتِغْفَار`; `كَتَب` can list `كِتَابَة`, not `مَكْتَب` or `كَاتِب`.
+
+## Portable Arabic principal forms
+
+The optional CC BY 4.0 table belongs exclusively to Arabic ChainBank 1.3.
+Reproduce it with Python 3.11 or later, the [CrispEmbed ABI 4 library](https://github.com/CrispStrobe/CrispEmbed/tree/fac4dc9461d4b44a95ab821d2715f4c689dde5ea/tools/arabic_morph),
+the [proofing database](https://huggingface.co/cstr/camel-morph-msa-v1.0/tree/d5364e04af7a40b0c9044ed127606e585be15272/proofing-bin)
+and [ChainBank CSV](https://github.com/CAMeL-Lab/ArabicChainBank/blob/d41ab8a7bbb7b9573c3000c7aee7ecc177c6a5a5/chainbank/chainbank_v1.3.csv).
+
+```sh
+python3 scripts/import-lexicon.py chainbank chainbank_v1.3.csv chainbank.lex
+python3 scripts/export_arabic_principal.py "$LIBRARY" "$DATABASE" chainbank.lex forms.tsv
+python3 tests/arabic_principal.py "$LIBRARY" "$DATABASE" chainbank.lex forms.tsv --all
+```
+
+The TSV columns are `id`, `lemma`, `past`, `present`, `imperative` and `plural`.
+Split alternatives at `|`. Empty fields indicate missing evidence. Always distribute the
+[attribution and both upstream notices](https://huggingface.co/datasets/cstr/crispfolio-sources/tree/f6386aedea224dd6841c7654f9348eeb32c6523b/lexical/v2/arabic-chainbank-v1.3)
+with the table and keep the original ChainBank credit. The SHA-256 is
+`f62134833d4f7638b5e6e453c88d8f73920613fab8c09c1bb86c6e9ed8ed90bd`.
+
+The export keeps uncliticized lexical readings with the same vocalized lemma,
+root and part of speech. It omits unglossed entries and retains alternatives
+when senses share a key. Of 38,883 entries, 28,230 have generated results.
+9,010 of 11,320 verbs have past and present in the third person masculine
+singular and the second person masculine singular imperative. Plurals are
+indefinite nominatives for 12,880 nouns and 6,331 adjectives. The separate
+maṣdar rules use direct derivations. Round trips measure generator consistency.
+They do not measure sense-level accuracy.
