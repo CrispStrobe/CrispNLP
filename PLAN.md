@@ -53,3 +53,57 @@ Track each language, period and task separately. For a claim above 95%, require 
   single-word regressions, measure case errors on attached words, and
   address the 31 Hebrew ranges missed at the printed token boundaries.
   Compare attachment labels after expansion on aligned words.
+
+
+## AR-LEX: Offline lexical services (Arabic first, multilingual)
+
+Audit 2026-12-28 — main `f13f3af` (CrispNLP), CrispFolio `3d1d9ae`, and CrispEmbed's current Arabic morphology C ABI v3. This supersedes the initial proposal to build a new Rust linguistic runtime. Keep CrispNLP's C++17 document API, CrispEmbed's existing morphology engine, and CrispFolio's portable packs and reader. No new Python runtime in apps. Python stdlib is acceptable for reproducible offline pack conversion. Existing `codex/nlp-word-readings` (3 commits ahead, in progress) owns fixed clitic expansion; do not overwrite or duplicate it. The two older divergent Tafsir docs branches are superseded in the main README; review separately.
+
+### Actual coverage and gaps
+
+- CrispNLP already has five-language tokenization, POS, lemma, contextual feature models, NER, clitic expansion, alternative candidates, and a native CrispFolio inflection pack loader (`src/folio.cpp`). It has no public lexical-entry/derivation/form/example query API, independent licenced lexicon loader, full generation API or interactive paradigm view. The optional Arabic UniMorph models are isolated-form predictors, not a generator.
+- CrispEmbed's `src/arabic_morph.h` already exposes manifest-verified native Camel Morph analysis, batched compact output and an opt-in context disambiguator. There is **no** generation/reinflection endpoint in that header; do not assume analyzer parity implies generator parity. The proofing binary profile omits derivational/gloss fields. Preserve upstream sense IDs, vocalized forms, root/pattern/voice and all remaining ambiguity; avoid reusing guessed roots as attested entries.
+- CrispFolio already offers dictionaries, local text analysis, `folio inspect ar`, root evidence in `arabic_morph.dart`, Lane, OMW Arabic WordNet, Arabic ChainBank, Arabic verb statistics tables, Wiktionary and inflection packs in `packages/folio_import/lib/src/catalogue/lexicons.dart`. The current Arabic heuristic is a fallback, not an attested conjugator. The existing verb tables describe root/class/transitivity, not complete paradigms. Extend existing UI rather than add a duplicate dictionary.
+- Tier A = commercial, redistribution and adaptations permitted without NC/SA/GPL conditions; Tier B = explicitly opt-in NC/SA/GPL data or tools, not bundled, mixed, or used to train Tier A weights. ND, research-only and unknown provenance fail closed. Code, tables, models, training sources, quantizations and translations are separate assets. Never infer a data licence from a repo's code licence. Require source URL, immutable revision, SHA-256, attribution, licence evidence, source-specific notices and transformation record before any publishing. App-store restrictions must not prevent recipients exercising data licence rights.
+
+### Source-specific audit
+
+| Asset | Actual upstream terms / status | Decision |
+|---|---|---|
+| [Camel Morph MSA v1.0 DB](https://github.com/CAMeL-Lab/camel_morph) | Explicit CC BY 4.0, NYU Abu Dhabi; builder MIT | A: use [existing cstr bundle](https://huggingface.co/cstr/camel-morph-msa-v1.0), prefer noprob to avoid PATB-derived scores; preserve notice and verified hashes. Full database license stated but probability provenance merits separate review. |
+| [CAMeL Tools](https://github.com/CAMeL-Lab/camel_tools/blob/master/LICENSE) | MIT code; [default CALIMA MSA r13 DB and MLE](https://camel-tools.readthedocs.io/en/stable/reference/packages.html) GPL v2 | A code/reference with explicit CC BY DB; default data B, never auto-fetch. |
+| [Arabic ChainBank v1.3](https://github.com/CAMeL-Lab/ArabicChainBank/blob/d41ab8a7bbb7b9573c3000c7aee7ecc177c6a5a5/README.md#license) | CC BY 4.0 data, MIT scripts; derived from CamelMorph; gloss expansion | A; reuse existing Folio importer, provenance per edge; distinguish generated glosses from reviewed definitions. |
+| [Arabic Verb Statistics Tables](https://github.com/M-Bakni/arabic-morphology/blob/1ec1d8e2bb36e7c1c850d733d784587b61859071/LICENSE.md) | Explicit CC BY 4.0 data | A; already catalogued. Root/verb-class and transitivity, not full conjugation or masdar. |
+| [Arabic WordNet 4.1.0](https://github.com/Salah-Sal/arabic-wordnet-v4/tree/v4.1.0) | CC BY 4.0 LICENSE; NOTICE attributes OEWN CC BY 4.0 and Princeton WordNet; Gemini-generated translations | A declared; retain all notices, check Princeton terms file availability before release; label synthetic content and assess accuracy. Distinct from existing OMW Arabic WordNet (B). |
+| [CAMeLBERT-CA](https://huggingface.co/CAMeL-Lab/bert-base-arabic-camelbert-ca), [MSA](https://huggingface.co/CAMeL-Lab/bert-base-arabic-camelbert-msa), Mix | Apache-2.0 base weights as declared; not a trained morphology disambiguator | candidate A base; pin per model and audit any fine-tune data/teacher; compare existing compact models before quantizing. |
+| [cstr Camel disambiguator](https://huggingface.co/cstr/camel-morph-msa-disambig) | CC BY-SA 4.0, Wikipedia-derived | B only (do not promote because runtime is MIT). |
+| [UniMorph ara](https://github.com/unimorph/ara/tree/e9b7521ab75e3a7da6f996a428031164993e6f19) | CC BY-SA 3.0 per README | B; existing optional isolated paradigm model. |
+| [Lane/Perseus Alpheios](https://github.com/alpheios-project/lan) | CC BY-SA 3.0 US for digitization | B, already in Folio. Historical printed work PD does not automatically clear digital edition. |
+| [Qabas](https://sina.birzeit.edu/qabas/about) | CC BY-ND 4.0 | Exclude. SinaTools MIT code alone does not clear lexicons/weights. |
+| [Tatoeba](https://tatoeba.org/en/downloads), [terms](https://tatoeba.org/en/terms_of_use) | CC BY 2.0 FR default text; CC0 subset, translation/audio separate | A text; retain sentence ID, contributor attributions and licence per linked sentence. |
+| PADT, Wiktionary/Kaikki, old OMW, QuranMorph, Qutrub, Arramooz, BAMA, word2word | PADT NC-SA, Wiktionary/OMW SA; other source/version terms must be checked before use | B or hold, never treat unknown or research-only as open. Do not copy GPL implementations into A. |
+| Lisān al-ʿArab, Tāj al-ʿArūs, Maqāyīs, Kitāb al-ʿAyn, Ṣiḥāḥ, Qāmūs, Hava/Steingass/Freytag/Kazimirski | Historical works potentially PD, modern transcription/edition rights differ | Acquire only cleared high-quality etexts per edition, prefer existing Folio/HF material; no blanket PD inference. |
+| [CrispNLP-GGUF](https://huggingface.co/cstr/CrispNLP-GGUF) | Pinned file hashes in data/models.tsv, mixed training lineage (PADT/other corpora and distillation) | Do not assume store-safe from MIT repo; audit each checkpoint, training and teacher chain; optional until cleared. |
+
+### Implementation order and definition of done
+
+| Lane | Owner / dependency | Acceptance |
+|---|---|---|
+| AR-LEX-01 | CrispNLP audit (this section) | Coverage and source register, no duplicate runtime. |
+| AR-LEX-02 | CrispNLP lexical contract | Native offline multilingual index by written form, stable entry/sense ID, lemma and root; retain homographs and provenance; exact vs folded spelling explicit; abstain on OOV. |
+| AR-LEX-03 | CrispEmbed then CrispNLP | Native ALMOR generation/reinflection with prefix/stem/suffix compatibility; compare full output with CAMeL Tools MIT reference using A DB only; case, state, mood, person, voice, weak/hamzated/geminate/quadriliteral forms; no guessed attestations. |
+| AR-LEX-04 | CrispNLP + Folio packs | Broken/sound plurals, verbal nouns and derived nouns from attested lexical edges; separate multiple alternatives and form I classes; expose gaps. |
+| AR-LEX-05 | CrispFolio | Reuse existing dictionary/reader/inspect UI; root, POS, glosses, canonical forms, paradigm, derivational family, examples and sources; native/desktop/wasm/mobile parity. |
+| AR-LEX-06 | CrispFolio | Per-edition historical dictionary clearance/import, HF pin + digest, attribution and tier. Prefer corrected e-texts; no facsimiles now. |
+| AR-LEX-07 | CrispFolio | Concordance with source/edition/ref and original sentence; source tiers, citation, genre/century filters; Tatoeba modern supplement. Avoid generated sentences presented as attested. |
+| AR-LEX-08 | CrispFolio / CrispNLP | WordNet 4.1 importer, synset/senses, ILI and notices; isolated from existing SA WordNet; reviewed gloss panel. |
+| AR-LEX-09 | CrispNLP | Compare existing native candidate ranker and opt-in B HMM; train A-only contextual ranker from approved corpora, documented licences and independent held-out documents; calibrated confidence/abstention. |
+| AR-LEX-10 | CrispEmbed + quantize | Only if beneficial, convert CAMeLBERT classical/MSA Q8/Q4_K with original-vs-native intermediate parity, critical tensor precision and accuracy/memory/latency; publish on cstr after licence audit. |
+| AR-LEX-11 | CrispFolio | Historical domain, century, genre and sense provenance; compare CA/MSA/Quranic without treating MSA as classical gold. |
+| AR-LEX-12 | CrispFolio | English/German/French/Latin glosses with language + sense + licence; distinguish translation from source. |
+| AR-LEX-13 | CrispNLP/Folio | DMG transliteration and diacritics; preserve original and ambiguous readings, do not overwrite edition. |
+| AR-LEX-14 | CrispFolio | Flashcards, root families and inflection practice only on attested/validated forms. |
+| AR-LEX-15 | All | Independent Classical/MSA panels including ambiguous forms and weak verbs; exact roots/lemmas, candidate coverage, paradigm recall/precision, gloss quality, latency/RSS. No accuracy claims from fixtures. |
+| AR-LEX-16 | CrispNLP | Same data contract for Hebrew, Greek, Latin, Persian, Syriac; explicit language-specific morphology and normalization. |
+
+Start AR-LEX-02/04/15/16 with a portable versioned lexical data contract and native lookup; acquire/import A data in-place after licence/hash checks. Keep source assets external, preserve all notice metadata, keep C++ dependency footprint small. Validate locally; one targeted CI run when a complete code batch is ready, no data-only CI jobs.
