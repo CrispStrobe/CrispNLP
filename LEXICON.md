@@ -238,3 +238,9 @@ WordNet lemma عقل: text 12.7046 s/426240 KiB, compact 0.0384 s/8064 KiB.
 These are host smoke measurements, not physical-device latency or linguistically
 independent accuracy. File-backed random access is preferable to a whole-file
 heap copy; a browser adapter must explicitly manage its own storage strategy.
+
+## Explicit maṣdar candidates
+
+The ABI-4 combined Arabic dictionary now returns `masdarCandidates` on verb candidates only. These are separate from `generated` principal forms. It accepts known ChainBank v1.3 verbal-noun, mīm-maṣdar and other nominal maṣdar class edges from exact vocalized verb parents with a matching analyzer root; targets must be nouns of that same root. It does not accept a generic root-family member, instrument, place, participle, artificial abstract noun or unrelated homograph. Each edge preserves the exact class (`relation`), parent/target entry IDs, source row reference, revision, licence and `evidence: unreviewed-derivation`. An empty list means no matching evidence, not that the verb has no maṣdar. Some `n_verb_i` and `masdar_m` nouns are lexicalized objects or senses: present only as candidates, never canonical/independently attested maṣdars.
+
+Offline test against the pinned ChainBank CSV and verified Camel Morph proofing DB: 24 selected words (strong, weak, derived, geminate, homographic, quadriliteral, out-of-vocabulary), 56 verb candidates, 40 nonempty, 105 direct source edges. `tests/arabic_masdar.py` compares each candidate with the source rows and the entire combined output on text and compact packs. All passed, plus the original combined dictionary integration. The 16 empty candidates remain abstentions. No representative accuracy claim or human-reviewed classical validation. Example: exact `ٱِسْتَغْفَر` can list `ٱِسْتِغْفَار`; `كَتَب` can list `كِتَابَة`, not `مَكْتَب` or `كَاتِب`.
