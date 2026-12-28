@@ -784,3 +784,66 @@ The word decoder sees the predicted sequence and whether each word
 is the first, middle or last part of a group or stands alone. The
 [paired reports](validation/clitics/README.md) compare keeping tokens
 intact, exact spelling lookup and learned decisions on identical text.
+
+## Word readings
+
+Run the [clitic recipe](#arabic-and-hebrew-clitics) for the same
+language first. Both stages use the same screened passages. The
+second stage checks the training input and frozen decoder hashes.
+
+For Hebrew, run
+
+```sh
+scripts/words.sh he
+shasum -a 256 -c validation/words/he.words.sha256
+for report in validation/words/{he,wiki}.*.tsv; do
+  cmp "$report" "out/clitics/${report##*/}"
+done
+```
+
+For Arabic PADT, the same [research restrictions](data/CORPORA.md#arabic-news-research)
+apply to both models. Only aggregate results and checksums are public.
+
+```sh
+scripts/words.sh ar
+shasum -a 256 -c validation/words/ar.words.sha256
+for report in validation/words/ar_padt.*.tsv; do
+  cmp "$report" "out/local/${report##*/}"
+done
+```
+
+For a custom fit, use the same CoNLL-U as for `train-clitics`.
+
+```sh
+build/crispnlp train-words ar fit.conllu > out/local/custom.words
+build/crispnlp audit-words ar inputs/ar.gguf out/local/custom.clitics out/local/custom.words dev.conllu
+```
+
+The trainer flattens annotated component sequences, retaining each
+word's position within its printed token. It fits a POS classifier,
+a lemma ranker with held-out spelling folds and a two-pass model
+of whole feature bundles. Arabic uses vocalized lemma edits. The
+feature model sees predicted agreement cues in the second pass,
+including evidence from neighboring words. It uses the role within
+the printed token and the nearest preceding verb, adposition or
+auxiliary up to four positions away, stopping at punctuation.
+
+At inference, the clitic decoder first chooses word forms from text.
+The second stage keeps dictionary POS and lemmas. It applies the
+following rules to other words before predicting bundles.
+
+- In Arabic, keep a suffix analysis tagged X if the word tagger
+  or native tag agrees. Otherwise use the native tag on intact
+  tokens when available and the word tagger elsewhere.
+- In Hebrew, retain suffix analyses unless the tagger predicts a
+  verb or newly identifies a proper name. Use the word tagger where
+  the decoder lacks a reading.
+
+The lemma ranker supplies lemmas on replacements. Contextual
+morphology updates bundles except on preserved suffix readings and
+known Hebrew proper names. Append `--word-backoff` to `audit-words`
+or `analyze` to preserve all dictionary bundles.
+
+The [paired audit](validation/words/README.md) checks that the two
+analyzers produced identical printed spans and ordered word forms
+before scoring. Each run compares with the original clitic decoder.
