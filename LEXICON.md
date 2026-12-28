@@ -160,3 +160,81 @@ seven distinct sense entries for عقل, all definitions unreviewed, no inferred
 roots or corpus examples. The final source header adds the second Princeton
 copyright notice, and the final converter verifies the five original notice
 file hashes before conversion. This checks structural integrity, not meaning.
+
+## CRLEX2 file-backed binary packs
+
+The validated text interchange remains CRISP-LEXICON v1; CRLEX2 is a
+lossless, deterministic binary representation of one source. It interns
+identical strings and stores sorted indexes for exact and conservative folded
+form/lemma/root queries. The cross-platform C++ reader reads only queried
+index pages, strings and entries from an immutable file; no database library
+or unbounded cache. Text and binary packs can be mixed in `LexiconCollection`
+and use the same `LexicalReader` interface, including the ABI 4 Arabic service.
+Source IDs cannot be duplicated. Tier A is the default for either format.
+
+```sh
+crispnlp-lexicon --compact chainbank.lex chainbank.clx
+crispnlp-lexicon ar root غفر chainbank.clx
+crispnlp-arabic-dictionary --db proofing.cmorph SHA256 استغفر chainbank.clx
+```
+
+A host must verify the compact file's externally trusted SHA-256 and retain
+all source notices before use. The reader bounds and checks the header,
+source, directory ranges, entry counts, queried UTF-8 strings and posting
+extents; lazy access is not a full-file verification or a substitute for the
+trusted digest. The file must remain immutable for the lifetime of the reader.
+Mobile signing, device measurements, distribution and UI remain separate.
+
+### Binary wire contract (version 2)
+
+All integer fields are unsigned little-endian. Strings are UTF-8, no NUL
+terminator. String and entry IDs are zero-based, each source local. Header:
+
+| Offset | Field |
+| --- | --- |
+| 0 | 8-byte magic `CRLEX2\\r\\n` |
+| 8 | u32 version 2; u32 header length 160 |
+| 16 | u64 complete file byte length |
+| 24 | u64 string count; u64 entry count |
+| 40 | u64 string-directory offset; u64 entry-directory offset; u64 source-offset |
+| 64 | six pairs `(u64 index-directory offset, u64 key count)`, exact form/lemma/root then folded form/lemma/root |
+
+The canonical sections are source (eight u32 string IDs, source id, language,
+licence, URL, revision, input SHA-256, attribution, licence URL), string
+directory (`count+1` absolute u64 offsets), entry directory (16 bytes per row:
+u32 ID string, u32 record byte length, u64 absolute offset), then six index
+directories (16 bytes per row: u32 key string, u32 posting count, u64 absolute
+offset). The string directory points to concatenated sorted string bytes; its
+last offset is the end of strings. The entry and key directories are sorted by
+UTF-8 byte order. Entries follow the strings, then postings. A posting is a
+strictly increasing array of u32 entry ordinals. Entry records begin with four
+u32 counts (forms, definitions, relations, examples), then six u32 IDs (entry
+ID, lemma, root, POS, pattern, reference), then arrays of u32 string IDs in the
+original text field order, excluding record kind and entry ID: form 5,
+definition 4, relation 3, example 4. This preserves order, sense IDs, evidence,
+translation strings and all directed relationships. Exact matches precede
+folded matches; duplicates are removed by source/entry identity. Arabic folding
+is defined by `lexical_fold`, not a broad script normalization.
+
+### Real-data validation (2026-12-28)
+
+Direct GCC C++17 strict warnings build and existing lexical fixture suite
+passed, including binary/text equality, Tier B opt-in, duplicate sources,
+truncated headers and bad postings. `tests/lexicon_compact_real.cpp` compared
+full JSON for deterministic sampled queries, each in exact and folded mode:
+ChainBank **366/366** (2,098 returned records), WordNet **300/300** (647 returned
+records). The combined Arabic dictionary integration tests also passed with
+compact ChainBank. Conversion is deterministic; original notice files remain
+necessary, especially WordNet's dual Princeton/OEWN notices.
+
+| Source | Text bytes | Compact bytes | Compact SHA-256 |
+| --- | ---: | ---: | --- |
+| ChainBank | 16243512 | 11431578 | `081ac156a6a75f924384b8ab18acfe0ab773bb4cfcd5b331fe3e0904071a7018` |
+| WordNet 4.1 | 107582381 | 85847961 | `aa980ebb005636c19c03fc5d4a814744e925ee1c90383381acc688f8ad8e11f1` |
+
+Linux x64 single process, OS cache warm, wall time includes launch and output;
+ChainBank root غفر: text 1.318 s/96896 KiB RSS, compact 0.0148 s/8064 KiB;
+WordNet lemma عقل: text 12.7046 s/426240 KiB, compact 0.0384 s/8064 KiB.
+These are host smoke measurements, not physical-device latency or linguistically
+independent accuracy. File-backed random access is preferable to a whole-file
+heap copy; a browser adapter must explicitly manage its own storage strategy.

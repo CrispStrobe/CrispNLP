@@ -1,13 +1,36 @@
 #include "crispnlp/lexicon.h"
 #include <fstream>
+#include <filesystem>
 #include <iostream>
 #include <stdexcept>
 
 int main(int argc, char **argv) {
     using namespace crispnlp;
     try {
+        if (argc >= 2 && std::string(argv[1]) == "--compact") {
+            if (argc != 4 && !(argc == 5 && std::string(argv[4]) == "--tier-b"))
+                throw std::invalid_argument("expected --compact INPUT OUTPUT [--tier-b]");
+            std::ifstream in(argv[2],std::ios::binary);
+            if (!in) throw std::runtime_error("cannot open text pack");
+            Lexicon lexicon;
+            lexicon.load(in,argc==5?LexiconTier::B:LexiconTier::A);
+            std::filesystem::path target=argv[3],temp=target; temp+=".tmp";
+            if (std::filesystem::exists(target)||std::filesystem::exists(temp))
+                throw std::invalid_argument("output or temporary output already exists");
+            try {
+                std::ofstream out(temp,std::ios::binary);
+                if (!out) throw std::runtime_error("cannot open compact output");
+                lexicon.write_compact(lexicon.source_ids().at(0),out);
+                out.close();
+                if (!out) throw std::runtime_error("cannot close compact output");
+                std::filesystem::rename(temp,target);
+            } catch (...) {
+                std::error_code ignored; std::filesystem::remove(temp,ignored); throw;
+            }
+            return 0;
+        }
         if (argc == 2 && std::string(argv[1]) == "--help") {
-            std::cout << "crispnlp-lexicon LANG form|lemma|root QUERY PACK [PACK ...] [--exact] [--tier-b]\n";
+            std::cout << "crispnlp-lexicon LANG form|lemma|root QUERY PACK [PACK ...] [--exact] [--tier-b]\ncrispnlp-lexicon --compact INPUT OUTPUT [--tier-b]\n";
             return 0;
         }
         if (argc < 5) throw std::invalid_argument("expected language, query field, query and at least one pack");
@@ -27,12 +50,8 @@ int main(int argc, char **argv) {
             else paths.push_back(arg);
         }
         if (paths.empty()) throw std::invalid_argument("missing pack");
-        Lexicon lexicon;
-        for (auto & path : paths) {
-            std::ifstream input(path,std::ios::binary);
-            if (!input) throw std::runtime_error("cannot open " + path);
-            lexicon.load(input,tier);
-        }
+        LexiconCollection lexicon;
+        for (auto & path : paths) lexicon.load_file(path,tier);
         std::cout << lexical_json(lexicon,lexicon.lookup(argv[1],argv[3],kind,fold)) << '\n';
         return 0;
     } catch (const std::exception & e) {

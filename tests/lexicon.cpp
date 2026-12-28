@@ -1,5 +1,8 @@
 #include "crispnlp/lexicon.h"
 #include <iostream>
+#include <filesystem>
+#include <fstream>
+#include <chrono>
 #include <sstream>
 #include <stdexcept>
 using namespace crispnlp;
@@ -69,6 +72,47 @@ int main() {
         lex.load(sa,LexiconTier::B);
         check(lex.lookup("grc","λόγος").size()==1 && lex.lookup("ar","λόγος").empty());
         check(lex.lookup("grc","λογος").empty());
+        // A file-backed pack must preserve *all* JSON evidence and match precedence.
+        const auto temporary = std::filesystem::temp_directory_path() /
+            ("crisp-lex-test-"+std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+        std::filesystem::create_directory(temporary);
+        struct Cleanup { std::filesystem::path path; ~Cleanup(){std::error_code e;std::filesystem::remove_all(path,e);} } cleanup{temporary};
+        const auto a=(temporary/"ar.clx").string(), b=(temporary/"grc.clx").string();
+        auto write=[&](const std::string & source,const std::string & path) {
+            std::ofstream out(path,std::ios::binary);lex.write_compact(source,out);
+        };
+        write("sample",a);write("sa",b);
+        LexiconCollection collection; collection.load_file(a);
+        bool rejected=false;try { collection.load_file(b); } catch(const std::invalid_argument &) {rejected=true;}
+        check(rejected&&collection.entry_count()==5);
+        collection.load_file(b,LexiconTier::B);
+        rejected=false;try { collection.load_file(a); } catch(const std::invalid_argument &) {rejected=true;}
+        check(rejected&&collection.entry_count()==6);
+        for (auto q : {"كتب","كَتَبَ","يكتب","كُتُب","قول","قُلْ","استغفر","مجهول","َ","λόγος"})
+            for (auto f : {LexiconQuery::Form,LexiconQuery::Lemma,LexiconQuery::Root})
+                for (auto lang : {"ar","grc"}) for (bool fold : {false,true})
+                    check(lexical_json(lex,lex.lookup(lang,q,f,fold))==lexical_json(collection,collection.lookup(lang,q,f,fold)));
+        std::ostringstream bytes(std::ios::binary);lex.write_compact("sample",bytes);
+        auto data=bytes.str();
+        const auto broken=(temporary/"bad.clx").string();
+        auto invalid_binary=[&](std::string value) {
+            {std::ofstream f(broken,std::ios::binary);f.write(value.data(),static_cast<std::streamsize>(value.size()));}
+            try{CompactLexicon x(broken); (void)x.lookup("ar","كتب");}catch(const std::invalid_argument &){return;}
+            throw std::runtime_error("accepted malformed binary header or queried index");
+        };
+        invalid_binary(data.substr(0,100));
+        invalid_binary(data.substr(0,data.size()-1));
+        auto damaged=data; damaged[24]=static_cast<char>(255);damaged[25]=static_cast<char>(255);invalid_binary(damaged);
+        damaged=data;damaged[8]=3;invalid_binary(damaged);
+        // Bad exact form posting for the first key must fail if accessed.
+        auto read64=[](const std::string & v,size_t n){uint64_t x=0;for(unsigned i=0;i<8;++i)x|=uint64_t(static_cast<unsigned char>(v[n+i]))<<(8*i);return x;};
+        const auto keyDir=read64(data,64);const auto postOff=read64(data,keyDir+8);
+        damaged=data;for(unsigned n=0;n<4;++n)damaged[postOff+n]=static_cast<char>(255);
+        const auto badPost=(temporary/"bad-post.clx").string();
+        {std::ofstream f(badPost,std::ios::binary);f.write(damaged.data(),static_cast<std::streamsize>(damaged.size()));}
+        // At least one exact query reaches the corrupted posting list.
+        rejected=false;try {CompactLexicon x(badPost);for(auto q:{"كَتَبَ","كِتَاب","كُتُب","كِتَابَة","قَالَ","قُلْ","يَكْتُبُ","ٱِسْتَغْفَرَ"}) (void)x.lookup("ar",q,LexiconQuery::Form,false);}catch(const std::invalid_argument &){rejected=true;}
+        check(rejected);
         std::cout << "lexical contract passed\n";
     } catch (const std::exception & e) {
         std::cerr << e.what() << '\n';

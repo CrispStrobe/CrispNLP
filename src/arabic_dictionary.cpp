@@ -37,7 +37,7 @@ std::string family_root(std::string root) {
 }
 }
 std::string arabic_dictionary_json(const crispembed_ar_morph & morph,
-                                   const Lexicon & lexicon, const std::string & word) {
+                                   const LexicalReader & lexicon, const std::string & word) {
     if (crispembed_ar_morph_abi_version() < 4) throw std::runtime_error("Arabic morphology ABI 4 required");
     char error[512] = {}, *result = nullptr; size_t n = 0;
     int status = crispembed_ar_morph_analyze(&morph,word.data(),word.size(),&result,&n,error,sizeof(error));

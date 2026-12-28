@@ -198,6 +198,20 @@ const LexicalEntry * Lexicon::entry(const std::string & source_id, const std::st
     auto it = p->second.entries.find(id);
     return it == p->second.entries.end() ? nullptr : &it->second;
 }
+std::optional<LexicalEntry> Lexicon::find_entry(const std::string & source_id,const std::string & id) const {
+    auto e = entry(source_id,id);
+    return e ? std::optional<LexicalEntry>(*e) : std::nullopt;
+}
+std::optional<LexicalHead> Lexicon::find_head(const std::string & source_id,const std::string & id) const {
+    auto e = entry(source_id,id);
+    if (!e) return std::nullopt;
+    return LexicalHead{e->lemma,e->pos};
+}
+std::vector<std::string> Lexicon::source_ids() const {
+    std::vector<std::string> out;
+    for (const auto & p : packs) out.push_back(p.first);
+    return out;
+}
 size_t Lexicon::entry_count() const {
     size_t n = 0;
     for (const auto & p : packs) n += p.second.entries.size();
@@ -225,11 +239,11 @@ std::vector<LexicalMatch> Lexicon::lookup(const std::string & lang, const std::s
     return result;
 }
 
-std::string lexical_json(const Lexicon & lexicon,const std::vector<LexicalMatch> & matches) {
+std::string lexical_json(const LexicalReader & lexicon,const std::vector<LexicalMatch> & matches) {
     std::string out = "[";
     auto prop = [](const char * name,const std::string & value) {return quote(name) + ":" + quote(value);};
     for (const auto & m : matches) {
-        auto e = lexicon.entry(m.source,m.id);
+        auto e = lexicon.find_entry(m.source,m.id);
         auto s = lexicon.source(m.source);
         require(e && s,"invalid match");
         if (out.size() > 1) out += ',';
@@ -251,7 +265,7 @@ std::string lexical_json(const Lexicon & lexicon,const std::vector<LexicalMatch>
         };
         array("forms",e->forms,[&](const auto & v) {return prop("kind",v.kind)+","+prop("surface",v.surface)+","+prop("features",v.features)+","+prop("evidence",v.evidence)+","+prop("reference",v.reference);});
         array("definitions",e->definitions,[&](const auto & v) {return prop("language",v.language)+","+prop("text",v.text)+","+prop("evidence",v.evidence)+","+prop("reference",v.reference);});
-        array("relations",e->relations,[&](const auto & v) {auto target = lexicon.entry(m.source,v.target); return prop("kind",v.kind)+","+prop("target",v.target)+","+prop("targetLemma",target->lemma)+","+prop("targetPos",target->pos)+","+prop("reference",v.reference);});
+        array("relations",e->relations,[&](const auto & v) {auto target = lexicon.find_head(m.source,v.target); require(target.has_value(),"invalid relation target"); return prop("kind",v.kind)+","+prop("target",v.target)+","+prop("targetLemma",target->lemma)+","+prop("targetPos",target->pos)+","+prop("reference",v.reference);});
         array("examples",e->examples,[&](const auto & v) {return prop("text",v.text)+","+prop("reference",v.reference)+","+prop("translation",v.translation)+","+prop("translationLanguage",v.translation_language);});
         out += "}";
     }

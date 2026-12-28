@@ -18,11 +18,9 @@ int main(int argc, char ** argv) {
         std::unique_ptr<crispembed_ar_morph,decltype(&crispembed_ar_morph_free)> morph(
             open(argv[2],argv[3],CRISPEMBED_AR_MORPH_BACKOFF_NONE,error,sizeof(error)),crispembed_ar_morph_free);
         if (!morph) throw std::runtime_error(error);
-        crispnlp::Lexicon lexicon;
+        crispnlp::LexiconCollection lexicon;
         for (int i = 5; i < argc; ++i) {
-            std::ifstream input(argv[i],std::ios::binary);
-            if (!input) throw std::runtime_error(std::string("cannot open ")+argv[i]);
-            lexicon.load(input); // Tier A only; opt-in overlays belong in app policy.
+            lexicon.load_file(argv[i]); // Tier A only; opt-in overlays belong in app policy.
         }
         std::cout << crispnlp::arabic_dictionary_json(*morph,lexicon,argv[4]) << '\n';
         return 0;
