@@ -127,3 +127,36 @@ unknown input had no candidates or lexical matches. No independent accuracy
 claim. The full document-runtime build and CMake configuration were not
 executed in this environment (no CMake installed). Mobile/native release,
 full paradigm UI, reinflection and memory optimization remain open.
+
+## Arabic WordNet 4.1 (optional modern lexical source)
+
+The pinned `scripts/import-arabic-wordnet.py` converter takes the compressed
+WN-LMF input at [v4.1.0 commit 3d244b3](https://github.com/Salah-Sal/arabic-wordnet-v4/tree/3d244b30a0e4a8807bc7509cac32342ad5a4e86d).
+It requires the exact input digest and the complete notice set under
+`data/lexicon-notices/arabic-wordnet-v4.1/`. The official Princeton WordNet
+3.0 terms replace the missing upstream notice file; the OEWN 2024-edition
+notice also references WordNet 3.1 and is preserved independently.
+
+```sh
+python3 scripts/import-arabic-wordnet.py awn4.xml.gz awn4.lex
+build-lex/crispnlp-lexicon ar lemma عقل awn4.lex
+```
+
+Keep `awn4.lex.notices/` with the pack. The converter preserves 184,238
+individual sense IDs and 120,630 synset/ILI references. The 297,150 original
+synset edges connect deterministic representative senses; 127,216 internal
+member links connect all remaining senses to their representatives in both
+directions, for 424,366 total relation records. It does not infer etymological
+roots, merge homographs, or import 35,483 translated examples as corpus
+attestations. Definitions are explicitly unreviewed AI-assisted translations.
+This roughly 103 MiB text pack is a desktop/development asset, not a
+mobile-ready default. Independent review, binary compaction and Folio/HF
+integration remain open. No new source bytes are vendored into Git.
+
+Real release conversion passed on Linux; pack SHA-256
+`57c9c63ea717ffa04270fa8289d673e7452bb5eb0731442132a34f3db23f8c2c`.
+The native loader accepted the identical lexical record stream and returned
+seven distinct sense entries for عقل, all definitions unreviewed, no inferred
+roots or corpus examples. The final source header adds the second Princeton
+copyright notice, and the final converter verifies the five original notice
+file hashes before conversion. This checks structural integrity, not meaning.
