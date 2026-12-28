@@ -40,7 +40,7 @@ void WordModel::apply(Document & flat, const vector<WordRole> & roles, bool back
     for (size_t i = 0; i < tokens.size(); ++i) {
         auto & r = flat.readings[i];
         if (r.source == "joint-form" || r.source == "joint-sequence") {
-            if (backoff_only) keep.emplace_back(i, r.feats);
+            if (backoff_only || (lang == "he" && r.upos == "PROPN")) keep.emplace_back(i, r.feats);
             continue;
         }
         auto & t = tokens[i];
@@ -49,6 +49,20 @@ void WordModel::apply(Document & flat, const vector<WordRole> & roles, bool back
             tagger.tag(lang, t.text, i ? tokens[i - 1].text : "", i + 1 < tokens.size() ? tokens[i + 1].text : "");
         // Use the native Arabic tag only for an intact printed token.
         if (lang == "ar" && roles[i] == WordRole::Single && !t.pos.empty() && t.pos != "_") tag = t.pos;
+        // Avoid inflecting a predicted foreign or unclassified form.
+        if (lang == "ar" && tag == "X") {
+            r.upos = tag;
+            r.lemma = t.text;
+            r.feats = "_";
+            keep.emplace_back(i, r.feats);
+            continue;
+        }
+        // Keep the joint decoder's Hebrew name analysis unless the
+        // word tagger finds evidence for a verb.
+        if (lang == "he" && r.upos == "PROPN" && tag != "VERB") {
+            keep.emplace_back(i, r.feats);
+            continue;
+        }
         Reading candidate;
         lemmas.apply(t.text, tag, candidate);
         if (candidate.lemma.empty()) continue;
