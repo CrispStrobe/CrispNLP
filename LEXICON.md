@@ -84,3 +84,46 @@ One cold CLI process (loading the 16 MB text pack, then one query) took
 1.80 s and about 94 MiB peak RSS on this host. A persistent index avoids
 reloading per word; a portable mapped/indexed pack remains important for
 mobile memory use.
+
+## Combined Arabic dictionary (ABI 4)
+
+The native bridge `include/crispnlp/arabic_dictionary.h` and
+`crispnlp-arabic-dictionary` combine all analyzer readings, source-scoped
+written-form/lemma matches and root-family matches, plus generated active
+third-person singular masculine perfect/imperfect indicative and second-person
+singular masculine imperative, or plural candidates for nouns/adjectives.
+Generated analyses remain separate from lexical definitions and derivational
+relations: a root match is not a confirmed sense, and an empty category does
+not justify guessing a form. No context ranker or backoff is enabled.
+
+Use a [verified ABI 4 checkout](https://github.com/CrispStrobe/CrispEmbed/tree/fac4dc9461d4b44a95ab821d2715f4c689dde5ea)
+with the standalone morphology sources, independently of the document-model
+runtime pin. For a self-contained executable link the standalone static library:
+
+```sh
+cmake -S . -B build-lex -DCRISPNLP_LEXICON_ONLY=ON \
+  -DCRISPNLP_AR_MORPH_SOURCE=/path/to/CrispEmbed -DCRISPEMBED_AR_MORPH_STATIC=ON
+cmake --build build-lex --target crispnlp-arabic-dictionary
+build-lex/crispnlp-arabic-dictionary --db proofing.cmorph \
+  fc9d9109ddb5430da94def715df05b563cb37ffaec508f3514668ded19438909 \
+  استغفر chainbank.lex
+```
+
+Prefer `--manifest PATH SHA256` for distribution, because it verifies the
+bundle notices as well as the database. `--db` is for an externally trusted
+bare artifact; callers must retain its separate license and provenance.
+The CLI accepts only Tier A lexical packs, whose digests must likewise be
+verified by the caller before invoking it. JSON preserves every analysis,
+exact lexeme/POS groups, raw generated features and source evidence. No
+source-specific definitions are attached to a morphological candidate by
+an unverified identity mapping.
+
+Direct GCC C++17 strict-warning build and offline `tests/arabic_dictionary.py`
+passed with the released proofing DB and pinned ChainBank pack: استغفر
+returned 33 analyses across three candidate lexemes and 19 root-family
+entries, with اِسْتَغْفَرَ, يَسْتَغْفِرُ, اِسْتَغْفِرْ and a typed
+verbal-noun edge to ٱِسْتِغْفَار. قال returned the expected قُلْ and يَقُولُ;
+unknown input had no candidates or lexical matches. No independent accuracy
+claim. The full document-runtime build and CMake configuration were not
+executed in this environment (no CMake installed). Mobile/native release,
+full paradigm UI, reinflection and memory optimization remain open.
