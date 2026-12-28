@@ -105,3 +105,10 @@ if "$cli" "${richargs[@]}" --case-model cases --word-backoff 'بيت'; then exit
 if "$cli" "${richargs[@]}" --case-model rich-words 'بيت'; then exit 1; fi
 sed 's/Case=Gen/Case=Gen|Number=Sing/' cases > bad
 if "$cli" "${richargs[@]}" --case-model bad 'بيت'; then exit 1; fi
+sed 's/NOUN/NUM/' rich > numeral
+sed 's/NOUN/NUM/' gen > numeral-gen
+"$cli" train-clitics ar numeral > num-clitics
+"$cli" train-words ar numeral > num-words
+"$cli" train-case ar numeral-gen > num-cases
+"$cli" audit-words ar '' num-clitics num-words numeral --case-model num-cases > report
+grep -qx $'joint_NUM\t1\t1\t1\t1\t1\t0\t0\t0' report

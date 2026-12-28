@@ -587,6 +587,8 @@ void ContextModel::apply(const string & lang, Document & doc, size_t begin, size
             else {
                 auto & label = labels->second[choose(labels->second, scores, allowed)].name;
                 if (case_only) {
+                    // Preserve numeral inflections from the full bundle model.
+                    if (w.pos == "NUM") continue;
                     auto i = reading.feats.rfind("Case=", 0) == 0 ? 0 : reading.feats.find("|Case=") + 1;
                     reading.feats.replace(i, 5 + case_value(reading.feats).size(), label);
                 } else
