@@ -5,6 +5,15 @@
 #include <set>
 
 namespace crispnlp {
+inline std::string surface_signature(const std::string & text, const std::string & language) {
+    std::string signature;
+    for (auto & token : tokenize(text, language).tokens) {
+        auto form = key(token.text, language);
+        signature += std::to_string(form.size()) + ":" + form;
+    }
+    return signature;
+}
+
 // Only the text contributes to matching. Ignore label columns even when
 // the two splits disagree. Keep the original training row for the learner.
 template <class Emit>
@@ -12,12 +21,7 @@ void read_examples(const std::string & language, const std::string & format, std
     std::string raw, text, line;
     auto finish = [&]() {
         if (raw.empty()) return;
-        std::string signature;
-        auto doc = tokenize(text, language);
-        for (auto & token : doc.tokens) {
-            auto form = key(token.text, language);
-            signature += std::to_string(form.size()) + ":" + form;
-        }
+        auto signature = surface_signature(text, language);
         if (!signature.empty()) emit(signature, raw);
         raw.clear();
         text.clear();
