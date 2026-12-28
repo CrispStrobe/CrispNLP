@@ -686,6 +686,14 @@ void audit_clitics(const Config & cfg, istream & gold, ostream & report) {
                     add("components", split ? ref.size() : 0);
                     if (split) {
                         const string group = model.seen(w.form) ? "seen" : "unseen";
+                        add(group + "_aligned", aligned);
+                        if (m == 2) {
+                            bool reachable = aligned && tokens[i].pos != "PUNCT" && tokens[i].pos != "SYM" &&
+                                             model.offers(w.form, ref);
+                            add(group + "_available", reachable);
+                            if (match && !reachable) throw logic_error("inconsistent clitic candidates");
+                        } else
+                            add(group + "_available", match);
                         add(group + "_ranges");
                         add(group + "_exact", match);
                     }

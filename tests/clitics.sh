@@ -40,3 +40,23 @@ if "$cli" analyze ar --clitic-model broken "$text"; then exit 1; fi
 head -2 train > short
 if "$cli" train-clitics ar short; then exit 1; fi
 if "$cli" train-clitics fa train; then exit 1; fi
+
+# A productive prefix can restore an unwritten article. Preserve the
+# printed Hebrew range and label an unseen stem even if it has no reading.
+for noun in בית שוק כפר; do
+    printf '1-3\tב%s\t_\t_\t_\t_\t_\t_\t_\t_\n' "$noun"
+    printf '1\tב\tב\tADP\t_\t_\t3\tcase\t_\t_\n'
+    printf '2\tה\tה\tDET\t_\tDefinite=Def\t3\tdet\t_\t_\n'
+    printf '3\t%s\t%s\tNOUN\t_\tNumber=Sing\t0\troot\t_\t_\n\n' "$noun" "$noun"
+done > hebrew
+"$cli" train-clitics he hebrew > he
+"$cli" analyze he --clitic-model he 'בפארק' | jq -e '
+  [.words[].form]==["ב","ה","פארק"] and all(.words[]; .token==0) and
+  .words[0].upos=="ADP" and .words[1].upos=="DET"'
+# The same expansion at a different span never receives partial credit.
+sed 's/בבית/ב בית/' hebrew > broken_span
+"$cli" audit-clitics he '' he broken_span > report
+grep -qx $'exact_ranges\t0\t2\t2' report
+grep -qx $'component_forms\t0\t6\t6' report
+sed '2s/^R/INVALID/' he > broken
+if "$cli" analyze he --clitic-model broken 'בבית'; then exit 1; fi

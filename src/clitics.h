@@ -27,6 +27,7 @@ class Clitics {
     std::vector<size_t> frequency{ 0 };
     std::unordered_map<std::string, int64_t> weights;
     JointModel joint;
+    std::string language;
     void index();
     std::vector<size_t> candidates(const std::string &, const std::u32string &, bool) const;
     std::vector<std::string> features(const std::string &, const std::u32string &, const std::string &,
@@ -36,6 +37,7 @@ public:
     void fit(const std::string &, const std::vector<Passage> &, std::ostream &);
     void load(const std::string &, std::istream &);
     enum class Mode { Intact, Lookup, Context };
+    bool offers(const std::string & form, const JointSentence & target) const;
     bool seen(const std::string & form) const { return lexicon.count(form); }
     void apply(Document &, Mode mode = Mode::Context) const;
 };

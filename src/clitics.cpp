@@ -73,6 +73,16 @@ vector<string> Clitics::Rule::expand(const u32string & u) const {
     return result;
 }
 
+bool Clitics::offers(const string & form, const JointSentence & target) const {
+    auto u = py_str::from_utf8(form);
+    for (auto id : candidates(form, u, false)) {
+        if (!id || rules[id].parts.size() != target.size()) continue;
+        auto expansion = rules[id].expand(u);
+        if (equal(expansion.begin(), expansion.end(), target.begin(), [](auto & a, auto & b) { return a == b.form; }))
+            return true;
+    }
+    return false;
+}
 void Clitics::index() {
     for (size_t i = 1; i < rules.size(); ++i) {
         auto & r = rules[i];
@@ -102,22 +112,54 @@ vector<string> Clitics::features(const string & form, const u32string & u, const
     auto & rule = rules[id];
     auto p = id ? rule.expand(u) : vector<string>{ form };
     auto stem = p[min(rule.slot, p.size() - 1)];
-    auto it = stems.find(stem);
-    size_t n = it == stems.end() ? 0 : it->second;
-    if (mask && n) --n;
-    auto freq = bucket(n);
-    auto len = to_string(min<size_t>(8, py_str::from_utf8(stem).size()));
-    vector<string> f{ code,
-                      code + "f" + freq,
-                      code + "n" + len,
-                      code + "w" + form,
-                      code + "l" + l,
-                      code + "r" + r,
-                      code + "L" + l + ":" + form,
-                      code + "R" + r + ":" + form,
-                      code + "s" + stem,
-                      code + "t" + len + ":" + freq };
+    // Exclude every occurrence of the masked printed spelling. An
+    // unrelated candidate must keep all its actual training evidence.
+    auto support = [&](const string & candidate) {
+        auto it = stems.find(candidate);
+        if (it == stems.end()) return size_t(0);
+        auto n = it->second;
+        if (mask) {
+            for (auto & [k, count] : lexicon.at(form)) {
+                if (!k) {
+                    if (candidate == form) n -= count;
+                } else {
+                    for (auto & part : rules[k].expand(u))
+                        if (part == candidate) n -= count;
+                }
+            }
+        }
+        return n;
+    };
+    auto freq = bucket(support(stem));
+    auto letters = py_str::from_utf8(stem);
+    auto len = to_string(min<size_t>(8, letters.size()));
+    const auto kind = string(id ? "split:" : "keep:");
+    vector<string> f{ code,           code + "f" + freq, code + "n" + len,
+                      code + "l" + l, code + "r" + r,    code + "t" + len + ":" + freq };
+    auto article = string(language == "ar" ? "ال" : "ה");
+    bool definite = stem.size() > article.size() && stem.compare(0, article.size(), article) == 0;
+    auto alternate = definite ? stem.substr(article.size()) : article + stem;
+    auto other = bucket(support(alternate));
+    f.push_back(code + "article" + other);
+    f.push_back(kind + "article" + other + ":" + freq);
+    if (definite) f.push_back(code + "definite");
+    for (size_t n = 1; n <= 3 && n <= letters.size(); ++n) {
+        auto a = py_str::to_utf8(letters.substr(0, n)), b = py_str::to_utf8(letters.substr(letters.size() - n));
+        f.push_back(kind + "begin" + a);
+        f.push_back(kind + "end" + b);
+        f.push_back(code + "begin" + a);
+        f.push_back(code + "end" + b);
+    }
+    auto left = py_str::from_utf8(l), right = py_str::from_utf8(r);
+    for (size_t n = 1; n <= 2; ++n) {
+        if (left.size() >= n) f.push_back(code + "left" + py_str::to_utf8(left.substr(left.size() - n)));
+        if (right.size() >= n) f.push_back(code + "right" + py_str::to_utf8(right.substr(0, n)));
+    }
     if (!mask) {
+        f.push_back(code + "w" + form);
+        f.push_back(code + "L" + l + ":" + form);
+        f.push_back(code + "R" + r + ":" + form);
+        f.push_back(code + "s" + stem);
         auto lex = lexicon.find(form);
         if (lex != lexicon.end()) {
             auto count = lex->second.at(id);
@@ -126,7 +168,7 @@ vector<string> Clitics::features(const string & form, const u32string & u, const
                 f.push_back("majority");
         }
     }
-    auto kind = string(id ? "split:" : "keep:");
+
     f.push_back(kind + freq);
     f.push_back(kind + len + ":" + freq);
     if (id) {
@@ -146,7 +188,8 @@ vector<string> Clitics::features(const string & form, const u32string & u, const
 
 void Clitics::fit(const string & lang, const vector<Passage> & data, ostream & out) {
     check_language(lang);
-    out << "CrispNLP-clitics-1\t" << lang << '\n';
+    language = lang;
+    out << "CrispNLP-clitics-2\t" << lang << '\n';
     map<string, size_t> ids;
     vector<vector<size_t>> targets;
     vector<JointSentence> expanded;
@@ -185,7 +228,7 @@ void Clitics::fit(const string & lang, const vector<Passage> & data, ostream & o
     for (auto & [form, n] : stems) out << "T\t" << form << '\t' << n << '\n';
     index();
     {
-        // Hide singleton entries to learn productive affix decisions.
+        // Hide infrequent unambiguous entries to learn productive affix decisions.
         // Train only on candidates the decoder can actually construct.
         struct Sample {
             size_t gold;
@@ -207,7 +250,7 @@ void Clitics::fit(const string & lang, const vector<Passage> & data, ostream & o
             for (size_t i = 0; i < s.size(); ++i) {
                 auto & form = s[i].form;
                 auto & counts = lexicon.at(form);
-                bool hide = counts.size() == 1 && counts.begin()->second == 1;
+                bool hide = counts.size() == 1 && counts.begin()->second <= 3;
                 if (counts.size() == 1 && !hide) continue;
                 auto u = py_str::from_utf8(form);
                 auto options = candidates(form, u, hide);
@@ -259,8 +302,9 @@ void Clitics::fit(const string & lang, const vector<Passage> & data, ostream & o
 
 void Clitics::load(const string & lang, istream & in) {
     check_language(lang);
+    language = lang;
     string line;
-    if (!getline(in, line) || line != "CrispNLP-clitics-1\t" + lang)
+    if (!getline(in, line) || line != "CrispNLP-clitics-2\t" + lang)
         throw invalid_argument("wrong clitic model header");
     while (getline(in, line)) {
         if (line == "WORDS" && rules.size() > 1 && !lexicon.empty() && !stems.empty()) {
