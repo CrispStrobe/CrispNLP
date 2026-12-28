@@ -360,13 +360,20 @@ void JointModel::apply(Document & doc, size_t begin, size_t end, bool retag, con
         return it == weights.end() ? int64_t{} : it->second;
     });
     auto path = decode(graph, [](int64_t w) { return w; });
+    // Score all choices against the same immutable earlier sentence as in training.
+    vector<const Analysis *> decisions(path.size());
     for (size_t i = 0; i < path.size(); ++i) {
         if (!sentence[i].choices) continue;
         auto & a = sentence[i].choices->at(path[i]);
         auto & r = doc.readings[begin + i];
         if (retag && doc.upos(begin + i) == a.pos && r.lemma == a.lemma) continue;
-        auto selected = accept ? accept(begin + i, a, *sentence[i].choices) : &a;
+        decisions[i] = accept ? accept(begin + i, a, *sentence[i].choices) : &a;
+    }
+    for (size_t i = 0; i < decisions.size(); ++i) {
+        auto selected = decisions[i];
         if (!selected) continue;
+        auto & a = sentence[i].choices->at(path[i]);
+        auto & r = doc.readings[begin + i];
         r.upos = selected->pos;
         r.feats = selected->feats;
         r.lemma = selected->lemma;

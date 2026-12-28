@@ -24,12 +24,12 @@ grep -q $'^-1\t' Gen.rows
 grep -q $'^1\t' Dat.rows
 awk -F '\t' 'BEGIN {OFS=FS} $1=="R" {$2=1} $1=="-1" {$1=1} {print}' Gen.rows | cmp - Dat.rows
 # Neither analysis wins. A third dictionary choice exists only for Nom.
-printf 'CrispNLP-choices-1\tla\nEND\n' | cmp - Loc.rows
+printf 'CrispNLP-choices-2\tla\nEND\n' | cmp - Loc.rows
 grep -q $'^R\t2\t' Nom.rows
 "$cli" train-selector la Nom.rows Nom.rows --rank > ranked
 "$cli" "${analyze[@]}" --selector-model ranked rosae > third
 grep -q $'^1\trosae\trosa\tNOUN\t_\tCase=Nom\t' third
-printf 'CrispNLP-choices-1\tla\nR\t3\t5,6\nEND\n' > badfold
+printf 'CrispNLP-choices-2\tla\nR\t3\t5,6\nEND\n' > badfold
 if "$cli" train-selector la Nom.rows badfold --rank; then exit 1; fi
 cat Gen Dat Nom Loc > gold
 printf '1\tsolis\tsol\tNOUN\t_\tCase=Gen\t_\t_\t_\t_\n' >> gold

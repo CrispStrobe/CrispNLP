@@ -339,7 +339,7 @@ void select_examples(const Config & cfg, istream & held_out, ostream & out, bool
     joint.load(lang, model);
     enum Result { Both, Earlier, Proposed, Alternative, Missing, Fallback, Unaligned, Count };
     map<string, array<size_t, Count>> totals;
-    if (!inventory) out << "CrispNLP-choices-1\t" << lang << '\n';
+    if (!inventory) out << "CrispNLP-choices-2\t" << lang << '\n';
     read_rows(
         held_out, [](const Example &) {},
         [&](const Surface & s) {

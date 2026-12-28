@@ -24,7 +24,7 @@ using Index = unordered_map<uint64_t, size_t>;
 
 void read_fold(const string & lang, istream & in, vector<ExampleRow> & examples, Index & ids, bool rank) {
     string line;
-    if (!getline(in, line) || line != "CrispNLP-choices-1\t" + lang)
+    if (!getline(in, line) || line != "CrispNLP-choices-2\t" + lang)
         throw invalid_argument("wrong selector fold header");
     while (getline(in, line)) {
         if (line == "END" && in.peek() == EOF && in.eof()) return;
@@ -87,13 +87,15 @@ Selector::Features Selector::features(const Document & doc, size_t i, size_t beg
     auto tags = pos + ">" + proposal.pos;
     auto count = proposal.count == 1 ? "1" : proposal.count <= 4 ? "2" : proposal.count <= 16 ? "5" : "17";
     auto alternatives = choices == 1 ? "1" : choices == 2 ? "2" : "3+";
-    auto native = string(pos == token.pos ? "p" : "-") + (proposal.pos == token.pos ? "j" : "-");
+    // Rank against the discrete joint path. The pairwise model uses the GGUF vote.
+    auto & reference = winner ? winner->pos : token.pos;
+    auto agreement = string(pos == reference ? "p" : "-") + (proposal.pos == reference ? "j" : "-");
     add("bias");
     add("change:" + diff);
     add("tags:" + tags);
     add("source:" + old.source);
-    add("tag-native:" + tags + ":" + token.pos);
-    add("native:" + native);
+    add(string(winner ? "tag-joint:" : "tag-native:") + tags + ":" + reference);
+    add("native:" + agreement);
     add("left:" + (i == begin ? "^" : doc.native.tokens[i - 1].text));
     add("right:" + (i + 1 == end ? "$" : doc.native.tokens[i + 1].text));
     add("pos:" + pos);
@@ -105,7 +107,7 @@ Selector::Features Selector::features(const Document & doc, size_t i, size_t beg
     add("lemmas:" + old.lemma + ">" + proposal.lemma);
     for (auto & item :
          { string("count:") + count, string("choices:") + alternatives, "source:" + old.source, "word:" + token.text,
-           "tags:" + tags, "native:" + native,
+           "tags:" + tags, "native:" + agreement,
            string("copy:") + (old.lemma == token.text ? "y" : "n") + (proposal.lemma == token.text ? "y" : "n") }) {
         add(diff + ":" + item);
         add(string(alternatives) + ":" + item);
@@ -118,12 +120,12 @@ Selector::Features Selector::features(const Document & doc, size_t i, size_t beg
         add(selected);
         add(selected + ":" + diff);
         add(selected + ":" + tags);
-        add(selected + ":" + native);
+        add(selected + ":" + agreement);
         add(selected + ":" + count);
         add(selected + ":" + alternatives);
         add(selected + ":" + old.source);
         auto & tokens = doc.native.tokens;
-        string left = i == begin ? "^" : tokens[i - 1].pos, right = i + 1 == end ? "$" : tokens[i + 1].pos;
+        string left = i == begin ? "^" : doc.upos(i - 1), right = i + 1 == end ? "$" : doc.upos(i + 1);
         add("lpos:" + tags + ":" + left);
         add("rpos:" + tags + ":" + right);
         add("lf:" + proposal.feats + ":" + left);
@@ -196,7 +198,7 @@ void train_selector(const string & lang, istream & first, istream & second, ostr
     }
     cerr << (rank ? "ranking" : "choices") << " fold0=" << split << " fold1=" << examples.size() - split
          << " alternatives=" << wins << " earlier=" << examples.size() - wins << '\n';
-    out << (rank ? "CrispNLP-rank-1\t" : "CrispNLP-selector-1\t") << lang << '\n';
+    out << (rank ? "CrispNLP-rank-2\t" : "CrispNLP-selector-1\t") << lang << '\n';
     map<uint64_t, int64_t> output;
     for (auto & [key, index] : ids) {
         auto & w = weights[index];
@@ -212,7 +214,7 @@ void train_selector(const string & lang, istream & first, istream & second, ostr
 void Selector::load(const string & lang, istream & in) {
     string line;
     if (!getline(in, line)) throw invalid_argument("missing selector header");
-    rank = line == "CrispNLP-rank-1\t" + lang;
+    rank = line == "CrispNLP-rank-2\t" + lang;
     if (!rank && line != "CrispNLP-selector-1\t" + lang) throw invalid_argument("wrong selector header");
     while (getline(in, line)) {
         if (line == "END" && !weights.empty() && in.peek() == EOF && in.eof()) return;
