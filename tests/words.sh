@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cli=$1
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"
+cat > train <<'DATA'
+1-2	وكتب	_	_	_	_	_	_	_	_
+1	و	و	CCONJ	_	_	2	cc	_	_
+2	كتب	كَتَبَ	VERB	_	Voice=Act	0	root	_	_
+
+1	بيت	بيت	NOUN	_	Case=Nom	0	root	_	_
+DATA
+"$cli" train-clitics ar train > ar
+cp train fit
+printf '\n1\tقرأ\tقَرَأَ\tVERB\t_\tVoice=Act\t0\troot\t_\t_\n' >> fit
+"$cli" train-words ar fit > words
+args=(analyze ar --clitic-model ar)
+"$cli" "${args[@]}" 'وكتب' > baseline
+"$cli" "${args[@]}" --word-model words --word-backoff 'وكتب' | cmp baseline -
+CRISPNLP_WORDS=0 "$cli" "${args[@]}" --word-model missing 'وكتب' | cmp baseline -
+"$cli" "${args[@]}" --word-model words 'قرأ' | jq -e '.words[0].lemma=="قَرَأَ"'
+"$cli" "${args[@]}" --word-model words --format expanded 'وكتب' | grep -q $'^2\tكتب\tكَتَبَ\tVERB\t_\tVoice=Act\t'
+"$cli" audit-words ar '' ar words train > report
+grep -qx $'component_joint\t2\t2\t2\t2\t2\t0\t0\t0' report
+grep -qx $'single_case\t1\t1\t1\t1\t1\t0\t0\t0' report
+sed 's/وكتب/و كتب/' train > split
+"$cli" audit-words ar '' ar words split --word-backoff > report
+grep -qx $'component_forms\t2\t0\t2\t0\t0\t0\t0\t2' report
+sed '$d' words > broken
+if "$cli" "${args[@]}" --word-model broken 'وكتب'; then exit 1; fi
+if "$cli" analyze ar --word-model words 'وكتب'; then exit 1; fi
+if "$cli" "${args[@]}" --word-backoff 'وكتب'; then exit 1; fi
+if "$cli" train-words fa fit; then exit 1; fi
+tail -1 train > single
+if "$cli" train-words ar single; then exit 1; fi
+"$cli" train-words he fit > he
+if "$cli" "${args[@]}" --word-model he 'ו'; then exit 1; fi

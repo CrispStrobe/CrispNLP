@@ -2,6 +2,12 @@
 #include "joint.h"
 
 namespace crispnlp {
+class WordModel;
+inline WordRole word_role(size_t i, size_t count) {
+    if (count == 1) return WordRole::Single;
+    if (!i) return WordRole::First;
+    return i + 1 == count ? WordRole::Last : WordRole::Middle;
+}
 struct Printed {
     std::string form;
     JointSentence parts;
@@ -39,6 +45,7 @@ public:
     enum class Mode { Intact, Lookup, Context };
     bool offers(const std::string & form, const JointSentence & target) const;
     bool seen(const std::string & form) const { return lexicon.count(form); }
-    void apply(Document &, Mode mode = Mode::Context) const;
+    void apply(Document &, Mode mode = Mode::Context, const WordModel * words = nullptr,
+               bool backoff_only = false) const;
 };
 } // namespace crispnlp

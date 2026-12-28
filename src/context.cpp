@@ -140,6 +140,31 @@ vector<string> attributes(const ContextSentence & s, size_t i, const string & la
             f.push_back("Y" + tail(right, n) + ":" + e);
         }
     }
+    if (w.role != WordRole::None) {
+        auto role = [](const ContextWord & x) { return to_string(static_cast<int>(x.role)); };
+        auto slot = "~" + p + role(w) + ":";
+        f.push_back(slot);
+        f.push_back(slot + "w" + w.form);
+        f.push_back(slot + "e" + e);
+        f.push_back(slot + "l" + l.form);
+        f.push_back(slot + "r" + r.form);
+        f.push_back(slot + "p" + l.pos + ":" + r.pos);
+        f.push_back(slot + "b" + role(l) + ":" + role(r));
+        f.push_back(slot + "a" + ll.pos + ":" + l.pos);
+        f.push_back(slot + "z" + r.pos + ":" + rr.pos);
+        // Accumulate short-range evidence for case and agreement.
+        for (size_t d = 1; d <= 4 && d <= i; ++d) {
+            auto & x = s[i - d];
+            if (x.pos == "PUNCT") break;
+            if (x.pos == "VERB" || x.pos == "ADP" || x.pos == "AUX") {
+                auto k = slot + to_string(d) + x.pos;
+                f.push_back(k);
+                f.push_back(k + ":" + x.form);
+                f.push_back(k + ":" + l.pos);
+                break;
+            }
+        }
+    }
     if (paradigm) add_paradigm(f, w, lang);
     if (wide) {
         // Skip over modifiers to find local prepositions and predicates.
@@ -439,10 +464,15 @@ void ContextModel::load(const string & lang, istream & in, bool expect_paradigm)
     throw invalid_argument("incomplete context model");
 }
 
-void ContextModel::apply(const string & lang, Document & doc, size_t begin, size_t end, bool all_forms) const {
+void ContextModel::apply(const string & lang, Document & doc, size_t begin, size_t end, bool all_forms,
+                         const vector<WordRole> & roles) const {
     ContextSentence s;
     for (size_t i = begin; i < end; ++i)
-        s.push_back({ doc.native.tokens[i].text, doc.upos(i), {}, paradigm ? doc.readings[i].lemma : string{} });
+        s.push_back({ doc.native.tokens[i].text,
+                      doc.upos(i),
+                      {},
+                      paradigm ? doc.readings[i].lemma : string{},
+                      roles.empty() ? WordRole::None : roles.at(i - begin) });
     vector<int64_t> scores(components.size());
     vector<string> guesses(s.size());
     for (int pass = agreement ? 0 : 1; pass <= 1; ++pass)

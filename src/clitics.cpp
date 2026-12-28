@@ -1,4 +1,5 @@
 #include "clitics.h"
+#include "words.h"
 #include "internal.h"
 #include "core/py_str.h"
 #include <algorithm>
@@ -20,11 +21,7 @@ template <class T> T integer(const string & s) {
 string bucket(size_t n) {
     return n < 4 ? to_string(n) : n < 10 ? "4+" : n < 50 ? "10+" : "50+";
 }
-WordRole role(size_t i, size_t count) {
-    if (count == 1) return WordRole::Single;
-    if (!i) return WordRole::First;
-    return i + 1 == count ? WordRole::Last : WordRole::Middle;
-}
+
 void check_language(const string & lang) {
     if (lang != "ar" && lang != "he") throw invalid_argument("clitics require ar or he");
 }
@@ -224,7 +221,7 @@ void Clitics::fit(const string & lang, const vector<Passage> & data, ostream & o
             for (size_t j = 0; j < w.parts.size(); ++j) {
                 ++stems[w.parts[j].form];
                 words.push_back(w.parts[j]);
-                words.back().role = role(j, w.parts.size());
+                words.back().role = word_role(j, w.parts.size());
             }
         }
     }
@@ -356,7 +353,7 @@ void Clitics::load(const string & lang, istream & in) {
     throw invalid_argument("incomplete clitic model");
 }
 
-void Clitics::apply(Document & doc, Mode mode) const {
+void Clitics::apply(Document & doc, Mode mode, const WordModel * words, bool backoff_only) const {
     auto & tokens = doc.native.tokens;
     doc.words.assign(tokens.size(), {});
     for (auto sentence : doc.native.sentences) {
@@ -398,7 +395,7 @@ void Clitics::apply(Document & doc, Mode mode) const {
             }
             auto parts = winner ? rules[winner].expand(u) : vector<string>{ form };
             for (auto & part : parts) {
-                roles.push_back(role(doc.words[i].size(), parts.size()));
+                roles.push_back(word_role(doc.words[i].size(), parts.size()));
                 auto & w = flat.native.tokens.emplace_back();
                 w.text = part;
                 if (!winner) w.pos = t.pos;
@@ -407,6 +404,7 @@ void Clitics::apply(Document & doc, Mode mode) const {
             }
         }
         joint.apply(flat, 0, flat.readings.size(), false, {}, roles);
+        if (words) words->apply(flat, roles, backoff_only);
         size_t k = 0;
         for (size_t i = sentence.begin; i < sentence.end; ++i)
             for (auto & word : doc.words[i]) {

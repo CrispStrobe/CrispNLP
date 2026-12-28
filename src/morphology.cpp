@@ -725,4 +725,110 @@ void audit_clitics(const Config & cfg, istream & gold, ostream & report) {
     for (auto & [k, n] : metrics) report << k << '\t' << n[0] << '\t' << n[1] << '\t' << n[2] << '\n';
     if (!report) throw runtime_error("cannot write clitic audit");
 }
+void train_words(const string & lang, istream & input, ostream & model) {
+    if (lang != "ar" && lang != "he") throw invalid_argument("word models require ar or he");
+    vector<ContextSentence> data;
+    vector<Example> samples;
+    bool ranges = false;
+    read_rows(
+        input, [](const Example &) {},
+        [&](const Surface & s) {
+            auto & sentence = data.emplace_back();
+            for (auto & w : s.words) {
+                auto parts = components(w);
+                ranges |= parts.size() > 1;
+                for (size_t j = 0; j < parts.size(); ++j) {
+                    auto & e = parts[j];
+                    sentence.push_back({ e.form, e.pos, tagged(e) ? e.feats : "", tagged(e) ? e.lemma : "",
+                                         word_role(j, parts.size()) });
+                }
+            }
+            for (size_t i = 0; i < sentence.size(); ++i) {
+                auto & w = sentence[i];
+                if (w.target.empty()) continue;
+                samples.push_back({ w.form, w.lemma, w.pos, w.target, "", i ? sentence[i - 1].form : "",
+                                    i + 1 < sentence.size() ? sentence[i + 1].form : "" });
+            }
+        },
+        true);
+    if (!ranges || samples.empty()) throw invalid_argument("need annotated words and multiword ranges");
+    model << "CrispNLP-words-1\t" << lang << "\n";
+    fit_pos(lang, samples, model);
+    model << "LEMMAS\n";
+    LemmaModel(lang, lang == "ar" ? LemmaMode::Vocalized : LemmaMode::Standard).fit(samples, model);
+    model << "FEATURES\n";
+    ContextModel().fit(lang, data, model, ContextMode::Paradigm);
+}
+
+namespace {
+void require_same_forms(const Document & a, const Document & b) {
+    if (a.words.size() != a.native.tokens.size() || b.words.size() != b.native.tokens.size() ||
+        a.words.size() != b.words.size())
+        throw logic_error("missing or changed printed tokens");
+    for (size_t i = 0; i < a.words.size(); ++i) {
+        auto & x = a.native.tokens[i];
+        auto & y = b.native.tokens[i];
+        if (x.start != y.start || x.end != y.end || x.text != y.text || a.words[i].size() != b.words[i].size())
+            throw logic_error("word model changed segmentation");
+        for (size_t j = 0; j < a.words[i].size(); ++j)
+            if (a.words[i][j].form != b.words[i][j].form) throw logic_error("word model changed forms");
+    }
+}
+string case_value(const string & feats) {
+    auto s = "|" + feats;
+    auto i = s.find("|Case=");
+    if (i == string::npos) return {};
+    return s.substr(i + 6, s.find('|', i + 6) - (i + 6));
+}
+} // namespace
+void audit_words(const Config & cfg, istream & gold, ostream & report) {
+    if (cfg.word_model.empty() || cfg.clitic_model.empty()) throw invalid_argument("word audit requires both models");
+    auto base = cfg;
+    base.word_model.clear();
+    base.word_backoff = false;
+    Analyzer prior(base), current(cfg);
+    map<string, Comparison> metrics;
+    read_rows(
+        gold, [](const Example &) {},
+        [&](const Surface & s) {
+            auto old = prior.process(s.text), doc = current.process(s.text);
+            require_same_forms(old, doc);
+            auto & tokens = doc.native.tokens;
+            size_t i = 0;
+            for (auto & w : s.words) {
+                while (i < tokens.size() && tokens[i].start < w.start) ++i;
+                auto ref = components(w);
+                bool match = i < tokens.size() && tokens[i].start == w.start && tokens[i].text == w.form &&
+                             tokens[i].end == w.start + w.form.size() && doc.words[i].size() == ref.size();
+                for (size_t j = 0; match && j < ref.size(); ++j) match = ref[j].form == doc.words[i][j].form;
+                for (size_t j = 0; j < ref.size(); ++j) {
+                    auto & e = ref[j];
+                    if (!tagged(e)) continue;
+                    auto test = [&](const string & name, auto predicate) {
+                        bool after = match && predicate(doc.words[i][j]);
+                        bool before = match && predicate(old.words[i][j]);
+                        metrics["all_" + name].add(after, before);
+                        metrics[(ref.size() > 1 ? "component_" : "single_") + name].add(after, before);
+                        if (name == "joint") metrics["joint_" + e.pos].add(after, before);
+                    };
+                    auto poslemma = [&](auto & r) { return r.upos == e.pos && r.lemma == e.lemma; };
+                    auto joint = [&](auto & r) { return poslemma(r) && r.feats == e.feats; };
+                    test("forms", [](auto &) { return true; });
+                    test("pos", [&](auto & r) { return r.upos == e.pos; });
+                    test("lemma", [&](auto & r) { return r.lemma == e.lemma; });
+                    test("features", [&](auto & r) { return r.feats == e.feats; });
+                    test("pos_lemma", poslemma);
+                    test("joint", joint);
+                    if (e.feats != "_") test("marked_joint", joint);
+                    auto c = case_value(e.feats);
+                    if (!c.empty()) test("case", [&](auto & r) { return case_value(r.feats) == c; });
+                }
+            }
+        },
+        true);
+    if (metrics.empty()) throw invalid_argument("empty word evaluation");
+    report << "metric\ttargets\tcrisp\tneeded_above_95\tprior\tboth\tcorrected\tlost\tneither\n";
+    for (auto & [k, c] : metrics) c.write(report, k, true);
+    if (!report) throw runtime_error("cannot write word audit");
+}
 } // namespace crispnlp
