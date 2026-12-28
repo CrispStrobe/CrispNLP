@@ -107,3 +107,5 @@ Audit 2026-12-28 — main `f13f3af` (CrispNLP), CrispFolio `3d1d9ae`, and CrispE
 | AR-LEX-16 | CrispNLP | Same data contract for Hebrew, Greek, Latin, Persian, Syriac; explicit language-specific morphology and normalization. |
 
 Start AR-LEX-02/04/15/16 with a portable versioned lexical data contract and native lookup; acquire/import A data in-place after licence/hash checks. Keep source assets external, preserve all notice metadata, keep C++ dependency footprint small. Validate locally; one targeted CI run when a complete code batch is ready, no data-only CI jobs.
+
+Progress: AR-LEX-02/04/15/16 initial native lexical index, CLI and pinned ChainBank importer implemented; see [LEXICON.md](LEXICON.md) for the real-data smoke test and limitations. AR-LEX-03 still requires native generation parity; consumer and distribution work remains open.

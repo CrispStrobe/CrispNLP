@@ -453,3 +453,9 @@ underlying document pipeline. Both accept false, off and no as well.
 
 [Reproduction and credits](TRAINING.md) · [Open work](PLAN.md) ·
 [Hosted checks](https://github.com/CrispStrobe/CrispNLP/actions)
+
+## Offline lexical lookup
+
+See [LEXICON.md](LEXICON.md) for the model-free C++ lexical service, pinned
+Arabic ChainBank conversion, provenance and licence-tier policy. It is
+independent of neural document analysis and returns multiple lexical readings.
