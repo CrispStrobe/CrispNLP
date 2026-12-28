@@ -41,3 +41,7 @@ Track each language, period and task separately. For a claim above 95%, require 
   on reserved material. Investigate the 886 Greek feature errors with
   correct POS and lemma, particularly verbs. Measure whether Hebrew
   clitic segmentation improves POS without losing surface alignment.
+- In progress on `codex/nlp-arabic` from `eb908f9`. Measure Arabic
+  running text and isolated forms separately. Compare the predicted-lemma
+  feature model with fixed POS and lemma predictions on Arabic, Latin
+  and both Persian sources. Preserve prior reports and distribution terms.
