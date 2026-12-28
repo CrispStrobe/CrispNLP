@@ -3,12 +3,14 @@
 #include <cstdint>
 #include <map>
 #include <unordered_map>
+#include <unordered_set>
 
 namespace crispnlp {
 struct ContextWord {
     std::string form, pos;
     // Empty excludes the word from supervision. "_" is a real training outcome.
     std::string target;
+    std::string lemma{};
 };
 using ContextSentence = std::vector<ContextWord>;
 
@@ -23,12 +25,13 @@ class ContextModel {
     std::unordered_map<std::string, Row> weights;
     std::unordered_map<std::string, std::vector<size_t>> lexical;
 
-    bool agreement = false, wide = false;
+    std::unordered_set<std::string> seen_forms;
+    bool agreement = false, wide = false, paradigm = false;
     void add(const std::string & pos, const std::string & bundle);
 
 public:
     void fit(const std::string & lang, const std::vector<ContextSentence> & data, std::ostream & out, ContextMode mode);
-    void load(const std::string & lang, std::istream & in);
-    void apply(const std::string & lang, Document & doc, size_t begin, size_t end) const;
+    void load(const std::string & lang, std::istream & in, bool expect_paradigm = false);
+    void apply(const std::string & lang, Document & doc, size_t begin, size_t end, bool all_forms = false) const;
 };
 } // namespace crispnlp

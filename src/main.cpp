@@ -11,6 +11,7 @@ int main(int argc, char ** argv) {
                 << "crispnlp analyze LANG [--model GGUF] [--pos-model FILE] [--morph FILE] [--lemma-model FILE] "
                    "[--joint-model FILE] [--joint-retag | --selector-model FILE] [--context-model FILE] [--inflections "
                    "FILE.folio]\n"
+                   "    [--paradigm-model FILE [--paradigm-all]]\n"
                    "    [--entities TSV] [--entity-model FILE] [--threads N] [--diacritizer GGUF] [--manifest FILE "
                    "--sha256 HASH]\n"
                    "    [--format json|native|conllu] [--lines] [--] [TEXT]\n"
@@ -24,9 +25,10 @@ int main(int argc, char ** argv) {
                    "crispnlp select-examples LANG GGUF MORPH LEMMA POS JOINT HELDOUT.conllu [--context-model FILE] "
                    "[--inflections FILE]\n"
                    "crispnlp audit-joint LANG GGUF MORPH LEMMA POS JOINT DEV.conllu [--joint-retag | --selector-model "
-                   "FILE [--prior-retag]] [--context-model "
+                   "FILE [--prior-retag]] [--paradigm-model FILE [--paradigm-all]] [--context-model "
                    "FILE] "
                    "[--inflections FILE]\n"
+                   "crispnlp train-paradigm LANG FIT.conllu > MODEL\n"
                    "crispnlp train-context LANG FIT.conllu [--agreement|--wide|--compact] > MODEL\n"
                    "crispnlp audit-context LANG GGUF MORPH LEMMA POS CONTEXT DEV.conllu [PACK.folio]\n"
                    "crispnlp train-pos LANG FIT.conllu > MODEL\n"
@@ -46,6 +48,9 @@ int main(int argc, char ** argv) {
         if ((cmd == "train" || cmd == "train-split") && argc == 4) {
             auto input = open_file(argv[3]);
             (cmd == "train" ? train : train_split)(lang, input, cout);
+        } else if (cmd == "train-paradigm" && argc == 4) {
+            auto input = open_file(argv[3]);
+            train_context(lang, input, cout, ContextMode::Paradigm);
         } else if (cmd == "train-context" && (argc == 4 || argc == 5)) {
             ContextMode mode = ContextMode::Surface;
             if (argc == 5) {
@@ -88,6 +93,10 @@ int main(int argc, char ** argv) {
             if (use_joint) {
                 while (arg < argc) {
                     string option = argv[arg++];
+                    if (cmd == "audit-joint" && option == "--paradigm-all") {
+                        cfg.paradigm_all = true;
+                        continue;
+                    }
                     if (cmd == "audit-joint" && option == "--prior-retag") {
                         prior_retag = true;
                         continue;
@@ -97,7 +106,9 @@ int main(int argc, char ** argv) {
                         continue;
                     }
                     if (arg == argc) throw invalid_argument("missing audit option value");
-                    if (cmd == "audit-joint" && option == "--selector-model")
+                    if (cmd == "audit-joint" && option == "--paradigm-model")
+                        cfg.paradigm_model = argv[arg++];
+                    else if (cmd == "audit-joint" && option == "--selector-model")
                         cfg.selector_model = argv[arg++];
                     else if (option == "--context-model")
                         cfg.context_model = argv[arg++];
@@ -108,6 +119,8 @@ int main(int argc, char ** argv) {
                 }
             } else if (argc > arg)
                 cfg.inflections = argv[arg];
+            if (prior_retag && !cfg.paradigm_model.empty())
+                throw invalid_argument("paradigm audit keeps the joint mode fixed");
             if (prior_retag && cfg.selector_model.empty())
                 throw invalid_argument("--prior-retag needs --selector-model");
             if (cmd == "select-examples" || cmd == "audit-inventory")
@@ -180,6 +193,10 @@ int main(int argc, char ** argv) {
                     cfg.joint_retag = true;
                 else if (arg == "--joint-model")
                     cfg.joint_model = value();
+                else if (arg == "--paradigm-model")
+                    cfg.paradigm_model = value();
+                else if (arg == "--paradigm-all")
+                    cfg.paradigm_all = true;
                 else if (arg == "--context-model")
                     cfg.context_model = value();
                 else if (arg == "--pos-model")

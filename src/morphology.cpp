@@ -3,7 +3,6 @@
 #include "joint.h"
 #include "selector.h"
 #include <array>
-#include <algorithm>
 #include "lemma.h"
 #include "core/json.h"
 #include "core/py_str.h"
@@ -196,7 +195,8 @@ void train_context(const string & lang, istream & input, ostream & model, Contex
         [&](const Surface & s) {
             auto & sentence = sentences.emplace_back();
             for (auto & word : s.words)
-                sentence.push_back({ word.form, word.pos, s.targets.count(word.start) ? word.feats : "" });
+                sentence.push_back({ word.form, word.pos, s.targets.count(word.start) ? word.feats : "",
+                                     mode == ContextMode::Paradigm && s.targets.count(word.start) ? word.lemma : "" });
         });
     ContextModel().fit(lang, sentences, model, mode);
 }
@@ -441,10 +441,14 @@ void audit(const Config & cfg, istream & gold, istream * peer, ostream & out, bo
     Comparison edited, lookup, copied, inflection, unmarked, complete, ceiling, posOnly;
     map<string, Comparison> by_tag, by_feature, by_source;
     bool joint_layer = !cfg.joint_model.empty() && !peer;
-    bool contextual = !cfg.context_model.empty() && !peer;
+    bool paradigm = !cfg.paradigm_model.empty() && !peer;
+    bool contextual = (!cfg.context_model.empty() || paradigm) && !peer;
     if (!peer && (joint_layer || contextual || !cfg.lemma_model.empty() || !cfg.pos_model.empty())) {
         Config original = cfg;
-        if (!cfg.selector_model.empty()) {
+        if (paradigm) {
+            original.paradigm_model.clear();
+            original.paradigm_all = false;
+        } else if (!cfg.selector_model.empty()) {
             original.selector_model.clear();
             original.joint_retag = prior_retag;
         } else if (joint_layer)
@@ -502,13 +506,20 @@ void audit(const Config & cfg, istream & gold, istream * peer, ostream & out, bo
                 bool has_lemma = aligned && !r.lemma.empty(),
                      peer_has_lemma = !other.lemma.empty() && other.lemma != "_";
                 if (contextual || joint_layer) {
-                    if (!joint_layer && aligned && (doc.upos(i) != prior.pos || r.lemma != prior.lemma))
+                    if ((!joint_layer || paradigm) && aligned && (doc.upos(i) != prior.pos || r.lemma != prior.lemma))
                         throw runtime_error("changed POS or lemma in context comparison");
                     auto matches = [&](const string & value) {
                         return value == e.feats || (value.empty() && e.feats == "_");
                     };
                     if (e.feats != "_") {
-                        if (joint_layer) {
+                        if (paradigm) {
+                            string group = !aligned                              ? "unaligned"
+                                           : r.feature_source.empty()            ? "retained"
+                                           : r.feature_source == "paradigm-seen" ? "seen"
+                                                                                 : "unseen";
+                            by_source[group].add(correct_pos && correct_lemma && matches(r.feats),
+                                                 peer_pos && peer_lemma && matches(prior.feats));
+                        } else if (joint_layer) {
                             string group = !aligned                                           ? "unaligned"
                                            : r.source == "joint-ranked"                       ? "ranked"
                                            : r.source == "joint-suffix"                       ? "suffix"
