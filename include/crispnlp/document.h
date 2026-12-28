@@ -16,11 +16,18 @@ struct Span {
     std::string label;
 };
 
+struct AnalyzedWord {
+    std::string form, upos, lemma, feats;
+};
+
 struct Document {
     Doc native;
     std::vector<Reading> readings;
     std::vector<Span> entities, noun_chunks;
     std::vector<std::vector<size_t>> children;
+    // Optional ordered words per original token. Restored letters have no independent byte offsets.
+    std::vector<std::vector<AnalyzedWord>> words;
+    std::string expanded_conllu() const;
     std::string json() const;
     std::string conllu() const;
     const std::string & upos(size_t i) const;
@@ -33,6 +40,7 @@ struct Config {
     std::string selector_model;
     std::string paradigm_model;
     bool paradigm_all = false;
+    std::string clitic_model;
 };
 
 class Analyzer {
@@ -44,6 +52,9 @@ public:
     ~Analyzer();
     Document process(const std::string & text);
 };
+
+void train_clitics(const std::string & language, std::istream & input, std::ostream & output);
+void audit_clitics(const Config & cfg, std::istream & gold, std::ostream & report);
 
 // Count contextual readings from CoNLL-U. Multiword ranges and their
 // component words are excluded because they have different boundaries.

@@ -178,3 +178,18 @@ PerDT. Isolated Arabic forms gained 116 but lost 154 exact bundles.
 Their model remains optional. Latin gained four on unseen spellings
 but lost 23 bundles. Keep its earlier fit in the download. No default
 analysis, runtime pin, release or source dataset changes.
+
+## Arabic and Hebrew clitic expansion
+
+From [61663b0](https://github.com/CrispStrobe/CrispNLP/tree/61663b0),
+the [C++ clitic trainer](TRAINING.md#arabic-and-hebrew-clitics) learns
+ordered words under printed tokens. It preserves the surface analysis
+and exports optional JSON word records and expanded CoNLL-U.
+All twelve native tests passed on the remote CPU. The [reports](validation/clitics/README.md)
+include three iterations and split, lookup and reading counts.
+The final exact split F1 reaches 95.02% on Arabic PADT, 95.45% on
+Hebrew Knesset and 95.25% on Hebrew Wiki. Complete component readings
+remain below 86%. More permissive rules and word position information
+also lost 44 Arabic single-word readings relative to the second run.
+This is development evidence only. Keep the existing defaults,
+runtime pin and PADT distribution exclusion.
