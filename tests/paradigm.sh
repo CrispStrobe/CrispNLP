@@ -63,3 +63,20 @@ done
 if "$cli" "${args[@]}" --context-model model "$sentence"; then exit 1; fi
 if "$cli" analyze grc --paradigm-model model 'λόγος'; then exit 1; fi
 if "$cli" "${args[@]}" --paradigm-all "$sentence"; then exit 1; fi
+
+# A controlled two-label example isolates the predicted lemma. The form
+# and POS remain identical while a different lemma reverses the decision.
+cat > controlled <<'MODEL'
+CrispNLP-paradigm-1	la
+B	NOUN	Case=Gen
+B	NOUN	Case=Nom
+K	rosae
+F	@NOUN:lemma=mensa	2	10
+END
+MODEL
+printf 'CrispNLP-morph-1\tla\nW:NOUN:mensae\t0\t\tCase=Acc\n' > identity
+"$cli" "${args[@]}" --paradigm-model controlled mensae | jq -e '.readings[0].feats=="Case=Nom"'
+"$cli" analyze la --pos-model tagger --morph identity --paradigm-model controlled mensae |
+    jq -e '.readings[0].lemma=="mensae" and .readings[0].feats=="Case=Gen"'
+sed '/^K/d' controlled > without_forms
+if "$cli" "${args[@]}" --paradigm-model without_forms mensae; then exit 1; fi
