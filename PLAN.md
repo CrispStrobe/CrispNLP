@@ -50,3 +50,7 @@ Track each language, period and task separately. For a claim above 95%, require 
   outside the source treebanks. Improve the POS and lemma ceilings.
   Recover the lost Latin and isolated Arabic feature bundles before
   recommending broader use.
+- In progress on `codex/nlp-clitics` from `61663b0`. Learn Arabic and
+  Hebrew multiword expansion from screened training data. Preserve
+  printed tokens, evaluate decomposition and complete component readings
+  separately and keep PADT parameters outside downloadable archives.
