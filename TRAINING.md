@@ -65,8 +65,8 @@ Supply ten tab-separated CoNLL-U columns and blank lines between sentences.
 The trainer uses ID, FORM, LEMMA, UPOS and FEATS. Keep features in canonical
 order. It skips punctuation, symbols, empty nodes, words with missing lemma
 or POS, and components of multiword ranges. The runtime has one reading per
-surface. Prefixes and clitics need separate evaluation before any projection
-to surface features.
+surface. The [clitic trainer](#arabic-and-hebrew-clitics) keeps component
+words in a separate analysis.
 
 The model counts pairs of lemma edits and complete feature bundles. Each
 edit retains a prefix of the normalized, case-folded form and rewrites the
@@ -721,3 +721,66 @@ headwords and the original form. The held-out spelling and all its
 POS alternatives remain outside that fold's candidate tables.
 A distinct header selects this behavior at load time. Use
 `--unpointed` for the separate UniMorph recipe with unpointed lemmas.
+
+## Arabic and Hebrew clitics
+
+This layer learns from the printed CoNLL-U range and its component
+rows. Use the same pinned runtime and model inputs as the surface
+experiments. Screen the complete passages **before** expanding them.
+The trainer ignores empty nodes and dependency labels. It learns the
+expansion of each printed token and fits the [joint decoder](#joint-readings)
+with suffix backoff on the resulting word sequences. Both sets of
+parameters are saved together.
+
+For Hebrew, start with the screened `inputs/he-all.conllu` from
+`scripts/lemma.sh` and the Knesset and Wiki development inputs.
+
+```sh
+scripts/clitics.sh he
+shasum -a 256 -c validation/clitics/he.clitics.sha256
+for panel in he wiki; do
+  cmp "validation/clitics/$panel.clitics.tsv" "out/clitics/$panel.clitics.tsv"
+done
+```
+
+Arabic uses the optional [news research inputs](#arabic-news). Review
+the [noncommercial terms](data/CORPORA.md#arabic-news-research) first.
+The workflow does not download the data or distribute the trained file.
+
+```sh
+scripts/fetch.sh models
+scripts/fetch.sh padt
+scripts/clitics.sh ar
+shasum -a 256 -c validation/clitics/ar.clitics.sha256
+cmp validation/clitics/ar_padt.clitics.tsv out/local/ar_padt.clitics.tsv
+```
+
+To use your own screened Arabic training and evaluation inputs, run
+
+```sh
+mkdir -p out/local
+build/crispnlp train-clitics ar fit.conllu > out/local/custom.clitics
+build/crispnlp audit-clitics ar inputs/ar.gguf out/local/custom.clitics dev.conllu
+```
+
+Use `he` and the Hebrew GGUF for Hebrew data. A range must be followed
+by all its numbered components. Supply at least one multiword example
+and at least one word with a usable POS and lemma. Training learns
+the most frequent expansions and reuses templates by copying a
+contiguous stem of at least two Unicode scalars. A productive template
+can trim at most four characters at each end, restore letters and add
+neighboring words. Templates need two training occurrences to apply
+to new spellings. Longer inputs beyond 48 scalars and irregular edits
+use exact lookup only.
+
+At inference, the candidate set for a known spelling contains its
+attested expansions. An unknown spelling can be retained or expanded
+by matching templates. An averaged perceptron chooses among candidates
+using the spelling, affixes, stem frequency and neighboring printed
+words. During fitting it hides unambiguous printed spellings seen
+at most three times and subtracts their contribution to stem counts.
+It also checks support for the stem with or without the definite article.
+The word decoder sees the predicted sequence and whether each word
+is the first, middle or last part of a group or stands alone. The
+[paired reports](validation/clitics/README.md) compare keeping tokens
+intact, exact spelling lookup and learned decisions on identical text.

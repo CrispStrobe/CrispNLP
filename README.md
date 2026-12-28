@@ -44,7 +44,7 @@ in ignored directories. Once downloaded, analysis works offline.
 scripts/fetch-runtime.sh
 cmake -S . -B build -DCRISPNLP_EMBED_SOURCE="$PWD/runtime" -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel 3 --target crispnlp-cli crisp-ar document-test lemma-test entities-test crispnlp-prepare crispnlp-ner-data
-ctest --test-dir build -R '^(document|lemma|entities|entity-data|exclude|corpora|context|joint|folds|selector|paradigm)$' --output-on-failure
+ctest --test-dir build -R '^(document|lemma|entities|entity-data|exclude|corpora|context|joint|folds|selector|paradigm|clitics)$' --output-on-failure
 scripts/fetch.sh models
 build/crispnlp analyze la --model inputs/la.gguf --entities data/entities.tsv 'Marcus in horto librum legit.'
 ```
@@ -83,6 +83,42 @@ cat out/SOURCE
 
 Keep the included credits with the layers. GGUF base models and
 CrispFolio dictionaries are separate downloads.
+
+### Expand Arabic and Hebrew clitics
+
+One printed token can represent several grammatical words. An optional
+C++ model predicts their ordered forms, POS tags, lemmas and features.
+For example, Arabic `للبيت` can expand to `ل` and `البيت`. Restored
+letters have no individual offsets in the original text.
+
+For modern Hebrew, unpack the `hebrew-wiki-cc-by-sa` archive into
+`wiki` and use the matching base GGUF.
+
+```sh
+build/crispnlp analyze he --model inputs/he.gguf --clitic-model wiki/he.clitics \
+  --format expanded 'הוועדה התכנסה בבית.'
+```
+
+For Arabic news, follow the [separate PADT training recipe](TRAINING.md#arabic-and-hebrew-clitics)
+before running this example. The public archives exclude its parameters.
+
+```sh
+build/crispnlp analyze ar --model inputs/ar.gguf --clitic-model out/local/ar.clitics \
+  'وكتب رسالة للبيت.' | jq '.words'
+```
+
+Set `Config::clitic_model` in C++. The vector `doc.words[i]` holds
+one or more analyses for printed token `i`. JSON exposes a flat
+`words` array with zero-based `token` indices into `native.tokens`.
+Use the parent for original start and end bytes. Surface readings,
+entities, chunks and dependency indices keep their original meaning.
+
+`--format expanded` emits CoNLL-U with multiword ranges, continuous
+word IDs within each sentence and offsets on printed tokens only.
+Word-level dependency columns are blank (`_`) because the parser
+predicts surface heads. Use `--format conllu` for the original surface
+analysis. Omit the model or set `CRISPNLP_CLITICS=0` to disable it.
+See the [segmentation and reading results](validation/clitics/README.md).
 
 ### Add grammatical readings
 
