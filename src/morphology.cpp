@@ -1,6 +1,7 @@
 #include "internal.h"
 #include "context.h"
 #include "joint.h"
+#include "clitics.h"
 #include "selector.h"
 #include <array>
 #include "lemma.h"
@@ -41,6 +42,7 @@ size_t number(const string & s) {
 struct Word {
     size_t start;
     string form, lemma, pos, feats;
+    JointSentence parts{};
 };
 struct Surface {
     vector<Word> words;
@@ -101,7 +103,10 @@ template <class F, class G> size_t read_rows(istream & in, F visit, G finish, bo
         }
         size_t id = number(f[0]);
         if (id != next++) throw invalid_argument("nonconsecutive CoNLL-U IDs");
-        if (id <= through) continue;
+        if (id <= through) {
+            sentence.words.back().parts.push_back({ f[1], f[3], f[2], f[5] });
+            continue;
+        }
         auto left = sentence.words.empty() ? string() : sentence.words.back().form;
         size_t start = sentence.append(f);
         if (f[2] != "_" && f[3] != "_" && f[3] != "PUNCT" && f[3] != "SYM") {
@@ -616,5 +621,100 @@ void audit(const Config & cfg, istream & gold, istream * peer, ostream & out, bo
         edited.write(out, "edit", true);
         copied.write(out, "copy", true);
     }
+}
+namespace {
+bool tagged(const JointWord & w) {
+    return w.pos != "_" && w.pos != "PUNCT" && w.pos != "SYM" && w.lemma != "_";
+}
+JointSentence components(const Word & w) {
+    if (!w.parts.empty()) return w.parts;
+    return { { w.form, w.pos, w.lemma, w.feats } };
+}
+} // namespace
+void train_clitics(const string & lang, istream & input, ostream & model) {
+    vector<Passage> data;
+    read_rows(
+        input, [](const Example &) {},
+        [&](const Surface & s) {
+            auto & passage = data.emplace_back();
+            for (auto & w : s.words) {
+                auto parts = components(w);
+                for (auto & part : parts)
+                    if (!tagged(part)) part.pos.clear();
+                passage.push_back({ w.form, move(parts) });
+            }
+        },
+        true);
+    Clitics().fit(lang, data, model);
+}
+void audit_clitics(const Config & cfg, istream & gold, ostream & report) {
+    auto base = cfg;
+    base.clitic_model.clear();
+    Analyzer analyzer(base);
+    Clitics model;
+    auto input = open_file(cfg.clitic_model);
+    model.load(cfg.runtime.language, input);
+    using Counts = array<size_t, 3>;
+    map<string, Counts> metrics;
+    const Clitics::Mode modes[] = { Clitics::Mode::Intact, Clitics::Mode::Lookup, Clitics::Mode::Context };
+    size_t passages = 0;
+    read_rows(
+        gold, [](const Example &) {},
+        [&](const Surface & s) {
+            ++passages;
+            auto doc = analyzer.process(s.text);
+            auto & tokens = doc.native.tokens;
+            for (size_t m = 0; m < 3; ++m) {
+                model.apply(doc, modes[m]);
+                auto add = [&](const string & name, size_t count = 1) { metrics[name][m] += count; };
+                for (auto & words : doc.words) add("predicted_ranges", words.size() > 1);
+                size_t i = 0;
+                for (auto & w : s.words) {
+                    while (i < tokens.size() && tokens[i].start < w.start) ++i;
+                    bool aligned = i < tokens.size() && tokens[i].start == w.start && tokens[i].text == w.form &&
+                                   tokens[i].end == w.start + w.form.size();
+                    auto ref = components(w);
+                    bool split = ref.size() > 1;
+                    bool match = aligned && doc.words[i].size() == ref.size();
+                    for (size_t j = 0; match && j < ref.size(); ++j) match = ref[j].form == doc.words[i][j].form;
+                    add("printed");
+                    add("aligned", aligned);
+                    add("exact_expansions", match);
+                    add("gold_ranges", split);
+                    add("exact_ranges", split && match);
+                    add("detected_ranges", split && aligned && doc.words[i].size() > 1);
+                    add("components", split ? ref.size() : 0);
+                    if (split) {
+                        const string group = model.seen(w.form) ? "seen" : "unseen";
+                        add(group + "_ranges");
+                        add(group + "_exact", match);
+                    }
+                    for (size_t j = 0; j < ref.size(); ++j) {
+                        auto & e = ref[j];
+                        if (!tagged(e)) continue;
+                        bool pos = match && doc.words[i][j].upos == e.pos;
+                        bool lemma = match && doc.words[i][j].lemma == e.lemma;
+                        bool feats = match && doc.words[i][j].feats == e.feats;
+                        for (auto group : { string("all_"), string(split ? "component_" : "single_") }) {
+                            add(group + "targets");
+                            add(group + "forms", match);
+                            add(group + "pos", pos);
+                            add(group + "lemma", lemma);
+                            add(group + "pos_lemma", pos && lemma);
+                            add(group + "joint", pos && lemma && feats);
+                            if (e.feats != "_") {
+                                add(group + "marked");
+                                add(group + "marked_joint", pos && lemma && feats);
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        true);
+    if (!passages) throw invalid_argument("empty clitic evaluation");
+    report << "metric\tintact\tlookup\tcontext\n";
+    for (auto & [k, n] : metrics) report << k << '\t' << n[0] << '\t' << n[1] << '\t' << n[2] << '\n';
+    if (!report) throw runtime_error("cannot write clitic audit");
 }
 } // namespace crispnlp

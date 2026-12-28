@@ -1,4 +1,5 @@
 #include "internal.h"
+#include "clitics.h"
 #include "context.h"
 #include "joint.h"
 #include "selector.h"
@@ -31,6 +32,7 @@ struct Analyzer::Impl {
     unique_ptr<ContextModel> context, paradigm;
     bool paradigm_all = false;
     unique_ptr<JointModel> joint;
+    unique_ptr<Clitics> clitics;
     unique_ptr<Selector> selector;
     bool retag = false;
     Inflections inflections;
@@ -61,6 +63,11 @@ struct Analyzer::Impl {
                 selector = make_unique<Selector>();
                 selector->load(lang, selected);
             }
+        }
+        if (!cfg.clitic_model.empty() && !core_env::explicitly_off("CRISPNLP_CLITICS")) {
+            auto input = open_file(cfg.clitic_model);
+            clitics = make_unique<Clitics>();
+            clitics->load(lang, input);
         }
         if (cfg.paradigm_all && cfg.paradigm_model.empty())
             throw invalid_argument("--paradigm-all needs a paradigm model");
@@ -203,6 +210,7 @@ struct Analyzer::Impl {
                 if (find(occupied.begin() + i, occupied.begin() + j, true) == occupied.begin() + j)
                     out.entities.push_back({ i, j, e.label });
             }
+        if (clitics) clitics->apply(out);
         sort(out.entities.begin(), out.entities.end(), [](auto & a, auto & b) { return a.begin < b.begin; });
     }
 };
@@ -244,6 +252,17 @@ string Document::json() const {
                 << ",\"end_byte\":" << native.tokens.at(s.end - 1).end << ",\"label\":" << quote(s.label) << "}";
         }
     };
+    if (!words.empty()) {
+        out << "],\"words\":[";
+        bool first = true;
+        for (size_t i = 0; i < words.size(); ++i)
+            for (auto & w : words[i]) {
+                if (!first) out << ',';
+                first = false;
+                out << "{\"token\":" << i << ",\"form\":" << quote(w.form) << ",\"upos\":" << quote(w.upos)
+                    << ",\"lemma\":" << quote(w.lemma) << ",\"feats\":" << quote(w.feats) << "}";
+            }
+    }
     out << "],\"entities\":[";
     spans(entities);
     out << "],\"noun_chunks\":[";
@@ -269,6 +288,31 @@ string Document::conllu() const {
                 << "\t_\tStartByte=" << t.start << "|EndByte=" << t.end;
             if (i + 1 < native.tokens.size() && native.tokens[i + 1].start == t.end) out << "|SpaceAfter=No";
             out << '\n';
+        }
+        out << '\n';
+    }
+    return out.str();
+}
+string Document::expanded_conllu() const {
+    if (words.size() != native.tokens.size()) throw invalid_argument("expanded format requires an active clitic model");
+    ostringstream out;
+    size_t number = 0;
+    for (auto s : native.sentences) {
+        size_t id = 1;
+        out << "# sent_id = " << ++number << '\n';
+        for (size_t i = s.begin; i < s.end; ++i) {
+            auto & t = native.tokens[i];
+            auto & parts = words.at(i);
+            if (parts.empty()) throw logic_error("empty expansion");
+            string offsets = "StartByte=" + to_string(t.start) + "|EndByte=" + to_string(t.end);
+            if (i + 1 < native.tokens.size() && native.tokens[i + 1].start == t.end) offsets += "|SpaceAfter=No";
+            if (parts.size() > 1)
+                out << id << '-' << id + parts.size() - 1 << '\t' << t.text << "\t_\t_\t_\t_\t_\t_\t_\t" << offsets
+                    << '\n';
+            for (auto & w : parts) {
+                out << id++ << '\t' << w.form << '\t' << present(w.lemma) << '\t' << present(w.upos) << "\t_\t"
+                    << present(w.feats) << "\t_\t_\t_\t" << (parts.size() == 1 ? offsets : "_") << '\n';
+            }
         }
         out << '\n';
     }

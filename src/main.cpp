@@ -11,10 +11,12 @@ int main(int argc, char ** argv) {
                 << "crispnlp analyze LANG [--model GGUF] [--pos-model FILE] [--morph FILE] [--lemma-model FILE] "
                    "[--joint-model FILE] [--joint-retag | --selector-model FILE] [--context-model FILE] [--inflections "
                    "FILE.folio]\n"
-                   "    [--paradigm-model FILE [--paradigm-all]]\n"
+                   "    [--paradigm-model FILE [--paradigm-all]] [--clitic-model FILE]\n"
                    "    [--entities TSV] [--entity-model FILE] [--threads N] [--diacritizer GGUF] [--manifest FILE "
                    "--sha256 HASH]\n"
-                   "    [--format json|native|conllu] [--lines] [--] [TEXT]\n"
+                   "    [--format json|native|conllu|expanded] [--lines] [--] [TEXT]\n"
+                   "crispnlp train-clitics LANG FIT.conllu > MODEL\n"
+                   "crispnlp audit-clitics LANG GGUF MODEL DEV.conllu\n"
                    "crispnlp train LANG TRAIN.conllu > MODEL\n"
                    "crispnlp train-lemma LANG FIT.conllu [--unpointed|--vocalized] > MODEL\n"
                    "crispnlp audit-lemma LANG GGUF MORPH LEMMA DEV.conllu [PACK.folio]\n"
@@ -49,6 +51,16 @@ int main(int argc, char ** argv) {
         if ((cmd == "train" || cmd == "train-split") && argc == 4) {
             auto input = open_file(argv[3]);
             (cmd == "train" ? train : train_split)(lang, input, cout);
+        } else if (cmd == "train-clitics" && argc == 4) {
+            auto input = open_file(argv[3]);
+            train_clitics(lang, input, cout);
+        } else if (cmd == "audit-clitics" && argc == 6) {
+            Config cfg;
+            cfg.runtime.language = lang;
+            cfg.runtime.model = argv[3];
+            cfg.clitic_model = argv[4];
+            auto gold = open_file(argv[5]);
+            audit_clitics(cfg, gold, cout);
         } else if (cmd == "train-paradigm" && argc == 4) {
             auto input = open_file(argv[3]);
             train_context(lang, input, cout, ContextMode::Paradigm);
@@ -200,6 +212,8 @@ int main(int argc, char ** argv) {
                 };
                 if (arg == "--model")
                     o.model = value();
+                else if (arg == "--clitic-model")
+                    cfg.clitic_model = value();
                 else if (arg == "--morph")
                     cfg.morphology = value();
                 else if (arg == "--selector-model")
@@ -244,14 +258,17 @@ int main(int argc, char ** argv) {
                 } else
                     throw invalid_argument("unexpected argument " + arg);
             }
-            if (format != "native" && format != "json" && format != "conllu") throw invalid_argument("unknown format");
+            if (format != "native" && format != "json" && format != "conllu" && format != "expanded")
+                throw invalid_argument("unknown format");
             if (cfg.joint_retag && cfg.joint_model.empty())
                 throw invalid_argument("--joint-retag requires --joint-model");
             if (provided && lines) throw invalid_argument("--lines reads stdin only");
             Analyzer analyzer(cfg);
             auto emit = [&]() {
                 auto doc = analyzer.process(text);
-                if (format == "conllu")
+                if (format == "expanded")
+                    cout << doc.expanded_conllu();
+                else if (format == "conllu")
                     cout << doc.conllu();
                 else
                     cout << (format == "native" ? doc.native.json() : doc.json()) << '\n';
