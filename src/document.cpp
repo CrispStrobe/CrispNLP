@@ -136,10 +136,10 @@ struct Analyzer::Impl {
             }
             if (context) context->apply(lang, out, s.begin, s.end);
             if (selector) {
-                joint->apply(
-                    out, s.begin, s.end, false, [&](size_t i, const Analysis & proposed, const auto & choices) {
-                        return selector->accept(Selector::features(out, i, s.begin, s.end, proposed, choices.size()));
-                    });
+                joint->apply(out, s.begin, s.end, false,
+                             [&](size_t i, const Analysis & proposed, const auto & choices) {
+                                 return selector->choose(out, i, s.begin, s.end, proposed, choices);
+                             });
             } else if (joint)
                 joint->apply(out, s.begin, s.end, retag);
             // Longest match at the leftmost start, bounded by the sentence.

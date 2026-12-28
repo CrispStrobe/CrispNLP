@@ -365,10 +365,15 @@ void JointModel::apply(Document & doc, size_t begin, size_t end, bool retag, con
         auto & a = sentence[i].choices->at(path[i]);
         auto & r = doc.readings[begin + i];
         if (retag && doc.upos(begin + i) == a.pos && r.lemma == a.lemma) continue;
-        if (accept && !accept(begin + i, a, *sentence[i].choices)) continue;
-        r.upos = a.pos;
-        r.feats = a.feats;
-        r.lemma = a.lemma;
+        auto selected = accept ? accept(begin + i, a, *sentence[i].choices) : &a;
+        if (!selected) continue;
+        r.upos = selected->pos;
+        r.feats = selected->feats;
+        r.lemma = selected->lemma;
+        if (selected != &a) {
+            r.source = "joint-ranked";
+            continue;
+        }
         r.source = !generated[i].empty() ? "joint-suffix" : sentence[i].size() > 1 ? "joint-sequence" : "joint-form";
     }
 }

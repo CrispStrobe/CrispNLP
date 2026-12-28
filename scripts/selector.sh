@@ -53,15 +53,17 @@ if [[ $phase != audit ]]; then
         "${collect[@]}" > "$scratch/examples.$fold.tsv"
     done
     "$cli" train-selector "$lang" "$scratch/examples.0.tsv" "$scratch/examples.1.tsv" > "$scratch/model.sel"
+    "$cli" train-selector "$lang" "$scratch/examples.0.tsv" "$scratch/examples.1.tsv" --rank > "$scratch/ranked.sel"
     mv "$scratch/model.sel" "$selector"
+    mv "$scratch/ranked.sel" "$dest/$id.rank.sel"
 fi
 
 audit_readings() {
     local panel=$1 transfer=${2:-}
-    local output=$id$transfer.tsv
+    local output=$id$variant$transfer.tsv
     local reference=$reports/$id$prior_suffix$transfer.tsv
     local audit=("$cli" audit-joint "$lang" "$gguf" "$base.morph" "$base.lemma" "$base.pos"
-                 "out/joint/$id.joint" "inputs/ud/$panel-ud-dev.conllu" --selector-model "$selector")
+                 "out/joint/$id.joint" "inputs/ud/$panel-ud-dev.conllu" --selector-model "$dest/$id$variant.sel")
     if [[ $id == la_llct ]]; then audit+=(--context-model out/context/la_llct.wide.ctx); fi
     if [[ $prior_suffix == .retag ]]; then audit+=(--prior-retag); fi
     "${audit[@]}" > "$scratch/$output"
@@ -87,6 +89,18 @@ audit_readings() {
 }
 
 if [[ $phase != fit ]]; then
-    audit_readings "$id"
-    if [[ -n $other ]]; then audit_readings "$other" ".on-$other"; fi
+    for variant in '' .rank; do
+        audit_readings "$id"
+        if [[ -n $other ]]; then audit_readings "$other" ".on-$other"; fi
+    done
+    context=()
+    if [[ $id == la_llct ]]; then context=(--context-model out/context/la_llct.wide.ctx); fi
+    "$cli" audit-inventory "$lang" "$gguf" "$base.morph" "$base.lemma" "$base.pos" \
+        "out/joint/$id.joint" "inputs/ud/$id-ud-dev.conllu" "${context[@]}" > "$scratch/inventory"
+    awk -F '\t' '
+        NR==FNR && $1=="joint" { n=$2; both=$6; joint=$7; earlier=$8; next }
+        NR!=FNR && $1=="all" { ok=($2==both && $3==earlier && $4==joint && n==$2+$3+$4+$5+$6+$7+$8) }
+        END { if (!ok) exit 1 }
+    ' "$reports/$id.tsv" "$scratch/inventory"
+    mv "$scratch/inventory" "$dest/$id.inventory.tsv"
 fi

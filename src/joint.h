@@ -23,7 +23,7 @@ class JointModel {
 public:
     void fit(const std::string & lang, const std::vector<JointSentence> & data, std::ostream & output, bool suffixes);
     void load(const std::string & lang, std::istream & input);
-    using Filter = std::function<bool(size_t, const Analysis &, const std::vector<Analysis> &)>;
+    using Filter = std::function<const Analysis *(size_t, const Analysis &, const std::vector<Analysis> &)>;
     void apply(Document & doc, size_t begin, size_t end, bool retag, const Filter & accept = {}) const;
 };
 } // namespace crispnlp

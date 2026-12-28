@@ -348,12 +348,12 @@ void select_examples(const Config & cfg, istream & held_out, ostream & out, bool
             for (auto span : doc.native.sentences) {
                 joint.apply(
                     doc, span.begin, span.end, false,
-                    [&](size_t i, const Analysis & candidate, const vector<Analysis> & choices) {
+                    [&](size_t i, const Analysis & candidate, const vector<Analysis> & choices) -> const Analysis * {
                         auto & token = doc.native.tokens[i];
                         auto it = s.targets.find(token.start);
                         if (it == s.targets.end() || token.text != it->second.form ||
                             token.end != token.start + token.text.size())
-                            return false;
+                            return nullptr;
                         auto & target = it->second;
                         auto & old = doc.readings[i];
                         bool before = doc.upos(i) == target.pos && old.lemma == target.lemma &&
@@ -361,7 +361,7 @@ void select_examples(const Config & cfg, istream & held_out, ostream & out, bool
                         bool after = candidate.pos == target.pos && candidate.lemma == target.lemma &&
                                      candidate.feats == target.feats;
                         if (inventory) {
-                            if (target.feats == "_") return false;
+                            if (target.feats == "_") return nullptr;
                             auto matches = [&](const Analysis & a) {
                                 return a.pos == target.pos && a.lemma == target.lemma && a.feats == target.feats;
                             };
@@ -375,8 +375,31 @@ void select_examples(const Config & cfg, istream & held_out, ostream & out, bool
                                 out << '\t' << key;
                             out << '\n';
                         }
+                        if (!inventory) {
+                            vector<const Analysis *> options;
+                            size_t label = 0;
+                            for (auto & choice : choices) {
+                                if (Selector::same(doc, i, choice)) continue;
+                                options.push_back(&choice);
+                                if (choice.pos == target.pos && choice.lemma == target.lemma &&
+                                    choice.feats == target.feats)
+                                    label = options.size();
+                            }
+                            if (!options.empty() && (before || label)) {
+                                out << "R\t" << label;
+                                for (auto choice : options) {
+                                    char sep = '\t';
+                                    for (auto key : Selector::features(doc, i, span.begin, span.end, *choice,
+                                                                       choices.size(), &candidate)) {
+                                        out << sep << key;
+                                        sep = ',';
+                                    }
+                                }
+                                out << '\n';
+                            }
+                        }
                         // Compare without mutating earlier readings.
-                        return false;
+                        return nullptr;
                     });
             }
             if (!inventory) return;
@@ -487,6 +510,7 @@ void audit(const Config & cfg, istream & gold, istream * peer, ostream & out, bo
                     if (e.feats != "_") {
                         if (joint_layer) {
                             string group = !aligned                                           ? "unaligned"
+                                           : r.source == "joint-ranked"                       ? "ranked"
                                            : r.source == "joint-suffix"                       ? "suffix"
                                            : r.source == "joint-form"                         ? "single"
                                            : r.source == "joint-sequence"                     ? "ambiguous"
@@ -531,8 +555,9 @@ void audit(const Config & cfg, istream & gold, istream * peer, ostream & out, bo
                 // offline simulation of requesting help for uncertain words.
                 if (!aligned)
                     unaligned.add(false, peer_lemma);
-                else if (r.source == "joint-form" || r.source == "joint-sequence" || r.source == "split-form" ||
-                         r.source == "form" || r.source == "context" || r.source == "native")
+                else if (r.source == "joint-ranked" || r.source == "joint-form" || r.source == "joint-sequence" ||
+                         r.source == "split-form" || r.source == "form" || r.source == "context" ||
+                         r.source == "native")
                     lexical.add(correct_lemma, peer_lemma);
                 else
                     unresolved.add(correct_lemma, peer_lemma);

@@ -52,7 +52,8 @@ void train_context(const std::string & language, std::istream & input, std::ostr
                    ContextMode mode = ContextMode::Surface);
 void train_joint(const std::string & language, std::istream & input, std::ostream & model, bool suffixes = false);
 void select_examples(const Config & cfg, std::istream & held_out, std::ostream & output, bool inventory = false);
-void train_selector(const std::string & language, std::istream & first, std::istream & second, std::ostream & output);
+void train_selector(const std::string & language, std::istream & first, std::istream & second, std::ostream & output,
+                    bool rank = false);
 void train_split(const std::string & language, std::istream & input, std::ostream & model);
 void evaluate(const std::string & language, std::istream & model, std::istream & gold, std::ostream & report);
 void evaluate_pipeline(const Config & cfg, std::istream & gold, std::ostream & report);

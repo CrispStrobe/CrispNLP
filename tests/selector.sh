@@ -22,10 +22,15 @@ for case in Gen Dat Nom Loc; do
 done
 grep -q $'^-1\t' Gen.rows
 grep -q $'^1\t' Dat.rows
-sed 's/^-1/1/' Gen.rows | cmp - Dat.rows
+sed -e 's/^-1/1/' -e 's/^R\t0/R\t1/' Gen.rows | cmp - Dat.rows
 # Neither analysis wins. A third dictionary choice exists only for Nom.
-printf 'CrispNLP-choices-1\tla\nEND\n' | cmp - Nom.rows
-cmp Nom.rows Loc.rows
+printf 'CrispNLP-choices-1\tla\nEND\n' | cmp - Loc.rows
+grep -q $'^R\t2\t' Nom.rows
+"$cli" train-selector la Nom.rows Nom.rows --rank > ranked
+"$cli" "${analyze[@]}" --selector-model ranked rosae > third
+grep -q $'^1\trosae\trosa\tNOUN\t_\tCase=Nom\t' third
+printf 'CrispNLP-choices-1\tla\nR\t3\t5,6\nEND\n' > badfold
+if "$cli" train-selector la Nom.rows badfold --rank; then exit 1; fi
 cat Gen Dat Nom Loc > gold
 printf '1\tsolis\tsol\tNOUN\t_\tCase=Gen\t_\t_\t_\t_\n' >> gold
 "$cli" audit-inventory "${models[@]}" gold > inventory
