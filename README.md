@@ -67,6 +67,15 @@ build/crispnlp analyze ar --model inputs/ar_v3_tafsir-mixed.gguf 'إِذَا ج�
 
 The [evaluation](https://github.com/CrispStrobe/CrispEmbed/tree/crispnlp-v3-tafsir/docs/validation/nlp/arabic-tafsir) measures coarse stem agreement on supplied words from reserved surahs. For modern Arabic, use the general Arabic model. [Try Qurʾanic Arabic in the browser](https://crispstrobe.github.io/CrispEmbed/nlp/#ar-tafsir).
 
+The optional contextual encoder scored 87.79% coarse agreement on the same pointed targets. Download the GGUF and its SHA-256 file from the [contextual model release](https://github.com/CrispStrobe/CrispEmbed/releases/tag/crispnlp-v3-tafsir-encoder) into `inputs/`.
+
+```sh
+(cd inputs && shasum -a 256 -c SHA256SUMS)
+build/crispnlp analyze ar --model inputs/ar_v3_tafsir-encoder-mixed.gguf --format native 'إِذَا جَآءَ نَصْرُ ٱللَّهِ وَٱلْفَتْحُ'
+```
+
+The [benchmark report](https://github.com/CrispStrobe/CrispEmbed/blob/crispnlp-v3-tafsir-encoder/docs/validation/nlp/tafsir-encoder/README.md) defines the coarse categories and records the second training seed. The release includes the [offline sentence explorer](https://github.com/CrispStrobe/CrispEmbed/releases/download/crispnlp-v3-tafsir-encoder/CrispNLP-offline-tafsir-encoder.zip).
+
 ### Use fitted layers from a successful workflow
 
 The [CrispNLP workflow](https://github.com/CrispStrobe/CrispNLP/actions/workflows/crispnlp.yml)
