@@ -365,7 +365,7 @@ void JointModel::apply(Document & doc, size_t begin, size_t end, bool retag, con
         auto & a = sentence[i].choices->at(path[i]);
         auto & r = doc.readings[begin + i];
         if (retag && doc.upos(begin + i) == a.pos && r.lemma == a.lemma) continue;
-        if (accept && !accept(begin + i, a, sentence[i].size())) continue;
+        if (accept && !accept(begin + i, a, *sentence[i].choices)) continue;
         r.upos = a.pos;
         r.feats = a.feats;
         r.lemma = a.lemma;

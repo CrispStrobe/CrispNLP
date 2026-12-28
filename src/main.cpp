@@ -19,6 +19,8 @@ int main(int argc, char ** argv) {
                    "crispnlp audit-lemma LANG GGUF MORPH LEMMA DEV.conllu [PACK.folio]\n"
                    "crispnlp train-joint LANG FIT.conllu [--suffixes] > MODEL\n"
                    "crispnlp train-selector LANG EXAMPLES0 EXAMPLES1 > MODEL\n"
+                   "crispnlp audit-inventory LANG GGUF MORPH LEMMA POS JOINT DEV.conllu [--context-model FILE] "
+                   "[--inflections FILE]\n"
                    "crispnlp select-examples LANG GGUF MORPH LEMMA POS JOINT HELDOUT.conllu [--context-model FILE] "
                    "[--inflections FILE]\n"
                    "crispnlp audit-joint LANG GGUF MORPH LEMMA POS JOINT DEV.conllu [--joint-retag | --selector-model "
@@ -68,7 +70,7 @@ int main(int argc, char ** argv) {
         } else if (cmd == "train-selector" && argc == 5) {
             auto a = open_file(argv[3]), b = open_file(argv[4]);
             train_selector(lang, a, b, cout);
-        } else if (((cmd == "audit-joint" || cmd == "select-examples") && argc >= 9) ||
+        } else if (((cmd == "audit-joint" || cmd == "select-examples" || cmd == "audit-inventory") && argc >= 9) ||
                    (cmd == "audit-pos" && (argc == 8 || argc == 9)) ||
                    (cmd == "audit-context" && (argc == 9 || argc == 10))) {
             Config cfg;
@@ -79,7 +81,7 @@ int main(int argc, char ** argv) {
             cfg.pos_model = argv[6];
             int arg = 7;
             if (cmd == "audit-context") cfg.context_model = argv[arg++];
-            bool use_joint = cmd == "audit-joint" || cmd == "select-examples";
+            bool use_joint = cmd == "audit-joint" || cmd == "select-examples" || cmd == "audit-inventory";
             bool prior_retag = false;
             if (use_joint) cfg.joint_model = argv[arg++];
             auto gold = open_file(argv[arg++]);
@@ -108,8 +110,8 @@ int main(int argc, char ** argv) {
                 cfg.inflections = argv[arg];
             if (prior_retag && cfg.selector_model.empty())
                 throw invalid_argument("--prior-retag needs --selector-model");
-            if (cmd == "select-examples")
-                select_examples(cfg, gold, cout);
+            if (cmd == "select-examples" || cmd == "audit-inventory")
+                select_examples(cfg, gold, cout, cmd == "audit-inventory");
             else
                 audit(cfg, gold, nullptr, cout, prior_retag);
         } else if (cmd == "train-lemma" && (argc == 4 || (argc == 5 && string(argv[4]) == "--unpointed"))) {

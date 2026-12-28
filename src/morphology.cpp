@@ -2,6 +2,8 @@
 #include "context.h"
 #include "joint.h"
 #include "selector.h"
+#include <array>
+#include <algorithm>
 #include "lemma.h"
 #include "core/json.h"
 #include "core/py_str.h"
@@ -327,7 +329,7 @@ struct Comparison {
     }
 };
 } // namespace
-void select_examples(const Config & cfg, istream & held_out, ostream & out) {
+void select_examples(const Config & cfg, istream & held_out, ostream & out, bool inventory) {
     auto base = cfg;
     base.joint_model.clear();
     Analyzer analyzer(base);
@@ -335,14 +337,18 @@ void select_examples(const Config & cfg, istream & held_out, ostream & out) {
     auto model = open_file(cfg.joint_model);
     auto & lang = cfg.runtime.language;
     joint.load(lang, model);
-    out << "CrispNLP-choices-1\t" << lang << '\n';
+    enum Result { Both, Earlier, Proposed, Alternative, Missing, Fallback, Unaligned, Count };
+    map<string, array<size_t, Count>> totals;
+    if (!inventory) out << "CrispNLP-choices-1\t" << lang << '\n';
     read_rows(
         held_out, [](const Example &) {},
         [&](const Surface & s) {
             auto doc = analyzer.process(s.text);
+            map<size_t, Result> results;
             for (auto span : doc.native.sentences) {
                 joint.apply(
-                    doc, span.begin, span.end, false, [&](size_t i, const Analysis & candidate, size_t choices) {
+                    doc, span.begin, span.end, false,
+                    [&](size_t i, const Analysis & candidate, const vector<Analysis> & choices) {
                         auto & token = doc.native.tokens[i];
                         auto it = s.targets.find(token.start);
                         if (it == s.targets.end() || token.text != it->second.form ||
@@ -354,9 +360,18 @@ void select_examples(const Config & cfg, istream & held_out, ostream & out) {
                                       (old.feats == target.feats || (old.feats.empty() && target.feats == "_"));
                         bool after = candidate.pos == target.pos && candidate.lemma == target.lemma &&
                                      candidate.feats == target.feats;
-                        if (before != after) {
+                        if (inventory) {
+                            if (target.feats == "_") return false;
+                            auto matches = [&](const Analysis & a) {
+                                return a.pos == target.pos && a.lemma == target.lemma && a.feats == target.feats;
+                            };
+                            results[token.start] = before  ? (after ? Both : Earlier)
+                                                   : after ? Proposed
+                                                   : any_of(choices.begin(), choices.end(), matches) ? Alternative
+                                                                                                     : Missing;
+                        } else if (before != after) {
                             out << (after ? 1 : -1);
-                            for (auto key : Selector::features(doc, i, span.begin, span.end, candidate, choices))
+                            for (auto key : Selector::features(doc, i, span.begin, span.end, candidate, choices.size()))
                                 out << '\t' << key;
                             out << '\n';
                         }
@@ -364,8 +379,36 @@ void select_examples(const Config & cfg, istream & held_out, ostream & out) {
                         return false;
                     });
             }
+            if (!inventory) return;
+            // Positions without a proposal retain the earlier analysis.
+            size_t i = 0;
+            auto & tokens = doc.native.tokens;
+            for (auto & [offset, target] : s.targets) {
+                if (target.feats == "_") continue;
+                while (i < tokens.size() && tokens[i].start < offset) ++i;
+                auto it = results.find(offset);
+                Result result = Unaligned;
+                if (it != results.end())
+                    result = it->second;
+                else if (i < tokens.size() && tokens[i].start == offset && tokens[i].text == target.form &&
+                         tokens[i].end == offset + target.form.size()) {
+                    auto & r = doc.readings[i];
+                    result = doc.upos(i) == target.pos && r.lemma == target.lemma && r.feats == target.feats ? Both
+                                                                                                             : Fallback;
+                }
+                ++totals["all"][result];
+                ++totals[target.pos][result];
+            }
         });
-    out << "END\n";
+    if (inventory) {
+        out << "upos\tboth\tearlier_only\tjoint_only\tother_candidate\tmissing_reading\tfallback_error\tunaligned\n";
+        for (auto & [tag, counts] : totals) {
+            out << tag;
+            for (auto n : counts) out << '\t' << n;
+            out << '\n';
+        }
+    } else
+        out << "END\n";
     if (!out) throw runtime_error("cannot write selector examples");
 }
 

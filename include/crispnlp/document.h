@@ -51,7 +51,7 @@ enum class ContextMode { Surface, Agreement, Wide, Compact };
 void train_context(const std::string & language, std::istream & input, std::ostream & model,
                    ContextMode mode = ContextMode::Surface);
 void train_joint(const std::string & language, std::istream & input, std::ostream & model, bool suffixes = false);
-void select_examples(const Config & cfg, std::istream & held_out, std::ostream & output);
+void select_examples(const Config & cfg, std::istream & held_out, std::ostream & output, bool inventory = false);
 void train_selector(const std::string & language, std::istream & first, std::istream & second, std::ostream & output);
 void train_split(const std::string & language, std::istream & input, std::ostream & model);
 void evaluate(const std::string & language, std::istream & model, std::istream & gold, std::ostream & report);
