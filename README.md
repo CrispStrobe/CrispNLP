@@ -54,6 +54,16 @@ build/crispnlp analyze la --model inputs/la.gguf --entities data/entities.tsv 'M
 | Arabic | `ar` | [Arabic](https://crispstrobe.github.io/CrispEmbed/nlp/#ar) |
 | Persian (Farsi) | `fa` | [Persian](https://crispstrobe.github.io/CrispEmbed/nlp/#fa) |
 
+### Qurʾanic Arabic
+
+Download `ar_v3_tafsir-mixed.gguf` from the [Tafsir Arabic model card](https://huggingface.co/cstr/CrispNLP-GGUF/tree/main/arabic-tafsir) into `inputs/`. Check the file against the published SHA-256, then pass it to the Arabic analyzer.
+
+```sh
+build/crispnlp analyze ar --model inputs/ar_v3_tafsir-mixed.gguf 'إِذَا جَآءَ نَصْرُ ٱللَّهِ وَٱلْفَتْحُ'
+```
+
+The [evaluation](https://github.com/CrispStrobe/CrispEmbed/tree/crispnlp-v3-tafsir/docs/validation/nlp/arabic-tafsir) measures coarse stem agreement on supplied words from reserved surahs. For modern Arabic, use the general Arabic model. [Try Qurʾanic Arabic in the browser](https://crispstrobe.github.io/CrispEmbed/nlp/#ar-tafsir).
+
 ### Use fitted layers from a successful workflow
 
 The [CrispNLP workflow](https://github.com/CrispStrobe/CrispNLP/actions/workflows/crispnlp.yml)
