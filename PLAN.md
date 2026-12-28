@@ -36,3 +36,6 @@ Track each language, period and task separately. For a claim above 95%, require 
   offline peer. Compare learned selection between the prior and the
   joint reading using only out-of-fold training predictions. Prioritize
   Persian POS errors and evaluate transfer with harmonized labels.
+- Fit a C++ selector on held-out training folds for Latin and Persian.
+  Compare full and selective replacement on the same development targets
+  and keep the original decoders available.
