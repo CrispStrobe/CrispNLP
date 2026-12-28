@@ -51,6 +51,8 @@ inline std::vector<Sentence> read_sentences(const std::string & language, std::i
     std::vector<Sentence> sentences;
     std::unordered_map<std::string, size_t> signatures, documents;
     std::optional<size_t> document_head;
+    std::unordered_map<std::string, size_t> references;
+    std::string charter;
     std::string document, raw, surface, line;
     size_t next = 1, through = 0, empty_node = 0;
     bool new_document = false, in_document = false;
@@ -63,6 +65,10 @@ inline std::vector<Sentence> read_sentences(const std::string & language, std::i
         sentences.push_back({ std::move(raw), i });
         auto [seen, inserted] = signatures.emplace(std::move(signature), i);
         if (!inserted) unite(sentences, i, seen->second);
+        if (!charter.empty()) {
+            unite(sentences, i, references.emplace(charter, i).first->second);
+            charter.clear();
+        }
         if (in_document) {
             if (!document_head) {
                 document_head = document.empty() ? i : documents.emplace(document, i).first->second;
@@ -86,6 +92,17 @@ inline std::vector<Sentence> read_sentences(const std::string & language, std::i
         if (line.front() == '#') {
             auto comment = trim(std::string_view(line).substr(1));
             auto eq = comment.find('=');
+            // LLCT identifies the charter on each span instead of using newdoc.
+            if (language == "la" && eq != std::string_view::npos && trim(comment.substr(0, eq)) == "reference") {
+                auto value = trim(comment.substr(eq + 1));
+                constexpr std::string_view prefix = "document_id='";
+                if (value.substr(0, prefix.size()) == prefix) {
+                    auto end = value.find("'", prefix.size());
+                    if (!charter.empty() || end == std::string_view::npos || end == prefix.size())
+                        throw std::invalid_argument("invalid charter reference");
+                    charter = value.substr(prefix.size(), end - prefix.size());
+                }
+            }
             if (comment == "newdoc" || trim(comment.substr(0, eq)) == "newdoc id") {
                 if (new_document || !surface.empty()) throw std::invalid_argument("misplaced CoNLL-U newdoc");
                 document.clear();

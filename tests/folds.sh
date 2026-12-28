@@ -64,3 +64,19 @@ cp fit collision.0.conllu
 if "$prepare" folds la collision.0.conllu collision; then exit 1; fi
 cmp fit collision.0.conllu
 test ! -e collision.1.conllu
+
+# Consecutive spans in one charter must stay together even without newdoc.
+cat > charters <<'DATA'
+# reference = document_id='36:1047'-span='1'
+1	Roma	Roma	PROPN	_	_	_	_	_	_
+
+# reference = document_id='36:1047'-span='2'
+1	Italia	Italia	PROPN	_	_	_	_	_	_
+
+# reference = document_id='84:42'-span='62'
+1	Florentia	Florentia	PROPN	_	_	_	_	_	_
+
+DATA
+"$prepare" folds la charters llct
+test "$(grep -c '36:1047' llct.0.conllu)" = 2
+test "$(grep -c '84:42' llct.1.conllu)" = 1

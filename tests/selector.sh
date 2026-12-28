@@ -22,7 +22,7 @@ for case in Gen Dat Nom Loc; do
 done
 grep -q $'^-1\t' Gen.rows
 grep -q $'^1\t' Dat.rows
-sed -e 's/^-1/1/' -e 's/^R\t0/R\t1/' Gen.rows | cmp - Dat.rows
+awk -F '\t' 'BEGIN {OFS=FS} $1=="R" {$2=1} $1=="-1" {$1=1} {print}' Gen.rows | cmp - Dat.rows
 # Neither analysis wins. A third dictionary choice exists only for Nom.
 printf 'CrispNLP-choices-1\tla\nEND\n' | cmp - Loc.rows
 grep -q $'^R\t2\t' Nom.rows
