@@ -78,6 +78,8 @@ audit_panel() {
         head -8 "$output"
     done
 
+    # Both modes should produce the same results on unseen spellings.
+    cmp <(grep $'^path_unseen\t' "$dest/$name.tsv") <(grep $'^path_unseen\t' "$dest/$name.all.tsv")
     local sample
     sample=$(awk -F '\t' -v lang="$lang" '$1==lang {print $2}' data/samples.tsv)
     local -a analyze

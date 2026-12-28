@@ -9,7 +9,7 @@ Track each language, period and task separately. For a claim above 95%, require 
 
 ## Native models
 
-- Validate [native lemma gains](validation/lemma/README.md) on independent Greek and Hebrew works. Investigate the 53 missed Wiki boundaries and 473 remaining POS misses including boundary failures with the expanded Hebrew tagger. Inspect lost readings before adjusting fallback priorities.
+- Validate [native lemma gains](validation/lemma/README.md) on independent Greek and Hebrew works. Investigate the 53 missed Wiki boundaries and 429 remaining POS misses including boundary failures with the joint decoder. Inspect lost readings before adjusting fallback priorities.
 - Evaluate [CAMeL Tools](https://camel-tools.readthedocs.io/en/latest/api/disambig/bert.html) for Arabic clitic and feature ambiguity. Compare [UDPipe 1](https://ufal.mff.cuni.cz/udpipe/1) as a C++ reference. Audit annotation schemes before combining candidates.
 - Train a contextual parser with a full relation inventory and an explicit clitic segmentation stage. Compare with [existing reduced-label attachment](https://github.com/CrispStrobe/CrispEmbed/blob/639e6d40d1c65d539fc3c35358f1fb2e495126bc/docs/validation/nlp/trees/README.md) on identical inputs before testing raw text.
 
@@ -37,6 +37,7 @@ Track each language, period and task separately. For a claim above 95%, require 
   more context for ambiguous Latin and Persian words against the
   [selector results and candidate ceilings](validation/selector/README.md).
   Prioritize Persian POS errors and evaluate transfer with harmonized labels.
-- Train a conditional morphology model using lemma and surface cues.
-  Isolate unseen spellings and compare with full application on Greek
-  and both Hebrew panels. Preserve POS and explicit lemma predictions.
+- Confirm [lemma-conditioned morphology](validation/paradigm/README.md)
+  on reserved material. Investigate the 886 Greek feature errors with
+  correct POS and lemma, particularly verbs. Measure whether Hebrew
+  clitic segmentation improves POS without losing surface alignment.
