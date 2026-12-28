@@ -6,6 +6,7 @@
 #include <array>
 #include "lemma.h"
 #include "core/json.h"
+#include "core/env_gate.h"
 #include "core/py_str.h"
 #include "core/spm_norm.h"
 #include <algorithm>
@@ -778,11 +779,15 @@ string case_value(const string & feats) {
     auto s = "|" + feats;
     auto i = s.find("|Case=");
     if (i == string::npos) return {};
-    return s.substr(i + 6, s.find('|', i + 6) - (i + 6));
+    i += 6;
+    auto end = s.find('|', i);
+    return s.substr(i, end == string::npos ? end : end - i);
 }
 } // namespace
 void audit_words(const Config & cfg, istream & gold, ostream & report) {
-    if (cfg.word_model.empty() || cfg.clitic_model.empty()) throw invalid_argument("word audit requires both models");
+    if (cfg.word_model.empty() || cfg.clitic_model.empty() || core_env::explicitly_off("CRISPNLP_WORDS") ||
+        core_env::explicitly_off("CRISPNLP_CLITICS"))
+        throw invalid_argument("word audit requires both models enabled");
     auto base = cfg;
     base.word_model.clear();
     base.word_backoff = false;

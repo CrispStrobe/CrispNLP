@@ -47,19 +47,17 @@ void WordModel::apply(Document & flat, const vector<WordRole> & roles, bool back
         if (t.pos == "PUNCT" || t.pos == "SYM") continue;
         auto tag =
             tagger.tag(lang, t.text, i ? tokens[i - 1].text : "", i + 1 < tokens.size() ? tokens[i + 1].text : "");
-        // Use the native Arabic tag only for an intact printed token.
-        if (lang == "ar" && roles[i] == WordRole::Single && !t.pos.empty() && t.pos != "_") tag = t.pos;
-        // Avoid inflecting a predicted foreign or unclassified form.
-        if (lang == "ar" && tag == "X") {
-            r.upos = tag;
-            r.lemma = t.text;
-            r.feats = "_";
+        // A suffix-based X may already have the required lemma and
+        // features. Keep it when another tagger supports that reading.
+        if (lang == "ar" && r.upos == "X" && (tag == "X" || t.pos == "X")) {
             keep.emplace_back(i, r.feats);
             continue;
         }
-        // Keep the joint decoder's Hebrew name analysis unless the
-        // word tagger finds evidence for a verb.
-        if (lang == "he" && r.upos == "PROPN" && tag != "VERB") {
+        // Use the native Arabic tag only for an intact printed token.
+        if (lang == "ar" && roles[i] == WordRole::Single && !t.pos.empty() && t.pos != "_") tag = t.pos;
+        // On Hebrew suffix hits, favor the sequence decoder. Allow
+        // verb edits and newly recognized names from the word tagger.
+        if (lang == "he" && !r.upos.empty() && tag != "VERB" && !(tag == "PROPN" && r.upos != "PROPN")) {
             keep.emplace_back(i, r.feats);
             continue;
         }

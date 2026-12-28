@@ -34,5 +34,19 @@ if "$cli" "${args[@]}" --word-backoff 'وكتب'; then exit 1; fi
 if "$cli" train-words fa fit; then exit 1; fi
 tail -1 train > single
 if "$cli" train-words ar single; then exit 1; fi
-"$cli" train-words he fit > he
-if "$cli" "${args[@]}" --word-model he 'ו'; then exit 1; fi
+if CRISPNLP_WORDS=0 "$cli" audit-words ar '' ar words train; then exit 1; fi
+if CRISPNLP_CLITICS=0 "$cli" audit-words ar '' ar words train; then exit 1; fi
+# Use a real Hebrew range and a case value inside a longer bundle.
+cat > hebrew <<'DATA'
+1-2	הבית	_	_	_	_	_	_	_	_
+1	ה	ה	DET	_	Definite=Def	2	det	_	_
+2	בית	בית	NOUN	_	Gender=Masc|Number=Sing	0	root	_	_
+
+1	אני	אני	PRON	_	Case=Nom|Number=Sing	0	root	_	_
+DATA
+"$cli" train-clitics he hebrew > split-he
+"$cli" train-words he hebrew > words-he
+if "$cli" "${args[@]}" --word-model words-he 'وكتب'; then exit 1; fi
+"$cli" audit-words he '' split-he words-he hebrew > report
+grep -qx $'all_joint\t3\t3\t3\t3\t3\t0\t0\t0' report
+grep -qx $'single_case\t1\t1\t1\t1\t1\t0\t0\t0' report
