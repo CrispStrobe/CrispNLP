@@ -55,12 +55,11 @@ Track each language, period and task separately. For a claim above 95%, require 
   Hebrew ranges missed at printed boundaries and compare attachment
   labels on aligned words after expansion.
 
-- In progress on `codex/nlp-word-peer` from `955a354`. Compare native
-  readings and an offline peer on identical predicted word sequences.
-  Count segmentation failures, paired gains, losses and agreement
-  coverage separately for Arabic PADT and both Hebrew panels. Follow
-  the case error gap with a native Arabic case-only pass, keeping the
-  frozen word model and excluding external predictions from training.
+- Review [shared errors with Stanza](validation/peer/README.md)
+  on new passages. Separate false agreements caused by segmentation
+  from case and lemma errors. Inspect the 261 lost Arabic readings
+  and test Hebrew verb candidates on both domains before adopting
+  new fallback rules.
 
 ## AR-LEX: Offline lexical services (Arabic first, multilingual)
 

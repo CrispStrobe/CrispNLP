@@ -847,3 +847,187 @@ or `analyze` to preserve all dictionary bundles.
 The [paired audit](validation/words/README.md) checks that the two
 analyzers produced identical printed spans and ordered word forms
 before scoring. Each run compares with the original clitic decoder.
+
+## Arabic case correction
+
+This optional C++ model refines expanded Arabic word readings. Follow
+the [word training steps](#word-readings) for Arabic first. The same
+[PADT research terms](data/CORPORA.md#arabic-news-research) apply.
+The following script verifies the input and model hashes, trains the
+case model and compares the two [paired reports](validation/peer/README.md#arabic-case-correction).
+
+```sh
+scripts/case.sh
+build/crispnlp analyze ar --model inputs/ar.gguf --clitic-model out/local/ar.clitics \
+  --word-model out/local/ar.words --case-model out/local/ar.case \
+  --format expanded 'وكتب رسالة للبيت.'
+```
+
+For custom Arabic data, fit the clitic, word and case models on the
+same screened training passages. In this audit the prior is the full
+word model without case correction. Omitting `--case-model` restores
+the original audit against the clitic decoder.
+
+```sh
+build/crispnlp train-case ar fit.conllu > out/local/custom.case
+build/crispnlp audit-words ar inputs/ar.gguf out/local/custom.clitics \
+  out/local/custom.words dev.conllu --case-model out/local/custom.case
+```
+
+The two-pass classifier learns case from the component annotations.
+It uses POS, lemma, group position, definiteness, gender and number,
+and looks up to seven words away for nominal heads, verbs and
+adpositions. It removes one-off input features before fitting.
+During training the first pass supplies predicted cases to the
+second pass. Neighboring reference cases and dependency labels are
+never used as predictors. At inference all cues come from the predicted
+word sequence. The pass replaces only an existing Case value and
+leaves predicted numerals unchanged. Use the full word model with
+this option. Backoff mode protects dictionary readings and cannot
+be combined with case correction.
+
+## Comparing word readings
+
+The optional [offline comparison](validation/peer/README.md) runs
+without requiring a peer at inference.
+The input for export and review may have unannotated CoNLL-U rows
+using `_` placeholders. Preserve printed ranges and `SpaceAfter=No`.
+For scoring, supply the annotated version of the same input.
+
+```sh
+build/crispnlp export-words he inputs/he.gguf out/clitics/he.clitics \
+  inputs/he-dev.conllu > out/he.forms.jsonl
+```
+
+Run the external analyzer separately on the predicted form arrays.
+Write one flat CoNLL-U sentence per JSON line, preserving each form
+and its one-based ID. Use columns 2, 3, 4 and 6 for form, lemma, UPOS
+and FEATS. Represent missing values by `_`. Keep all punctuation and
+use no ranges or empty nodes. The scorer compares exact strings.
+An unmarked bundle (`_`) is a valid outcome. Missing POS or lemma
+values count as misses.
+
+```sh
+build/crispnlp compare-words he inputs/he.gguf out/clitics/he.clitics \
+  out/clitics/he.words inputs/he-dev.conllu out/he.iahltwiki_nocharlm.conllu
+build/crispnlp compare-words he inputs/he.gguf out/clitics/he.clitics \
+  out/clitics/he.words inputs/he-dev.conllu out/he.iahltwiki_nocharlm.conllu \
+  --review > out/he.iahltwiki_nocharlm.review
+```
+
+The tab-separated review file lists disagreements and incomplete
+readings. It skips pairs where both predict punctuation or both
+predict symbols. Passage and component indices start at one.
+Parent offsets are zero-based, half-open UTF-8 bytes within the
+reconstructed passage. For Arabic add `--case-model out/local/ar.case`
+to compare or review the corrected predictions. Only use output after
+a successful exit. Review files can contain source text and model
+predictions. Keep them outside version control.
+
+### Reproduce the screened comparison
+
+Start with the model files and inputs in [Word readings](#word-readings)
+and [Arabic case correction](#arabic-case-correction). Use the pinned
+Arabic training split and the public UD 2.17 Hebrew training splits as
+proxies for potential peer exposure. The Hebrew checks use the
+[Wiki](https://github.com/UniversalDependencies/UD_Hebrew-IAHLTwiki/tree/r2.17)
+and [Knesset](https://github.com/UniversalDependencies/UD_Hebrew-IAHLTKnesset/tree/r2.17)
+repositories. Preserve their source terms. The [screening results](validation/peer/README.md#exposure-checks)
+explain why the Wiki peer is used on both Hebrew panels.
+
+```bash
+set -euo pipefail
+mkdir -p inputs/peer
+for name in he_iahltwiki he_iahltknesset;do
+ if [[ $name == he_iahltwiki ]];then src=Hebrew-IAHLTwiki;else src=Hebrew-IAHLTKnesset;fi
+ curl -fsSL --retry 4 "https://raw.githubusercontent.com/UniversalDependencies/UD_$src/r2.17/$name-ud-train.conllu" -o "inputs/peer/$name.conllu"
+done
+cp inputs/ud/ar_padt-ud-train.conllu inputs/peer/ar_padt.conllu
+for spec in 'ar_padt ar_padt' 'he he_iahltwiki' 'he he_iahltknesset' 'wiki he_iahltwiki' 'wiki he_iahltknesset';do
+ read -r panel source <<< "$spec"
+ lang=he; dev=inputs/$panel-dev.conllu
+ if [[ $panel == ar_padt ]];then lang=ar;dev=inputs/ud/ar_padt-ud-dev.conllu;fi
+ echo "screen $panel $source"
+ build/crispnlp-prepare exclude "$lang" conllu "$dev" "inputs/peer/$source.conllu" > "inputs/peer/$panel.$source.screened.conllu"
+done
+shasum -a 256 -c validation/peer/screen.sha256
+build/crispnlp export-words ar inputs/ar.gguf out/local/ar.clitics \
+  inputs/peer/ar_padt.ar_padt.screened.conllu > out/ar_padt.forms.jsonl
+for panel in he wiki; do
+  build/crispnlp export-words he inputs/he.gguf out/clitics/he.clitics \
+    "inputs/peer/$panel.he_iahltwiki.screened.conllu" > "out/$panel.forms.jsonl"
+done
+```
+
+The offline run used Stanza 1.15.1, PyTorch 2.11.0 CPU and
+[resources 1.15.0](https://github.com/stanfordnlp/stanza-resources/blob/main/resources_1.15.0.json).
+Place the manifest at `refs/resources.json` and the model files under
+`refs/ar` and `refs/he` as listed in [peer.sha256](validation/peer/peer.sha256).
+The public model paths are relative to the models folders for
+[Arabic](https://huggingface.co/stanfordnlp/stanza-ar/tree/v1.15.0/models)
+and [Hebrew](https://huggingface.co/stanfordnlp/stanza-he/tree/v1.15.0/models).
+The Knesset package is needed only for the unscreened diagnostic.
+
+The following adapter belongs to the external Stanza environment.
+CrispNLP builds, trains and runs in C++ without it. Save the adapter
+as `out/peer.py` and run it from the repository root.
+
+```python
+import json
+import sys
+import stanza
+import torch
+
+torch.set_num_threads(2)
+lang, package, panel = sys.argv[1:]
+processors = {k: package for k in ("tokenize", "pos", "lemma")}
+pipe = stanza.Pipeline(lang=lang, dir="refs", processors=processors,
+                       package=None, tokenize_pretokenized=True,
+                       use_gpu=False, download_method=None)
+with open(f"out/{panel}.forms.jsonl", encoding="utf-8") as source:
+    forms = [json.loads(line) for line in source]
+with open(f"out/{panel}.{package}.conllu", "w", encoding="utf-8", newline="\n") as out:
+    for i in range(0, len(forms), 32):
+        batch = forms[i:i + 32]
+        doc = pipe(batch)
+        assert len(doc.sentences) == len(batch)
+        for words, sentence in zip(batch, doc.sentences):
+            assert [w.text for w in sentence.words] == words
+            for j, w in enumerate(sentence.words, 1):
+                print(j, w.text, w.lemma or "_", w.upos or "_", "_",
+                      w.feats or "_", "_", "_", "_", "_", sep="\t", file=out)
+            print(file=out)
+```
+
+Verify the downloaded files before loading weights. The screened
+runs below check their inputs, outputs and the aggregate reports.
+
+```bash
+set -euo pipefail
+checks=validation/peer
+awk '$2 ~ /^refs\// && $2 !~ /iahltknesset/ || $2 ~ /\.jsonl$/ {print}' "$checks/peer.sha256" | shasum -a 256 -c -
+for panel in ar_padt he wiki; do
+  lang=he
+  package=iahltwiki_nocharlm
+  dir=out/clitics
+  input=inputs/peer/$panel.he_iahltwiki.screened.conllu
+  if [[ $panel == ar_padt ]]; then
+    lang=ar
+    package=padt_nocharlm
+    dir=out/local
+    input=inputs/peer/ar_padt.ar_padt.screened.conllu
+  fi
+  python out/peer.py "$lang" "$package" "$panel"
+  prefix=$panel.$package
+  args=(build/crispnlp compare-words "$lang" "inputs/$lang.gguf" "$dir/$lang.clitics"
+        "$dir/$lang.words" "$input" "out/$prefix.conllu")
+  "${args[@]}" > "out/$prefix.peer.tsv"
+  cmp "$checks/$prefix.peer.tsv" "out/$prefix.peer.tsv"
+  "${args[@]}" --review > "out/$prefix.review"
+  if [[ $lang == ar ]]; then
+    "${args[@]}" --case-model out/local/ar.case > out/ar_padt.case.peer.tsv
+    cmp "$checks/ar_padt.case.peer.tsv" out/ar_padt.case.peer.tsv
+  fi
+done
+awk '$2 ~ /^out\// {print}' "$checks/peer.sha256" | shasum -a 256 -c -
+```

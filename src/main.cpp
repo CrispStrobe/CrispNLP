@@ -19,7 +19,7 @@ int main(int argc, char ** argv) {
                    "crispnlp train-case ar FIT.conllu > MODEL\n"
                    "crispnlp train-words LANG FIT.conllu > MODEL\n"
                    "crispnlp export-words LANG GGUF CLITICS INPUT.conllu\n"
-                   "crispnlp compare-words LANG GGUF CLITICS WORDS INPUT.conllu PEER.conllu [--review | --case-model "
+                   "crispnlp compare-words LANG GGUF CLITICS WORDS INPUT.conllu PEER.conllu [--review] [--case-model "
                    "FILE]\n"
                    "crispnlp audit-words LANG GGUF CLITICS WORDS DEV.conllu [--word-backoff | --case-model FILE]\n"
                    "crispnlp train-clitics LANG FIT.conllu > MODEL\n"
@@ -72,29 +72,30 @@ int main(int argc, char ** argv) {
             auto corpus = open_file(argv[5]);
             export_words(cfg, corpus, cout);
         } else if ((cmd == "audit-words" && argc >= 7 && argc <= 9) ||
-                   (cmd == "compare-words" && argc >= 8 && argc <= 10)) {
+                   (cmd == "compare-words" && argc >= 8 && argc <= 11)) {
             Config cfg;
             cfg.runtime.language = lang;
             cfg.runtime.model = argv[3];
             cfg.clitic_model = argv[4];
             cfg.word_model = argv[5];
             auto gold = open_file(argv[6]);
-            int start = cmd == "compare-words" ? 8 : 7;
-            if (argc == start + 2) {
-                if (string(argv[start]) != "--case-model" || !*argv[start + 1])
-                    throw invalid_argument("expected --case-model FILE");
-                cfg.case_model = argv[start + 1];
+            bool compare = cmd == "compare-words", review = false;
+            for (int i = compare ? 8 : 7; i < argc; ++i) {
+                string opt = argv[i];
+                if (opt == "--case-model" && cfg.case_model.empty() && i + 1 < argc && *argv[i + 1])
+                    cfg.case_model = argv[++i];
+                else if (compare && opt == "--review" && !review)
+                    review = true;
+                else if (!compare && opt == "--word-backoff" && !cfg.word_backoff)
+                    cfg.word_backoff = true;
+                else
+                    throw invalid_argument("invalid word audit option");
             }
-            if (cmd == "compare-words") {
-                if (argc == 9 && string(argv[8]) != "--review") throw invalid_argument("unknown comparison option");
+            if (compare) {
                 auto peer = open_file(argv[7]);
-                compare_words(cfg, gold, peer, cout, argc == 9);
-            } else {
-                if (argc == 8 && string(argv[7]) != "--word-backoff")
-                    throw invalid_argument("unknown word audit option");
-                cfg.word_backoff = argc == 8;
+                compare_words(cfg, gold, peer, cout, review);
+            } else
                 audit_words(cfg, gold, cout);
-            }
         } else if (cmd == "train-clitics" && argc == 4) {
             auto input = open_file(argv[3]);
             train_clitics(lang, input, cout);

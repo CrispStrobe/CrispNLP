@@ -112,3 +112,12 @@ sed 's/NOUN/NUM/' gen > numeral-gen
 "$cli" train-case ar numeral-gen > num-cases
 "$cli" audit-words ar '' num-clitics num-words numeral --case-model num-cases > report
 grep -qx $'joint_NUM\t1\t1\t1\t1\t1\t0\t0\t0' report
+"$cli" compare-words ar '' rich-clitics rich-words rich peer --case-model cases --review > review
+grep -q $'^2\t0\t6\t1\tبيت\tNOUN\tبيت\tAnimacy=Inan|Case=Gen|Number=Sing\t' review
+if "${compare[@]}" train changed --review --review; then exit 1; fi
+# A missing tag is an error. Empty nodes and extra peer words fail alignment.
+sed $'s/\tVERB\t/\t_\t/' peer > missed
+"${compare[@]}" train missed > report
+grep -qx $'all_pos\t3\t3\t3\t2\t2\t1\t0\t0' report
+sed '2s/^2/1.1/' peer > node
+if "${compare[@]}" train node; then exit 1; fi
