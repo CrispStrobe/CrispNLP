@@ -1,5 +1,6 @@
 #include "context.h"
 #include "internal.h"
+#include "arabic.h"
 #include "core/py_str.h"
 #include "core/nfc.h"
 #include <algorithm>
@@ -36,6 +37,16 @@ void add_paradigm(vector<string> & f, const ContextWord & w, const string & lang
     auto word = stem_key(w.form, lang), base = stem_key(w.lemma, lang);
     if (word.empty() || base.empty()) return;
     auto add = [&](const string & name) { f.push_back("@" + w.pos + ":" + name); };
+    if (lang == "ar") {
+        // Preserve the difference between vowels on an inflection and
+        // vowels on the predicted dictionary form, even for the same stem.
+        vector<string> cues;
+        arabic_vocalization(cues, py_str::from_utf8(w.form));
+        for (auto & cue : cues) add("form-" + cue);
+        cues.clear();
+        arabic_vocalization(cues, py_str::from_utf8(w.lemma));
+        for (auto & cue : cues) add("head-" + cue);
+    }
     auto ending = tail(word, 2);
     add("lemma=" + w.lemma);
     add("base=" + py_str::to_utf8(base));
