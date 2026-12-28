@@ -34,6 +34,7 @@ struct JointToken {
     const string * form;
     const vector<Analysis> * choices;
     string majority;
+    WordRole role = WordRole::None;
     size_t size() const { return choices ? choices->size() : 1; }
 };
 // A portable ending rewrites the suffix and copies at least one
@@ -102,6 +103,18 @@ vector<Key> evidence(const vector<JointToken> & s, size_t i) {
     auto & w = *s[i].form;
     vector<Key> x;
     auto add = [&](const string & name) { x.push_back(hash_text(name)); };
+    if (s[i].role != WordRole::None) {
+        auto role = [](const JointToken & t) { return to_string(static_cast<int>(t.role)); };
+        auto p = "@" + role(s[i]) + ":";
+        add(p);
+        add(p + "w" + w);
+        add(p + "l" + *l.form);
+        add(p + "r" + *r.form);
+        add(p + "t" + l.majority + ":" + r.majority);
+        add(p + "g" + role(l) + ":" + role(r));
+        add(p + "a" + role(l) + ":" + w);
+        add(p + "b" + role(r) + ":" + w);
+    }
     add("bias");
     add("w" + w);
     add("l" + *l.form);
@@ -279,6 +292,7 @@ void JointModel::fit(const string & lang, const vector<JointSentence> & data, os
                 } else if (t.size() > 1)
                     ambiguous = true;
             }
+            t.role = w.role;
             gold.push_back(label);
         }
         if (ambiguous) examples.push_back({ compile<size_t>(tokens, intern), move(gold) });
@@ -346,7 +360,8 @@ void JointModel::load(const string & lang, istream & in) {
     throw invalid_argument("incomplete joint model");
 }
 
-void JointModel::apply(Document & doc, size_t begin, size_t end, bool retag, const Filter & accept) const {
+void JointModel::apply(Document & doc, size_t begin, size_t end, bool retag, const Filter & accept,
+                       const vector<WordRole> & roles) const {
     vector<JointToken> sentence;
     vector<vector<Analysis>> generated(end - begin);
     for (size_t i = begin; i < end; ++i) {
@@ -354,6 +369,7 @@ void JointModel::apply(Document & doc, size_t begin, size_t end, bool retag, con
         sentence.push_back(token(dictionary, endings, doc.native.tokens[i].text,
                                  doc.readings[i].source != "native" && pos != "PUNCT" && pos != "SYM",
                                  generated[i - begin]));
+        if (!roles.empty()) sentence.back().role = roles.at(i - begin);
     }
     auto graph = compile<int64_t>(sentence, [&](Key key) {
         auto it = weights.find(key);

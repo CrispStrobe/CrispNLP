@@ -20,6 +20,11 @@ template <class T> T integer(const string & s) {
 string bucket(size_t n) {
     return n < 4 ? to_string(n) : n < 10 ? "4+" : n < 50 ? "10+" : "50+";
 }
+WordRole role(size_t i, size_t count) {
+    if (count == 1) return WordRole::Single;
+    if (!i) return WordRole::First;
+    return i + 1 == count ? WordRole::Last : WordRole::Middle;
+}
 void check_language(const string & lang) {
     if (lang != "ar" && lang != "he") throw invalid_argument("clitics require ar or he");
 }
@@ -86,7 +91,7 @@ bool Clitics::offers(const string & form, const JointSentence & target) const {
 void Clitics::index() {
     for (size_t i = 1; i < rules.size(); ++i) {
         auto & r = rules[i];
-        if (frequency[i] >= 3 && r.slot < r.parts.size()) affixes[{ r.left, r.right }].push_back(i);
+        if (frequency[i] >= 2 && r.slot < r.parts.size()) affixes[{ r.left, r.right }].push_back(i);
     }
 }
 vector<size_t> Clitics::candidates(const string & form, const u32string & u, bool mask) const {
@@ -189,7 +194,7 @@ vector<string> Clitics::features(const string & form, const u32string & u, const
 void Clitics::fit(const string & lang, const vector<Passage> & data, ostream & out) {
     check_language(lang);
     language = lang;
-    out << "CrispNLP-clitics-2\t" << lang << '\n';
+    out << "CrispNLP-clitics-3\t" << lang << '\n';
     map<string, size_t> ids;
     vector<vector<size_t>> targets;
     vector<JointSentence> expanded;
@@ -216,9 +221,10 @@ void Clitics::fit(const string & lang, const vector<Passage> & data, ostream & o
             gold.push_back(id);
             ++frequency[id];
             ++lexicon[w.form][id];
-            for (auto & part : w.parts) {
-                ++stems[part.form];
-                words.push_back(part);
+            for (size_t j = 0; j < w.parts.size(); ++j) {
+                ++stems[w.parts[j].form];
+                words.push_back(w.parts[j]);
+                words.back().role = role(j, w.parts.size());
             }
         }
     }
@@ -304,7 +310,7 @@ void Clitics::load(const string & lang, istream & in) {
     check_language(lang);
     language = lang;
     string line;
-    if (!getline(in, line) || line != "CrispNLP-clitics-2\t" + lang)
+    if (!getline(in, line) || line != "CrispNLP-clitics-3\t" + lang)
         throw invalid_argument("wrong clitic model header");
     while (getline(in, line)) {
         if (line == "WORDS" && rules.size() > 1 && !lexicon.empty() && !stems.empty()) {
@@ -355,6 +361,7 @@ void Clitics::apply(Document & doc, Mode mode) const {
     doc.words.assign(tokens.size(), {});
     for (auto sentence : doc.native.sentences) {
         Document flat;
+        vector<WordRole> roles;
         for (size_t i = sentence.begin; i < sentence.end; ++i) {
             auto & t = tokens[i];
             auto & form = t.text;
@@ -391,6 +398,7 @@ void Clitics::apply(Document & doc, Mode mode) const {
             }
             auto parts = winner ? rules[winner].expand(u) : vector<string>{ form };
             for (auto & part : parts) {
+                roles.push_back(role(doc.words[i].size(), parts.size()));
                 auto & w = flat.native.tokens.emplace_back();
                 w.text = part;
                 if (!winner) w.pos = t.pos;
@@ -398,7 +406,7 @@ void Clitics::apply(Document & doc, Mode mode) const {
                 doc.words[i].push_back({ part, {}, {}, {} });
             }
         }
-        joint.apply(flat, 0, flat.readings.size(), false);
+        joint.apply(flat, 0, flat.readings.size(), false, {}, roles);
         size_t k = 0;
         for (size_t i = sentence.begin; i < sentence.end; ++i)
             for (auto & word : doc.words[i]) {
