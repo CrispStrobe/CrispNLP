@@ -1,0 +1,15 @@
+upos	both	earlier_only	joint_only	other_candidate	missing_reading	fallback_error	unaligned
+ADJ	1181	10	18	21	16	9	0
+ADP	0	1	0	2	2	0	0
+ADV	439	0	0	2	1	2	0
+AUX	469	3	1	33	2	2	0
+CCONJ	0	0	1	1	5	0	0
+DET	1901	62	33	78	17	5	0
+NOUN	4527	70	47	96	35	51	0
+NUM	171	2	1	9	0	1	0
+PART	68	0	0	0	0	0	0
+PRON	1818	27	12	85	3	0	0
+PROPN	1615	67	26	27	43	224	0
+SCONJ	63	0	0	0	0	0	0
+VERB	2693	18	14	56	21	51	0
+all	14945	260	153	410	145	345	0

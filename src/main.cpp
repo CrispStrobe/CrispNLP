@@ -7,31 +7,38 @@ using namespace crispnlp;
 int main(int argc, char ** argv) {
     try {
         if (argc < 2 || string(argv[1]) == "--help") {
-            cout << "crispnlp analyze LANG [--model GGUF] [--pos-model FILE] [--morph FILE] [--lemma-model FILE] "
-                    "[--joint-model FILE] [--joint-retag] [--context-model FILE] [--inflections "
-                    "FILE.folio]\n"
-                    "    [--entities TSV] [--entity-model FILE] [--threads N] [--diacritizer GGUF] [--manifest FILE "
-                    "--sha256 HASH]\n"
-                    "    [--format json|native|conllu] [--lines] [--] [TEXT]\n"
-                    "crispnlp train LANG TRAIN.conllu > MODEL\n"
-                    "crispnlp train-lemma LANG FIT.conllu [--unpointed] > MODEL\n"
-                    "crispnlp audit-lemma LANG GGUF MORPH LEMMA DEV.conllu [PACK.folio]\n"
-                    "crispnlp train-joint LANG FIT.conllu [--suffixes] > MODEL\n"
-                    "crispnlp audit-joint LANG GGUF MORPH LEMMA POS JOINT DEV.conllu [--joint-retag] [--context-model "
-                    "FILE] "
-                    "[--inflections FILE]\n"
-                    "crispnlp train-context LANG FIT.conllu [--agreement|--wide|--compact] > MODEL\n"
-                    "crispnlp audit-context LANG GGUF MORPH LEMMA POS CONTEXT DEV.conllu [PACK.folio]\n"
-                    "crispnlp train-pos LANG FIT.conllu > MODEL\n"
-                    "crispnlp audit-pos LANG GGUF MORPH LEMMA POS DEV.conllu [PACK.folio]\n"
-                    "crispnlp train-split LANG TRAIN.conllu > MODEL\n"
-                    "crispnlp evaluate LANG MODEL DEV.conllu\n"
-                    "crispnlp evaluate-pipeline LANG GGUF MODEL DEV.conllu\n"
-                    "crispnlp surfaces LANG INPUT.conllu\n"
-                    "crispnlp audit LANG GGUF MODEL DEV.conllu [PEER.conllu]\n"
-                    "crispnlp train-ner LANG TRAIN.jsonl > MODEL\n"
-                    "crispnlp evaluate-ner LANG GGUF MODEL DEV.jsonl\n"
-                    "LANG is la, grc, he, ar or fa. Without TEXT, read UTF-8 stdin.\n";
+            cout
+                << "crispnlp analyze LANG [--model GGUF] [--pos-model FILE] [--morph FILE] [--lemma-model FILE] "
+                   "[--joint-model FILE] [--joint-retag | --selector-model FILE] [--context-model FILE] [--inflections "
+                   "FILE.folio]\n"
+                   "    [--entities TSV] [--entity-model FILE] [--threads N] [--diacritizer GGUF] [--manifest FILE "
+                   "--sha256 HASH]\n"
+                   "    [--format json|native|conllu] [--lines] [--] [TEXT]\n"
+                   "crispnlp train LANG TRAIN.conllu > MODEL\n"
+                   "crispnlp train-lemma LANG FIT.conllu [--unpointed] > MODEL\n"
+                   "crispnlp audit-lemma LANG GGUF MORPH LEMMA DEV.conllu [PACK.folio]\n"
+                   "crispnlp train-joint LANG FIT.conllu [--suffixes] > MODEL\n"
+                   "crispnlp train-selector LANG EXAMPLES0 EXAMPLES1 [--rank] > MODEL\n"
+                   "crispnlp audit-inventory LANG GGUF MORPH LEMMA POS JOINT DEV.conllu [--context-model FILE] "
+                   "[--inflections FILE]\n"
+                   "crispnlp select-examples LANG GGUF MORPH LEMMA POS JOINT HELDOUT.conllu [--context-model FILE] "
+                   "[--inflections FILE]\n"
+                   "crispnlp audit-joint LANG GGUF MORPH LEMMA POS JOINT DEV.conllu [--joint-retag | --selector-model "
+                   "FILE [--prior-retag]] [--context-model "
+                   "FILE] "
+                   "[--inflections FILE]\n"
+                   "crispnlp train-context LANG FIT.conllu [--agreement|--wide|--compact] > MODEL\n"
+                   "crispnlp audit-context LANG GGUF MORPH LEMMA POS CONTEXT DEV.conllu [PACK.folio]\n"
+                   "crispnlp train-pos LANG FIT.conllu > MODEL\n"
+                   "crispnlp audit-pos LANG GGUF MORPH LEMMA POS DEV.conllu [PACK.folio]\n"
+                   "crispnlp train-split LANG TRAIN.conllu > MODEL\n"
+                   "crispnlp evaluate LANG MODEL DEV.conllu\n"
+                   "crispnlp evaluate-pipeline LANG GGUF MODEL DEV.conllu\n"
+                   "crispnlp surfaces LANG INPUT.conllu\n"
+                   "crispnlp audit LANG GGUF MODEL DEV.conllu [PEER.conllu]\n"
+                   "crispnlp train-ner LANG TRAIN.jsonl > MODEL\n"
+                   "crispnlp evaluate-ner LANG GGUF MODEL DEV.jsonl\n"
+                   "LANG is la, grc, he, ar or fa. Without TEXT, read UTF-8 stdin.\n";
             return argc < 2;
         }
         if (argc < 3 || !supported_language(argv[2])) throw invalid_argument("expected la, grc, he, ar or fa");
@@ -60,7 +67,11 @@ int main(int argc, char ** argv) {
         } else if (cmd == "train-pos" && argc == 4) {
             auto input = open_file(argv[3]);
             train_pos(lang, input, cout);
-        } else if ((cmd == "audit-joint" && argc >= 9) || (cmd == "audit-pos" && (argc == 8 || argc == 9)) ||
+        } else if (cmd == "train-selector" && (argc == 5 || (argc == 6 && string(argv[5]) == "--rank"))) {
+            auto a = open_file(argv[3]), b = open_file(argv[4]);
+            train_selector(lang, a, b, cout, argc == 6);
+        } else if (((cmd == "audit-joint" || cmd == "select-examples" || cmd == "audit-inventory") && argc >= 9) ||
+                   (cmd == "audit-pos" && (argc == 8 || argc == 9)) ||
                    (cmd == "audit-context" && (argc == 9 || argc == 10))) {
             Config cfg;
             cfg.runtime.language = lang;
@@ -70,17 +81,25 @@ int main(int argc, char ** argv) {
             cfg.pos_model = argv[6];
             int arg = 7;
             if (cmd == "audit-context") cfg.context_model = argv[arg++];
-            if (cmd == "audit-joint") cfg.joint_model = argv[arg++];
+            bool use_joint = cmd == "audit-joint" || cmd == "select-examples" || cmd == "audit-inventory";
+            bool prior_retag = false;
+            if (use_joint) cfg.joint_model = argv[arg++];
             auto gold = open_file(argv[arg++]);
-            if (cmd == "audit-joint") {
+            if (use_joint) {
                 while (arg < argc) {
                     string option = argv[arg++];
-                    if (option == "--joint-retag") {
+                    if (cmd == "audit-joint" && option == "--prior-retag") {
+                        prior_retag = true;
+                        continue;
+                    }
+                    if (cmd == "audit-joint" && option == "--joint-retag") {
                         cfg.joint_retag = true;
                         continue;
                     }
                     if (arg == argc) throw invalid_argument("missing audit option value");
-                    if (option == "--context-model")
+                    if (cmd == "audit-joint" && option == "--selector-model")
+                        cfg.selector_model = argv[arg++];
+                    else if (option == "--context-model")
                         cfg.context_model = argv[arg++];
                     else if (option == "--inflections")
                         cfg.inflections = argv[arg++];
@@ -89,7 +108,12 @@ int main(int argc, char ** argv) {
                 }
             } else if (argc > arg)
                 cfg.inflections = argv[arg];
-            audit(cfg, gold, nullptr, cout);
+            if (prior_retag && cfg.selector_model.empty())
+                throw invalid_argument("--prior-retag needs --selector-model");
+            if (cmd == "select-examples" || cmd == "audit-inventory")
+                select_examples(cfg, gold, cout, cmd == "audit-inventory");
+            else
+                audit(cfg, gold, nullptr, cout, prior_retag);
         } else if (cmd == "train-lemma" && (argc == 4 || (argc == 5 && string(argv[4]) == "--unpointed"))) {
             auto input = open_file(argv[3]);
             train_lemma(lang, input, cout, argc == 5);
@@ -150,6 +174,8 @@ int main(int argc, char ** argv) {
                     o.model = value();
                 else if (arg == "--morph")
                     cfg.morphology = value();
+                else if (arg == "--selector-model")
+                    cfg.selector_model = value();
                 else if (arg == "--joint-retag")
                     cfg.joint_retag = true;
                 else if (arg == "--joint-model")

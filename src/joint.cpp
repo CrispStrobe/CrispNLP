@@ -346,7 +346,7 @@ void JointModel::load(const string & lang, istream & in) {
     throw invalid_argument("incomplete joint model");
 }
 
-void JointModel::apply(Document & doc, size_t begin, size_t end, bool retag) const {
+void JointModel::apply(Document & doc, size_t begin, size_t end, bool retag, const Filter & accept) const {
     vector<JointToken> sentence;
     vector<vector<Analysis>> generated(end - begin);
     for (size_t i = begin; i < end; ++i) {
@@ -360,14 +360,27 @@ void JointModel::apply(Document & doc, size_t begin, size_t end, bool retag) con
         return it == weights.end() ? int64_t{} : it->second;
     });
     auto path = decode(graph, [](int64_t w) { return w; });
+    // Score all choices against the same immutable earlier sentence as in training.
+    vector<const Analysis *> decisions(path.size());
     for (size_t i = 0; i < path.size(); ++i) {
         if (!sentence[i].choices) continue;
         auto & a = sentence[i].choices->at(path[i]);
         auto & r = doc.readings[begin + i];
         if (retag && doc.upos(begin + i) == a.pos && r.lemma == a.lemma) continue;
-        r.upos = a.pos;
-        r.feats = a.feats;
-        r.lemma = a.lemma;
+        decisions[i] = accept ? accept(begin + i, a, *sentence[i].choices) : &a;
+    }
+    for (size_t i = 0; i < decisions.size(); ++i) {
+        auto selected = decisions[i];
+        if (!selected) continue;
+        auto & a = sentence[i].choices->at(path[i]);
+        auto & r = doc.readings[begin + i];
+        r.upos = selected->pos;
+        r.feats = selected->feats;
+        r.lemma = selected->lemma;
+        if (selected != &a) {
+            r.source = "joint-ranked";
+            continue;
+        }
         r.source = !generated[i].empty() ? "joint-suffix" : sentence[i].size() > 1 ? "joint-sequence" : "joint-form";
     }
 }

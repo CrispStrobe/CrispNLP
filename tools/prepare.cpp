@@ -1,6 +1,7 @@
 // Source adapters. Only the released runtime is linked by the analysis CLI.
 #include "internal.h"
 #include "exclude.h"
+#include "folds.h"
 #include "arabic_data.h"
 #include <iostream>
 #include <set>
@@ -114,6 +115,11 @@ void examples(istream & in, const string & lang, ostream & out) {
 } // namespace
 int main(int argc, char ** argv) {
     try {
+        if (argc > 1 && string(argv[1]) == "folds") {
+            if (argc != 5) throw invalid_argument("prepare folds LANG FIT.conllu PREFIX");
+            folds(argv[2], argv[3], argv[4]);
+            return 0;
+        }
         if (argc == 6 && string(argv[1]) == "exclude") {
             auto train = open_file(argv[4]), dev = open_file(argv[5]);
             exclude(argv[2], argv[3], train, dev, cout);

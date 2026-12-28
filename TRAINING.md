@@ -527,3 +527,81 @@ configuration. Greek uses the CrispFolio pack at inference. Keep its
 run `scripts/joint.sh quranmorph` after the QuranMorph corpus recipe.
 That fit stays under `out/local`. Never bundle it with the isolated
 Arabic inflections.
+
+## Choosing among readings
+
+Use the [joint recipe](#joint-readings) first. These commands start from
+screened training files and train C++ selectors without modifying the
+existing POS, lemma, feature or joint models.
+
+```sh
+scripts/selector.sh la_llct
+scripts/selector.sh fa_seraji
+scripts/selector.sh fa_perdt
+```
+
+Append `fit` to skip development scoring or `audit` to reuse fitted
+selectors. Both Persian runs also evaluate on the opposite development
+panel. The [paired reports](validation/selector/README.md) include all
+experiments. Fitted selectors use the same source terms as the
+[corresponding UD layers](data/CORPORA.md).
+
+### Training data
+
+The C++ command `crispnlp-prepare folds LANG FIT.conllu PREFIX` writes
+`PREFIX.0.conllu` and `PREFIX.1.conllu`. It keeps normalized duplicate
+sentences, explicit CoNLL-U documents and Latin LLCT charter IDs together,
+including transitive matches. It assigns larger groups first to the half
+with fewer sentences. Within each half the source order is preserved.
+
+For each half, the script fits fresh morphology, POS, lemma and joint
+models, adding wide context for Latin. It reconstructs text from the
+opposite half and obtains predictions before consulting the reference
+labels. Both halves use the same pretrained GGUF. The split controls
+exposure in the refitted models. The GGUF's original training exposure
+is outside this control. Development answers never supply examples.
+
+To collect examples using custom fits and train the two variants, use
+the following pattern with the corresponding layer paths for each half.
+Supply `--context-model FILE` and `--inflections FILE` when needed.
+
+```sh
+for i in 0 1; do
+    stem=fold.$i
+    build/crispnlp select-examples fa inputs/fa.gguf "$stem.morph" "$stem.lemma" \
+      "$stem.pos" "$stem.joint" "fold.$((1-i)).conllu" > "choices.$i"
+done
+build/crispnlp train-selector fa choices.0 choices.1 > pair.sel
+build/crispnlp train-selector fa choices.0 choices.1 --rank > ranked.sel
+```
+
+The pairwise model learns on disagreements where exactly one answer is
+correct. The ranker considers each distinct available reading and keeps
+a zero score for retaining the earlier prediction. A training example
+requires a correct choice among these options. Neither method inserts
+missing answers. Both train on aligned words, including those with an
+empty feature bundle. The intermediate files contain derived training
+data. Keep them with the source corpus.
+
+Both variants use an averaged perceptron with eight passes. Evidence
+includes the predicted readings, their differences, form, neighbors,
+suffixes and training counts. The pairwise selector uses the original
+GGUF tag as another vote. The ranker uses the joint decoder's preferred
+reading, contextual words paired with the feature bundle and neighboring
+corpus POS tags. It scores every alternative before changing any tags,
+then applies the decisions in a second pass. It does not rerun Viterbi
+after a change. Recreate both fold files with this version before fitting.
+The reader rejects earlier rank files with different feature definitions.
+
+### Paired scoring
+
+`audit-joint` with `--selector-model FILE` compares with full joint
+replacement. Use `--prior-retag` to compare with the earlier retag mode
+instead. The flag affects only the comparison pipeline. Use the same
+base layers for [inventory diagnostics](validation/selector/README.md).
+
+```sh
+stem=out/extra/fa_seraji
+build/crispnlp audit-inventory fa inputs/fa.gguf "$stem.morph" "$stem.lemma" \
+  "$stem.pos" out/joint/fa_seraji.joint inputs/ud/fa_seraji-ud-dev.conllu
+```
