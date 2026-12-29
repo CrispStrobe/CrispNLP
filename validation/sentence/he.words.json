@@ -1,0 +1,31 @@
+{
+  "language": "he",
+  "parameters": 1109984,
+  "fit": 512,
+  "excluded": 5,
+  "dev": 268,
+  "limit": 512,
+  "history": [
+    {
+      "pos_targets": 5829,
+      "pos": 1039,
+      "edit_targets": 5829,
+      "edit": 4294,
+      "features_targets": 5829,
+      "features": 2252,
+      "relation_targets": 5829,
+      "relation": 1189,
+      "component_targets": 5829,
+      "component": 3201,
+      "entity_targets": 5829,
+      "entity": 5440,
+      "arc_targets": 5829,
+      "arc": 435,
+      "joint_targets": 5061,
+      "joint": 0,
+      "labeled_arc_targets": 5829,
+      "labeled_arc": 83
+    }
+  ],
+  "selected_epoch": 1
+}

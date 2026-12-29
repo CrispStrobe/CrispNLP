@@ -38,7 +38,7 @@ struct Analyzer::Impl {
     bool word_backoff = false;
     unique_ptr<Selector> selector;
     bool retag = false;
-    Inflections inflections;
+    Inflections inflections, fallback;
     unique_ptr<LemmaModel> lemma;
     Trie ruler;
     unique_ptr<EntityModel> sequence;
@@ -110,6 +110,10 @@ struct Analyzer::Impl {
             lemma->load(input);
         }
         if (!cfg.inflections.empty()) inflections.load(cfg.inflections, lang);
+        if (!cfg.fallback_inflections.empty()) {
+            if (cfg.inflections.empty()) throw invalid_argument("fallback inflections require a primary pack");
+            fallback.load(cfg.fallback_inflections, lang);
+        }
         if (!cfg.entity_model.empty()) {
             auto input = open_file(cfg.entity_model);
             sequence = make_unique<EntityModel>();
@@ -151,12 +155,15 @@ struct Analyzer::Impl {
                 auto & pos = predicted.empty() ? t.pos : predicted;
                 auto r = morph.predict(t.text, pos, i == s.begin ? "^" : out.upos(i - 1), left, right);
                 if (tagger) r.upos = pos;
-                r.candidates = inflections.lookup(forms[i]);
-                if (lemma && t.lemma.empty()) {
-                    if (lang == "grc" && r.candidates.empty())
-                        r.candidates = inflections.lookup(key(greek_lookup(t.text), lang));
-                    lemma->apply(t.text, pos, r);
-                }
+                auto lookup = [&](const Inflections & pack) {
+                    auto candidates = pack.lookup(forms[i]);
+                    if (candidates.empty() && lemma && t.lemma.empty() && lang == "grc")
+                        candidates = pack.lookup(key(greek_lookup(t.text), lang));
+                    return candidates;
+                };
+                r.candidates = lookup(inflections);
+                if (r.candidates.empty() && !fallback.empty()) r.candidates = lookup(fallback);
+                if (lemma && t.lemma.empty()) lemma->apply(t.text, pos, r);
                 if (!t.lemma.empty()) {
                     if (t.lemma != r.lemma) r.feats.clear();
                     r.lemma = t.lemma;

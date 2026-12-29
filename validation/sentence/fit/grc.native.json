@@ -1,0 +1,17 @@
+{
+  "lang": "grc",
+  "probe_words": 146,
+  "disagreements": {
+    "0": 0,
+    "1": 0,
+    "2": 0,
+    "4": 0
+  },
+  "scores": {
+    "words": 20244,
+    "upos": 19781,
+    "lemma": 17862,
+    "features": 18325,
+    "joint": 16889
+  }
+}

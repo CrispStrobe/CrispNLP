@@ -9,6 +9,8 @@ Track each language, period and task separately. For a claim above 95%, require 
 
 ## Native models
 
+- Verify the [sentence models](validation/sentence/README.md) with predicted boundaries, held-out works and the same annotation rules as the existing pipeline. Test the Greek dictionary fallback on a second work. Evaluate the Arabic selector on an unseen edition and add candidate readings beyond the two Q8 systems. Keep new editions out of teacher adaptation until the test split and use terms are settled.
+
 - Validate [native lemma gains](validation/lemma/README.md) on independent Greek and Hebrew works. Investigate the 53 missed Wiki boundaries and 429 remaining POS misses including boundary failures with the joint decoder. Inspect lost readings before adjusting fallback priorities.
 - Evaluate [CAMeL Tools](https://camel-tools.readthedocs.io/en/latest/api/disambig/bert.html) for Arabic clitic and feature ambiguity. Compare [UDPipe 1](https://ufal.mff.cuni.cz/udpipe/1) as a C++ reference. Audit annotation schemes before combining candidates.
 - Train a contextual parser with a full relation inventory on the predicted word sequences. Compare with [existing reduced-label attachment](https://github.com/CrispStrobe/CrispEmbed/blob/639e6d40d1c65d539fc3c35358f1fb2e495126bc/docs/validation/nlp/trees/README.md) on identical inputs before testing raw text.

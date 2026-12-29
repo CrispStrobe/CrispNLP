@@ -1,0 +1,115 @@
+"""Reconcile saved paired totals independently of training and model downloads."""
+import csv
+import json
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1] / "validation/sentence"
+
+
+def load(name):
+    return json.loads((ROOT / (name + ".json")).read_text())
+
+
+def check():
+    paired = load("paired")
+    total = Counter()
+    for book, data in paired["works"].items():
+        ids = set()
+        counts = Counter()
+        for row in data["reports"]:
+            assert row["ref"] not in ids, book
+            ids.add(row["ref"])
+            counts.update({k: v for k, v in row.items() if k != "ref"})
+        hits = counts["both"] + counts["pilot_only"] + counts["ichkil_only"]
+        assert hits + counts["neither"] == data["pilot"]["words"] == data["ichkil"]["words"]
+        assert counts["both"] + counts["pilot_only"] == data["pilot"]["exact"]
+        assert counts["both"] + counts["ichkil_only"] == data["ichkil"]["exact"]
+        assert hits <= counts["splice"] <= counts["letter_choice"] <= data["pilot"]["words"] - counts["same_wrong"]
+        total.update(counts)
+    assert total == paired["total"]
+    for name in ("metrics", "marks64", "nolex64", "marks224"):
+        record = load(name)
+        assert sum((Counter(v) for v in record["works"].values()), Counter()) == record["total"]
+        assert record["total"]["words"] == 6388
+        hits = [e["exact"] for e in record["history"]]
+        assert hits.index(max(hits)) + 1 == record["selected_epoch"]
+    for report, reference in [("quantized", "metrics"), ("quantized224", "marks224")]:
+        native = load(report)
+        assert native["changes"] == 0 and native["scores"] == load(reference)["total"]
+        for trial in native["compressed"].values():
+            assert trial["scores"]["words"] == 6388
+            assert abs(trial["scores"]["exact"] - native["scores"]["exact"]) <= trial["words_changed"]
+    initial, reserve, routed = map(load, ("confidence", "reserve", "routed"))
+    assert initial["weights"] == reserve["weights"] and len(initial["weights"]) == 15
+    assert reserve["reports"] == routed["reports"] == 259
+    for report in initial, reserve:
+        assert report["works"].keys() == paired["works"].keys()
+        for system in "ichkil", "pilot", "combined":
+            assert report["total"][system] == sum((Counter(w[system]) for w in report["works"].values()), Counter())
+        for name, book in report["works"].items():
+            assert book["combined"]["exact"] - book["ichkil"]["exact"] == book["corrected"] - book["lost"]
+            if report is initial:
+                for system in "ichkil", "pilot":
+                    assert book[system] == paired["works"][name][system]
+            else:
+                system = "combined" if name.startswith("al-kulayni/al-kafi-vol-2-") else "ichkil"
+                assert book[system] == routed["works"][name]
+    assert sum(map(Counter, routed["works"].values()), Counter()) == routed["total"]
+    assert routed["total"]["exact"] - reserve["total"]["ichkil"]["exact"] == 78
+    supplement = load("supplement")
+    readers = supplement["greek"]["readers"]
+    assert len(readers) == 9
+    assert sum(r["tokens"] for r in readers.values()) == 174628
+    assert sum(r["headword"] for r in readers.values()) == 56898
+    for corpus, size, marked in [("otzar_gap", 3951734, 111), ("otzar_biur", 472513, 1)]:
+        sources = list(supplement[corpus]["licences"].values())
+        assert sum(s["words"] for s in sources) == size
+        assert sum(s["marked"] for s in sources) == marked
+    for lang in ("ar", "he", "grc", "la", "fa"):
+        fit = load(lang + ".words")
+        assert fit["language"] == lang and fit["history"][0]["joint_targets"] > 0
+        trained = load("fit/" + lang)
+        decoded = load("fit/" + lang + ".native")
+        assert decoded["lang"] == trained["language"] == lang
+        hits = [epoch["joint"] for epoch in trained["history"]]
+        assert len(hits) == 12 and hits.index(max(hits)) + 1 == trained["selected_epoch"]
+        chosen = trained["history"][trained["selected_epoch"] - 1]
+        scores = decoded["scores"]
+        assert scores["words"] == chosen["joint_targets"]
+        assert 0 < scores["joint"] <= min(scores[k] for k in ("lemma", "upos", "features"))
+        assert all(scores[k] <= scores["words"] for k in ("lemma", "upos", "features"))
+        assert decoded["probe_words"] > 0 and not any(decoded["disagreements"].values())
+        lex = load("fit/" + lang + ".restore")
+        assert lex["words"] == scores["words"] and 0 <= lex["changed"] <= lex["matched"] <= lex["words"]
+        for metric in ("lemma", "joint"):
+            assert lex[metric + "_before"] == scores[metric]
+            assert lex[metric + "_after"] == scores[metric] + lex[metric + "_corrected"] - lex[metric + "_lost"]
+            assert lex[metric + "_corrected"] + lex[metric + "_lost"] <= lex["changed"]
+        assert lex["joint_after"] <= lex["lemma_after"] <= scores["words"]
+        if lang == "grc":
+            assert "arcs" not in scores and "trees" not in scores
+        else:
+            assert scores["trees"] == trained["dev"] and scores["arcs"] == chosen["labeled_arc_targets"]
+            assert 0 <= scores["las"] <= scores["uas"] <= scores["arcs"]
+        if lang == "he":
+            assert scores["correct_spans"] <= min(scores["predicted_spans"], scores["gold_spans"])
+    for lang in ("ar", "grc"):
+        baseline = None
+        for kind in ("baseline", "extra", "folio", "layered"):
+            with (ROOT / f"{lang}.{kind}.tsv").open() as stream:
+                rows = {r["metric"]: r for r in csv.DictReader(stream, delimiter="\t")}
+            for metric in ("lemma", "joint"):
+                row = rows[metric]
+                assert int(row["crisp"]) == int(row["both"]) + int(row["corrected"])
+                assert int(row["prior"]) == int(row["both"]) + int(row["lost"])
+                assert int(row["targets"]) == int(row["crisp"]) + int(row["lost"]) + int(row["neither"])
+            fixed = [(rows[k]["targets"], rows[k]["prior"]) for k in ("lemma", "joint")]
+            if baseline is None:
+                baseline = fixed
+            assert baseline == fixed
+    print("Paired counts, development selections, five word panels and native reference agree.")
+
+
+if __name__ == "__main__":
+    check()

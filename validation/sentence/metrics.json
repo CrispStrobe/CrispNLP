@@ -1,0 +1,66 @@
+{
+  "width": 32,
+  "attention": 2,
+  "lexical_forms": 40825,
+  "device": "cpu",
+  "parameters": 66626,
+  "history": [
+    {
+      "words": 7282,
+      "exact": 2394,
+      "internal": 3702,
+      "marked_letters": 21878,
+      "letters_matched": 14359,
+      "supplied_endings": 5871,
+      "endings_matched": 2903
+    }
+  ],
+  "selected_epoch": 1,
+  "works": {
+    "ibn-qulawayh/kamil-al-ziyarat/thaqalayn/ar-vocalized": {
+      "words": 5174,
+      "exact": 1913,
+      "internal": 2895,
+      "marked_letters": 15166,
+      "letters_matched": 9847,
+      "supplied_endings": 4221,
+      "endings_matched": 2222
+    },
+    "al-kulayni/al-kafi-vol-2-book-2/thaqalayn/ar-vocalized": {
+      "words": 376,
+      "exact": 115,
+      "internal": 167,
+      "marked_letters": 1127,
+      "letters_matched": 751,
+      "supplied_endings": 290,
+      "endings_matched": 155
+    },
+    "al-kulayni/al-kafi-vol-2-book-3/thaqalayn/ar-vocalized": {
+      "words": 727,
+      "exact": 212,
+      "internal": 322,
+      "marked_letters": 2356,
+      "letters_matched": 1471,
+      "supplied_endings": 579,
+      "endings_matched": 288
+    },
+    "al-kulayni/al-kafi-vol-2-book-4/thaqalayn/ar-vocalized": {
+      "words": 111,
+      "exact": 40,
+      "internal": 59,
+      "marked_letters": 319,
+      "letters_matched": 211,
+      "supplied_endings": 89,
+      "endings_matched": 50
+    }
+  },
+  "total": {
+    "words": 6388,
+    "exact": 2280,
+    "internal": 3443,
+    "marked_letters": 18968,
+    "letters_matched": 12280,
+    "supplied_endings": 5179,
+    "endings_matched": 2715
+  }
+}

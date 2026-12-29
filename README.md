@@ -453,6 +453,13 @@ int main() {
 ```
 
 
+## Sentence experiments
+
+[New CrispFolio inputs and measured effects](validation/sentence/README.md)
+cover all five languages. The [training recipe](experiments/README.md)
+includes a second inflection dictionary, training-only lemma correction,
+a paired Arabic comparison and standalone C++ GGUF decoders. Existing defaults remain in effect.
+
 ## Biblical Hebrew
 
 Fetch the 31-book model and pass it to the Hebrew analyzer. The pinned runtime preserves vowel points, cantillation and byte offsets in the output. It skips cantillation in POS inference and recognizes standalone Hebrew verse separators.

@@ -469,6 +469,7 @@ void audit(const Config & cfg, istream & gold, istream * peer, ostream & out, bo
         else {
             original.lemma_model.clear();
             original.inflections.clear();
+            original.fallback_inflections.clear();
         }
         baseline = make_unique<Analyzer>(original);
     }

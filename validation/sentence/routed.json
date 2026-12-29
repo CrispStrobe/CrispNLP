@@ -1,0 +1,50 @@
+{
+  "reports": 259,
+  "works": {
+    "ibn-qulawayh/kamil-al-ziyarat/thaqalayn/ar-vocalized": {
+      "words": 18709,
+      "exact": 17182,
+      "internal": 17684,
+      "marked_letters": 54045,
+      "letters_matched": 52142,
+      "supplied_endings": 15432,
+      "endings_matched": 14496
+    },
+    "al-kulayni/al-kafi-vol-2-book-2/thaqalayn/ar-vocalized": {
+      "words": 2322,
+      "exact": 1901,
+      "internal": 1963,
+      "supplied_endings": 1735,
+      "endings_matched": 1628,
+      "marked_letters": 6963,
+      "letters_matched": 6599
+    },
+    "al-kulayni/al-kafi-vol-2-book-3/thaqalayn/ar-vocalized": {
+      "words": 195,
+      "exact": 177,
+      "internal": 177,
+      "supplied_endings": 165,
+      "endings_matched": 164,
+      "marked_letters": 547,
+      "letters_matched": 538
+    },
+    "al-kulayni/al-kafi-vol-2-book-4/thaqalayn/ar-vocalized": {
+      "words": 375,
+      "exact": 301,
+      "internal": 312,
+      "supplied_endings": 291,
+      "endings_matched": 281,
+      "marked_letters": 1078,
+      "letters_matched": 1056
+    }
+  },
+  "total": {
+    "words": 21601,
+    "exact": 19561,
+    "internal": 20136,
+    "marked_letters": 62633,
+    "letters_matched": 60335,
+    "supplied_endings": 17623,
+    "endings_matched": 16569
+  }
+}

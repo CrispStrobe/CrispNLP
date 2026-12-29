@@ -229,3 +229,9 @@ Requiring agreement across both passes costs 24. All 14 native
 tests passed on a hosted x86 CPU. The default pipeline and runtime
 pin are unchanged. PADT files, reference predictions and model
 weights remain outside the public artifacts.
+
+## 29 December 2026, sentence models and CrispFolio inputs
+
+The [five language experiments](validation/sentence/README.md) include native decoded scores on supplied words, the Greek and Arabic fallback comparisons and two panels of Arabic vocalization. A separate training dictionary improved joint readings for all five experimental models, most strongly on Arabic PADT (+2,918). The new optional inflection pack only supplies candidates after the primary lookup misses. On the existing lemma panel the Greek fallback added eleven exact lemmas and two joint readings. The Arabic fallback lost nine exact lemmas. Defaults are unchanged.
+
+On the 66 Arabic reports even a perfect choice per letter between both published systems would leave 107 more words to reach 95%. A fitted selector favored the al-Kāfī readers, while applying it to Kāmil reduced exact accuracy. The [recipe](experiments/README.md) includes the native reader-specific comparison and quantization checks. Keep the two works separate in subsequent evaluation.

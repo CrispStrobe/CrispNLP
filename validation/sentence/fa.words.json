@@ -1,0 +1,29 @@
+{
+  "language": "fa",
+  "parameters": 1090778,
+  "fit": 512,
+  "excluded": 7,
+  "dev": 599,
+  "limit": 512,
+  "history": [
+    {
+      "pos_targets": 15832,
+      "pos": 6323,
+      "edit_targets": 15832,
+      "edit": 13337,
+      "features_targets": 15832,
+      "features": 5353,
+      "relation_targets": 15832,
+      "relation": 1359,
+      "component_targets": 15832,
+      "component": 15678,
+      "arc_targets": 15832,
+      "arc": 1151,
+      "joint_targets": 14474,
+      "joint": 23,
+      "labeled_arc_targets": 15832,
+      "labeled_arc": 128
+    }
+  ],
+  "selected_epoch": 1
+}

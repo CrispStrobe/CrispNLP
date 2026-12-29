@@ -44,6 +44,7 @@ struct Config {
     std::string word_model;
     bool word_backoff = false;
     std::string case_model; // Optional case correction on expanded Arabic words.
+    std::string fallback_inflections; // Consult only when the primary pack has no candidates.
 };
 
 class Analyzer {

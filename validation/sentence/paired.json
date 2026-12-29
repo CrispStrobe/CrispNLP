@@ -1,0 +1,729 @@
+{
+  "works": {
+    "ibn-qulawayh/kamil-al-ziyarat/thaqalayn/ar-vocalized": {
+      "pilot": {
+        "words": 5174,
+        "exact": 4241,
+        "internal": 4589,
+        "marked_letters": 15166,
+        "letters_matched": 13908,
+        "supplied_endings": 4221,
+        "endings_matched": 3714
+      },
+      "ichkil": {
+        "words": 5174,
+        "exact": 4735,
+        "internal": 4893,
+        "marked_letters": 15166,
+        "letters_matched": 14648,
+        "supplied_endings": 4221,
+        "endings_matched": 3950
+      },
+      "reports": [
+        {
+          "ref": "24.2.1.3",
+          "both": 58,
+          "same_wrong": 0,
+          "splice": 63,
+          "letter_choice": 63,
+          "ichkil_only": 5,
+          "neither": 1
+        },
+        {
+          "ref": "24.2.2.12",
+          "both": 43,
+          "same_wrong": 0,
+          "splice": 47,
+          "letter_choice": 47,
+          "ichkil_only": 2,
+          "pilot_only": 2
+        },
+        {
+          "ref": "24.2.4.2",
+          "both": 76,
+          "same_wrong": 4,
+          "splice": 88,
+          "letter_choice": 88,
+          "ichkil_only": 12,
+          "neither": 5
+        },
+        {
+          "ref": "24.2.5.1",
+          "both": 255,
+          "same_wrong": 7,
+          "splice": 314,
+          "letter_choice": 316,
+          "ichkil_only": 51,
+          "neither": 29,
+          "pilot_only": 6
+        },
+        {
+          "ref": "24.2.8.12",
+          "both": 127,
+          "same_wrong": 1,
+          "splice": 138,
+          "letter_choice": 140,
+          "neither": 5,
+          "pilot_only": 5,
+          "ichkil_only": 6
+        },
+        {
+          "ref": "24.2.9.10",
+          "both": 203,
+          "same_wrong": 3,
+          "splice": 233,
+          "letter_choice": 233,
+          "pilot_only": 8,
+          "neither": 12,
+          "ichkil_only": 22
+        },
+        {
+          "ref": "24.2.11.3",
+          "both": 120,
+          "same_wrong": 3,
+          "splice": 143,
+          "letter_choice": 143,
+          "pilot_only": 11,
+          "ichkil_only": 12,
+          "neither": 7
+        },
+        {
+          "ref": "24.2.13.11",
+          "both": 72,
+          "same_wrong": 1,
+          "splice": 76,
+          "letter_choice": 76,
+          "neither": 4,
+          "ichkil_only": 1,
+          "pilot_only": 3
+        },
+        {
+          "ref": "24.2.14.11",
+          "both": 35,
+          "same_wrong": 0,
+          "splice": 45,
+          "letter_choice": 45,
+          "ichkil_only": 10,
+          "neither": 1
+        },
+        {
+          "ref": "24.2.17.2",
+          "both": 53,
+          "same_wrong": 0,
+          "splice": 69,
+          "letter_choice": 69,
+          "ichkil_only": 15,
+          "neither": 2,
+          "pilot_only": 1
+        },
+        {
+          "ref": "24.2.18.1",
+          "both": 65,
+          "same_wrong": 15,
+          "splice": 77,
+          "letter_choice": 77,
+          "ichkil_only": 7,
+          "neither": 26,
+          "pilot_only": 5
+        },
+        {
+          "ref": "24.2.23.9",
+          "both": 50,
+          "same_wrong": 0,
+          "splice": 54,
+          "letter_choice": 55,
+          "ichkil_only": 4,
+          "neither": 2
+        },
+        {
+          "ref": "24.2.24.3",
+          "both": 31,
+          "same_wrong": 0,
+          "splice": 36,
+          "letter_choice": 36,
+          "ichkil_only": 5,
+          "neither": 1
+        },
+        {
+          "ref": "24.2.28.9",
+          "both": 44,
+          "same_wrong": 0,
+          "splice": 52,
+          "letter_choice": 52,
+          "ichkil_only": 6,
+          "pilot_only": 2,
+          "neither": 1
+        },
+        {
+          "ref": "24.2.28.20",
+          "both": 42,
+          "same_wrong": 0,
+          "splice": 47,
+          "letter_choice": 47,
+          "ichkil_only": 4,
+          "pilot_only": 1,
+          "neither": 2
+        },
+        {
+          "ref": "24.2.29.5",
+          "both": 49,
+          "same_wrong": 6,
+          "splice": 58,
+          "letter_choice": 58,
+          "ichkil_only": 7,
+          "neither": 10,
+          "pilot_only": 1
+        },
+        {
+          "ref": "24.2.31.4",
+          "both": 56,
+          "same_wrong": 1,
+          "splice": 64,
+          "letter_choice": 64,
+          "pilot_only": 2,
+          "neither": 3,
+          "ichkil_only": 6
+        },
+        {
+          "ref": "24.2.33.6",
+          "both": 11,
+          "same_wrong": 0,
+          "splice": 13,
+          "letter_choice": 13,
+          "ichkil_only": 2
+        },
+        {
+          "ref": "24.2.36.5",
+          "both": 26,
+          "same_wrong": 1,
+          "splice": 27,
+          "letter_choice": 27,
+          "ichkil_only": 1,
+          "neither": 1
+        },
+        {
+          "ref": "24.2.38.4",
+          "both": 155,
+          "same_wrong": 6,
+          "splice": 189,
+          "letter_choice": 189,
+          "ichkil_only": 28,
+          "pilot_only": 5,
+          "neither": 9
+        },
+        {
+          "ref": "24.2.40.3",
+          "both": 92,
+          "same_wrong": 1,
+          "splice": 104,
+          "letter_choice": 104,
+          "ichkil_only": 8,
+          "pilot_only": 4,
+          "neither": 2
+        },
+        {
+          "ref": "24.2.43.3",
+          "both": 42,
+          "same_wrong": 0,
+          "splice": 49,
+          "letter_choice": 49,
+          "ichkil_only": 6,
+          "pilot_only": 1
+        },
+        {
+          "ref": "24.2.45.2",
+          "both": 66,
+          "same_wrong": 6,
+          "splice": 82,
+          "letter_choice": 82,
+          "ichkil_only": 13,
+          "pilot_only": 3,
+          "neither": 7
+        },
+        {
+          "ref": "24.2.47.4",
+          "both": 56,
+          "same_wrong": 1,
+          "splice": 65,
+          "letter_choice": 65,
+          "neither": 4,
+          "ichkil_only": 6,
+          "pilot_only": 3
+        },
+        {
+          "ref": "24.2.49.10",
+          "both": 53,
+          "same_wrong": 0,
+          "splice": 62,
+          "letter_choice": 62,
+          "ichkil_only": 6,
+          "neither": 2,
+          "pilot_only": 3
+        },
+        {
+          "ref": "24.2.54.17",
+          "both": 42,
+          "same_wrong": 2,
+          "splice": 56,
+          "letter_choice": 56,
+          "ichkil_only": 12,
+          "pilot_only": 2,
+          "neither": 3
+        },
+        {
+          "ref": "24.2.56.5",
+          "both": 120,
+          "same_wrong": 2,
+          "splice": 154,
+          "letter_choice": 154,
+          "neither": 10,
+          "ichkil_only": 28,
+          "pilot_only": 5
+        },
+        {
+          "ref": "24.2.58.4",
+          "both": 46,
+          "same_wrong": 2,
+          "splice": 51,
+          "letter_choice": 51,
+          "pilot_only": 1,
+          "neither": 3,
+          "ichkil_only": 4
+        },
+        {
+          "ref": "24.2.62.3",
+          "both": 75,
+          "same_wrong": 2,
+          "splice": 93,
+          "letter_choice": 93,
+          "ichkil_only": 16,
+          "neither": 5,
+          "pilot_only": 1
+        },
+        {
+          "ref": "24.2.63.9",
+          "both": 24,
+          "same_wrong": 3,
+          "splice": 28,
+          "letter_choice": 28,
+          "ichkil_only": 3,
+          "neither": 5
+        },
+        {
+          "ref": "24.2.65.6",
+          "both": 69,
+          "same_wrong": 3,
+          "splice": 77,
+          "letter_choice": 78,
+          "ichkil_only": 6,
+          "neither": 9,
+          "pilot_only": 2
+        },
+        {
+          "ref": "24.2.66.3",
+          "both": 39,
+          "same_wrong": 0,
+          "splice": 44,
+          "letter_choice": 44,
+          "ichkil_only": 4,
+          "neither": 5
+        },
+        {
+          "ref": "24.2.68.4",
+          "both": 79,
+          "same_wrong": 2,
+          "splice": 89,
+          "letter_choice": 89,
+          "pilot_only": 5,
+          "neither": 5,
+          "ichkil_only": 5
+        },
+        {
+          "ref": "24.2.69.9",
+          "both": 79,
+          "same_wrong": 3,
+          "splice": 92,
+          "letter_choice": 92,
+          "ichkil_only": 11,
+          "neither": 4,
+          "pilot_only": 2
+        },
+        {
+          "ref": "24.2.70.9",
+          "both": 122,
+          "same_wrong": 3,
+          "splice": 146,
+          "letter_choice": 146,
+          "ichkil_only": 17,
+          "pilot_only": 7,
+          "neither": 7
+        },
+        {
+          "ref": "24.2.71.7",
+          "neither": 55,
+          "same_wrong": 15,
+          "splice": 581,
+          "letter_choice": 583,
+          "ichkil_only": 118,
+          "both": 449,
+          "pilot_only": 12
+        },
+        {
+          "ref": "24.2.74.5",
+          "both": 32,
+          "same_wrong": 1,
+          "splice": 38,
+          "letter_choice": 38,
+          "ichkil_only": 6,
+          "neither": 2
+        },
+        {
+          "ref": "24.2.75.9",
+          "both": 71,
+          "same_wrong": 1,
+          "splice": 86,
+          "letter_choice": 86,
+          "ichkil_only": 13,
+          "pilot_only": 2,
+          "neither": 2
+        },
+        {
+          "ref": "24.2.77.5",
+          "both": 36,
+          "same_wrong": 1,
+          "splice": 48,
+          "letter_choice": 49,
+          "pilot_only": 2,
+          "ichkil_only": 10,
+          "neither": 2
+        },
+        {
+          "ref": "24.2.79.8",
+          "both": 229,
+          "same_wrong": 2,
+          "splice": 281,
+          "letter_choice": 281,
+          "ichkil_only": 38,
+          "neither": 15,
+          "pilot_only": 12
+        },
+        {
+          "ref": "24.2.82.2",
+          "both": 50,
+          "same_wrong": 0,
+          "splice": 52,
+          "letter_choice": 52,
+          "neither": 1,
+          "ichkil_only": 2
+        },
+        {
+          "ref": "24.2.83.1",
+          "both": 44,
+          "same_wrong": 2,
+          "splice": 49,
+          "letter_choice": 50,
+          "ichkil_only": 5,
+          "neither": 4
+        },
+        {
+          "ref": "24.2.88.8",
+          "both": 44,
+          "same_wrong": 0,
+          "splice": 50,
+          "letter_choice": 50,
+          "ichkil_only": 6,
+          "neither": 1
+        },
+        {
+          "ref": "24.2.90.3",
+          "both": 140,
+          "same_wrong": 3,
+          "splice": 157,
+          "letter_choice": 157,
+          "ichkil_only": 16,
+          "neither": 6,
+          "pilot_only": 1
+        },
+        {
+          "ref": "24.2.92.5",
+          "both": 50,
+          "same_wrong": 1,
+          "splice": 55,
+          "letter_choice": 55,
+          "neither": 2,
+          "ichkil_only": 4,
+          "pilot_only": 1
+        },
+        {
+          "ref": "24.2.93.8",
+          "both": 60,
+          "same_wrong": 2,
+          "splice": 72,
+          "letter_choice": 72,
+          "neither": 7,
+          "ichkil_only": 11
+        },
+        {
+          "ref": "24.2.95.5",
+          "both": 25,
+          "same_wrong": 0,
+          "splice": 32,
+          "letter_choice": 32,
+          "ichkil_only": 7
+        },
+        {
+          "ref": "24.2.97.8",
+          "both": 81,
+          "same_wrong": 4,
+          "splice": 96,
+          "letter_choice": 97,
+          "pilot_only": 7,
+          "ichkil_only": 8,
+          "neither": 8
+        },
+        {
+          "ref": "24.2.98.9",
+          "both": 30,
+          "same_wrong": 0,
+          "splice": 33,
+          "letter_choice": 33,
+          "ichkil_only": 3
+        },
+        {
+          "ref": "24.2.98.16",
+          "both": 29,
+          "same_wrong": 0,
+          "splice": 31,
+          "letter_choice": 32,
+          "neither": 1,
+          "ichkil_only": 2
+        },
+        {
+          "ref": "24.2.101.5",
+          "both": 48,
+          "same_wrong": 1,
+          "splice": 58,
+          "letter_choice": 58,
+          "ichkil_only": 8,
+          "neither": 3,
+          "pilot_only": 1
+        },
+        {
+          "ref": "24.2.105.6",
+          "both": 82,
+          "same_wrong": 1,
+          "splice": 93,
+          "letter_choice": 93,
+          "pilot_only": 2,
+          "neither": 6,
+          "ichkil_only": 9
+        },
+        {
+          "ref": "24.2.107.1",
+          "both": 35,
+          "same_wrong": 1,
+          "splice": 43,
+          "letter_choice": 43,
+          "ichkil_only": 8,
+          "neither": 1
+        }
+      ]
+    },
+    "al-kulayni/al-kafi-vol-2-book-2/thaqalayn/ar-vocalized": {
+      "pilot": {
+        "words": 376,
+        "exact": 296,
+        "internal": 319,
+        "supplied_endings": 290,
+        "endings_matched": 255,
+        "marked_letters": 1127,
+        "letters_matched": 1049
+      },
+      "ichkil": {
+        "words": 376,
+        "exact": 302,
+        "internal": 325,
+        "supplied_endings": 290,
+        "endings_matched": 255,
+        "marked_letters": 1127,
+        "letters_matched": 1081
+      },
+      "reports": [
+        {
+          "ref": "2.2.2.3",
+          "both": 21,
+          "same_wrong": 2,
+          "splice": 23,
+          "letter_choice": 23,
+          "neither": 5,
+          "ichkil_only": 2
+        },
+        {
+          "ref": "2.2.21.3",
+          "both": 27,
+          "same_wrong": 2,
+          "splice": 29,
+          "letter_choice": 29,
+          "neither": 3,
+          "pilot_only": 1,
+          "ichkil_only": 1
+        },
+        {
+          "ref": "2.2.28.3",
+          "both": 17,
+          "same_wrong": 3,
+          "splice": 21,
+          "letter_choice": 21,
+          "neither": 5,
+          "pilot_only": 2,
+          "ichkil_only": 2
+        },
+        {
+          "ref": "2.2.48.27",
+          "both": 28,
+          "same_wrong": 4,
+          "splice": 41,
+          "letter_choice": 43,
+          "neither": 7,
+          "pilot_only": 7,
+          "ichkil_only": 6
+        },
+        {
+          "ref": "2.2.52.5",
+          "both": 95,
+          "same_wrong": 12,
+          "splice": 117,
+          "letter_choice": 117,
+          "neither": 20,
+          "pilot_only": 10,
+          "ichkil_only": 12
+        },
+        {
+          "ref": "2.2.55.13",
+          "both": 65,
+          "same_wrong": 2,
+          "splice": 80,
+          "letter_choice": 80,
+          "neither": 4,
+          "pilot_only": 9,
+          "ichkil_only": 6
+        },
+        {
+          "ref": "2.2.57.13",
+          "both": 14,
+          "same_wrong": 1,
+          "splice": 20,
+          "letter_choice": 20,
+          "ichkil_only": 6,
+          "neither": 1
+        },
+        {
+          "ref": "2.2.60.20"
+        }
+      ]
+    },
+    "al-kulayni/al-kafi-vol-2-book-3/thaqalayn/ar-vocalized": {
+      "pilot": {
+        "words": 727,
+        "exact": 524,
+        "internal": 583,
+        "supplied_endings": 579,
+        "endings_matched": 487,
+        "marked_letters": 2356,
+        "letters_matched": 2115
+      },
+      "ichkil": {
+        "words": 727,
+        "exact": 615,
+        "internal": 640,
+        "supplied_endings": 579,
+        "endings_matched": 536,
+        "marked_letters": 2356,
+        "letters_matched": 2258
+      },
+      "reports": [
+        {
+          "ref": "2.3.1.1",
+          "both": 472,
+          "same_wrong": 48,
+          "splice": 592,
+          "letter_choice": 593,
+          "ichkil_only": 104,
+          "neither": 84,
+          "pilot_only": 14
+        },
+        {
+          "ref": "2.3.14.8",
+          "both": 33,
+          "same_wrong": 6,
+          "splice": 45,
+          "letter_choice": 45,
+          "pilot_only": 5,
+          "ichkil_only": 6,
+          "neither": 9
+        }
+      ]
+    },
+    "al-kulayni/al-kafi-vol-2-book-4/thaqalayn/ar-vocalized": {
+      "pilot": {
+        "words": 111,
+        "exact": 90,
+        "internal": 99,
+        "supplied_endings": 89,
+        "endings_matched": 79,
+        "marked_letters": 319,
+        "letters_matched": 298
+      },
+      "ichkil": {
+        "words": 111,
+        "exact": 93,
+        "internal": 97,
+        "supplied_endings": 89,
+        "endings_matched": 84,
+        "marked_letters": 319,
+        "letters_matched": 310
+      },
+      "reports": [
+        {
+          "ref": "2.4.3.2",
+          "both": 28,
+          "same_wrong": 1,
+          "splice": 38,
+          "letter_choice": 38,
+          "pilot_only": 4,
+          "neither": 3,
+          "ichkil_only": 6
+        },
+        {
+          "ref": "2.4.11.10",
+          "both": 24,
+          "same_wrong": 2,
+          "splice": 27,
+          "letter_choice": 27,
+          "neither": 5,
+          "ichkil_only": 2,
+          "pilot_only": 1
+        },
+        {
+          "ref": "2.4.20.2",
+          "both": 32,
+          "same_wrong": 3,
+          "splice": 34,
+          "letter_choice": 34,
+          "neither": 4,
+          "pilot_only": 1,
+          "ichkil_only": 1
+        }
+      ]
+    }
+  },
+  "total": {
+    "both": 4966,
+    "same_wrong": 199,
+    "splice": 5947,
+    "letter_choice": 5962,
+    "ichkil_only": 779,
+    "neither": 458,
+    "pilot_only": 185
+  }
+}

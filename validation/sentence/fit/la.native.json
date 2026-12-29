@@ -1,0 +1,23 @@
+{
+  "lang": "la",
+  "probe_words": 384,
+  "disagreements": {
+    "0": 0,
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 0,
+    "arc": 0
+  },
+  "scores": {
+    "trees": 850,
+    "arcs": 24189,
+    "uas": 22870,
+    "las": 22306,
+    "words": 20685,
+    "upos": 20571,
+    "lemma": 19994,
+    "features": 19726,
+    "joint": 19209
+  }
+}

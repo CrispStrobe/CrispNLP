@@ -10,7 +10,7 @@ int main(int argc, char ** argv) {
             cout
                 << "crispnlp analyze LANG [--model GGUF] [--pos-model FILE] [--morph FILE] [--lemma-model FILE] "
                    "[--joint-model FILE] [--joint-retag | --selector-model FILE] [--context-model FILE] [--inflections "
-                   "FILE.folio]\n"
+                   "FILE.folio [--fallback-inflections FILE.folio]]\n"
                    "    [--paradigm-model FILE [--paradigm-all]] [--clitic-model FILE [--word-model FILE "
                    "[--word-backoff | --case-model FILE]]]\n"
                    "    [--entities TSV] [--entity-model FILE] [--threads N] [--diacritizer GGUF] [--manifest FILE "
@@ -26,17 +26,17 @@ int main(int argc, char ** argv) {
                    "crispnlp audit-clitics LANG GGUF MODEL DEV.conllu\n"
                    "crispnlp train LANG TRAIN.conllu > MODEL\n"
                    "crispnlp train-lemma LANG FIT.conllu [--unpointed|--vocalized] > MODEL\n"
-                   "crispnlp audit-lemma LANG GGUF MORPH LEMMA DEV.conllu [PACK.folio]\n"
+                   "crispnlp audit-lemma LANG GGUF MORPH LEMMA DEV.conllu [PACK.folio [FALLBACK.folio]]\n"
                    "crispnlp train-joint LANG FIT.conllu [--suffixes] > MODEL\n"
                    "crispnlp train-selector LANG EXAMPLES0 EXAMPLES1 [--rank] > MODEL\n"
                    "crispnlp audit-inventory LANG GGUF MORPH LEMMA POS JOINT DEV.conllu [--context-model FILE] "
-                   "[--inflections FILE]\n"
+                   "[--inflections FILE [--fallback-inflections FILE]]\n"
                    "crispnlp select-examples LANG GGUF MORPH LEMMA POS JOINT HELDOUT.conllu [--context-model FILE] "
-                   "[--inflections FILE]\n"
+                   "[--inflections FILE [--fallback-inflections FILE]]\n"
                    "crispnlp audit-joint LANG GGUF MORPH LEMMA POS JOINT DEV.conllu [--joint-retag | --selector-model "
                    "FILE [--prior-retag]] [--paradigm-model FILE [--paradigm-all]] [--context-model "
                    "FILE] "
-                   "[--inflections FILE]\n"
+                   "[--inflections FILE [--fallback-inflections FILE]]\n"
                    "crispnlp audit-paradigm LANG GGUF MORPH LEMMA POS PARADIGM DEV.conllu [--paradigm-all]\n"
                    "crispnlp train-paradigm LANG FIT.conllu > MODEL\n"
                    "crispnlp train-context LANG FIT.conllu [--agreement|--wide|--compact] > MODEL\n"
@@ -172,6 +172,8 @@ int main(int argc, char ** argv) {
                         cfg.selector_model = argv[arg++];
                     else if (option == "--context-model")
                         cfg.context_model = argv[arg++];
+                    else if (option == "--fallback-inflections")
+                        cfg.fallback_inflections = argv[arg++];
                     else if (option == "--inflections")
                         cfg.inflections = argv[arg++];
                     else
@@ -202,14 +204,15 @@ int main(int argc, char ** argv) {
                         mode == "--unpointed"   ? LemmaMode::Unpointed
                         : mode == "--vocalized" ? LemmaMode::Vocalized
                                                 : LemmaMode::Standard);
-        } else if (cmd == "audit-lemma" && (argc == 7 || argc == 8)) {
+        } else if (cmd == "audit-lemma" && argc >= 7 && argc <= 9) {
             Config cfg;
             cfg.runtime.language = lang;
             cfg.runtime.model = argv[3];
             cfg.morphology = argv[4];
             cfg.lemma_model = argv[5];
             auto gold = open_file(argv[6]);
-            if (argc == 8) cfg.inflections = argv[7];
+            if (argc >= 8) cfg.inflections = argv[7];
+            if (argc == 9) cfg.fallback_inflections = argv[8];
             audit(cfg, gold, nullptr, cout);
         } else if (cmd == "evaluate" && argc == 5) {
             auto model = open_file(argv[3]), gold = open_file(argv[4]);
@@ -283,6 +286,8 @@ int main(int argc, char ** argv) {
                     cfg.pos_model = value();
                 else if (arg == "--lemma-model")
                     cfg.lemma_model = value();
+                else if (arg == "--fallback-inflections")
+                    cfg.fallback_inflections = value();
                 else if (arg == "--inflections")
                     cfg.inflections = value();
                 else if (arg == "--entities")
