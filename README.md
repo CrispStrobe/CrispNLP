@@ -474,6 +474,16 @@ build/crispnlp analyze he --model inputs/he-biblical-library-names.gguf --format
 
 [Dictionary credits and benchmark](https://github.com/CrispStrobe/CrispEmbed/blob/crispnlp-wasm-v3-hebrew-names/docs/validation/nlp/hebrew-names/README.md)
 
+
+The expanded Biblical Hebrew model adds supervision for particles, participles and other morphology. On the same 12,037 pointed words from five held-out books, the expanded POS score rises from 80.12% to 93.68%.
+
+```sh
+scripts/fetch.sh he-biblical-expanded
+build/crispnlp analyze he --model inputs/he-biblical-expanded.gguf --format native 'וְלֹא שָׁמַע אֶל דְּבַר יְהוָה'
+```
+
+[Training, benchmark and credits](https://github.com/CrispStrobe/CrispEmbed/blob/crispnlp-wasm-v3-hebrew-expanded/docs/validation/nlp/hebrew-expanded/README.md)
+
 ## How this uses CrispEmbed
 
 The [runtime checkout](scripts/fetch-runtime.sh) pins
