@@ -30,6 +30,10 @@ models)
     while IFS=$'\t' read -r lang url sha; do
         download "$url" "inputs/$lang.gguf" "$sha"
     done < data/models.tsv ;;
+he-biblical-expanded)
+    model=https://huggingface.co/cstr/CrispNLP-GGUF/resolve/81ff1d3c7c0d7964764e12e9c94fc7b253d7240e
+    download "$model/hebrew-biblical-expanded/he_v3_biblical-expanded-q8_0.gguf" \
+        inputs/he-biblical-expanded.gguf cb07da2893a377c8cb7c91dc1f3b4995e2bd1d71c5b706ced9eebc32e2ef4b67 ;;
 he-biblical-library-names)
     model=https://huggingface.co/cstr/CrispNLP-GGUF/resolve/411f3f9bb15480503872024e84037224106a1ba0
     download "$model/hebrew-biblical-library-names/he_v3_biblical-library-names-q8_0.gguf" \
@@ -68,5 +72,5 @@ training)
     download "$he/he_iahltknesset-ne-ud-train.conllu" inputs/he-train.conllu bf081634dbefb2eca1cb4ed5e576f8274de923ffaa07b8e15aae33545bfb4f40 IAHLT/UD_Hebrew-IAHLTKnesset/git/blobs/8d4d2ee31d1d969786f6bd98973f644b6d5be643
     download "$he/he_iahltknesset-ne-ud-dev.conllu" inputs/he-dev.conllu f07b403c446f98f229246147fa79255f9f7e66aa3ae8e927e98c4d749104910b IAHLT/UD_Hebrew-IAHLTKnesset/git/blobs/633e1dc20fe52ee9efac9395ee059a4765f590e9
     download https://raw.githubusercontent.com/Clear-Bible/macula-greek/8423afe47b9e8f24b7772e808af45c7159a6fe7e/SBLGNT/tsv/macula-greek-SBLGNT.tsv inputs/grc.tsv 7f71504fdee8659bdd9f85342e4103d645864c2851b8205915bb298f0c004cc5 Clear-Bible/macula-greek/git/blobs/542e91a27c63319e065a4d9dbb81a969f0ebd38c ;;
-*) echo "usage: $0 models|he-biblical-library|he-biblical-library-names|training|folio|ner|lemma|corpora|padt|quranmorph" >&2; exit 1 ;;
+*) echo "usage: $0 models|he-biblical-expanded|he-biblical-library|he-biblical-library-names|training|folio|ner|lemma|corpora|padt|quranmorph" >&2; exit 1 ;;
 esac
