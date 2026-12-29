@@ -453,20 +453,13 @@ int main() {
 ```
 
 
-## Sentence experiments
+## General Hebrew with vowel points
 
-[New CrispFolio inputs and measured effects](validation/sentence/README.md)
-cover all five languages. The [training recipe](experiments/README.md)
-includes a second inflection dictionary, training-only lemma correction,
-a paired Arabic comparison and standalone C++ GGUF decoders. The
-[standalone Arabic model](validation/sentence/standalone/README.md)
-can run a [compact pair of Q8 models](experiments/README.md#compact-arabic-model).
-The pilot chooses which letters need marks and the second model revises
-vowel choices. The pair reached [88.35% exact words](validation/sentence/standalone/README.md#compact-two-pass-model)
-on 259 development reports. With [optional vowel spelling](experiments/README.md#vowel-spelling-and-score-comparisons)
-it reached 88.76% on that panel and [62.03% on two held-out volumes](validation/sentence/standalone/README.md#held-out-volumes).
-The [word encoder and complete-reading ranker](experiments/README.md#word-context-in-the-native-decoder)
-train with Python and run in C++ without Ichkil. Existing defaults remain in effect.
+The pinned runtime uses bare Hebrew spelling internally and preserves the original marks and UTF-8 token ranges in native JSON. Build with the current runtime pin and analyze pointed text with the standard Hebrew model. [Benchmark and controls](https://github.com/CrispStrobe/CrispEmbed/blob/main/docs/validation/nlp/hebrew-clitics/README.md#pointed-input-in-general-hebrew)
+
+```sh
+build/crispnlp analyze he --model inputs/he.gguf --format native 'הַשַּׁעַר הָרִאשׁוֹן בְּבֵאוּר הַתְּשׁוּבָה'
+```
 
 ## Biblical Hebrew
 
@@ -489,13 +482,33 @@ build/crispnlp analyze he --model inputs/he-biblical-library-names.gguf --format
 
 [Dictionary credits and benchmark](https://github.com/CrispStrobe/CrispEmbed/blob/crispnlp-wasm-v3-hebrew-names/docs/validation/nlp/hebrew-names/README.md)
 
+
+The expanded Biblical Hebrew model adds supervision for particles, participles and other morphology. On the same 12,037 pointed words from five held-out books, the expanded POS score rises from 80.12% to 93.68%.
+
+```sh
+scripts/fetch.sh he-biblical-expanded
+build/crispnlp analyze he --model inputs/he-biblical-expanded.gguf --format native 'וְלֹא שָׁמַע אֶל דְּבַר יְהוָה'
+```
+
+[Training, benchmark and credits](https://github.com/CrispStrobe/CrispEmbed/blob/crispnlp-wasm-v3-hebrew-expanded/docs/validation/nlp/hebrew-expanded/README.md)
+
+
+The Biblical Hebrew clitic model assigns parts of speech to literal segments of written words. The native JSON adds `segment_pos` alongside `segments` for split words. The offsets for the written word are half-open UTF-8 bytes. The segment strings join to the source spelling, including cantillation.
+
+```sh
+scripts/fetch.sh he-biblical-clitics
+build/crispnlp analyze he --model inputs/he-biblical-clitics.gguf --format native 'וַיְהִ֗י וְלֹא שָׁמַע אֶל דְּבַר יְהוָה'
+```
+
+[Training, benchmark and credits](https://github.com/CrispStrobe/CrispEmbed/blob/crispnlp-wasm-v3-hebrew-clitics/docs/validation/nlp/hebrew-clitics/README.md)
+
 ## How this uses CrispEmbed
 
 The [runtime checkout](scripts/fetch-runtime.sh) pins
-[CrispEmbed 639e6d40](https://github.com/CrispStrobe/CrispEmbed/tree/639e6d40d1c65d539fc3c35358f1fb2e495126bc)
+[CrispEmbed 7b2febb5](https://github.com/CrispStrobe/CrispEmbed/tree/7b2febb5ba716a91116e9480ad480642bbfd7784)
 and its ggml submodule. CMake builds the standalone `tools/arabic_nlp`
 target `crisparabic`. Despite the historical name it supports all five
-languages. The wrapper calls [Pipeline::process](https://github.com/CrispStrobe/CrispEmbed/blob/639e6d40d1c65d539fc3c35358f1fb2e495126bc/src/nlp/pipeline.h)
+languages. The wrapper calls [Pipeline::process](https://github.com/CrispStrobe/CrispEmbed/blob/7b2febb5ba716a91116e9480ad480642bbfd7784/src/nlp/pipeline.h)
 in-process. It keeps the original document intact. No subprocess, Python
 interpreter or HTTP server is needed for inference or training.
 
@@ -510,7 +523,7 @@ A full NLP-enabled CrispEmbed build can instead run
 `crispembed --nlp ar nlp-ar-v3-continued 'أين الكتاب؟'`. Registry
 aliases belong to the full executable. Its optional encoder and external
 NER require that full build. The browser worker uses the published
-[WASM release](https://github.com/CrispStrobe/CrispEmbed/tree/crispnlp-wasm-v2)
+[WASM release](https://github.com/CrispStrobe/CrispEmbed/tree/crispnlp-wasm-v3-hebrew-pointed)
 through `crispembed_nlp_init`, `crispembed_arabic_process` and
 `crispembed_arabic_free`. It does not load this wrapper's additions.
 Existing desktop consumers can keep their `crisp-ar` executable and flags.
@@ -527,3 +540,21 @@ underlying document pipeline. Both accept false, off and no as well.
 See [LEXICON.md](LEXICON.md) for the model-free C++ lexical service, pinned
 Arabic ChainBank conversion, provenance and licence-tier policy. It is
 independent of neural document analysis and returns multiple lexical readings.
+
+## Sentence experiments
+
+[New CrispFolio inputs and measured effects](validation/sentence/README.md)
+cover all five languages. The [training recipe](experiments/README.md)
+includes a second inflection dictionary, training-only lemma correction,
+a paired Arabic comparison and standalone C++ GGUF decoders. The
+[standalone Arabic model](validation/sentence/standalone/README.md)
+can run a [compact pair of Q8 models](experiments/README.md#compact-arabic-model).
+The pilot chooses which letters need marks and the second model revises
+vowel choices. The pair reached [88.35% exact words](validation/sentence/standalone/README.md#compact-two-pass-model)
+on 259 development reports. With [optional vowel spelling](experiments/README.md#vowel-spelling-and-score-comparisons)
+it reached 88.76% on that panel and [62.03% on two held-out volumes](validation/sentence/standalone/README.md#held-out-volumes).
+A [single pilot-guided Q8 file with spelling](validation/sentence/standalone/README.md#single-file-with-vowel-spelling)
+reached 88.93% on those 259 reports. It gained 49 words over the compact
+pair on Kāmil and lost 13 on al-Kāfī. See the [single-file command](experiments/README.md#joint-training-and-mark-placement).
+The [word encoder and complete-reading ranker](experiments/README.md#word-context-in-the-native-decoder)
+train with Python and run in C++ without Ichkil. Existing defaults remain in effect.
