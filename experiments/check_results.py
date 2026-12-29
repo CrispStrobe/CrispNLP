@@ -417,6 +417,75 @@ def check_stability():
                 assert 0 <= record["minimum"]*n <= record["exact_sum"] <= record["maximum"]*n <= data["words"]*n
 
 
+def check_attention(name):
+    train = load("standalone/attention/"+name)
+    test = load("standalone/attention/"+name+"-native")
+    baseline = load("standalone/choices/vowel-spelling")
+    compact = load("standalone/recurrent/compact-check")
+    assert train["source"] == compact["files"]["reviser.gguf"]["sha256"]
+    assert train["pilot"] == compact["files"]["pilot.gguf"]["sha256"]
+    history = train["history"]
+    single = name in ("single", "padded")
+    assert train.get("objective", "spelling") == ("single" if single else "spelling")
+    if single:
+        mode = "matched" if name == "single" else "padded"
+        assert train["counts"] == {mode: 400941}
+        assert [(r["phase"], r["epoch"]) for r in history] == [
+            ("initial", 0), *((mode, i) for i in range(1, 6))]
+        assert train["selected"] == max(range(1, len(history)), key=lambda i: history[i]["single"])
+        baseline = load("standalone/recurrent/compact")["scratch"]
+    else:
+        assert train["counts"] == {"all": 2266466, "adapt": 400941}
+        assert [(r["phase"], r["epoch"]) for r in history] == [
+            ("initial", 0), *(("all", i) for i in range(1, 5)), *(("adapt", i) for i in range(1, 6))]
+        assert train["selected"] == max(range(len(history)), key=lambda i: history[i]["spelling"])
+    assert all(r["words"] == 7282 for r in history)
+    assert train["parameters"]-train["trainable"] == load("standalone/recurrent/neural")["parameters"]
+    precision = test["precision"]
+    assert test["probe"] < 1e-4 and precision["export"]["max_abs"] < .005
+    objective = "single" if single else "spelling"
+    assert abs(precision["unpadded"][objective]-history[train["selected"]][objective]) <= 2
+    for name in ("export", "quantization"):
+        p = precision[name]
+        assert p["words"] == 7282 and p["after"]-p["before"] == p["gained"]-p["lost"]
+        assert 0 <= p["changed"] <= p["letters"] and 0 <= p["mean_abs"] <= p["max_abs"]
+    assert precision["export"]["after"] == precision["quantization"]["before"]
+    assert set(test["panels"]) == {"dev", "initial", "reserve", "fresh"}
+    for panel, results in test["panels"].items():
+        if panel == "dev":
+            assert results["total"]["previous"]["exact"] == (6240 if single else 6200)
+        else:
+            assert results["works"].keys() == baseline[panel]["works"].keys()
+        for book, data in results["works"].items():
+            before, after, delta = data["previous"], data["standalone"], data["paired"]
+            if panel != "dev":
+                assert before == baseline[panel]["works"][book]["standalone"]
+            assert before["words"] == after["words"]
+            assert after["exact"]-before["exact"] == delta["corrected"]-delta["lost"]
+            assert delta["corrected"]+delta["lost"] <= delta["changed"] <= before["words"]
+        for field in ("previous", "standalone", "paired"):
+            assert sum((Counter(w[field]) for w in results["works"].values()), Counter()) == results["total"][field]
+
+
+def check_attention_pair():
+    native = load("standalone/attention/attention-native")["panels"]
+    comparison = load("standalone/attention/attention-pair")
+    assert set(comparison) == {"single", "padded"}
+    for variant, panels in comparison.items():
+        assert panels.keys() == native.keys()
+        for panel, results in panels.items():
+            prior = native[panel]["works"]
+            assert results["works"].keys() == prior.keys()
+            for book, data in results["works"].items():
+                before, after, delta = data["previous"], data["standalone"], data["paired"]
+                assert before == prior[book]["previous"]
+                assert data["reports"] == prior[book]["reports"] and before["words"] == after["words"]
+                assert after["exact"]-before["exact"] == delta["corrected"]-delta["lost"]
+                assert delta["corrected"]+delta["lost"] <= delta["changed"] <= before["words"]
+            for field in ("previous", "standalone", "paired"):
+                assert sum((Counter(w[field]) for w in results["works"].values()), Counter()) == results["total"][field]
+
+
 def check():
     check_standalone()
     check_vowel_choices()
@@ -425,6 +494,10 @@ def check():
     check_rescore()
     check_stability()
     check_recurrent()
+    check_attention("attention")
+    check_attention("single")
+    check_attention("padded")
+    check_attention_pair()
     check_word_context()
     paired = load("paired")
     total = Counter()

@@ -1,0 +1,119 @@
+"""Check the attention export, then compare the old and new Arabic Q8 decoders."""
+import ctypes
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+import torch
+
+from adapt_recurrent import initialize
+from evaluate_recurrent import paired, PANELS
+from probe_recurrent import compare, native
+from standalone import inputs, records
+from train_attention import Attention, Development, export, windows
+from train_standalone import examples
+
+
+def check_windows():
+    for length in (0, 1, 24, 127, 128, 129, 178, 191, 192, 193, 320, 657):
+        ids = [1 if i % 5 == 4 else i+2 for i in range(length)]
+        covered = []
+        for piece, keep in windows(ids):
+            if len(piece) != min(128, length):
+                raise ValueError("invalid inference width")
+            covered.extend(piece[i] for i in keep)
+        if covered != [x for x in ids if x != 1]:
+            raise ValueError("overlapping or missing ownership")
+
+
+@torch.no_grad()
+def check_block(library):
+    from arabic import IDS, LABELS, Tagger
+    torch.manual_seed(2901)
+    net = Attention(Tagger(len(IDS)+1, 32, [len(LABELS)], 0.)).eval()
+    ids = torch.randint(1, len(IDS)+1, (4, 97))
+    torch.testing.assert_close(net(ids), net.base(ids)[0], rtol=0, atol=0)
+    # Exercise mixing even if the development gate selects the initial checkpoint.
+    for block in net.blocks:
+        block.scale1.fill_(.25)
+        block.scale2.fill_(.25)
+    with tempfile.TemporaryDirectory() as work:
+        weight = Path(work)/"probe.pt"
+        torch.save(net.blocks.state_dict(), weight)
+        path = Path(work)/"probe.gguf"
+        export(net, path, weight, "f32")
+        actual = native(library, path, ids.numpy(), len(LABELS))
+        diff = float(abs(net(ids).numpy()-actual).max())
+        if not diff < 1e-4:
+            raise ValueError(f"attention export difference {diff}")
+        return diff
+
+
+@torch.no_grad()
+def accuracy(library, data, source, metadata):
+    from arabic import IDS, LABELS, Tagger, tensors
+    model = Attention(initialize(source, Tagger, IDS, LABELS)).eval()
+    model.blocks.load_state_dict(torch.load(data/"attention.pt", weights_only=True, map_location="cpu"))
+    first = initialize(data/"pilot.gguf", Tagger, IDS, LABELS).eval()
+    unpadded = Development(list(records(data/"dev.txt")), model, first, "cpu").score(model)
+    best = metadata["history"][metadata["selected"]]
+    objective = metadata.get("objective", "spelling")
+    if unpadded["words"] != best["words"] or abs(unpadded[objective]-best[objective]) > 2:
+        raise ValueError("unexpected checkpoint")
+    x, ref, final = tensors(examples(data/"dev.txt", None), "cpu")
+    scores = torch.cat([model(piece) for piece in x.split(64)]).numpy()
+    fp, q8 = [native(library, data/("attention-"+kind+".gguf"), x.numpy(), len(LABELS))
+              for kind in ("f32", "q8_0")]
+    exact = compare(scores, fp, ref.numpy(), final.numpy())
+    if exact["max_abs"] >= .005:
+        raise ValueError(f"float export mismatch {exact}")
+    return dict(unpadded=unpadded, windows=len(x), export=exact,
+                quantization=compare(fp, q8, ref.numpy(), final.numpy()))
+
+
+def main():
+    runtime, directory, source, library, binary = sys.argv[1:]
+    sys.path.insert(0, str(Path(runtime)/"tools/diacritics/train"))
+    torch.set_num_threads(2)
+    lib = ctypes.CDLL(str(Path(library).resolve()))
+    check_windows()
+    probe = check_block(lib)
+    print("synthetic attention", probe, flush=True)
+    data, original = Path(directory), Path(source)
+    metadata = json.loads((data/"attention.json").read_text())
+    pilot, candidate = data/"pilot.gguf", data/"attention-q8_0.gguf"
+    for path, digest in ((original, metadata["source"]), (pilot, metadata["pilot"]),
+                         (candidate, metadata["q8_0"]["sha256"]),
+                         (data/"attention-f32.gguf", metadata["f32"]["sha256"])):
+        if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+            raise ValueError("network mismatch")
+    precision = accuracy(lib, data, original, metadata)
+    print("precision", precision, flush=True)
+    checks = dict(probe=probe, precision=precision, panels={})
+    for panel in ("dev", *PANELS):
+        rows = list(records(data/(panel+".txt")))
+        bare = inputs(rows)
+        single = metadata.get("objective") == "single"
+        first = None if single else subprocess.check_output([binary, "--base", pilot], input=bare, text=True)
+
+        def revise(path):
+            if single:
+                return subprocess.check_output([binary, "--base", path], input=bare, text=True)
+            args = [binary, "--vowel-spelling", "--revise", path]
+            return subprocess.check_output(args, input=first, text=True)
+
+        old, new = revise(original), revise(candidate)
+        if panel == "fresh" and not single:
+            full = [binary, "--vowel-spelling", "--compact", pilot, candidate]
+            if new != subprocess.check_output(full, input=bare, text=True):
+                raise ValueError("compact and sequential output differ")
+        checks["panels"][panel] = paired(rows, old.splitlines(), new.splitlines())
+        print(panel, checks["panels"][panel]["total"], flush=True)
+    (data/"attention-native.json").write_text(json.dumps(checks, indent=2)+"\n")
+
+
+if __name__ == "__main__":
+    main()

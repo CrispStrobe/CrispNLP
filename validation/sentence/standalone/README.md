@@ -334,3 +334,43 @@ Five folds kept whole development reports together. We compared exact words for 
 On the 259 reports the neural scorer corrected 193 words and lost 247, including a net loss of 62 on Kāmil. Restricting changes to endings with lexical counts corrected 75 words and lost 87. No combination beat compact spelling on that panel. The follow-up reports all nine combinations for diagnosis. The default stays unchanged. These comparisons use previously examined works. Neither ʿUyūn volume nor the al-Ṭūsī control contributed to training or selection.
 
 The second hosted run reproduced the first scorer's parameter digest and all its paired counts. For each of the two selected variants, live C++ decoding matched the evaluator on 110,393 letters across the three reader panels. The two ʿUyūn volumes used cached native scores with the same evaluator. The C++ checks included malformed parameters. The evidence table and model weights remain outside Git.
+
+## Recurrent model with attention
+
+We added two pre-normalized attention blocks between the original reviser's second bidirectional LSTM and its output projection. Both blocks have four heads and learned residual scales. We trained 1,055,232 parameters and froze the existing 2,184,719 parameters. The 6,594,592-byte Q8 export uses [CrispEmbed's existing attention implementation](https://github.com/CrispStrobe/CrispEmbed/blob/544610f9f9f9fc82b0494baaa5ace335f9ac445e/src/diacritizer.cpp). It needs no runtime patch. See the [training and C++ commands](../../../experiments/README.md#recurrent-model-with-attention).
+
+### Two-pass selection
+
+The [first run](attention/attention.json) initialized both residual scales in each block to zero. This preserves the imported network before training. Each checkpoint was evaluated on unpadded development windows with the same midpoint rule, pilot decisions and vowel spelling as the compact decoder. The initial score was 6,199/7,282. The best of four full-corpus epochs scored 6,175. Restarting from the initialization and adapting on the 400,941 words in closer books reached 6,192 in the first of five epochs. The initial checkpoint won. The results here measure the unchanged mapping after a round trip through the exporter.
+
+The [native comparison](attention/attention-native.json) found no changed scored words on the development or reader panels. In the separate precision test on 332 padded windows, the largest absolute difference between PyTorch and C++ F32 was 0.0000267. All 27,873 scored letter labels agreed. Quantizing the exported model changed 12 letter decisions, correcting three words and losing three. The native test also exercised nonzero attention on a synthetic model. Its maximum F32 score difference was below 0.00000012.
+
+### Single-model selection
+
+We followed up because the standalone reviser could improve at an epoch where the compact decoder lost words. We retrained the attention blocks from zero residual scales on the 400,941 marked words, using the same overlapping context windows for training as for prediction. Each labeled letter contributed to the loss once. The recurrent encoder received each short report at its true length. To measure a network with active attention, this experiment exported the trained epoch with the most exact single-model development words. We kept the original reviser as a separate control.
+
+We repeated the comparison with the earlier training windows, which split at word boundaries and pad short sequences. Training on the [overlapping windows](attention/single.json) used 30,908 windows. The [padded training run](attention/padded.json) used 25,965. Both runs selected epoch three of five. Because the window count also changes the number of parameter updates, this comparison cannot isolate the effect of padding alone.
+
+| Native single-file decoder | Original reviser | Attention, overlapping | Attention, padded |
+|---|---:|---:|---:|
+| Development, 7,282 words | 6,240 | 6,234 | 6,236 |
+| Initial, 6,388 words | 5,046 | 5,069 | 5,050 |
+| Remaining, 21,601 words | 16,988 (78.64%) | 17,031 (78.84%) | 16,990 (78.65%) |
+| Additional, 321 words | 289 | 290 | 289 |
+
+The [overlapping-window Q8 model](attention/single-native.json) corrected 164 and lost 121 words on the 259 reports. It gained 68 on Kāmil and lost 25 across the three al-Kāfī books. The [padded-window Q8 model](attention/padded-native.json) corrected 116 and lost 114. These are exploratory development results on familiar books. Both models lost development words on the native selection panel. Neither establishes an improvement on an unseen work.
+
+For the two trained checkpoints the largest absolute differences between PyTorch and C++ F32 were 0.0000229 and 0.0000239, respectively. All scored letter decisions agreed in both tests. Moving from native F32 to Q8 changed 11 and 12 letter decisions on the padded precision panel. Exact agreement decreased by one and four words. The decoded results in the table use unpadded inference.
+
+### Replacing the reviser
+
+A separate hosted CPU run inserted both trained candidates into the [existing two-pass decoder](attention/attention-pair.json). The original pilot supplies the positions of marks, so a change that helps the single model can disappear or hurt after combination. All three commands used the same spelling option. We verified combined and sequential outputs on the seven additional reports.
+
+| Exact words | Original pair | Overlapping candidate | Padded candidate |
+|---|---:|---:|---:|
+| Development, 7,282 words | 6,200 | 6,190 | 6,177 |
+| Initial, 6,388 words | 5,680 | 5,668 | 5,668 |
+| Remaining, 21,601 words | 19,173 | 19,164 | 19,157 |
+| Additional, 321 words | 279 | 280 | 279 |
+
+On 259 reports the overlapping candidate corrected 59 words and lost 68. The padded candidate corrected 52 and lost 68. We retained the original compact pair. These trials used no edition samples. We left the ʿUyūn volumes and al-Ṭūsī control out of the attention comparison. The aggregate reports include the Q8 digests. Both trained candidates remain private research artifacts.

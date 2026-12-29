@@ -363,6 +363,45 @@ python ../../experiments/test_vowel_choice.py runtime standalone-spans compact/r
 
 This writes `choice.gguf`, `choice.json` and `choice-native.json` into the screened data directory. Keep the original compact weights for the separately fitted placement model.
 
+### Recurrent model with attention
+
+This experiment uses the original compact pair and the same screened training set. Start in the native build directory with `runtime`, `standalone-spans` and `compact` prepared as above. The trainer checks the recurrent source digest against `neural.json` and downloads the pinned pilot. Use a CUDA host for training. Inference uses the existing C++ executable.
+
+```sh
+cmp compact/sources.json standalone-spans/sources.json
+python ../../experiments/train_attention.py runtime standalone-spans compact/reviser.gguf compact/neural.json
+python ../../experiments/test_attention.py runtime standalone-spans compact/reviser.gguf diacritics/libcrispembed-diacritizer.so ./crispnlp-tashkeel
+echo 'إنما الأعمال بالنيات' | ./crispnlp-tashkeel --vowel-spelling --compact compact/pilot.gguf standalone-spans/attention-q8_0.gguf
+```
+
+The two bidirectional LSTMs and the output projection stay frozen. Each new block has four attention heads, two layer normalizations, a GELU feed-forward layer with twice the state width and learned residual scales. Zero scales preserve the initial prediction. Only the attention blocks are saved in `attention.pt`. The two GGUF exports include the entire network and can run without the checkpoint. The training cache contains half-precision hidden states. Padding is excluded from attention keys during fitting. Model selection uses unpadded windows with the same midpoint rule as native decoding.
+
+The [evaluation](../validation/sentence/standalone/README.md#recurrent-model-with-attention) separates the unpadded development results from the padded export comparison. Keep the original compact directory intact for any profile, placement or calibration model fitted to those original weights.
+For the separate single-file comparison, start in a fresh directory called `single` with the same screened text files. The `--single` mode uses just the pilot and related training rows. Every training letter receives the same overlapping context window it would receive from the decoder. Short reports pass through the recurrent encoder without padding. Each eligible position contributes to the loss once. The original model is recorded as a control. The best **trained** epoch by direct single-model development accuracy is exported even if it loses to the control, so the benchmark can measure an active attention model.
+
+```sh
+mkdir -p single
+for part in fit dev initial fresh reserve; do cp "standalone-spans/$part.txt" single/; done
+python ../../experiments/train_attention.py runtime single compact/reviser.gguf compact/neural.json --single
+python ../../experiments/test_attention.py runtime single compact/reviser.gguf diacritics/libcrispembed-diacritizer.so ./crispnlp-tashkeel
+echo 'إنما الأعمال بالنيات' | ./crispnlp-tashkeel --base single/attention-q8_0.gguf
+```
+
+Repeat the single-file commands with a separate data directory and `--single-padded` to fit on the original word-aligned, padded training windows. This changes how the recurrent states are prepared. Both variants still select checkpoints on unpadded development windows and use the same direct decoder for evaluation.
+
+The `--base` command needs only the new GGUF and the C++ runtime. The single-file benchmark compares it with `--base compact/reviser.gguf`. Each experiment writes `attention.json` and `attention-native.json` under its own data directory.
+
+To test both trained candidates as the second pass of the compact decoder, collect their Q8 files with the matching training summaries. The comparison verifies all three network digests for each candidate and checks the combined CLI against sequential decoding on the additional panel.
+
+```sh
+mkdir -p candidates
+for name in single padded; do
+    cp "$name/attention.json" "candidates/$name.json"
+    cp "$name/attention-q8_0.gguf" "candidates/$name-q8_0.gguf"
+done
+python ../../experiments/test_attention_pair.py runtime standalone-spans compact candidates ./crispnlp-tashkeel attention-pair.json
+```
+
 ### Single-file Arabic inference
 
 For a compact recurrent GGUF, use the same pinned runtime and build as the larger standalone system. Feed normalized unpointed Arabic reports, one per line. This mode prints one restored line per input and needs no correction tables or Python runtime.
