@@ -215,7 +215,7 @@ echo 'إنما الأعمال بالنيات' | ./crispnlp-tashkeel --rank "$d/r
     "$d/patterns.bin" "$d/network.bin" "$d/words.bin" | cut -f2
 ```
 
-The shell launcher selects the most complete set of files present, applies the ranker if `rank.txt` exists and prints the second column. Extract each bundle to its own clean directory. The launcher assumes a matching set of files and does not check their provenance. It expects `./crispnlp-tashkeel` unless `CRISPNLP_TASHKEEL` gives the path to the executable. It accepts `--explicit-la` before the directory argument.
+The shell launcher uses the compact pair when `reviser.gguf` is present. Otherwise it selects the most complete set of files present, applies the ranker if `rank.txt` exists and prints the second column. Extract each bundle to its own clean directory. The launcher assumes a matching set of files and does not check their provenance. It expects `./crispnlp-tashkeel` unless `CRISPNLP_TASHKEEL` gives the path to the executable. It accepts `--explicit-la` before the directory argument.
 
 ### Replacing the recurrent base
 
@@ -226,5 +226,72 @@ bash ../../experiments/standalone.sh --retrained
 echo 'إنما الأعمال بالنيات' | ./crispnlp-tashkeel standalone/standalone-q8_0.gguf \
     standalone/readings.txt standalone/neural-weights.txt
 ```
+
+### Compact Arabic model
+
+For the strongest measured result on the two larger Arabic panels, use the original Q8 pilot plus the new Q8 reviser. They run together in C++ without count tables, Python, an external teacher or a network connection. Inference still requires the linked CrispEmbed diacritizer library. In the native build directory after `runtime.sh`, run the following.
+
+```sh
+bash ../../experiments/standalone.sh --build-only
+mkdir -p compact
+tar -xzf crisp-tashkeel-compact.tar.gz -C compact
+echo 'إنما الأعمال بالنيات' | ./crispnlp-tashkeel --compact compact/pilot.gguf compact/reviser.gguf
+
+# Same invocation through the launcher
+echo 'إنما الأعمال بالنيات' | ../../experiments/restore_arabic.sh compact
+```
+
+The two arguments have different roles. The [published pilot](https://huggingface.co/cstr/CrispTashkeel-GGUF/tree/78e7ed684af9add2dd2b4f2e60e8e5fd0ca88d77) controls which letters stay bare. The fresh model can revise each nonempty label only if it also predicts a mark. Both receive normalized unpointed Arabic reports. The command emits one restored line per input. `--explicit-la` goes before `--compact` when requested by the edition. See the [paired results and limitations](../validation/sentence/standalone/README.md#compact-two-pass-model).
+
+To build the pair from your own run, follow [the recurrent training recipe](#comparing-recurrent-models) and use the fresh model from the first stage. Copy the original pilot downloaded by the second stage, not the fine-tuned pilot.
+
+```sh
+mkdir -p compact
+cp standalone-spans/pilot.gguf standalone-spans/neural.json standalone-spans/sources.json compact/
+cp standalone-spans/standalone-q8_0.gguf compact/reviser.gguf
+python ../../experiments/test_compact.py runtime standalone-spans compact ./crispnlp-tashkeel
+```
+
+### Single-file Arabic inference
+
+For a compact recurrent GGUF, use the same pinned runtime and build as the larger standalone system. Feed normalized unpointed Arabic reports, one per line. This mode prints one restored line per input and needs no correction tables or Python runtime.
+
+```sh
+bash ../../experiments/standalone.sh --build-only
+echo 'إنما الأعمال بالنيات' | ./crispnlp-tashkeel --base crisp-tashkeel-selected.gguf
+```
+
+To test a second pass on output from an earlier decoder, use `--revise`. This accepts only the canonical marked Arabic produced by this CLI. It changes a label only when both models supply a mark, preserving the first model’s choice of which letters are bare. The fresh network receives stripped Arabic. The second pass never sees reference marks.
+
+```sh
+echo 'إنما الأعمال بالنيات' | ../../experiments/restore_arabic.sh ranked | \
+    ./crispnlp-tashkeel --revise standalone-spans/standalone-q8_0.gguf
+```
+
+The optional context models still use the two-column invocation. When working with a replacement bundle, extract it to an empty directory. Its `pilot.gguf` holds the selected base. Use the supplied calibration for that base, and keep the older rank index in its own directory.
+
+### Comparing recurrent models
+
+Run these steps from the experiment working directory after checking out the runtime. Use a GPU for the full training jobs. The fixed screen produces 2,266,466 marked words. The first job trains a 256-unit network from scratch, then adapts it to 400,941 words from the pilot and related books. The second job imports the original 192-unit Q8 checkpoint, expands its matrix weights and adapts it on those same 400,941 words. Both use a two-layer bidirectional LSTM and give word endings extra loss weight. Save the original pilot separately from any replacement weights.
+
+```sh
+bash ../../experiments/standalone.sh --retrained --spans --patterns
+d=standalone-spans
+python ../../experiments/adapt_recurrent.py runtime "$d"
+python ../../experiments/probe_recurrent.py runtime "$d" diacritics/libcrispembed-diacritizer.so
+```
+
+The precision check requires both temporary PyTorch checkpoints. It compares PyTorch with the C++ F32 export and then C++ F32 with Q8, using the same padded development windows. It excludes unscored positions when computing absolute errors and decoded counts. The deployed decoder uses overlapping windows and never pads the last report to compute its score. Use its measurements to judge the exported model.
+
+The comparison below also needs the earlier ranked bundle, which includes the word context model. The example uses a separate directory called `ranked` for it. To run on a different CPU host, rerun `standalone_data.py runtime standalone-spans --spans` there and transfer only the two GGUF files and their training reports (`standalone-q8_0.gguf`, `neural.json`, `adapted.gguf`, `adapted.json`). Check the source counts match. No PyTorch checkpoint is needed at this step.
+
+```sh
+python ../../experiments/test_recurrent.py runtime diacritics/libcrispembed-diacritizer.so
+python ../../experiments/evaluate_recurrent.py runtime standalone-spans ranked selected ./crispnlp-tashkeel
+cp selected/pilot.gguf crisp-tashkeel-selected.gguf
+echo 'إنما الأعمال بالنيات' | ../../experiments/restore_arabic.sh selected
+```
+
+The evaluator selects the most exact complete words on the 86 development reports using the native Q8 decoder. Ties favor the original pilot, then the fresh model. It refits the 30-feature word correction on the same development reports and checks that compact predictions equal the first column of the combined decoder. The [comparison](../validation/sentence/standalone/README.md#recurrent-base-comparison) keeps the earlier word and ranked models separate.
 
 The [source registry](https://github.com/CrispStrobe/CrispFolio/blob/3ff113de0e25ff1dd6245eaef63c903d19d373f7/tool/arabic_vocalized_index.json) gives per-edition credits, upstream URLs and SHA-256 digests. The additional Thaqalayn texts are by al-Kulaynī and al-Ṭūsī, supplied by Stichting Thaqalayn under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The seven Arabic Hadith API collections are credited to Fawaz Ahmed and listed under the Unlicense. The registry notes that the origin of the pointing is undocumented. Preserve these credits and the [pilot credits](https://github.com/CrispStrobe/CrispEmbed/blob/544610f9f9f9fc82b0494baaa5ace335f9ac445e/tools/diacritics/train/arabic_sources.json) including ClArTTS. Processing strips nonalphabetic context, normalizes Arabic letters and groups mark counts by unpointed context. The original passages, count indexes and neural checkpoints are excluded from this repository.

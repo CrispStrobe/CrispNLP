@@ -46,6 +46,13 @@ def main():
                 output = subprocess.check_output(cmd, input=prompt+"\n", text=True)
                 a, b = output.rstrip("\n").split("\t")
                 assert a == b and len(a.split()) == 2*n
+                if dim == 21:
+                    raw = subprocess.check_output([binary, "--base", cmd[1]], input="\n"+prompt+"\n", text=True)
+                    assert raw == "\n"+a+"\n"
+                    revise = [binary, "--revise", cmd[1]]
+                    assert subprocess.check_output(revise, input=prompt, text=True) == prompt+"\n"
+                    assert subprocess.check_output(revise, input=a, text=True) == a+"\n"
+                    assert subprocess.run(revise, input="َق", text=True, capture_output=True).returncode
             assert subprocess.run(cmd, input="bad", text=True, capture_output=True).returncode
             params.write_text(("0 0 1 " + "0 "*(dim-3) + "\n")*2)
             line = subprocess.check_output([binary, "--explicit-la"] + cmd[1:], input="لا فلا لام لآ", text=True)

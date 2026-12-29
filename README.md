@@ -460,7 +460,10 @@ cover all five languages. The [training recipe](experiments/README.md)
 includes a second inflection dictionary, training-only lemma correction,
 a paired Arabic comparison and standalone C++ GGUF decoders. The
 [standalone Arabic model](validation/sentence/standalone/README.md)
-uses the CrispTashkeel pilot with optional spelling and context models.
+can run a [compact pair of Q8 models](experiments/README.md#compact-arabic-model).
+The pilot chooses which letters need marks and the second model revises
+vowel choices. The pair reached [88.35% exact words](validation/sentence/standalone/README.md#compact-two-pass-model)
+on 259 development reports.
 The [word encoder and complete-reading ranker](experiments/README.md#word-context-in-the-native-decoder)
 train with Python and run in C++ without Ichkil. Existing defaults remain in effect.
 

@@ -9,7 +9,7 @@ Track each language, period and task separately. For a claim above 95%, require 
 
 ## Native models
 
-- Evaluate a new recurrent base against the [word context model](validation/sentence/standalone/README.md#word-context-and-orthography) on the same inputs. Measure ranker memory and pruning losses. Specify the spelling convention before scoring an unseen edition and keep the al-Ṭūsī control outside all selection.
+- Test the [compact recurrent pair](validation/sentence/standalone/README.md#compact-two-pass-model) on independent works. Separate errors in mark placement from errors in vowel choice and measure memory and latency against the ranked model. Specify the spelling convention before scoring an unseen edition and keep the al-Ṭūsī control outside all selection.
 
 - Verify the [sentence models](validation/sentence/README.md) with predicted boundaries, held-out works and the same annotation rules as the existing pipeline. Test the Greek dictionary fallback on a second work. Evaluate the Arabic selector on an unseen edition and add candidate readings beyond the two Q8 systems. Keep new editions out of teacher adaptation until the test split and use terms are settled.
 

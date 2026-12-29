@@ -117,8 +117,99 @@ def check_word_context():
                     assert totals["words"] == current["words"]
 
 
+def check_recurrent():
+    def report(name):
+        return load("standalone/recurrent/" + name)
+
+    scratch, adapted = report("neural"), report("adapted")
+    assert scratch["width"] == 256 and adapted["width"] == 192
+    assert adapted["marked_words"] == 400941
+    precision = report("precision")
+    for key, training, start in (("standalone", scratch, 1), ("adapted", adapted, 0)):
+        history = training["history"]
+        hits = [e["exact"] for e in history]
+        assert hits.index(max(hits)) + start == training["selected"]
+        export, quant = precision[key]["export"], precision[key]["quantization"]
+        for stage in (export, quant):
+            assert stage["words"] == 7282 and stage["letters"] == 27873
+            assert 0 <= stage["mean_abs"] <= stage["max_abs"]
+            assert stage["after"] - stage["before"] == stage["gained"] - stage["lost"]
+            assert stage["gained"] + stage["lost"] <= stage["changed"] <= stage["letters"]
+        assert export["after"] == quant["before"]
+        assert export["before"] == max(hits)
+        assert export["changed"] == 0 and export["max_abs"] < .0001
+
+    compact = report("compact")
+    selected = report("words-context")
+    replaced = report("replacement")
+    prior = load("standalone/spans/words-context")
+    original = load("standalone/spans/patterns-network-context")
+    candidates = ("pilot", "scratch", "adapted")
+    winner = max(candidates, key=lambda k: selected["development"][k]["exact"])
+    assert winner == selected["selected"]
+    assert selected["sha256"] == {"scratch": scratch["sha256"], "adapted": adapted["sha256"],
+                                   "pilot": adapted["pilot_sha256"]}[winner]
+    assert selected["fit_reports"] == prior["fit_reports"] == 86
+    assert list(map(len, selected["weights"])) == [30, 30]
+    assert selected["word_sha256"] == prior["word_sha256"]
+    for subset in ("initial", "reserve", "fresh"):
+        books = original[subset]["works"]
+        for result, label in ((compact["scratch"], "previous"), (compact["adapted"], "previous"),
+                              (replaced, "previous"), (selected, "pilot")):
+            panel = result[subset]
+            assert panel["works"].keys() == books.keys()
+            for field in (label, "standalone", "paired"):
+                assert sum((Counter(w[field]) for w in panel["works"].values()), Counter()) == panel["total"][field]
+            for name, book in panel["works"].items():
+                a, b, pairs = book[label], book["standalone"], book["paired"]
+                assert a["words"] == b["words"] and book["reports"] == books[name]["reports"]
+                assert b["exact"] - a["exact"] == pairs["corrected"] - pairs["lost"]
+                assert pairs["corrected"] + pairs["lost"] <= pairs["changed"] <= a["words"]
+                if result is replaced:
+                    assert a == prior[subset]["works"][name]["standalone"]
+                    assert b == selected[subset]["works"][name]["standalone"]
+                elif result is selected and winner != "pilot":
+                    assert a == compact[winner][subset]["works"][name]["standalone"]
+                else:
+                    assert a == books[name]["pilot"]
+
+
+    revision = report("revision")
+    binary = report("compact-check")
+    assert binary["compact"] == revision["compact"]
+    assert binary["files"]["pilot.gguf"]["sha256"] == adapted["pilot_sha256"]
+    assert binary["files"]["reviser.gguf"]["sha256"] == scratch["sha256"]
+    for panel, works in binary["placement"].items():
+        for work, counts in works.items():
+            previous = revision["compact"][panel]["works"][work]["standalone"]
+            assert counts["words"] == previous["words"] and counts["exact"] == previous["exact"]
+            assert counts["words"] == sum(counts[k] for k in ("exact", "placement_only", "choice_only", "both"))
+            style = binary["style"][panel]["works"][work]
+            assert style["previous"] == previous
+            delta = style["paired"]["corrected"] - style["paired"]["lost"]
+            assert style["standalone"]["exact"] - previous["exact"] == delta
+    ranked = load("standalone/spans/rank")
+    patterns = report("neural-patterns-context")
+    for subset in ("initial", "reserve", "fresh"):
+        for key, base, label in (("compact", original, "pilot"), ("words", prior, "standalone"),
+                                 ("ranked", ranked, "standalone")):
+            panel = revision[key][subset]
+            assert panel["works"].keys() == base[subset]["works"].keys()
+            for field in ("previous", "standalone", "paired"):
+                assert sum((Counter(w[field]) for w in panel["works"].values()), Counter()) == panel["total"][field]
+            for name, book in panel["works"].items():
+                a, b, pairs = book["previous"], book["standalone"], book["paired"]
+                assert a == base[subset]["works"][name][label]
+                assert a["words"] == b["words"]
+                assert b["exact"] - a["exact"] == pairs["corrected"] - pairs["lost"]
+                assert pairs["corrected"] + pairs["lost"] <= pairs["changed"] <= a["words"]
+        for name, work in patterns[subset]["works"].items():
+            assert work["retrained"] == compact["scratch"][subset]["works"][name]["standalone"]
+
+
 def check():
     check_standalone()
+    check_recurrent()
     check_word_context()
     paired = load("paired")
     total = Counter()

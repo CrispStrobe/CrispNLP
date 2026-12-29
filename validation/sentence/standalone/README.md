@@ -125,3 +125,61 @@ On the 259 reports the ranked model gained 241 exact words over the earlier stan
 The [optional spelling rule after ranking](spans/rank-style.json) moved Kāmil to 16,559 and al-Kāfī to 2,261, for 18,820/21,601 (87.13%) overall. Applying it to the additional book lost ten words. These differences depend on editorial practice and the rule was developed on known disagreements.
 
 The table contains 2,091,146 contexts and adds 114,447,166 bytes on disk. Live C++ memory also includes the hash index. For smaller deployments, omitting this table costs 74 exact words on the 259 reports. The [recipe and launcher](../../../experiments/README.md#complete-readings) support either choice. Hosted CPU tests covered invalid models, block boundaries, Q8 export, all four feature widths, the optional spelling convention and synthetic ranking decisions.
+
+## Recurrent base comparison
+
+We tested two replacements for the original pilot. The [fresh model](recurrent/neural.json) trains from random weights on the screened 2,266,466 readings for ten epochs. It then adapts to 400,941 marked words from the pilot and related books for six epochs. The [fine-tuned pilot](recurrent/adapted.json) starts with the published Q8 weights and trains on the same smaller set for four epochs. We retain the earliest checkpoint with the best development word count, including the unmodified starting point for the pilot.
+
+### Export checks
+
+We compared the same 332 padded development windows in PyTorch and C++ on the training host, then compared native float and Q8 predictions. These windows match training-time selection. The following counts are diagnostics. Normal inference uses overlapping unpadded windows.
+
+| Model | Width | Bytes in Q8 | PyTorch exact | C++ float exact | C++ Q8 exact | Q8 corrected / lost |
+|---|---:|---:|---:|---:|---:|---:|
+| Fresh | 256 | 5,452,352 | 6,215 | 6,215 | 6,213 | 3 / 5 |
+| Fine-tuned pilot | 192 | 3,081,536 | 5,801 | 5,801 | 5,806 | 7 / 2 |
+
+The [precision report](recurrent/precision.json) covers all 27,873 eligible positions in 7,282 words. Float export changed zero decisions, with maximum absolute logit differences below 0.000026 for both models. Q8 changed 18 and 12 labels respectively, with maximum differences of 0.1785 and 0.1722. Separate synthetic checks covered importing both weight formats and matching native predictions across window boundaries.
+
+### What transferred
+
+On 259 reports the fresh Q8 model matched 16,988 whole words. Adding the [context index and spelling classifier](recurrent/neural-patterns-context.json) increased that to 17,602. The earlier ranked system had 18,639. The fresh model alone supplied 16,721 correct reference endings against 16,375 for the ranker, yet its internal readings fell from 19,549 to 17,529. That prompted a separate experiment in which the first pass retains control over which letters have marks. We inspected this panel before designing the revision rule, so it remains development evidence.
+
+### Native model selection
+
+The [native development scores](recurrent/words-context.json) were 5,839 for the pilot, 5,923 for the fine-tuned pilot and 6,240 for the fresh model out of 7,282. The fresh model won the development comparison. The [compact comparison](recurrent/compact.json) and [refitted word model](recurrent/replacement.json) show why replacing the pilot everywhere is risky.
+
+| Base or correction | Initial 66 | Remaining 259 | Additional 7 |
+|---|---:|---:|---:|
+| Original pilot | 5,151 | 17,451 | 239 |
+| Fine-tuned pilot | 4,759 | 16,020 | 265 |
+| Fresh Q8 | 5,046 | 16,988 | 289 |
+| Previous word correction | 5,487 | 18,565 | 282 |
+| Refitted word correction on fresh Q8 | 5,284 | 17,752 | 295 |
+
+The refitted correction improved all three al-Kāfī books together by 148 words on the 259 reports (2,486 against 2,338). It lost 961 on Kāmil. The additional book shares training conventions and has only 321 scored words.
+
+## Compact two-pass model
+
+The [new comparison](recurrent/revision.json) keeps the first model’s choice of which letters bear marks. At letters where both models predict a nonempty mark, use the fresh model’s label. At all other letters, keep the first prediction. Both models receive the same bare input. The first pass can be the original pilot alone or one of the larger corrected models.
+
+| First pass | Initial 66 | Remaining 259 | Additional 7 |
+|---|---:|---:|---:|
+| Original pilot, then revision | 5,659 / 6,388 (88.59%) | 19,084 / 21,601 (88.35%) | 278 / 321 (86.60%) |
+| Word context, then revision | 5,605 (87.74%) | 18,928 (87.63%) | 288 (89.72%) |
+| Ranked, then revision | 5,603 (87.71%) | 18,924 (87.61%) | 289 (90.03%) |
+| Ichkil | 5,745 (89.93%) | 19,483 (90.19%) | Unmeasured |
+
+The compact pair corrected 2,053 original pilot errors and lost 420 previously correct words on the 259 reports. It gained 445 exact words over the earlier ranker. Kāmil reached 16,789 against Ichkil’s 17,182 and the three al-Kāfī books reached 2,295 against 2,301. This leaves 399 words to draw level overall and 1,437 to exceed 95%. The small additional book favored the fresh base with the word correction. Neither development selection nor these retrospective comparisons establish accuracy on an unseen edition.
+
+### Packaging and remaining errors
+
+The [single-command check](recurrent/compact-check.json) verifies both digests and compares the output byte for byte with the two-process route across all three panels. The two GGUF files total 8,533,888 bytes. This is file size. Both models run at inference, and neither latency nor peak memory was measured. The [compact recipe](../../../experiments/README.md#compact-arabic-model) uses no correction table.
+
+| Remaining errors | Initial 66 | Remaining 259 | Additional 7 |
+|---|---:|---:|---:|
+| Wrong mark on a marked letter only | 489 | 1,650 | 16 |
+| Missing or extra mark only | 201 | 702 | 26 |
+| Both | 39 | 165 | 1 |
+
+A compound shadda and vowel label counts as one mark. The table compares nonempty labels separately from the decision to supply a label. On the 259 reports the explicit fatḥa convention gained 25 words on Kāmil but lost 51 on al-Kāfī. It reduced the aggregate to 19,058. The option stays off by default.

@@ -1,0 +1,52 @@
+{
+  "standalone": {
+    "windows": 332,
+    "export": {
+      "max_abs": 2.5033950805664062e-05,
+      "mean_abs": 1.7815491446526721e-06,
+      "letters": 27873,
+      "changed": 0,
+      "words": 7282,
+      "before": 6215,
+      "after": 6215,
+      "gained": 0,
+      "lost": 0
+    },
+    "quantization": {
+      "max_abs": 0.1784675121307373,
+      "mean_abs": 0.017592497169971466,
+      "letters": 27873,
+      "changed": 18,
+      "words": 7282,
+      "before": 6215,
+      "after": 6213,
+      "gained": 3,
+      "lost": 5
+    }
+  },
+  "adapted": {
+    "windows": 332,
+    "export": {
+      "max_abs": 1.71661376953125e-05,
+      "mean_abs": 1.384414190397365e-06,
+      "letters": 27873,
+      "changed": 0,
+      "words": 7282,
+      "before": 5801,
+      "after": 5801,
+      "gained": 0,
+      "lost": 0
+    },
+    "quantization": {
+      "max_abs": 0.17217063903808594,
+      "mean_abs": 0.01603575237095356,
+      "letters": 27873,
+      "changed": 12,
+      "words": 7282,
+      "before": 5801,
+      "after": 5806,
+      "gained": 7,
+      "lost": 2
+    }
+  }
+}

@@ -247,3 +247,7 @@ The [context and spelling models](validation/sentence/standalone/README.md) trai
 ## 29 December 2026, Arabic word context and complete readings
 
 A [word encoder and optional second pass](validation/sentence/standalone/README.md#complete-readings) raised the standalone score on 259 reports from 18,398 to 18,565 and then to 18,639 of 21,601 exact words. The first ranking prototype grouped some predicted integer endings differently from the corpus labels. We discarded its scores, standardized the integer representation and fitted the ranking model on the new word encoder. The native and reference second passes agreed on 28,310 scored words. The explicit lām-alif spelling option improved Kāmil and hurt al-Kāfī, so it remains off by default. The experiments retain the published Q8 recurrent base.
+
+## 29 December 2026, compact Arabic recurrent pair
+
+The [new Q8 base](validation/sentence/standalone/README.md#recurrent-base-comparison) won development selection but using it alone lost 463 words against the pilot on the 259 reports. Fine-tuning the original pilot lost 1,431. Combining the original pilot’s mark placement with the fresh model’s vowel choices reached [19,084/21,601 exact words](validation/sentence/standalone/README.md#compact-two-pass-model), up 445 from the larger ranker and 399 behind Ichkil. The combined command reproduced both separate passes byte for byte. The optional spelling rule lost 26 words overall. The two-file research model leaves production defaults unchanged.

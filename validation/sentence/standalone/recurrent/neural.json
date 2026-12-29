@@ -1,0 +1,137 @@
+{
+  "width": 256,
+  "parameters": 2184719,
+  "history": [
+    {
+      "phase": "all",
+      "epoch": 1,
+      "words": 7282,
+      "exact": 5328,
+      "internal": 5936,
+      "ending_errors": 1081
+    },
+    {
+      "phase": "all",
+      "epoch": 2,
+      "words": 7282,
+      "exact": 5631,
+      "internal": 6135,
+      "ending_errors": 897
+    },
+    {
+      "phase": "all",
+      "epoch": 3,
+      "words": 7282,
+      "exact": 5742,
+      "internal": 6243,
+      "ending_errors": 851
+    },
+    {
+      "phase": "all",
+      "epoch": 4,
+      "words": 7282,
+      "exact": 5818,
+      "internal": 6312,
+      "ending_errors": 785
+    },
+    {
+      "phase": "all",
+      "epoch": 5,
+      "words": 7282,
+      "exact": 5806,
+      "internal": 6331,
+      "ending_errors": 815
+    },
+    {
+      "phase": "all",
+      "epoch": 6,
+      "words": 7282,
+      "exact": 5860,
+      "internal": 6356,
+      "ending_errors": 786
+    },
+    {
+      "phase": "all",
+      "epoch": 7,
+      "words": 7282,
+      "exact": 5951,
+      "internal": 6391,
+      "ending_errors": 709
+    },
+    {
+      "phase": "all",
+      "epoch": 8,
+      "words": 7282,
+      "exact": 5957,
+      "internal": 6381,
+      "ending_errors": 694
+    },
+    {
+      "phase": "all",
+      "epoch": 9,
+      "words": 7282,
+      "exact": 5968,
+      "internal": 6379,
+      "ending_errors": 677
+    },
+    {
+      "phase": "all",
+      "epoch": 10,
+      "words": 7282,
+      "exact": 5999,
+      "internal": 6419,
+      "ending_errors": 664
+    },
+    {
+      "phase": "adapt",
+      "epoch": 1,
+      "words": 7282,
+      "exact": 6130,
+      "internal": 6537,
+      "ending_errors": 571
+    },
+    {
+      "phase": "adapt",
+      "epoch": 2,
+      "words": 7282,
+      "exact": 6154,
+      "internal": 6523,
+      "ending_errors": 532
+    },
+    {
+      "phase": "adapt",
+      "epoch": 3,
+      "words": 7282,
+      "exact": 6121,
+      "internal": 6486,
+      "ending_errors": 532
+    },
+    {
+      "phase": "adapt",
+      "epoch": 4,
+      "words": 7282,
+      "exact": 6206,
+      "internal": 6561,
+      "ending_errors": 514
+    },
+    {
+      "phase": "adapt",
+      "epoch": 5,
+      "words": 7282,
+      "exact": 6197,
+      "internal": 6557,
+      "ending_errors": 521
+    },
+    {
+      "phase": "adapt",
+      "epoch": 6,
+      "words": 7282,
+      "exact": 6215,
+      "internal": 6567,
+      "ending_errors": 514
+    }
+  ],
+  "selected": 16,
+  "bytes": 5452352,
+  "sha256": "80ec08de73a67e3c229e7f8c654cbf5cce680b5ad1cafbab085d9140a5c69f5a"
+}

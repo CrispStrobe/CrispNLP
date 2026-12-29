@@ -12,6 +12,9 @@ if [[ $# != 1 || ! -d $1 ]]; then
 fi
 root=$1
 binary=${CRISPNLP_TASHKEEL:-./crispnlp-tashkeel}
+if [[ -f $root/reviser.gguf ]]; then
+    exec "$binary" ${options[@]+"${options[@]}"} --compact "$root/pilot.gguf" "$root/reviser.gguf"
+fi
 if [[ -f $root/rank.txt ]]; then
     options+=(--rank "$root/rank.txt")
 fi

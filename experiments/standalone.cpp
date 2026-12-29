@@ -153,6 +153,87 @@ vector<string> tokenize(const string &line, vector<int32_t> &ids) {
     return words;
 }
 
+auto open_model(const char *file) {
+    char error[512] = {};
+    unique_ptr<crispembed_diacritizer, decltype(&crispembed_diacritizer_close)> engine(
+        crispembed_diacritizer_open(file, 1, error, sizeof(error)), crispembed_diacritizer_close);
+    require(bool(engine), error);
+    return engine;
+}
+
+// A second pass may revise a mark only where both models supply one.
+// Parse only canonical mark combinations emitted by this decoder.
+string unpoint(const string &line, vector<size_t> &previous) {
+    istringstream input(line);
+    string text;
+    for (string w; input >> w;) {
+        if (!text.empty()) text += ' ';
+        for (size_t j = 0; j < w.size();) {
+            require(j+2 <= w.size(), "incomplete UTF-8 letter");
+            text += w.substr(j, 2);
+            j += 2;
+            size_t tag = 0;
+            // Match compound marks before a lone shadda.
+            for (size_t k = marks.size()-1; k > 0; --k) {
+                if (w.compare(j, marks[k].size(), marks[k]) == 0) {
+                    tag = k;
+                    j += marks[k].size();
+                    break;
+                }
+            }
+            previous.push_back(tag);
+        }
+    }
+    return text;
+}
+
+string render(const string &word, vector<size_t> &chosen, bool explicit_la) {
+    string text;
+    // Some editions place the fatha on the alif or omit it in a lam-alif ligature.
+    if (explicit_la) {
+        for (size_t j = 1; j < chosen.size(); ++j) {
+            if (word.compare(2*j-2, 4, "لا") != 0 || chosen[j] > 1) continue;
+            auto &lam = chosen[j-1];
+            if (lam == 0 || lam == 1 || lam == 8 || lam == 9) {
+                lam = lam >= 8 ? 9 : 1;
+                chosen[j] = 0;
+            }
+        }
+    }
+    for (size_t j = 0; j < chosen.size(); ++j)
+        text += word.substr(2*j, 2) + marks[chosen[j]];
+    return text;
+}
+
+size_t best_mark(const Scores &scores) {
+    return max_element(scores.begin(), scores.end())-scores.begin();
+}
+
+void restore_base(const char *file, bool revise, const char *second, bool explicit_la) {
+    auto engine = open_model(file);
+    auto reviser = second ? open_model(second) : decltype(engine)(nullptr, crispembed_diacritizer_close);
+    for (string line; getline(cin, line);) {
+        vector<int32_t> ids;
+        vector<size_t> previous;
+        auto words = tokenize(revise ? unpoint(line, previous) : line, ids);
+        auto logits = predict(engine.get(), ids);
+        auto alternate = second ? predict(reviser.get(), ids) : vector<Scores>();
+        size_t t = 0, pos = 0;
+        for (auto &word : words) {
+            if (t) { cout << ' '; ++t; }
+            vector<size_t> chosen;
+            for (size_t j = 0; j < word.size()/2; ++j, ++pos, ++t) {
+                size_t tag = best_mark(logits[t]);
+                size_t original = revise ? previous[pos] : tag;
+                if (second) tag = best_mark(alternate[t]);
+                chosen.push_back(original && tag ? tag : original);
+            }
+            cout << render(word, chosen, explicit_la);
+        }
+        cout << '\n';
+    }
+}
+
 void process(crispembed_diacritizer *model, const Lexicon &lex, const Weights &weights, bool dump, const patterns::Model &model2,
              const arabic_net::Network &network, const word_context::Encoder &encoder, size_t features,
              const reading_rank::Model &ranker, bool explicit_la) {
@@ -229,19 +310,7 @@ void process(crispembed_diacritizer *model, const Lexicon &lex, const Weights &w
             vector<size_t> chosen;
             for (char tag : tags)
                 chosen.push_back(find(reading_rank::digits, reading_rank::digits+classes, tag)-reading_rank::digits);
-            // Some editions place the fatha on the alif or omit it in a lam-alif ligature.
-            if (explicit_la) {
-                for (size_t j = 1; j < chosen.size(); ++j) {
-                    if (word.compare(2*j-2, 4, "لا") != 0 || chosen[j] > 1) continue;
-                    auto &lam = chosen[j-1];
-                    if (lam == 0 || lam == 1 || lam == 8 || lam == 9) {
-                        lam = lam >= 8 ? 9 : 1;
-                        chosen[j] = 0;
-                    }
-                }
-            }
-            for (size_t j = 0; j < chosen.size(); ++j)
-                corrected += word.substr(2*j, 2) + marks[chosen[j]];
+            corrected += render(word, chosen, explicit_la);
         }
         cout << raw << '\t' << corrected << '\n';
     }
@@ -268,13 +337,23 @@ int main(int argc, char **argv) {
         }
         bool explicit_la = argc > 1 && string(argv[1]) == "--explicit-la";
         if (explicit_la) { ++argv; --argc; }
+        if (argc == 3 && (string(argv[1]) == "--base" || string(argv[1]) == "--revise")) {
+            restore_base(argv[2], string(argv[1]) == "--revise", nullptr, explicit_la);
+            return 0;
+        }
+        if (argc == 4 && string(argv[1]) == "--compact") {
+            restore_base(argv[2], false, argv[3], explicit_la);
+            return 0;
+        }
         const char *rank_file = nullptr;
         if (argc > 2 && string(argv[1]) == "--rank") {
             rank_file = argv[2];
             argv += 2;
             argc -= 2;
         }
-        require(argc >= 4 && argc <= 7, "usage: crispnlp-tashkeel train|patterns|network FIT or crispnlp-tashkeel [--explicit-la] [--rank FILE] PILOT LEXICON WEIGHTS|--features [PATTERNS [NETWORK [WORDS]]]");
+        require(argc >= 4 && argc <= 7, "usage: crispnlp-tashkeel [--explicit-la] --compact PILOT REVISER or --base|--revise MODEL or "
+                "train|patterns|network FIT or [--explicit-la] [--rank FILE] MODEL LEXICON "
+                "WEIGHTS|--features [PATTERNS [NETWORK [WORDS]]]");
         const size_t features = base + 3*(argc-4);
         word_context::Encoder encoder(argc == 7 ? argv[6] : nullptr);
         arabic_net::Network network(argc >= 6 ? argv[5] : nullptr);
@@ -291,10 +370,7 @@ int main(int argc, char **argv) {
             string extra;
             require(!(input >> extra), "parameter count");
         }
-        char error[512] = {};
-        unique_ptr<crispembed_diacritizer, decltype(&crispembed_diacritizer_close)> engine(
-            crispembed_diacritizer_open(argv[1], 1, error, sizeof(error)), crispembed_diacritizer_close);
-        require(bool(engine), error);
+        auto engine = open_model(argv[1]);
         process(engine.get(), load(argv[2]), weights, dump, model2, network, encoder, features, ranker, explicit_la);
         return 0;
     } catch (const exception &e) {
