@@ -287,6 +287,41 @@ echo 'إنما الأعمال بالنيات' | ../../experiments/restore_arabic
 
 The trainer writes `placement.txt` and `placement.json` into the compact directory. The first ensemble uses five letters, distances to word boundaries and adjacent marks from the screened training words. At prediction time it reads adjacent predictions from a frozen copy of the compact output. The second ensemble combines that score with the same context and both models' margins and top nonempty labels. It trains on development reports only. Each of five folds withholds every fifth report from this second fit. The decision threshold maximizes pooled exact words for the held-out folds after spelling. The classifier is then refitted on all 86 development reports before reading evaluation scores. The [evaluation](../validation/sentence/standalone/README.md#learned-placement) includes successes and regressions.
 
+### Fitting an edition profile
+
+A small sample of a pointed edition can tell the decoder how the editor places vowels. Use a bundle with `pilot.gguf`, `reviser.gguf` and `placement.txt` as described above. Both fitting and application run in C++17. Neither command needs Python or a GPU.
+
+Prepare a UTF-8 sample with one report per line, spaces between words and the same normalized Arabic letters as the bare input. Keep the known marks on each word. Omit **all** marks from words with missing or uncertain annotations. Bare words supply context and contribute no votes. A partially marked word is treated as a complete example including its bare positions. Use the supported short vowels, tanwīn, sukūn and shadda combinations. The fitter accepts shadda on either side of the vowel. Strip punctuation, digits, Qurʾānic signs and other unsupported characters first.
+
+```sh
+../../experiments/restore_arabic.sh fit-edition compact < sample.txt > book.profile
+../../experiments/restore_arabic.sh --edition book.profile compact < bare.txt > pointed.txt
+```
+
+The equivalent native commands are
+
+```sh
+./crispnlp-tashkeel fit-edition compact/placement.txt compact/pilot.gguf compact/reviser.gguf < sample.txt > book.profile
+./crispnlp-tashkeel --edition book.profile compact/placement.txt compact/pilot.gguf compact/reviser.gguf < bare.txt > pointed.txt
+```
+
+The fitter compares complete words with and without learned placement, using vowel spelling in both cases. A tie keeps compact spelling. It counts every prediction, including unchanged words. A replacement for a whole predicted reading or its internal marks needs at least two votes and 80% agreement. A replacement for a predicted mark in a three-letter window needs four votes and 90% agreement. Whole-word edits take priority. Internal edits leave the ending available for a local correction. Each rule reads the original predictions so one edit cannot trigger another.
+
+Keep the profile with the weights used in fitting. It can contain individual source words and should follow the sample's distribution terms. Profiles are optional. The ordinary compact and placement commands continue to work without a sample.
+
+To reproduce the [edition comparison](../validation/sentence/standalone/README.md#edition-calibration), use the replay executable and private score cache from learned placement. Include `placement.json` and `compact-check.json` with the fitted models. The evaluator writes one profile per edition to the working directory.
+
+```sh
+python ../../experiments/test_edition.py runtime compact placement-scores.npz edition.json
+```
+
+Run the sample-size comparison after the preceding command, keeping the same directory and cache. It fits the first one, three and five disjoint reports of each edition and verifies that using the complete sample regenerates the first profile byte for byte. It also tests recoverable passages from the excluded reports. The timing command needs Linux and the earlier ranked model directory. It measures the native executable with process startup and model loading included.
+
+```sh
+python ../../experiments/test_edition_scale.py runtime compact placement-scores.npz edition-scale.json
+python ../../experiments/bench_compact.py runtime compact ranked ./crispnlp-tashkeel compact-speed.json
+```
+
 ### Weighted vowel training
 
 The separate reviser experiment starts from the original compact pair. It scales cross entropy on bare positions by 0.1 and weights word endings by 1.5. It trains on all screened data for three epochs, reloads the best checkpoint including the initial model, then trains on the pilot and related books for four epochs. Selection uses the complete two-pass word prediction in padded development windows. The native comparison measures the exported Q8 model with the spelling option and overlapping inference windows.

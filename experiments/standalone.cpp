@@ -5,6 +5,7 @@
 #include "word_context.h"
 #include "reading_rank.h"
 #include "placement.h"
+#include "edition.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -225,20 +226,37 @@ void vowel_spelling(const string &word, vector<size_t> &chosen, size_t final_vot
     if (!before || before == 8) chosen.back() = 5;
 }
 
+// The normalized corpus can put shadda either before or after a short vowel.
+void canonical_order(string &line) {
+    for (size_t j = 0; j+4 <= line.size(); ++j) {
+        if (line.compare(j+2, 2, marks[8])) continue;
+        for (size_t k = 1; k <= 7; ++k)
+            if (k != 4 && !line.compare(j, 2, marks[k])) {
+                line.replace(j, 4, marks[8]+marks[k]);
+                j += 3;
+                break;
+            }
+    }
+}
+
 void restore_base(const char *file, bool revise, const char *second, bool explicit_la, bool spelling,
-                  const char *placement_file = nullptr) {
+                  const char *placement_file = nullptr, const char *profile = nullptr, bool fit = false) {
+    edition::Profile style;
+    edition::Trainer trainer;
+    if (profile) style.load(profile);
     placement::Model locator(placement_file);
     auto engine = open_model(file);
     auto reviser = second ? open_model(second) : decltype(engine)(nullptr, crispembed_diacritizer_close);
     for (string line; getline(cin, line);) {
         vector<int32_t> ids;
         vector<size_t> previous;
-        auto words = tokenize(revise ? unpoint(line, previous) : line, ids);
+        if (fit) canonical_order(line);
+        auto words = tokenize(revise || fit ? unpoint(line, previous) : line, ids);
         auto logits = predict(engine.get(), ids);
         auto alternate = second ? predict(reviser.get(), ids) : vector<Scores>();
         size_t t = 0, pos = 0;
         for (auto &word : words) {
-            if (t) { cout << ' '; ++t; }
+            if (t) { if (!fit) cout << ' '; ++t; }
             vector<size_t> chosen;
             for (size_t j = 0; j < word.size()/2; ++j, ++pos, ++t) {
                 size_t tag = best_mark(logits[t]);
@@ -246,16 +264,26 @@ void restore_base(const char *file, bool revise, const char *second, bool explic
                 if (second) tag = best_mark(alternate[t]);
                 chosen.push_back(original && tag ? tag : original);
             }
-            if (placement_file) {
-                const size_t start = t-chosen.size();
+            const size_t start = t-chosen.size();
+            auto compact = fit ? chosen : vector<size_t>();
+            if (placement_file && (!profile || style.placed))
                 locator.apply(chosen, ids.data()+start, logits.data()+start, alternate.data()+start);
+            if (spelling) {
+                auto vote = best_mark(second ? alternate[t-1] : logits[t-1]);
+                vowel_spelling(word, chosen, vote);
+                if (fit) vowel_spelling(word, compact, vote);
             }
-            if (spelling)
-                vowel_spelling(word, chosen, best_mark(second ? alternate[t-1] : logits[t-1]));
-            cout << render(word, chosen, explicit_la);
+            if (fit) {
+                trainer.add(word, compact, chosen,
+                            edition::Tags(previous.begin()+pos-chosen.size(), previous.begin()+pos));
+            } else {
+                if (profile) style.apply(word, chosen);
+                cout << render(word, chosen, explicit_la);
+            }
         }
-        cout << '\n';
+        if (!fit) cout << '\n';
     }
+    if (fit) trainer.finish().write(cout);
 }
 
 void process(crispembed_diacritizer *model, const Lexicon &lex, const Weights &weights, bool dump, const patterns::Model &model2,
@@ -369,6 +397,16 @@ int main(int argc, char **argv) {
                     for (auto &slot : row)
                         cout.write(reinterpret_cast<const char *>(slot.data()), sizeof(float)*slot.size());
             }
+            return 0;
+        }
+        if (argc > 1 && string(argv[1]) == "fit-edition") {
+            require(argc == 5, "fit-edition PLACEMENT PILOT REVISER");
+            restore_base(argv[3], false, argv[4], false, true, argv[2], nullptr, true);
+            return 0;
+        }
+        if (argc > 1 && string(argv[1]) == "--edition") {
+            require(argc == 6, "--edition PROFILE PLACEMENT PILOT REVISER");
+            restore_base(argv[4], false, argv[5], false, true, argv[3], argv[2]);
             return 0;
         }
         bool explicit_la = argc > 1 && string(argv[1]) == "--explicit-la";

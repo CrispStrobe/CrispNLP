@@ -287,9 +287,70 @@ def check_vowel_choices():
             assert pairs["corrected"] + pairs["lost"] <= pairs["changed"] <= before["words"]
 
 
+def check_edition():
+    baseline = load("standalone/choices/placement")
+    study = load("standalone/choices/edition")
+    assert study["placement"] == baseline["sha256"]
+    panels = baseline["panels"]
+    assert study["works"].keys() == panels["reserve"].keys()
+    profiles = study["editions"]
+    assert set(profiles) == {k.split("/")[0] for k in study["works"]}
+    for author, profile in profiles.items():
+        fit = profile["fit"]
+        books = [v["counts"] for k, v in panels["initial"].items() if k.startswith(author+"/")]
+        assert fit["reports"] + fit["excluded"] == sum(b["reports"] for b in books)
+        assert 0 < fit["words"] <= sum(b["words"] for b in books)
+        assert 0 <= fit["compact"] <= fit["words"] and 0 <= fit["placement"] <= fit["words"]
+        assert profile["placed"] == (fit["placement"] > fit["compact"])
+        assert set(profile["edits"]) <= {"L", "W", "I"}
+    for book, counts in study["works"].items():
+        old = panels["reserve"][book]["counts"]
+        placed = profiles[book.split("/")[0]]["placed"]
+        assert all(counts[k] == old[k] for k in ("words", "placement", "reports"))
+        assert counts["compact"] == old["spelling"]
+        assert counts["routed"] == counts["placement" if placed else "compact"]
+        assert counts["adapted"] - counts["compact"] == counts["fixed"] - counts["lost"]
+        assert counts["fixed"] + counts["lost"] <= counts["changed"] <= counts["words"]
+        assert 0 <= counts["unseen_before"] <= counts["unseen"] <= counts["words"]
+        assert 0 <= counts["unseen_after"] <= counts["unseen"]
+
+    scale = load("standalone/choices/edition-scale")
+    assert scale.keys() == profiles.keys()
+    for author, runs in scale.items():
+        profile = profiles[author]
+        assert runs["full"]["sha256"] == profile["sha256"]
+        assert runs["full"]["labels"] == profile["fit"]["words"]
+        total = sum((Counter(w) for k, w in study["works"].items() if k.startswith(author+"/")), Counter())
+        assert all(runs["full"][k] == total[k] for k in ("adapted", "routed", "fixed", "lost"))
+        assert set(runs) >= {"1", "3", "5", "full"}
+        for n, result in runs.items():
+            if n.isdigit():
+                assert result["lines"] == int(n)
+            assert 0 < result["labels"] and result["words"] == total["words"]
+            assert result["routed"] == total["placement" if result["placed"] else "compact"]
+            assert result["adapted"] - total["compact"] == result["fixed"] - result["lost"]
+            assert 0 <= result["lost"] <= total["compact"]
+            assert 0 <= result["fixed"] <= total["words"] - total["compact"]
+        if "spans" in runs:
+            assert runs["spans"]["labels"] > runs["full"]["labels"]
+
+
+def check_compact_speed():
+    speed = load("standalone/choices/compact-speed")
+    assert speed["reports"] == 8 and speed["letters"] > speed["words"] > 0
+    for model in ("compact", "ranked"):
+        result = speed[model]
+        assert len(result["runs"]) == 3
+        assert result["max_peak_kib"] == max(t["peak_kib"] for t in result["runs"]) > 0
+        assert result["median_seconds"] == sorted(t["seconds"] for t in result["runs"])[1] > 0
+        assert result["bytes"] > 0
+
+
 def check():
     check_standalone()
     check_vowel_choices()
+    check_edition()
+    check_compact_speed()
     check_recurrent()
     check_word_context()
     paired = load("paired")

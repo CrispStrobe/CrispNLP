@@ -41,7 +41,16 @@ def main():
             bad.write_text(payload)
             proc = subprocess.run([binary, "--placement", bad, "--compact", "x", "y"], capture_output=True)
             assert proc.returncode and b"placement" in proc.stderr, proc.stderr
-    print("Standalone dictionary and placement checks passed.")
+        bad = Path(work) / "edition.profile"
+        rule = "Wقال:101 102\n"
+        for payload in ("", "crisp-edition-1 0 100001", "crisp-edition-1 2 0",
+                        "crisp-edition-1 0 1\nWقال:101 ff1", "crisp-edition-1 1 1\nL^ق$:0 12",
+                        "crisp-edition-1 0 1\nIقال:101 100", "crisp-edition-1 0 1\n"+rule+"stuff",
+                        "crisp-edition-1 1 2\n"+rule*2):
+            bad.write_text(payload)
+            proc = subprocess.run([binary, "--edition", bad, "placement", "x", "y"], capture_output=True)
+            assert proc.returncode and b"edition" in proc.stderr, proc.stderr
+    print("Standalone dictionary, placement and edition checks passed.")
 
 
 if __name__ == "__main__":

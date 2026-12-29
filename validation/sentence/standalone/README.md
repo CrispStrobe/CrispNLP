@@ -247,3 +247,50 @@ The [native Q8 comparison](choices/choice-native.json) used the original pilot, 
 | Additional 7 | 279 | 277 / 321 | 1 | 3 |
 
 The weighted reviser changed 721 scored words on the 259 reports. It gained five exact words on al-Kāfī and lost five on Kāmil. Internal agreement rose by 25 words and agreement on supplied endings fell by 18 letters. We kept the original reviser. We did not run this candidate on either ʿUyūn volume or the al-Ṭūsī control.
+
+## Edition calibration
+
+A [C++ edition profile](../../../experiments/README.md#fitting-an-edition-profile) uses a pointed sample from the same edition. We grouped the three al-Kāfī books in volume 2 together and treated Kāmil separately. The original 66 reports were available for calibration. Before fitting, we compared their normalized text against all 259 remaining reports. We dropped any calibration report that shared an exact passage or a contiguous eight-word sequence with the remaining reports. We retained all 259 evaluation reports. The al-Ṭūsī control and both ʿUyūn volumes supplied no calibration examples.
+
+The [profile report](choices/edition.json) records the supervision cost. Of the 53 Kāmil reports, 44 overlapped. On the nine retained reports the two decoders got 565 and 558 of 609 words right. The fitter chose compact spelling and found no repeated correction that met its thresholds. For al-Kāfī we retained all 13 reports. Learned placement got 1,070 of 1,214 words right, compared with 1,028 for compact spelling. Its 460-byte profile contains ten whole-word, eight internal and three local corrections.
+
+| Evaluation text | Words | Compact spelling | Always use placement | Sample chooses decoder | Also apply corrections |
+|---|---:|---:|---:|---:|---:|
+| Kāmil | 18,709 | 16,867 | 16,467 | 16,867 | 16,867 |
+| al-Kāfī book 2 | 2,322 | 1,839 | 1,916 | 1,916 | 1,931 |
+| al-Kāfī book 3 | 195 | 171 | 174 | 174 | 176 |
+| al-Kāfī book 4 | 375 | 296 | 318 | 318 | 324 |
+| Total | 21,601 | 19,173 (88.76%) | 18,875 (87.38%) | 19,275 (89.23%) | 19,298 (89.34%) |
+
+The profiles fixed 138 words and lost 13 against compact spelling. Choosing a decoder supplied 102 of the 125 net gains. Corrections supplied 23, including four on the 1,370 al-Kāfī words whose bare forms were absent from the sample. Total al-Kāfī agreement reached 2,431/2,892 (84.06%). The original Ichkil comparison scored 19,483/21,601 overall and 2,301/2,892 on al-Kāfī. Only CrispNLP received edition calibration here. The comparison uses familiar development reports and cannot establish superiority on unseen works. Shorter repeated phrases can remain.
+
+The hosted test fitted profiles directly from normalized Arabic, ran the native executable on bare reports and compared the decoded letters and marks with a separate replay of the cached scores and exported rules. Both frozen baselines matched their earlier counts. The profiles are private model artifacts.
+
+### Sample size and recovered passages
+
+A second hosted run reproduced the complete profile report byte for byte. The [sample-size experiment](choices/edition-scale.json) used prefixes of the retained reports in corpus order. Each cell gives the number of pointed calibration words followed by the number of exact evaluation words. Evaluation uses the same 2,892 al-Kāfī and 18,709 Kāmil words throughout.
+
+| Sample per edition | al-Kāfī labels → exact | Kāmil labels → exact |
+|---|---:|---:|
+| First report | 28 → 2,408 | 64 → 16,467 |
+| First three reports | 86 → 2,408 | 173 → 16,867 |
+| First five reports | 271 → 2,448 | 310 → 16,867 |
+| All disjoint reports | 1,214 → 2,431 | 609 → 16,867 |
+| Include recovered passages | 1,214 → 2,431 | 4,095 → 16,889 |
+
+One Kāmil report picked the poorer decoder and cost 400 words. The five-report al-Kāfī sample happened to beat the full sample. These prefixes come from a single ordering. They cannot establish a minimum sample size or justify choosing a different cutoff for each book.
+
+For the last row, we cut the union of matching eight-word spans from the 44 excluded Kāmil reports and kept 58 separate fragments of at least eight words. We checked each fragment against the protected keys before fitting. The 915-byte Kāmil profile kept compact spelling and learned 46 edits. It fixed 36 words and lost 14. The al-Kāfī sample was unchanged.
+
+With 5,309 labeled words the expanded profiles reached 19,320/21,601 (89.44%), a net 147 gain over compact spelling and 163 behind the original Ichkil result. This follow-up was prompted by the first experiment's exclusions. The reported counts cover familiar passages with same-edition supervision. The smaller samples used native fitting and replayed predictions. Both full profiles and the expanded Kāmil profile also passed live C++ decoding checks. The hosted build rejected malformed profile files.
+
+### Compact CPU cost
+
+The [Linux CPU comparison](choices/compact-speed.json) used the first eight remaining reports, comprising 431 words and 1,499 letters. The benchmark launched a new native process for every run. It included model loading and decoding, warmed the filesystem cache once per model, then alternated the order over three timed repeats. Peak resident memory is the maximum reported by Linux `wait4` across those repeats. Each model produced identical text across its own repetitions.
+
+| Decoder | Model files | Median elapsed | Peak resident memory |
+|---|---:|---:|---:|
+| Compact with spelling | 8,533,888 bytes | 0.846 s | 24.0 MiB |
+| Ranked word model | 198,811,495 bytes | 9.020 s | 747.4 MiB |
+
+The compact command completed this short batch about 10.7 times as fast. This comparison excludes edition fitting, the placement trees and profile loading. Longer sessions that reuse loaded weights can have different ratios. These timings do not establish throughput on other hardware.

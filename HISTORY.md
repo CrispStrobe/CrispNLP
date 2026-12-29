@@ -261,3 +261,7 @@ The [new Q8 base](validation/sentence/standalone/README.md#recurrent-base-compar
 The [optional placement classifier](validation/sentence/standalone/README.md#learned-placement) gained 1,428 exact words on the two ʿUyūn volumes. On the 259 development reports al-Kāfī gained 102 and Kāmil lost 400. We kept placement opt-in. The native tree scores matched the training implementation on 726,885 letters. The comparison uses the original compact models with vowel spelling on both sides.
 
 The separate [weighted reviser](validation/sentence/standalone/README.md#weighted-vowel-training) improved native development agreement by 19 words. It corrected 220 and lost 220 on the 259 reports, so the original compact pair remains in use.
+
+## 29 December 2026, Arabic edition profiles
+
+The [native edition fitter](validation/sentence/standalone/README.md#edition-calibration) used disjoint calibration reports to improve compact spelling from 19,173 to 19,298 exact words on 21,601 development words. Recovering nonoverlapping fragments raised the follow-up to 19,320 with 5,309 words of same-edition supervision. A single Kāmil calibration report cost 400 words. Profiles remain optional. The follow-up reproduced the first report, checked native predictions against score replay and measured [short-batch CPU cost](validation/sentence/standalone/README.md#compact-cpu-cost).

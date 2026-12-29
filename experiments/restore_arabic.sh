@@ -1,6 +1,12 @@
 #!/usr/bin/env bash
 # Read normalized, unpointed reports from stdin. Run from the native build directory.
 set -euo pipefail
+binary=${CRISPNLP_TASHKEEL:-./crispnlp-tashkeel}
+if [[ ${1:-} == fit-edition && $# == 2 ]]; then
+    exec "$binary" fit-edition "$2/placement.txt" "$2/pilot.gguf" "$2/reviser.gguf"
+elif [[ ${1:-} == --edition && $# == 3 ]]; then
+    exec "$binary" --edition "$2" "$3/placement.txt" "$3/pilot.gguf" "$3/reviser.gguf"
+fi
 options=()
 if [[ ${1:-} == --explicit-la ]]; then
     options+=(--explicit-la)
@@ -17,10 +23,10 @@ if [[ ${1:-} == --placement ]]; then
 fi
 if [[ $# != 1 || ! -d $1 ]]; then
     echo "Usage: restore_arabic.sh [--explicit-la] [--vowel-spelling] [--placement] MODEL_DIRECTORY" >&2
+    echo "   or: restore_arabic.sh fit-edition MODEL_DIRECTORY | --edition PROFILE MODEL_DIRECTORY" >&2
     exit 2
 fi
 root=$1
-binary=${CRISPNLP_TASHKEEL:-./crispnlp-tashkeel}
 if (( placement )); then
     if [[ ! -s $root/placement.txt || ! -s $root/reviser.gguf ]]; then
         echo "Placement requires placement.txt and the compact pair" >&2
