@@ -12,12 +12,16 @@ int main(int argc, char ** argv) {
                    "[--joint-model FILE] [--joint-retag | --selector-model FILE] [--context-model FILE] [--inflections "
                    "FILE.folio]\n"
                    "    [--paradigm-model FILE [--paradigm-all]] [--clitic-model FILE [--word-model FILE "
-                   "[--word-backoff]]]\n"
+                   "[--word-backoff | --case-model FILE]]]\n"
                    "    [--entities TSV] [--entity-model FILE] [--threads N] [--diacritizer GGUF] [--manifest FILE "
                    "--sha256 HASH]\n"
                    "    [--format json|native|conllu|expanded] [--lines] [--] [TEXT]\n"
+                   "crispnlp train-case ar FIT.conllu > MODEL\n"
                    "crispnlp train-words LANG FIT.conllu > MODEL\n"
-                   "crispnlp audit-words LANG GGUF CLITICS WORDS DEV.conllu [--word-backoff]\n"
+                   "crispnlp export-words LANG GGUF CLITICS INPUT.conllu\n"
+                   "crispnlp compare-words LANG GGUF CLITICS WORDS INPUT.conllu PEER.conllu [--review] [--case-model "
+                   "FILE]\n"
+                   "crispnlp audit-words LANG GGUF CLITICS WORDS DEV.conllu [--word-backoff | --case-model FILE]\n"
                    "crispnlp train-clitics LANG FIT.conllu > MODEL\n"
                    "crispnlp audit-clitics LANG GGUF MODEL DEV.conllu\n"
                    "crispnlp train LANG TRAIN.conllu > MODEL\n"
@@ -54,19 +58,44 @@ int main(int argc, char ** argv) {
         if ((cmd == "train" || cmd == "train-split") && argc == 4) {
             auto input = open_file(argv[3]);
             (cmd == "train" ? train : train_split)(lang, input, cout);
+        } else if (cmd == "train-case" && argc == 4) {
+            auto input = open_file(argv[3]);
+            train_case(lang, input, cout);
         } else if (cmd == "train-words" && argc == 4) {
             auto input = open_file(argv[3]);
             train_words(lang, input, cout);
-        } else if (cmd == "audit-words" && (argc == 7 || argc == 8)) {
+        } else if (cmd == "export-words" && argc == 6) {
+            Config cfg;
+            cfg.runtime.language = lang;
+            cfg.runtime.model = argv[3];
+            cfg.clitic_model = argv[4];
+            auto corpus = open_file(argv[5]);
+            export_words(cfg, corpus, cout);
+        } else if ((cmd == "audit-words" && argc >= 7 && argc <= 9) ||
+                   (cmd == "compare-words" && argc >= 8 && argc <= 11)) {
             Config cfg;
             cfg.runtime.language = lang;
             cfg.runtime.model = argv[3];
             cfg.clitic_model = argv[4];
             cfg.word_model = argv[5];
-            if (argc == 8 && string(argv[7]) != "--word-backoff") throw invalid_argument("unknown word audit option");
-            cfg.word_backoff = argc == 8;
             auto gold = open_file(argv[6]);
-            audit_words(cfg, gold, cout);
+            bool compare = cmd == "compare-words", review = false;
+            for (int i = compare ? 8 : 7; i < argc; ++i) {
+                string opt = argv[i];
+                if (opt == "--case-model" && cfg.case_model.empty() && i + 1 < argc && *argv[i + 1])
+                    cfg.case_model = argv[++i];
+                else if (compare && opt == "--review" && !review)
+                    review = true;
+                else if (!compare && opt == "--word-backoff" && !cfg.word_backoff)
+                    cfg.word_backoff = true;
+                else
+                    throw invalid_argument("invalid word audit option");
+            }
+            if (compare) {
+                auto peer = open_file(argv[7]);
+                compare_words(cfg, gold, peer, cout, review);
+            } else
+                audit_words(cfg, gold, cout);
         } else if (cmd == "train-clitics" && argc == 4) {
             auto input = open_file(argv[3]);
             train_clitics(lang, input, cout);
@@ -228,6 +257,8 @@ int main(int argc, char ** argv) {
                 };
                 if (arg == "--model")
                     o.model = value();
+                else if (arg == "--case-model")
+                    cfg.case_model = value();
                 else if (arg == "--word-model")
                     cfg.word_model = value();
                 else if (arg == "--word-backoff")

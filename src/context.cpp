@@ -12,6 +12,79 @@
 namespace crispnlp {
 using namespace std;
 namespace {
+string attribute(const string & feats, const string & name) {
+    auto s = "|" + feats;
+    auto i = s.find("|" + name + "=");
+    if (i == string::npos) return {};
+    i += name.size() + 2;
+    auto end = s.find('|', i);
+    return s.substr(i, end == string::npos ? end : end - i);
+}
+} // namespace
+string case_value(const string & feats) {
+    return attribute(feats, "Case");
+}
+void case_cues(ContextWord & w, const string & feats) {
+    w.definite = attribute(feats, "Definite");
+    w.agreement = attribute(feats, "Gender") + ":" + attribute(feats, "Number");
+}
+
+namespace {
+// Capture adjacent construct chains, coordination and the nearest
+// nominal head. Inputs are frozen before either prediction pass.
+vector<string> case_attributes(const ContextSentence & s, size_t i) {
+    vector<string> f;
+    auto & w = s[i];
+    auto p = "C" + w.pos + ":";
+    auto slot = [&](size_t j) { return s[j].pos + ":" + s[j].definite; };
+    f.push_back(p + w.definite);
+    f.push_back(p + w.agreement);
+    f.push_back(p + w.lemma);
+    for (int dir : { -1, 1 }) {
+        auto side = dir < 0 ? "<" : ">";
+        string path = p + side;
+        bool nominal = false, verb = false, prep = false;
+        for (size_t d = 1; d <= 7; ++d) {
+            if (dir < 0 ? d > i : i + d >= s.size()) break;
+            size_t j = dir < 0 ? i - d : i + d;
+            auto & x = s[j];
+            if (x.pos == "PUNCT" || x.pos == "SYM") break;
+            auto k = p + side + to_string(d) + ":";
+            path += x.pos + "/";
+            if (d <= 4) {
+                f.push_back(path);
+                f.push_back(path + w.definite);
+                f.push_back(k + slot(j));
+                f.push_back(k + slot(j) + ":" + w.definite);
+                f.push_back(k + x.lemma);
+                f.push_back(k + x.form);
+                f.push_back(k + x.pos + ":" + w.form);
+                if (d > 1) f.push_back(k + slot(j) + "/" + slot(dir < 0 ? j + 1 : j - 1));
+            }
+            if (!nominal && (x.pos == "NOUN" || x.pos == "PROPN" || x.pos == "ADJ")) {
+                nominal = true;
+                auto a = p + side + slot(j) + ":" + (w.agreement == x.agreement ? "same" : "other");
+                f.push_back(a);
+                f.push_back(a + ":" + w.definite);
+                f.push_back(k + a);
+                if (j) f.push_back(a + ":" + slot(j - 1));
+            }
+            if ((!verb && (x.pos == "VERB" || x.pos == "AUX")) || (!prep && x.pos == "ADP")) {
+                auto a = p + side + x.pos + ":";
+                f.push_back(a + x.lemma);
+                f.push_back(a + w.definite);
+                f.push_back(a + to_string(d));
+                f.push_back(a + (nominal ? "nominal" : "direct"));
+                if (x.pos == "ADP")
+                    prep = true;
+                else
+                    verb = true;
+            }
+        }
+    }
+    return f;
+}
+
 string lex(const ContextWord & w) {
     return w.pos + ":" + w.form;
 }
@@ -290,10 +363,11 @@ void ContextModel::fit(const string & lang, const vector<ContextSentence> & data
     for (auto & s : data)
         for (auto & w : s)
             if (!w.target.empty()) seen[w.pos].insert(w.target);
-    out << (paradigm ? "CrispNLP-paradigm-1\t"
-            : wide   ? "CrispNLP-wide-1\t"
-            : refine ? "CrispNLP-agreement-1\t"
-                     : "CrispNLP-context-1\t")
+    out << (case_only  ? "CrispNLP-case-1\t"
+            : paradigm ? "CrispNLP-paradigm-1\t"
+            : wide     ? "CrispNLP-wide-1\t"
+            : refine   ? "CrispNLP-agreement-1\t"
+                       : "CrispNLP-context-1\t")
         << lang << '\n';
     for (auto & [pos, tags] : seen)
         for (auto & tag : tags) {
@@ -321,12 +395,15 @@ void ContextModel::fit(const string & lang, const vector<ContextSentence> & data
                 lower_bound(labels.begin(), labels.end(), w.target, [](auto & b, auto & t) { return b.name < t; });
             ++counts[{ w.pos, w.form }][gold - labels.begin()];
             Item item{ &gold->parts, i, {} };
-            if (labels.size() > 1)
+            if (labels.size() > 1) {
                 for (auto & x : attributes(s, i, lang, wide, paradigm)) item.inputs.push_back(intern(x));
+                if (case_only)
+                    for (auto & x : case_attributes(s, i)) item.inputs.push_back(intern(x));
+            }
             items.push_back(move(item));
         }
     }
-    if (mode == ContextMode::Compact) {
+    if (case_only || mode == ContextMode::Compact) {
         // Remove one-off surface features before fitting. The agreement
         // features depend on predictions and are generated during training.
         vector<size_t> frequency(rows.size());
@@ -349,7 +426,7 @@ void ContextModel::fit(const string & lang, const vector<ContextSentence> & data
     for (auto & [key, allowed] : counts) {
         size_t n = 0;
         for (auto & it : allowed) n += it.second;
-        if (n < 3 || allowed.size() == inventory.at(key.first).size()) continue;
+        if (case_only || n < 3 || allowed.size() == inventory.at(key.first).size()) continue;
         out << "L\t" << key.first << '\t' << key.second;
         for (auto & it : allowed) out << '\t' << it.first;
         out << '\n';
@@ -420,10 +497,12 @@ void ContextModel::fit(const string & lang, const vector<ContextSentence> & data
 void ContextModel::load(const string & lang, istream & in, bool expect_paradigm) {
     string line;
     if (!getline(in, line)) throw invalid_argument("missing context model header");
+    if (case_only && (lang != "ar" || line != "CrispNLP-case-1\t" + lang))
+        throw invalid_argument("wrong case model header");
     wide = line == "CrispNLP-wide-1\t" + lang;
     paradigm = line == "CrispNLP-paradigm-1\t" + lang;
     if (paradigm != expect_paradigm) throw invalid_argument("wrong paradigm model header");
-    agreement = paradigm || wide || line == "CrispNLP-agreement-1\t" + lang;
+    agreement = case_only || paradigm || wide || line == "CrispNLP-agreement-1\t" + lang;
     if (!agreement && line != "CrispNLP-context-1\t" + lang) throw invalid_argument("wrong context model header");
     bool labels = true;
     while (getline(in, line)) {
@@ -432,13 +511,15 @@ void ContextModel::load(const string & lang, istream & in, bool expect_paradigm)
         auto f = fields(line);
         if (f.size() < 2 || f[1].empty()) throw invalid_argument("bad context model row");
         if (f[0] == "B" && labels && f.size() == 3) {
+            if (case_only && (f[2].rfind("Case=", 0) != 0 || f[2].size() == 5 || f[2].find('|') != string::npos))
+                throw invalid_argument("invalid case label");
             add(f[1], f[2]);
             continue;
         }
         labels = false;
         if (paradigm && f[0] == "K" && f.size() == 2) {
             if (!seen_forms.insert(f[1]).second) throw invalid_argument("duplicate paradigm form");
-        } else if (f[0] == "L" && f.size() >= 4 && inventory.count(f[1]) && !f[2].empty()) {
+        } else if (!case_only && f[0] == "L" && f.size() >= 4 && inventory.count(f[1]) && !f[2].empty()) {
             auto & row = lexical[f[1] + ":" + f[2]];
             if (!row.empty()) throw invalid_argument("duplicate context form");
             for (size_t j = 3; j < f.size(); ++j) {
@@ -471,8 +552,10 @@ void ContextModel::apply(const string & lang, Document & doc, size_t begin, size
         s.push_back({ doc.native.tokens[i].text,
                       doc.upos(i),
                       {},
-                      paradigm ? doc.readings[i].lemma : string{},
+                      (paradigm || case_only) ? doc.readings[i].lemma : string{},
                       roles.empty() ? WordRole::None : roles.at(i - begin) });
+    if (case_only)
+        for (size_t j = 0; j < s.size(); ++j) case_cues(s[j], doc.readings[begin + j].feats);
     vector<int64_t> scores(components.size());
     vector<string> guesses(s.size());
     for (int pass = agreement ? 0 : 1; pass <= 1; ++pass)
@@ -481,6 +564,7 @@ void ContextModel::apply(const string & lang, Document & doc, size_t begin, size
             auto & reading = doc.readings[begin + j];
             auto labels = inventory.find(w.pos);
             if (labels == inventory.end() || reading.source == "native" || w.pos == "PUNCT" || w.pos == "SYM") continue;
+            if (case_only && case_value(reading.feats).empty()) continue;
             bool seen = paradigm && seen_forms.count(w.form);
             if (paradigm && (w.lemma.empty() || w.lemma == "_" || (pass && seen && !all_forms))) continue;
             auto known = lexical.find(lex(w));
@@ -495,12 +579,20 @@ void ContextModel::apply(const string & lang, Document & doc, size_t begin, size
                     }
                 };
                 accumulate(attributes(s, j, lang, wide, paradigm));
+                if (case_only) accumulate(case_attributes(s, j));
                 if (agreement && pass) accumulate(neighbors(s, j, guesses));
             }
             if (!pass)
                 guesses[j] = labels->second[choose(labels->second, scores)].name;
             else {
-                reading.feats = labels->second[choose(labels->second, scores, allowed)].name;
+                auto & label = labels->second[choose(labels->second, scores, allowed)].name;
+                if (case_only) {
+                    // Preserve numeral inflections from the full bundle model.
+                    if (w.pos == "NUM") continue;
+                    auto i = reading.feats.rfind("Case=", 0) == 0 ? 0 : reading.feats.find("|Case=") + 1;
+                    reading.feats.replace(i, 5 + case_value(reading.feats).size(), label);
+                } else
+                    reading.feats = label;
                 if (paradigm) reading.feature_source = seen ? "paradigm-seen" : "paradigm-unseen";
             }
         }

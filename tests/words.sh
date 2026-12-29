@@ -50,3 +50,74 @@ if "$cli" "${args[@]}" --word-model words-he 'وكتب'; then exit 1; fi
 "$cli" audit-words he '' split-he words-he hebrew > report
 grep -qx $'all_joint\t3\t3\t3\t3\t3\t0\t0\t0' report
 grep -qx $'single_case\t1\t1\t1\t1\t1\t0\t0\t0' report
+
+# A peer receives only predicted forms. Altering the reference segmentation
+# without changing its printed text must leave the export unchanged.
+"$cli" export-words ar '' ar train > forms
+printf '%s\n' '["و","كتب"]' '["بيت"]' | cmp forms -
+cat > unexpanded <<'DATA'
+1	وكتب	وكتب	VERB	_	Voice=Act	0	root	_	_
+
+1	بيت	بيت	NOUN	_	Case=Nom	0	root	_	_
+DATA
+"$cli" export-words ar '' ar unexpanded | cmp forms -
+tail -n +2 train > peer
+compare=("$cli" compare-words ar '' ar words)
+"${compare[@]}" train peer > report
+grep -qx $'all_joint\t3\t3\t3\t3\t3\t0\t0\t0' report
+"${compare[@]}" unexpanded peer > report
+grep -qx $'all_joint\t2\t1\t2\t1\t1\t0\t0\t1' report
+grep -qx $'agreed_joint_predictions\t3\t1\t3\t1\t1\t0\t0\t2' report
+sed 's/Voice=Act/Voice=Pass/;s/Case=Nom/Case=Gen/' peer > changed
+"${compare[@]}" train changed > report
+grep -qx $'joint_peer_features\t3\t3\t3\t1\t1\t2\t0\t0' report
+grep -qx $'joint_peer_lemma\t3\t3\t3\t3\t3\t0\t0\t0' report
+"${compare[@]}" train changed --review > review
+grep -qx $'1\t0\t8\t2\tكتب\tVERB\tكَتَبَ\tVoice=Act\tVERB\tكَتَبَ\tVoice=Pass' review
+test "$(wc -l < review)" -eq 3
+sed 's/كتب/قرأ/' peer > spelling
+sed '2s/^2/1/' peer > ids
+head -n 2 peer > short
+cat peer peer > extra
+for bad in train spelling ids short extra; do
+    if "${compare[@]}" train "$bad"; then exit 1; fi
+done
+if CRISPNLP_CLITICS=0 "$cli" export-words ar '' ar train; then exit 1; fi
+
+# A one-label case model can change an existing attribute but cannot
+# introduce case on a verb, change the lemma or drop other attributes.
+sed 's/Case=Nom/Animacy=Inan|Case=Nom|Number=Sing/' train > rich
+"$cli" train-clitics ar rich > rich-clitics
+"$cli" train-words ar rich > rich-words
+sed 's/Case=Nom/Case=Gen/' rich > gen
+"$cli" train-case ar gen > cases
+richargs=(analyze ar --clitic-model rich-clitics --word-model rich-words)
+"$cli" "${richargs[@]}" --case-model cases 'بيت' |
+  jq -e '.words[0].feats=="Animacy=Inan|Case=Gen|Number=Sing" and .words[0].lemma=="بيت"'
+"$cli" audit-words ar '' rich-clitics rich-words rich --case-model cases > report
+grep -qx $'single_case\t1\t0\t1\t1\t0\t0\t1\t0' report
+grep -qx $'component_joint\t2\t2\t2\t2\t2\t0\t0\t0' report
+CRISPNLP_CASE=0 "$cli" "${richargs[@]}" --case-model missing 'بيت' |
+  jq -e '.words[0].feats=="Animacy=Inan|Case=Nom|Number=Sing"'
+if "$cli" train-case he hebrew; then exit 1; fi
+if "$cli" "${args[@]}" --case-model cases 'بيت'; then exit 1; fi
+if "$cli" "${richargs[@]}" --case-model cases --word-backoff 'بيت'; then exit 1; fi
+if "$cli" "${richargs[@]}" --case-model rich-words 'بيت'; then exit 1; fi
+sed 's/Case=Gen/Case=Gen|Number=Sing/' cases > bad
+if "$cli" "${richargs[@]}" --case-model bad 'بيت'; then exit 1; fi
+sed 's/NOUN/NUM/' rich > numeral
+sed 's/NOUN/NUM/' gen > numeral-gen
+"$cli" train-clitics ar numeral > num-clitics
+"$cli" train-words ar numeral > num-words
+"$cli" train-case ar numeral-gen > num-cases
+"$cli" audit-words ar '' num-clitics num-words numeral --case-model num-cases > report
+grep -qx $'joint_NUM\t1\t1\t1\t1\t1\t0\t0\t0' report
+"$cli" compare-words ar '' rich-clitics rich-words rich peer --case-model cases --review > review
+grep -q $'^2\t0\t6\t1\tبيت\tNOUN\tبيت\tAnimacy=Inan|Case=Gen|Number=Sing\t' review
+if "${compare[@]}" train changed --review --review; then exit 1; fi
+# A missing tag is an error. Empty nodes and extra peer words fail alignment.
+sed $'s/\tVERB\t/\t_\t/' peer > missed
+"${compare[@]}" train missed > report
+grep -qx $'all_pos\t3\t3\t3\t2\t2\t1\t0\t0' report
+sed '2s/^2/1.1/' peer > node
+if "${compare[@]}" train node; then exit 1; fi

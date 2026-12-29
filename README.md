@@ -147,6 +147,19 @@ The C++ options are `Config::word_model` and `Config::word_backoff`.
 Set `CRISPNLP_WORDS=0` to keep just the clitic decoder. See the
 [paired results](validation/words/README.md) for gains and losses.
 
+For Arabic news, the optional [case model](TRAINING.md#arabic-case-correction)
+adjusts case on words with an existing case value. Train it after
+the full word model, then add `--case-model out/local/ar.case` to
+`analyze`. In C++ set `Config::case_model`. Set `CRISPNLP_CASE=0`
+to disable this pass. It requires the full word model and preserves
+predicted numerals. No PADT weights ship in the public archives.
+
+To compare another analyzer, `export-words` gives it the exact
+predicted word sequence. `compare-words` scores the two outputs
+together or lists disagreements with `--review`. See the [CLI
+recipe](TRAINING.md#comparing-word-readings) and [Arabic and Hebrew
+Stanza results](validation/peer/README.md).
+
 ### Add grammatical readings
 
 ```sh

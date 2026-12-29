@@ -208,3 +208,24 @@ inside reference ranges. Arabic lost 80 readings tagged X. No panel
 cleared 95% for complete readings. The default analysis, source data,
 runtime pin and release are unchanged. Only the Hebrew weights enter
 the separate Wiki archive.
+
+## Arabic case correction and Hebrew and Arabic peer review
+
+From [955a354](https://github.com/CrispStrobe/CrispNLP/tree/955a354),
+the [C++ comparison](TRAINING.md#comparing-word-readings) exports
+predicted forms, enforces exact alignment and lists disagreements.
+The [reports](validation/peer/README.md) include full and screened
+runs with a frozen external reference. Four overlapping PADT
+development passages were excluded from peer evaluation. The
+Knesset model shared 258 of 268 passages with the Knesset panel
+under the public training proxy. The screened Hebrew comparison
+uses the Wiki model on both panels.
+
+The Arabic case experiment gains 172 complete readings on the
+full PADT panel and the same number on the screened panel. Full
+case accuracy rises from 88.05% to 89.26%. Preserving predicted
+numerals recovers seven net readings over the first experiment.
+Requiring agreement across both passes costs 24. All 14 native
+tests passed on a hosted x86 CPU. The default pipeline and runtime
+pin are unchanged. PADT files, reference predictions and model
+weights remain outside the public artifacts.

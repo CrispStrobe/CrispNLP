@@ -726,10 +726,10 @@ void audit_clitics(const Config & cfg, istream & gold, ostream & report) {
     for (auto & [k, n] : metrics) report << k << '\t' << n[0] << '\t' << n[1] << '\t' << n[2] << '\n';
     if (!report) throw runtime_error("cannot write clitic audit");
 }
-void train_words(const string & lang, istream & input, ostream & model) {
+namespace {
+vector<ContextSentence> read_word_sentences(const string & lang, istream & input) {
     if (lang != "ar" && lang != "he") throw invalid_argument("word models require ar or he");
     vector<ContextSentence> data;
-    vector<Example> samples;
     bool ranges = false;
     read_rows(
         input, [](const Example &) {},
@@ -744,15 +744,34 @@ void train_words(const string & lang, istream & input, ostream & model) {
                                          word_role(j, parts.size()) });
                 }
             }
-            for (size_t i = 0; i < sentence.size(); ++i) {
-                auto & w = sentence[i];
-                if (w.target.empty()) continue;
-                samples.push_back({ w.form, w.lemma, w.pos, w.target, "", i ? sentence[i - 1].form : "",
-                                    i + 1 < sentence.size() ? sentence[i + 1].form : "" });
-            }
         },
         true);
-    if (!ranges || samples.empty()) throw invalid_argument("need annotated words and multiword ranges");
+    if (!ranges) throw invalid_argument("need multiword ranges");
+    return data;
+}
+} // namespace
+void train_case(const string & lang, istream & input, ostream & model) {
+    if (lang != "ar") throw invalid_argument("case correction requires Arabic");
+    auto data = read_word_sentences(lang, input);
+    for (auto & s : data)
+        for (auto & w : s) {
+            case_cues(w, w.target);
+            auto c = case_value(w.target);
+            w.target = c.empty() ? "" : "Case=" + c;
+        }
+    ContextModel(true).fit(lang, data, model, ContextMode::Agreement);
+}
+void train_words(const string & lang, istream & input, ostream & model) {
+    auto data = read_word_sentences(lang, input);
+    vector<Example> samples;
+    for (auto & sentence : data)
+        for (size_t i = 0; i < sentence.size(); ++i) {
+            auto & w = sentence[i];
+            if (w.target.empty()) continue;
+            samples.push_back({ w.form, w.lemma, w.pos, w.target, "", i ? sentence[i - 1].form : "",
+                                i + 1 < sentence.size() ? sentence[i + 1].form : "" });
+        }
+    if (samples.empty()) throw invalid_argument("need annotated words and multiword ranges");
     model << "CrispNLP-words-1\t" << lang << "\n";
     fit_pos(lang, samples, model);
     model << "LEMMAS\n";
@@ -775,65 +794,189 @@ void require_same_forms(const Document & a, const Document & b) {
             if (a.words[i][j].form != b.words[i][j].form) throw logic_error("word model changed forms");
     }
 }
-string case_value(const string & feats) {
-    auto s = "|" + feats;
-    auto i = s.find("|Case=");
-    if (i == string::npos) return {};
-    i += 6;
-    auto end = s.find('|', i);
-    return s.substr(i, end == string::npos ? end : end - i);
+using WordGroups = vector<vector<AnalyzedWord>>;
+using Comparisons = map<string, Comparison>;
+void score_words(const Surface & s, const Document & doc, const WordGroups & other, Comparisons & metrics, bool peer) {
+    auto & tokens = doc.native.tokens;
+    size_t i = 0;
+    for (auto & w : s.words) {
+        while (i < tokens.size() && tokens[i].start < w.start) ++i;
+        auto ref = components(w);
+        bool match = i < tokens.size() && tokens[i].start == w.start && tokens[i].text == w.form &&
+                     tokens[i].end == w.start + w.form.size() && doc.words[i].size() == ref.size();
+        for (size_t j = 0; match && j < ref.size(); ++j) match = ref[j].form == doc.words[i][j].form;
+        for (size_t j = 0; j < ref.size(); ++j) {
+            auto & e = ref[j];
+            if (!tagged(e)) continue;
+            auto test = [&](const string & name, auto predicate) {
+                bool after = match && predicate(doc.words[i][j]);
+                bool before = match && predicate(other[i][j]);
+                metrics["all_" + name].add(after, before);
+                metrics[(ref.size() > 1 ? "component_" : "single_") + name].add(after, before);
+                if (name == "joint") metrics["joint_" + e.pos].add(after, before);
+            };
+            auto poslemma = [&](auto & r) { return r.upos == e.pos && r.lemma == e.lemma; };
+            auto joint = [&](auto & r) { return poslemma(r) && r.feats == e.feats; };
+            test("forms", [](auto &) { return true; });
+            test("pos", [&](auto & r) { return r.upos == e.pos; });
+            test("lemma", [&](auto & r) { return r.lemma == e.lemma; });
+            test("features", [&](auto & r) { return r.feats == e.feats; });
+            test("pos_lemma", poslemma);
+            test("joint", joint);
+            if (e.feats != "_") test("marked_joint", joint);
+            if (peer) {
+                auto & a = metrics["joint_peer_features"];
+                auto & b = metrics["joint_peer_lemma"];
+                if (!match) {
+                    a.add(false, false);
+                    b.add(false, false);
+                } else {
+                    auto & x = doc.words[i][j];
+                    auto & y = other[i][j];
+                    bool native = joint(x);
+                    // Change a single field only where the other two agree.
+                    a.add(native, x.upos == y.upos && x.lemma == y.lemma ? joint(y) : native);
+                    b.add(native, x.upos == y.upos && x.feats == y.feats ? joint(y) : native);
+                }
+            }
+            auto c = case_value(e.feats);
+            if (!c.empty()) test("case", [&](auto & r) { return case_value(r.feats) == c; });
+        }
+    }
+}
+void check_word_config(const Config & cfg, bool need_readings) {
+    if ((!cfg.case_model.empty() && core_env::explicitly_off("CRISPNLP_CASE")) || cfg.clitic_model.empty() ||
+        core_env::explicitly_off("CRISPNLP_CLITICS") || core_env::explicitly_off("CRISPNLP_EXTENSIONS") ||
+        (need_readings && (cfg.word_model.empty() || core_env::explicitly_off("CRISPNLP_WORDS"))))
+        throw invalid_argument("required word analysis models missing or disabled");
+}
+void require_groups(const Document & doc) {
+    if (doc.words.empty() || doc.words.size() != doc.native.tokens.size())
+        throw invalid_argument("missing predicted word sequence");
+    for (auto & group : doc.words)
+        if (group.empty()) throw invalid_argument("empty predicted word group");
+}
+// Consume exactly one flat peer sentence. Reject ranges and empty nodes
+// rather than silently accepting a peer that changed segmentation.
+WordGroups read_peer(istream & peer, const WordGroups & groups) {
+    WordGroups out(groups.size());
+    size_t i = 0, id = 1;
+    string line;
+    while (getline(peer, line)) {
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        if (line.empty()) {
+            if (id == 1) continue;
+            break;
+        }
+        if (line.front() == '#') continue;
+        auto f = fields(line);
+        if (f.size() != 10 || f[0] != to_string(id++) || i == groups.size() || f[1] != groups[i][out[i].size()].form ||
+            f[2].empty() || f[3].empty() || f[5].empty())
+            throw invalid_argument("peer must preserve predicted IDs, word count and spelling");
+        out[i].push_back({ f[1], f[3], f[2], f[5] });
+        if (out[i].size() == groups[i].size()) ++i;
+    }
+    if (i != groups.size() || (!peer && !peer.eof())) throw invalid_argument("incomplete peer sentence");
+    return out;
+}
+bool complete(const AnalyzedWord & w) {
+    return !w.upos.empty() && w.upos != "_" && w.upos != "PUNCT" && w.upos != "SYM" && !w.lemma.empty() &&
+           w.lemma != "_" && !w.feats.empty();
 }
 } // namespace
 void audit_words(const Config & cfg, istream & gold, ostream & report) {
-    if (cfg.word_model.empty() || cfg.clitic_model.empty() || core_env::explicitly_off("CRISPNLP_WORDS") ||
-        core_env::explicitly_off("CRISPNLP_CLITICS"))
-        throw invalid_argument("word audit requires both models enabled");
+    check_word_config(cfg, true);
     auto base = cfg;
-    base.word_model.clear();
+    if (cfg.case_model.empty())
+        base.word_model.clear();
+    else
+        base.case_model.clear();
     base.word_backoff = false;
     Analyzer prior(base), current(cfg);
-    map<string, Comparison> metrics;
+    Comparisons metrics;
     read_rows(
         gold, [](const Example &) {},
         [&](const Surface & s) {
             auto old = prior.process(s.text), doc = current.process(s.text);
             require_same_forms(old, doc);
-            auto & tokens = doc.native.tokens;
-            size_t i = 0;
-            for (auto & w : s.words) {
-                while (i < tokens.size() && tokens[i].start < w.start) ++i;
-                auto ref = components(w);
-                bool match = i < tokens.size() && tokens[i].start == w.start && tokens[i].text == w.form &&
-                             tokens[i].end == w.start + w.form.size() && doc.words[i].size() == ref.size();
-                for (size_t j = 0; match && j < ref.size(); ++j) match = ref[j].form == doc.words[i][j].form;
-                for (size_t j = 0; j < ref.size(); ++j) {
-                    auto & e = ref[j];
-                    if (!tagged(e)) continue;
-                    auto test = [&](const string & name, auto predicate) {
-                        bool after = match && predicate(doc.words[i][j]);
-                        bool before = match && predicate(old.words[i][j]);
-                        metrics["all_" + name].add(after, before);
-                        metrics[(ref.size() > 1 ? "component_" : "single_") + name].add(after, before);
-                        if (name == "joint") metrics["joint_" + e.pos].add(after, before);
-                    };
-                    auto poslemma = [&](auto & r) { return r.upos == e.pos && r.lemma == e.lemma; };
-                    auto joint = [&](auto & r) { return poslemma(r) && r.feats == e.feats; };
-                    test("forms", [](auto &) { return true; });
-                    test("pos", [&](auto & r) { return r.upos == e.pos; });
-                    test("lemma", [&](auto & r) { return r.lemma == e.lemma; });
-                    test("features", [&](auto & r) { return r.feats == e.feats; });
-                    test("pos_lemma", poslemma);
-                    test("joint", joint);
-                    if (e.feats != "_") test("marked_joint", joint);
-                    auto c = case_value(e.feats);
-                    if (!c.empty()) test("case", [&](auto & r) { return case_value(r.feats) == c; });
-                }
-            }
+            score_words(s, doc, old.words, metrics, false);
         },
         true);
     if (metrics.empty()) throw invalid_argument("empty word evaluation");
     report << "metric\ttargets\tcrisp\tneeded_above_95\tprior\tboth\tcorrected\tlost\tneither\n";
     for (auto & [k, c] : metrics) c.write(report, k, true);
     if (!report) throw runtime_error("cannot write word audit");
+}
+void export_words(const Config & cfg, istream & corpus, ostream & out) {
+    check_word_config(cfg, false);
+    Analyzer analyzer(cfg);
+    size_t n = 0;
+    read_rows(
+        corpus, [](const Example &) {},
+        [&](const Surface & s) {
+            auto doc = analyzer.process(s.text);
+            require_groups(doc);
+            out << '[';
+            bool first = true;
+            for (auto & group : doc.words)
+                for (auto & w : group) {
+                    if (!first) out << ',';
+                    first = false;
+                    out << '"' << core_json::json_escape_strict(w.form) << '"';
+                }
+            out << "]\n";
+            ++n;
+        },
+        true);
+    if (!n || !out) throw runtime_error("empty or failed word export");
+}
+
+void compare_words(const Config & cfg, istream & corpus, istream & peer, ostream & out, bool review) {
+    check_word_config(cfg, true);
+    Analyzer analyzer(cfg);
+    Comparisons metrics;
+    size_t passages = 0, agreements = 0;
+    if (review)
+        out << "passage\tstart_byte\tend_byte\tcomponent\tform\tnative_pos\tnative_lemma\tnative_features\tpeer_"
+               "pos\tpeer_lemma\tpeer_features\n";
+    read_rows(
+        corpus, [](const Example &) {},
+        [&](const Surface & s) {
+            ++passages;
+            auto doc = analyzer.process(s.text);
+            require_groups(doc);
+            auto other = read_peer(peer, doc.words);
+            // Select on predictions alone, including incorrect expansions.
+            for (size_t i = 0; i < doc.words.size(); ++i) {
+                auto & parent = doc.native.tokens[i];
+                for (size_t j = 0; j < doc.words[i].size(); ++j) {
+                    auto & x = doc.words[i][j];
+                    auto & y = other[i][j];
+                    if (complete(x) && x.upos == y.upos && x.lemma == y.lemma && x.feats == y.feats) {
+                        ++agreements;
+                        continue;
+                    }
+                    if (!review || (x.upos == y.upos && (x.upos == "PUNCT" || x.upos == "SYM"))) continue;
+                    out << passages << '\t' << parent.start << '\t' << parent.end << '\t' << j + 1 << '\t' << x.form
+                        << '\t' << x.upos << '\t' << x.lemma << '\t' << x.feats << '\t' << y.upos << '\t' << y.lemma
+                        << '\t' << y.feats << '\n';
+                }
+            }
+            if (!review) score_words(s, doc, other, metrics, true);
+        },
+        true);
+    string line;
+    while (getline(peer, line))
+        if (!line.empty() && line != "\r" && line.front() != '#') throw invalid_argument("extra peer sentence");
+    if (!passages || !peer.eof()) throw invalid_argument("empty corpus or failed peer input");
+    if (!review) {
+        if (metrics.empty()) throw invalid_argument("empty peer evaluation");
+        auto both = metrics.at("all_joint").both;
+        if (both > agreements) throw logic_error("inconsistent word agreement");
+        metrics["agreed_joint_predictions"] = { agreements, both, both, both };
+        out << "metric\ttargets\tcrisp\tneeded_above_95\tpeer\tboth\tcrisp_only\tpeer_only\tneither\n";
+        for (auto & [k, c] : metrics) c.write(out, k, true);
+    }
+    if (!out) throw runtime_error("word comparison output failed");
 }
 } // namespace crispnlp

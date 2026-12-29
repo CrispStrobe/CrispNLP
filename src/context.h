@@ -12,10 +12,15 @@ struct ContextWord {
     std::string target;
     std::string lemma{};
     WordRole role = WordRole::None;
+    std::string definite{}, agreement{}; // Non-case cues for the Arabic case pass.
 };
 using ContextSentence = std::vector<ContextWord>;
 
+std::string case_value(const std::string & feats);
+void case_cues(ContextWord & w, const std::string & feats);
+
 class ContextModel {
+    bool case_only;
     struct Bundle {
         std::string name;
         std::vector<size_t> parts;
@@ -31,6 +36,7 @@ class ContextModel {
     void add(const std::string & pos, const std::string & bundle);
 
 public:
+    explicit ContextModel(bool case_only = false) : case_only(case_only) {}
     void fit(const std::string & lang, const std::vector<ContextSentence> & data, std::ostream & out, ContextMode mode);
     void load(const std::string & lang, std::istream & in, bool expect_paradigm = false);
     void apply(const std::string & lang, Document & doc, size_t begin, size_t end, bool all_forms = false,
