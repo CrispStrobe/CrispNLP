@@ -1,0 +1,79 @@
+{
+  "source": "80ec08de73a67e3c229e7f8c654cbf5cce680b5ad1cafbab085d9140a5c69f5a",
+  "objective": "single",
+  "windows": "matched",
+  "pilot": "9f4d5564611149d8f062fb1580c5e6bda22ef7e105ae34f1e5c9408c1c4b73ae",
+  "layers": 2,
+  "heads": 4,
+  "parameters": 3239951,
+  "trainable": 3239951,
+  "history": [
+    {
+      "phase": "initial",
+      "epoch": 0,
+      "words": 7282,
+      "single": 6242,
+      "compact": 6176,
+      "spelling": 6199
+    },
+    {
+      "phase": "matched",
+      "epoch": 1,
+      "words": 7282,
+      "single": 6132,
+      "compact": 6144,
+      "spelling": 6167
+    },
+    {
+      "phase": "matched",
+      "epoch": 2,
+      "words": 7282,
+      "single": 6119,
+      "compact": 6137,
+      "spelling": 6160
+    },
+    {
+      "phase": "matched",
+      "epoch": 3,
+      "words": 7282,
+      "single": 6154,
+      "compact": 6127,
+      "spelling": 6150
+    },
+    {
+      "phase": "matched",
+      "epoch": 4,
+      "words": 7282,
+      "single": 6155,
+      "compact": 6144,
+      "spelling": 6166
+    },
+    {
+      "phase": "matched",
+      "epoch": 5,
+      "words": 7282,
+      "single": 6155,
+      "compact": 6143,
+      "spelling": 6165
+    }
+  ],
+  "counts": {
+    "matched": 400941
+  },
+  "joint": "mixed-pilot",
+  "selected": 4,
+  "reference_fraction_internal": 0.25,
+  "endings_restored": 0,
+  "placement": {
+    "added": 27333,
+    "removed": 49061
+  },
+  "f32": {
+    "bytes": 12947488,
+    "sha256": "09b9b022a129cc36ca573030b7c11c550fb0f9fcd923e36f64e986a9d2c19121"
+  },
+  "q8_0": {
+    "bytes": 6594592,
+    "sha256": "14f6a5326c6fc248233d113d01db8b53dc696773a951570a41d31e2b785d5957"
+  }
+}

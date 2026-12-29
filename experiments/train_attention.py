@@ -260,13 +260,36 @@ def teach_placement(pilot, ids, gold):
     return placed
 
 
+def internal_targets(gold, guided, final):
+    # The midpoint of a context window is not necessarily a word boundary.
+    return torch.where(final, gold, guided)
+
+
+def joint_loss(logits, labels, gold, mix):
+    guided = F.cross_entropy(logits, labels, reduction="none")
+    if not mix:
+        return guided
+    reference = F.cross_entropy(logits, gold, reduction="none")
+    return torch.lerp(guided, reference, mix)
+
+
 def fit_joint(net, pilot, data, stats, evaluate, device):
     ids, gold, final = matched(examples(data/"fit.txt", {"pilot", "related"}), device)
     stats["counts"]["matched"] = int(((gold >= 0) & final).sum())
     if stats["counts"]["matched"] != 400941:
         raise ValueError("unexpected training split")
-    if stats["joint"] == "placement":
+    mix = .25 if stats["joint"] in ("mixed", "mixed-pilot") else 0.
+    reference = gold
+    if stats["joint"] != "reference":
         labels = teach_placement(pilot, ids, gold)
+        if stats["joint"] in ("internal", "mixed"):
+            stats["endings_restored"] = int(((labels != gold) & final).sum())
+            labels = internal_targets(gold, labels, final)
+            stats["reference_fraction_internal"] = mix
+        elif stats["joint"] == "mixed-pilot":
+            stats["reference_fraction_internal"] = mix
+            stats["endings_restored"] = 0
+            reference = torch.where(final, labels, gold)
         stats["placement"] = dict(added=int(((gold == 0) & (labels > 0)).sum()),
                                   removed=int(((gold > 0) & (labels == 0)).sum()))
     else:
@@ -286,7 +309,7 @@ def fit_joint(net, pilot, data, stats, evaluate, device):
             for width, idx in parts:
                 x = net.encode(ids[idx, :width])
                 pred = net.classify(F.dropout(x, p=.10))
-                loss = F.cross_entropy(pred.transpose(1, 2), labels[idx, :width], reduction="none")
+                loss = joint_loss(pred.transpose(1, 2), labels[idx, :width], reference[idx, :width], mix)
                 loss = (loss*(1+.5*final[idx, :width])).sum()/valid.clamp_min(1)
                 loss.backward()
             torch.nn.utils.clip_grad_norm_(net.parameters(), 1., error_if_nonfinite=True)
@@ -297,11 +320,14 @@ def fit_joint(net, pilot, data, stats, evaluate, device):
 
 
 def main():
-    modes = ("--single", "--single-padded", "--joint", "--joint-placement")
+    objectives = {"--joint": "reference", "--joint-placement": "placement",
+                  "--joint-internal": "internal", "--joint-mixed": "mixed",
+                  "--joint-mixed-pilot": "mixed-pilot"}
+    modes = ("--single", "--single-padded", *objectives)
     if len(sys.argv) not in (5, 6) or (len(sys.argv) == 6 and sys.argv[5] not in modes):
-        raise ValueError("RUNTIME DATA REVISER METADATA [--single|--single-padded|--joint|--joint-placement]")
+        raise ValueError("RUNTIME DATA REVISER METADATA ["+"|".join(modes)+"]")
     objective = "single" if len(sys.argv) == 6 else "spelling"
-    joint = sys.argv[-1] in ("--joint", "--joint-placement")
+    joint = len(sys.argv) == 6 and sys.argv[-1] in objectives
     mode = "matched" if joint or sys.argv[-1] == "--single" else "padded"
     runtime, directory, source, metadata = map(Path, sys.argv[1:5])
     sys.path.insert(0, str(runtime/"tools/diacritics/train"))
@@ -325,7 +351,7 @@ def main():
                  parameters=sum(p.numel() for p in net.parameters()),
                  trainable=sum(p.numel() for p in checkpoint.parameters()), history=[], counts={})
     if joint:
-        stats["joint"] = "placement" if sys.argv[-1] == "--joint-placement" else "reference"
+        stats["joint"] = objectives[sys.argv[-1]]
     weights = directory/"attention.pt"
 
     def evaluate(phase, epoch):

@@ -429,3 +429,69 @@ The [native spelling comparison](attention/single-spelling.json) ran both single
 On the 259 reports spelling corrected 46 words for the guided model and lost none. With spelling enabled on both single files the guided model fixed 2,688 and lost 468. It reached **19,209/21,601 (88.93%)**, 36 words ahead of the original compact pair. Kāmil contributed 16,916 exact words, 49 more than the pair. Across the three al-Kāfī books it reached 2,293, 13 fewer than the pair. Ichkil led by 274 overall, and exceeding 95% here would require another 1,312 exact words.
 
 The [single-file command](../../../experiments/README.md#joint-training-and-mark-placement) uses only the guided GGUF and the existing C++ executable. These results support testing it as an optional smaller deployment. The losses on development, the initial panel and al-Kāfī relative to the pair argue for keeping the default unchanged until there is independent evidence.
+
+## Mixing placement supervision inside words
+
+The [previous guided model](#joint-training-and-mark-placement) improved internal readings and lost some supplied endings. We kept the same recurrent starting weights, batches, five training epochs, 1.5 weight on word endings and 400,941 screened training words. No reader labels were used to fit these models. We tested three changes.
+
+- [Corpus endings](attention/internal.json) restored the corpus labels at the 11,656 word endings where the pilot's placement disagreed. This left 23,877 added and 40,861 removed marks inside words.
+- [Mixed internal labels with corpus endings](attention/mixed.json) kept the same endings and weighted the internal cross entropy 75% toward the guided labels and 25% toward the original corpus.
+- [Mixed internal labels with guided endings](attention/mixed-pilot.json) used the same internal mixture but kept the pilot's placement at endings. We added this comparison after seeing the losses from changing the endings.
+
+We chose the best trained epoch by direct single-file development accuracy before applying vowel spelling. In order, the three runs selected epochs five, four and four with 6,072, 6,114 and 6,155 exact words. The corresponding score for full pilot guidance was 6,119. The [native comparison](attention/comparison.json) uses the [existing C++ single-file command](../../../experiments/README.md#mixing-placement-supervision-inside-words) with vowel spelling enabled on every model. Each Q8 file is 6,594,592 bytes.
+
+| Exact words | Full pilot guidance | Corpus endings | Mixed, corpus endings | Mixed, guided endings |
+|---|---:|---:|---:|---:|
+| Development, 7,282 words | 6,125 | 6,080 | 6,119 | 6,161 |
+| Initial, 6,388 words | 5,665 | 5,604 | 5,606 | 5,662 |
+| Remaining, 21,601 words | 19,209 | 18,946 | 18,941 | 19,226 |
+| Additional, 321 words | 283 | 284 | 283 | 284 |
+
+On the 259 reports the two runs with corpus endings lost 263 and 268 exact words. Errors confined to the last letter rose from 732 to 997 and 1,003 respectively. The third run brought those errors down to 722. It corrected 108 words and lost 91 relative to full guidance. Kāmil gained six and the three al-Kāfī books together gained 11.
+
+The third run improved 47 reports, tied on 172 and regressed on 40. We resampled paired reports 10,000 times within books, preserving each book's report count. The central 95% interval for the exact-word difference was −0.069 to +0.211 percentage points. The small overall advantage is uncertain. These are familiar development books and the intervals say little about new editions.
+
+For the third model, 1,704 of the 2,375 word errors involved only a wrong choice among marks, 518 involved only placement and 153 involved both. Even perfect placement alone with unchanged choices at shared marked letters could fix at most 518 words. Further work needs to improve vowel choice.
+
+All three F32 exports matched PyTorch on all 27,873 scored positions in the padded precision test. The maximum absolute difference was below 0.000025 for each. Q8 changed 13, nine and 21 decisions, for net changes of −2, +3 and zero exact words.
+
+### Repeat training on hosted CPU
+
+We also [repeated the two earlier joint runs](attention/cpu.json) on hosted CPU workers with the same screened files, initialization, seeds and checkpoint selection. The two CPU runs chose epoch three. The original Colab T4 runs selected epochs four and five respectively. The native F32 outputs agreed with all 27,873 reference decisions in both CPU runs.
+
+| Exact words on 259 reports | T4 training | CPU training |
+|---|---:|---:|
+| Original label targets, single file | 16,972 | 16,935 |
+| Pilot-guided placement, single file | 19,163 | 19,204 |
+| Original label targets, reviser in compact pair | 19,125 | 19,139 |
+| Pilot-guided placement, reviser in compact pair | 19,108 | 19,136 |
+
+The single-file rows use raw decoding. Both compact rows include spelling. Pilot guidance helped substantially in both repeats. The 41-word difference between guided single files is larger than the 17-word gain from mixing internal targets. This comparison varies the training environment and the selected checkpoint, so it cannot isolate a hardware effect.
+
+## Optional fatḥatan on final alif
+
+The single-model spelling rule cannot recover a missed final fatḥatan from a second model's vote. We tested the next best label from the same model on the [pilot-guided file](attention/placement.json). We considered only bare final alif preceded by a bare letter or a letter carrying shadda alone. Forcing fatḥatan whenever it was the strongest nonempty label corrected 36 words on 259 reports but lost 62. One common exception is the silent alif following plural wāw. We therefore also tested excluding all wāw-alif endings. The exclusion saved 61 previously correct words and gave up one correction.
+
+The [optional C++ flag](../../../experiments/README.md#optional-fatḥatan-on-final-alif) applies the exclusion. We replayed native scores through an independent spelling check and compared the full rendered text on all four panels. The [per-book totals](attention/final-alif.json) count changed words among the scored words. Some changes leave a word incorrect.
+
+| Reports | Standard spelling | With the flag | Fixed | Lost |
+|---|---:|---:|---:|---:|
+| Development | 6,125 | 6,106 | 6 | 25 |
+| Initial 66 | 5,665 | 5,675 | 10 | 0 |
+| Remaining 259 | 19,209 | 19,243 | 35 | 1 |
+| Additional 7 | 283 | 284 | 1 | 0 |
+
+On the 259 reports Kāmil gained 19 words to reach 16,935 and the three al-Kāfī books gained 15 to reach 2,308. Together that is **19,243/21,601 (89.08%)**, 240 fewer correct words than Ichkil. Another 1,278 would be needed to exceed 95%. This is an exploratory result on familiar books. Development lost 19 words, so the flag stays off by default. It requires no additional weights or edition labels.
+
+We repeated the same native test on the [mixed model with guided endings](attention/mixed-alif.json). With standard spelling this model scored 19,226 on the 259 reports. The flag changed 61 words, fixing 24 and losing none. It fixed 13 on Kāmil and 11 on al-Kāfī. It reduced the gain from the rule relative to the original guided model but avoided the loss on development.
+
+| Panel | Mixed, standard spelling | Mixed with the optional flag |
+|---|---:|---:|
+| Development | 6,161 | 6,162 |
+| Initial | 5,662 | 5,669 |
+| Remaining | 19,226 | 19,250 |
+| Additional | 284 | 284 |
+
+The last comparison gives **19,250/21,601 (89.12%)** on the 259 reports, 77 ahead of the original compact pair. Kāmil reached 16,935/18,709 and al-Kāfī reached 2,315/2,892. The overall gap to Ichkil was 233 words. Exceeding 95% here would require another 1,271. We have no independent edition result for this model.
+
+The hosted C++ build passed the existing dictionary, placement and edition tests. We checked the wrapper against the binary and the old single-file and compact commands against the preceding build on a short smoke input. Both models produced exactly the expected output across the four panels with the flag enabled. The flag is experimental and the compact default is unchanged.

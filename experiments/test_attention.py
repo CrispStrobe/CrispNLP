@@ -13,7 +13,8 @@ from adapt_recurrent import initialize
 from evaluate_recurrent import paired, PANELS
 from probe_recurrent import compare, native
 from standalone import inputs, records
-from train_attention import Attention, Development, export, grouped_batches, placement_targets, windows
+from train_attention import (Attention, Development, export, grouped_batches, internal_targets,
+                             joint_loss, placement_targets, windows)
 from train_standalone import examples
 
 
@@ -21,6 +22,22 @@ def check_joint():
     gold = torch.tensor([-100, -100, 0, 0, 5, 6])
     pilot = torch.tensor([0, 2, 0, 2, 0, 4])
     torch.testing.assert_close(placement_targets(gold, pilot), torch.tensor([-100, -100, 0, 2, 0, 6]))
+    final = torch.tensor([False, True, True, False, True, True])
+    labels = internal_targets(gold, placement_targets(gold, pilot), final)
+    torch.testing.assert_close(labels, torch.tensor([-100, -100, 0, 2, 5, 6]))
+    scores = torch.randn(len(gold), 7, requires_grad=True)
+    mixed = joint_loss(scores, labels, gold, .25)
+    expected = -scores.log_softmax(1)
+    torch.testing.assert_close(mixed[3], .75*expected[3, 2]+.25*expected[3, 0])
+    torch.testing.assert_close(mixed[final], joint_loss(scores, gold, gold, 0)[final])
+    guided = placement_targets(gold, pilot)
+    reference = torch.where(final, guided, gold)
+    keep = joint_loss(scores, guided, reference, .25)
+    torch.testing.assert_close(keep[final], joint_loss(scores, guided, gold, 0)[final])
+    torch.testing.assert_close(keep[~final], mixed[~final])
+    mixed.sum().backward()
+    if scores.grad[:2].count_nonzero():
+        raise ValueError("ignored letters entered mixed supervision")
     ids = torch.tensor([[2, 1, 2], [2, 3, 0], [1, 0, 0], [3, 0, 0], [4, 5, 0]])
     covered = []
     for parts in grouped_batches(ids, size=3):

@@ -553,8 +553,10 @@ The pilot chooses which letters need marks and the second model revises
 vowel choices. The pair reached [88.35% exact words](validation/sentence/standalone/README.md#compact-two-pass-model)
 on 259 development reports. With [optional vowel spelling](experiments/README.md#vowel-spelling-and-score-comparisons)
 it reached 88.76% on that panel and [62.03% on two held-out volumes](validation/sentence/standalone/README.md#held-out-volumes).
-A [single pilot-guided Q8 file with spelling](validation/sentence/standalone/README.md#single-file-with-vowel-spelling)
-reached 88.93% on those 259 reports. It gained 49 words over the compact
-pair on Kāmil and lost 13 on al-Kāfī. See the [single-file command](experiments/README.md#joint-training-and-mark-placement).
+A [single mixed-supervision Q8 file](validation/sentence/standalone/README.md#mixing-placement-supervision-inside-words)
+reached 19,226/21,601 with standard spelling and
+[19,250/21,601 (89.12%)](validation/sentence/standalone/README.md#optional-fatḥatan-on-final-alif)
+with an optional rule for final alif. Those results are on familiar development reports.
+See the [single-file commands](experiments/README.md#optional-fatḥatan-on-final-alif).
 The [word encoder and complete-reading ranker](experiments/README.md#word-context-in-the-native-decoder)
 train with Python and run in C++ without Ichkil. Existing defaults remain in effect.

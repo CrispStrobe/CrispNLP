@@ -307,7 +307,9 @@ struct VowelScorer {
     }
 };
 
-void restore_base(const char *file, bool revise, const char *second, bool explicit_la, bool spelling,
+enum class Spelling { off, standard, final_tanwin };
+
+void restore_base(const char *file, bool revise, const char *second, bool explicit_la, Spelling spelling,
                   const char *placement_file = nullptr, const char *profile = nullptr, bool fit = false,
                   const VowelScorer *scorer = nullptr, bool stable = false) {
     edition::Profile style;
@@ -338,8 +340,13 @@ void restore_base(const char *file, bool revise, const char *second, bool explic
             auto compact = fit ? chosen : vector<size_t>();
             if (placement_file && (!profile || style.placed))
                 locator.apply(chosen, ids.data()+start, logits.data()+start, alternate.data()+start);
-            if (spelling) {
-                auto vote = best_mark(second ? alternate[t-1] : logits[t-1]);
+            if (spelling != Spelling::off) {
+                const auto &last = second ? alternate[t-1] : logits[t-1];
+                auto vote = best_mark(last);
+                // Only reconsider bare alif. Leave possible plural waw + silent alif alone.
+                if (spelling == Spelling::final_tanwin && !vote && chosen.size() >= 2 &&
+                    word.compare(word.size()-2, 2, "ا") == 0 && word.compare(word.size()-4, 2, "و") != 0)
+                    vote = max_element(last.begin()+1, last.end())-last.begin();
                 vowel_spelling(word, chosen, vote);
                 if (fit) vowel_spelling(word, compact, vote);
             }
@@ -474,24 +481,33 @@ int main(int argc, char **argv) {
         if (argc > 1 && string(argv[1]) == "--rescore") {
             require(argc == 6, "--rescore WEIGHTS TABLE PILOT REVISER");
             VowelScorer scorer(argv[2], argv[3]);
-            restore_base(argv[4], false, argv[5], false, true, nullptr, nullptr, false, &scorer);
+            restore_base(argv[4], false, argv[5], false, Spelling::standard, nullptr, nullptr, false, &scorer);
             return 0;
         }
         if (argc > 1 && (string(argv[1]) == "fit-edition" || string(argv[1]) == "fit-stable")) {
             require(argc == 5, "fit-edition|fit-stable PLACEMENT PILOT REVISER");
-            restore_base(argv[3], false, argv[4], false, true, argv[2], nullptr, true, nullptr,
+            restore_base(argv[3], false, argv[4], false, Spelling::standard, argv[2], nullptr, true, nullptr,
                          string(argv[1]) == "fit-stable");
             return 0;
         }
         if (argc > 1 && string(argv[1]) == "--edition") {
             require(argc == 6, "--edition PROFILE PLACEMENT PILOT REVISER");
-            restore_base(argv[4], false, argv[5], false, true, argv[3], argv[2]);
+            restore_base(argv[4], false, argv[5], false, Spelling::standard, argv[3], argv[2]);
             return 0;
         }
         bool explicit_la = argc > 1 && string(argv[1]) == "--explicit-la";
         if (explicit_la) { ++argv; --argc; }
-        bool spelling = argc > 1 && string(argv[1]) == "--vowel-spelling";
-        if (spelling) { ++argv; --argc; }
+        Spelling spelling = Spelling::off;
+        if (argc > 1 && string(argv[1]) == "--vowel-spelling") {
+            spelling = Spelling::standard;
+            ++argv; --argc;
+        }
+        if (argc > 1 && string(argv[1]) == "--final-tanwin") {
+            require(spelling == Spelling::standard && argc == 4 && string(argv[2]) == "--base",
+                    "use --vowel-spelling --final-tanwin --base MODEL");
+            spelling = Spelling::final_tanwin;
+            ++argv; --argc;
+        }
         if (argc == 3 && (string(argv[1]) == "--base" || string(argv[1]) == "--revise")) {
             restore_base(argv[2], string(argv[1]) == "--revise", nullptr, explicit_la, spelling);
             return 0;
@@ -505,14 +521,15 @@ int main(int argc, char **argv) {
             restore_base(argv[2], false, argv[3], explicit_la, spelling);
             return 0;
         }
-        require(!spelling, "--vowel-spelling requires --compact, --base or --revise");
+        require(spelling == Spelling::off, "--vowel-spelling requires --compact, --base or --revise");
         const char *rank_file = nullptr;
         if (argc > 2 && string(argv[1]) == "--rank") {
             rank_file = argv[2];
             argv += 2;
             argc -= 2;
         }
-        require(argc >= 4 && argc <= 7, "usage: crispnlp-tashkeel [--explicit-la] [--vowel-spelling] [--placement FILE] --compact PILOT REVISER or --base|--revise MODEL or "
+        require(argc >= 4 && argc <= 7, "usage: crispnlp-tashkeel [--explicit-la] [--vowel-spelling [--final-tanwin]] --base MODEL or "
+                "[--explicit-la] [--vowel-spelling] [--placement FILE] --compact PILOT REVISER or --revise MODEL or "
                 "train|patterns|network FIT or [--explicit-la] [--rank FILE] MODEL LEXICON "
                 "WEIGHTS|--features [PATTERNS [NETWORK [WORDS]]]");
         const size_t features = base + 3*(argc-4);

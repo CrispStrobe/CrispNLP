@@ -9,7 +9,7 @@ Track each language, period and task separately. For a claim above 95%, require 
 
 ## Native models
 
-- Train a single Arabic model that can preserve different mark placement conventions. The [pilot-guided model](validation/sentence/standalone/README.md#joint-training-and-mark-placement) gained 2,324 exact words on Kāmil and lost 149 on al-Kāfī. Compare mixed supervision against the original and pilot-guided checkpoints using a fixed selection rule across books. Report performance on an unseen edition before changing the default.
+- Improve vowel choice with pilot-guided placement held fixed. The [mixed model](validation/sentence/standalone/README.md#mixing-placement-supervision-inside-words) missed 1,704 words solely through wrong choices among marks. Repeat matched training with multiple seeds before ranking small gains. Test [optional final alif spelling](validation/sentence/standalone/README.md#optional-fatḥatan-on-final-alif) on an independent edition with a declared spelling convention before changing defaults.
 
 - Evaluate [Arabic edition calibration](validation/sentence/standalone/README.md#sensitivity-to-calibration-reports) on new works with disjoint calibration and evaluation passages. Report the amount of supervision. Test whether edits supported by multiple reports transfer more reliably. Separate incomplete annotations from intended bare positions. Keep the al-Ṭūsī control outside all selection.
 

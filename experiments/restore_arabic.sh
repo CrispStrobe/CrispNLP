@@ -18,6 +18,17 @@ if [[ ${1:-} == --vowel-spelling ]]; then
     options+=(--vowel-spelling)
     shift
 fi
+if [[ ${1:-} == --final-tanwin ]]; then
+    if [[ $# != 3 || ${2:-} != --base ]]; then
+        echo "Use --vowel-spelling --final-tanwin --base MODEL" >&2
+        exit 2
+    fi
+    options+=(--final-tanwin)
+    shift
+fi
+if [[ ${1:-} == --base && $# == 2 ]]; then
+    exec "$binary" ${options[@]+"${options[@]}"} --base "$2"
+fi
 placement=0
 if [[ ${1:-} == --placement ]]; then
     placement=1
@@ -25,6 +36,7 @@ if [[ ${1:-} == --placement ]]; then
 fi
 if [[ $# != 1 || ! -d $1 ]]; then
     echo "Usage: restore_arabic.sh [--explicit-la] [--vowel-spelling] [--placement] MODEL_DIRECTORY" >&2
+    echo "   or: restore_arabic.sh [--explicit-la] [--vowel-spelling [--final-tanwin]] --base MODEL" >&2
     echo "   or: restore_arabic.sh --rescore MODEL_DIRECTORY" >&2
     echo "   or: restore_arabic.sh fit-edition|fit-stable MODEL_DIRECTORY | --edition PROFILE MODEL_DIRECTORY" >&2
     exit 2

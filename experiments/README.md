@@ -438,6 +438,38 @@ python ../../experiments/test_single_spelling.py runtime standalone-spans compac
 echo 'إنما الأعمال بالنيات' | ./crispnlp-tashkeel --vowel-spelling --base candidates/placement-q8_0.gguf
 ```
 
+### Mixing placement supervision inside words
+
+Start with the same screened files, compact reviser and pilot-guided Q8 export as in [joint training](#joint-training-and-mark-placement). Use an empty directory for each run. The first two runs restore the original label on every scored word ending, including bare endings. Inside words the `internal` run keeps the pilot's placement policy. The `mixed` run combines cross entropy on those targets with cross entropy on the original labels in a 3 to 1 ratio. A third run, `mixed-pilot`, uses the same internal mixture but keeps the pilot-guided targets at endings. All retain the 1.5 weight on endings. The masking rules, training seed, batch order, five epochs and development selection rule are unchanged.
+
+```sh
+cmp compact/sources.json standalone-spans/sources.json
+for variant in internal mixed mixed-pilot; do
+    mkdir -p "$variant"
+    for part in fit dev; do cp "standalone-spans/$part.txt" "$variant/"; done
+    python ../../experiments/train_attention.py runtime "$variant" compact/reviser.gguf compact/neural.json "--joint-$variant"
+done
+python ../../experiments/test_mixed.py runtime standalone-spans compact/reviser.gguf \
+    candidates/placement-q8_0.gguf candidates/placement.json \
+    diacritics/libcrispembed-diacritizer.so ./crispnlp-tashkeel comparison.json internal mixed mixed-pilot
+echo 'إنما الأعمال بالنيات' | ./crispnlp-tashkeel --vowel-spelling --base mixed-pilot/attention-q8_0.gguf
+```
+
+The [comparison](../validation/sentence/standalone/README.md#mixing-placement-supervision-inside-words) verifies source and export hashes and checks the floating-point and quantized outputs before scoring. It runs the three experiments and their baseline with identical spelling options and no samples from the target editions. The paired intervals resample complete reports within each book. They describe variation within the measured panel.
+
+### Optional fatḥatan on final alif
+
+Some editions write fatḥatan on the final alif. With the mixed model using pilot-guided endings, use the following experimental option only after checking that convention on a separate sample. The [four-panel comparison](../validation/sentence/standalone/README.md#optional-fatḥatan-on-final-alif) found both gains and losses.
+
+```sh
+echo 'إنما الأعمال بالنيات' | ./crispnlp-tashkeel --vowel-spelling --final-tanwin --base mixed-pilot/attention-q8_0.gguf
+echo 'إنما الأعمال بالنيات' | ../../experiments/restore_arabic.sh --vowel-spelling --final-tanwin --base mixed-pilot/attention-q8_0.gguf
+python ../../experiments/test_final_alif.py runtime standalone-spans candidates/placement-q8_0.gguf candidates/placement.json ./crispnlp-tashkeel final-alif.json
+python ../../experiments/test_final_alif.py runtime standalone-spans mixed-pilot/attention-q8_0.gguf mixed-pilot/attention.json ./crispnlp-tashkeel mixed-alif.json
+```
+
+The option checks bare final alif after a bare letter or a letter carrying shadda alone. It leaves alif after wāw alone. It adds fatḥatan only if that is the model's highest scoring nonempty label. The check uses the scores from the same forward pass. Omit `--final-tanwin` for standard spelling. The flag must follow `--vowel-spelling` and precede `--base`. It cannot be used with the compact pair or revision mode.
+
 ### Single-file Arabic inference
 
 For a compact recurrent GGUF, use the same pinned runtime and build as the larger standalone system. Feed normalized unpointed Arabic reports, one per line. This mode prints one restored line per input and needs no correction tables or Python runtime.
