@@ -484,13 +484,23 @@ build/crispnlp analyze he --model inputs/he-biblical-expanded.gguf --format nati
 
 [Training, benchmark and credits](https://github.com/CrispStrobe/CrispEmbed/blob/crispnlp-wasm-v3-hebrew-expanded/docs/validation/nlp/hebrew-expanded/README.md)
 
+
+The Biblical Hebrew clitic model assigns parts of speech to literal segments of written words. The native JSON adds `segment_pos` alongside `segments` for split words. The offsets for the written word are half-open UTF-8 bytes. The segment strings join to the source spelling, including cantillation.
+
+```sh
+scripts/fetch.sh he-biblical-clitics
+build/crispnlp analyze he --model inputs/he-biblical-clitics.gguf --format native 'וַיְהִ֗י וְלֹא שָׁמַע אֶל דְּבַר יְהוָה'
+```
+
+[Training, benchmark and credits](https://github.com/CrispStrobe/CrispEmbed/blob/crispnlp-wasm-v3-hebrew-clitics/docs/validation/nlp/hebrew-clitics/README.md)
+
 ## How this uses CrispEmbed
 
 The [runtime checkout](scripts/fetch-runtime.sh) pins
-[CrispEmbed 639e6d40](https://github.com/CrispStrobe/CrispEmbed/tree/639e6d40d1c65d539fc3c35358f1fb2e495126bc)
+[CrispEmbed 2c0b60e0](https://github.com/CrispStrobe/CrispEmbed/tree/2c0b60e0c54a0dc3087e52114d6c4d36334860b6)
 and its ggml submodule. CMake builds the standalone `tools/arabic_nlp`
 target `crisparabic`. Despite the historical name it supports all five
-languages. The wrapper calls [Pipeline::process](https://github.com/CrispStrobe/CrispEmbed/blob/639e6d40d1c65d539fc3c35358f1fb2e495126bc/src/nlp/pipeline.h)
+languages. The wrapper calls [Pipeline::process](https://github.com/CrispStrobe/CrispEmbed/blob/2c0b60e0c54a0dc3087e52114d6c4d36334860b6/src/nlp/pipeline.h)
 in-process. It keeps the original document intact. No subprocess, Python
 interpreter or HTTP server is needed for inference or training.
 
