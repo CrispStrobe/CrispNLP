@@ -251,3 +251,7 @@ A [word encoder and optional second pass](validation/sentence/standalone/README.
 ## 29 December 2026, compact Arabic recurrent pair
 
 The [new Q8 base](validation/sentence/standalone/README.md#recurrent-base-comparison) won development selection but using it alone lost 463 words against the pilot on the 259 reports. Fine-tuning the original pilot lost 1,431. Combining the original pilot’s mark placement with the fresh model’s vowel choices reached [19,084/21,601 exact words](validation/sentence/standalone/README.md#compact-two-pass-model), up 445 from the larger ranker and 399 behind Ichkil. The combined command reproduced both separate passes byte for byte. The optional spelling rule lost 26 words overall. The two-file research model leaves production defaults unchanged.
+
+## 29 December 2026, compact spelling and held-out volumes
+
+[Testing compact score combinations](validation/sentence/standalone/README.md#vowel-choice-and-spelling) found that the best development weight lost three exact words on 259 reports. The optional spelling convention gained 89 words with unchanged weights, reaching 19,173/21,601. The [two original test volumes](validation/sentence/standalone/README.md#held-out-volumes) reproduced the original pilot’s 82,382 hits. The compact model reached 90,430 and the spelling option reached 90,692 of 146,206. Placement mismatches affected 39,681 missed words before applying that option.

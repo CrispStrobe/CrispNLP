@@ -6,8 +6,12 @@ if [[ ${1:-} == --explicit-la ]]; then
     options+=(--explicit-la)
     shift
 fi
+if [[ ${1:-} == --vowel-spelling ]]; then
+    options+=(--vowel-spelling)
+    shift
+fi
 if [[ $# != 1 || ! -d $1 ]]; then
-    echo "Usage: restore_arabic.sh [--explicit-la] MODEL_DIRECTORY" >&2
+    echo "Usage: restore_arabic.sh [--explicit-la] [--vowel-spelling] MODEL_DIRECTORY" >&2
     exit 2
 fi
 root=$1

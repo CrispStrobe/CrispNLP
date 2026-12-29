@@ -209,7 +209,22 @@ size_t best_mark(const Scores &scores) {
     return max_element(scores.begin(), scores.end())-scores.begin();
 }
 
-void restore_base(const char *file, bool revise, const char *second, bool explicit_la) {
+// This convention leaves long i and u unmarked and may put fathatan on final alif.
+void vowel_spelling(const string &word, vector<size_t> &chosen, size_t final_vote) {
+    for (size_t j = 1; j < chosen.size(); ++j) {
+        size_t prev = chosen[j-1];
+        if (chosen[j] != 4) continue;
+        if (((prev == 3 || prev == 11) && word.compare(2*j, 2, "ي") == 0) ||
+            ((prev == 2 || prev == 10) && word.compare(2*j, 2, "و") == 0))
+            chosen[j] = 0;
+    }
+    if (chosen.size() < 2 || chosen.back() || final_vote != 5 ||
+        word.compare(word.size()-2, 2, "ا") != 0) return;
+    size_t before = chosen[chosen.size()-2];
+    if (!before || before == 8) chosen.back() = 5;
+}
+
+void restore_base(const char *file, bool revise, const char *second, bool explicit_la, bool spelling) {
     auto engine = open_model(file);
     auto reviser = second ? open_model(second) : decltype(engine)(nullptr, crispembed_diacritizer_close);
     for (string line; getline(cin, line);) {
@@ -228,6 +243,8 @@ void restore_base(const char *file, bool revise, const char *second, bool explic
                 if (second) tag = best_mark(alternate[t]);
                 chosen.push_back(original && tag ? tag : original);
             }
+            if (spelling)
+                vowel_spelling(word, chosen, best_mark(second ? alternate[t-1] : logits[t-1]));
             cout << render(word, chosen, explicit_la);
         }
         cout << '\n';
@@ -319,6 +336,18 @@ void process(crispembed_diacritizer *model, const Lexicon &lex, const Weights &w
 
 int main(int argc, char **argv) {
     try {
+        if (argc == 3 && string(argv[1]) == "probe-marks") {
+            auto engine = open_model(argv[2]);
+            for (string line; getline(cin, line);) {
+                vector<int32_t> ids;
+                tokenize(line, ids);
+                auto logits = predict(engine.get(), ids);
+                for (size_t t = 0; t < ids.size(); ++t)
+                    if (ids[t] != 1)
+                        cout.write(reinterpret_cast<const char *>(logits[t].data()), sizeof(float)*classes);
+            }
+            return 0;
+        }
         if (argc == 3 && string(argv[1]) == "train") { train(argv[2]); return 0; }
         if (argc == 3 && string(argv[1]) == "patterns") { patterns::train(argv[2], letter, cout); return 0; }
         if (argc == 3 && string(argv[1]) == "network") {
@@ -337,21 +366,24 @@ int main(int argc, char **argv) {
         }
         bool explicit_la = argc > 1 && string(argv[1]) == "--explicit-la";
         if (explicit_la) { ++argv; --argc; }
+        bool spelling = argc > 1 && string(argv[1]) == "--vowel-spelling";
+        if (spelling) { ++argv; --argc; }
         if (argc == 3 && (string(argv[1]) == "--base" || string(argv[1]) == "--revise")) {
-            restore_base(argv[2], string(argv[1]) == "--revise", nullptr, explicit_la);
+            restore_base(argv[2], string(argv[1]) == "--revise", nullptr, explicit_la, spelling);
             return 0;
         }
         if (argc == 4 && string(argv[1]) == "--compact") {
-            restore_base(argv[2], false, argv[3], explicit_la);
+            restore_base(argv[2], false, argv[3], explicit_la, spelling);
             return 0;
         }
+        require(!spelling, "--vowel-spelling requires --compact, --base or --revise");
         const char *rank_file = nullptr;
         if (argc > 2 && string(argv[1]) == "--rank") {
             rank_file = argv[2];
             argv += 2;
             argc -= 2;
         }
-        require(argc >= 4 && argc <= 7, "usage: crispnlp-tashkeel [--explicit-la] --compact PILOT REVISER or --base|--revise MODEL or "
+        require(argc >= 4 && argc <= 7, "usage: crispnlp-tashkeel [--explicit-la] [--vowel-spelling] --compact PILOT REVISER or --base|--revise MODEL or "
                 "train|patterns|network FIT or [--explicit-la] [--rank FILE] MODEL LEXICON "
                 "WEIGHTS|--features [PATTERNS [NETWORK [WORDS]]]");
         const size_t features = base + 3*(argc-4);

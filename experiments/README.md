@@ -252,6 +252,25 @@ cp standalone-spans/standalone-q8_0.gguf compact/reviser.gguf
 python ../../experiments/test_compact.py runtime standalone-spans compact ./crispnlp-tashkeel
 ```
 
+### Vowel spelling and score comparisons
+
+Use `--vowel-spelling` only for editions with unmarked long ī and ū and fatḥatan on final alif. The flag removes sukūn on yāʾ after kasra and wāw after ḍamma, including after shadda with the corresponding vowel. If the reviser votes for fatḥatan on an otherwise bare final alif, the flag accepts it when the preceding letter is bare or has only shadda. Existing vowel marks on the preceding letter prevent duplication. This convention is independent of `--explicit-la`. When using both flags, put `--explicit-la` first.
+
+```sh
+echo 'إنما الأعمال بالنيات' | ./crispnlp-tashkeel --vowel-spelling --compact compact/pilot.gguf compact/reviser.gguf
+echo 'إنما الأعمال بالنيات' | ../../experiments/restore_arabic.sh --vowel-spelling compact
+```
+
+The following comparisons expect the compact bundle and a checkout of the pinned runtime. The first two commands use the screened reports created by `standalone_data.py runtime standalone-spans --spans`. The last checks both original test volumes independently and aborts if the pilot’s published counts change. It uses two CPU workers for the two models.
+
+```sh
+python ../../experiments/compare_mark_scores.py standalone-spans compact ./crispnlp-tashkeel
+python ../../experiments/test_vowel_spelling.py runtime standalone-spans compact ./crispnlp-tashkeel
+python ../../experiments/test_uyun.py runtime compact ./crispnlp-tashkeel uyun.json
+```
+
+The score probe returns the fifteen raw scores for each letter in order, omitting spaces. The score comparison combines nonempty label scores with each pilot weight in 0.25, 0.5, 1 and 2, keeping the reviser weight at 1. The `shared` variants preserve the original pilot label when the reviser proposes leaving the position bare. The `nonzero` column takes the reviser's best nonempty prediction wherever the pilot supplies a mark. The [evaluation](../validation/sentence/standalone/README.md#vowel-choice-and-spelling) keeps all of these comparisons separate from deployed behavior.
+
 ### Single-file Arabic inference
 
 For a compact recurrent GGUF, use the same pinned runtime and build as the larger standalone system. Feed normalized unpointed Arabic reports, one per line. This mode prints one restored line per input and needs no correction tables or Python runtime.

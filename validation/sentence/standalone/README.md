@@ -183,3 +183,33 @@ The [single-command check](recurrent/compact-check.json) verifies both digests a
 | Both | 39 | 165 | 1 |
 
 A compound shadda and vowel label counts as one mark. The table compares nonempty labels separately from the decision to supply a label. On the 259 reports the explicit fatḥa convention gained 25 words on Kāmil but lost 51 on al-Kāfī. It reduced the aggregate to 19,058. The option stays off by default.
+
+## Vowel choice and spelling
+
+The [score comparison](choices/choices.json) tested four weights for adding the pilot's scores to the reviser’s scores at letters where both supplied marks. Among these weights, 0.25 led on development, with 6,192/7,282 exact words against 6,177 for the original compact pair. On the 259 reports it dropped from 19,084 to 19,081. Forcing the best nonempty prediction whenever the pilot supplied a mark also lost four words. The default combination stays unchanged.
+
+In the Kāmil disagreements we observed extra sukūn after matching vowels and missing fatḥatan on final alif. The optional [vowel spelling comparison](choices/vowel-spelling.json) keeps the same model files and evaluates both rules separately and together. The rules came from observed disagreements, so these panels are development evidence.
+
+| Reports | Original compact | Long ī and ū only | Final alif only | Both | Fixed / lost |
+|---|---:|---:|---:|---:|---:|
+| Initial 66 | 5,659 | 5,672 | 5,667 | 5,680 / 6,388 (88.92%) | 21 / 0 |
+| Remaining 259 | 19,084 | 19,140 | 19,117 | 19,173 / 21,601 (88.76%) | 90 / 1 |
+| Additional 7 | 278 | 278 | 279 | 279 / 321 (86.92%) | 1 / 0 |
+
+The two spelling changes raised Kāmil to 16,867/18,709 and the three al-Kāfī books to 2,306/2,892 on the 259 reports. This leaves Kāmil 315 behind Ichkil and al-Kāfī five ahead. Combined, 310 words separate the option from Ichkil and 1,348 from the first count above 95%. The [CLI](../../../experiments/README.md#vowel-spelling-and-score-comparisons) keeps this option separate from the earlier lām-alif convention.
+
+## Held-out volumes
+
+We applied the frozen compact models to both volumes of *ʿUyūn aḫbār al-Riḍā*. These are the [published pilot’s original test volumes](https://github.com/CrispStrobe/CrispEmbed/blob/544610f9f9f9fc82b0494baaa5ace335f9ac445e/docs/validation/nlp/vowels/README.md). Their passages were protected during screening and the two spelling rules were fixed before this comparison. Both volumes belong to one work. They are an existing benchmark and cannot establish a general accuracy claim.
+
+The [full-volume report](choices/uyun.json) covers 954 reports. We reproduced the pilot’s counts separately on each volume. We used the native C++ scores on normalized Arabic and applied the same two-pass decision and spelling rules in the evaluator. On the three development panels we checked the spelling rule against the C++ output at every word.
+
+| Volume | Scored words | Original pilot | Fresh model | Compact pair | Pair with spelling |
+|---|---:|---:|---:|---:|---:|
+| 1 | 72,517 | 39,018 | 42,503 | 42,531 | 42,647 |
+| 2 | 73,689 | 43,364 | 47,897 | 47,899 | 48,045 |
+| Total | 146,206 | 82,382 (56.35%) | 90,400 (61.83%) | 90,430 (61.85%) | 90,692 (62.03%) |
+
+The compact pair fixed 10,980 of the pilot’s errors and lost 2,932 previously correct words. The spelling option gained another 262 exact words. Ichkil was not evaluated on this split.
+
+Among the compact pair’s 55,776 missed words, 33,066 had only missing or extra marks, 16,095 had only wrong labels at marked positions, and 6,615 had both. With the pilot’s placement fixed, even perfect vowel selection could reach only 106,525/146,206 (72.86%). A placement mismatch counts against exact agreement whether it reflects an editorial convention, partial marking or a linguistic mistake. These aggregate counts cannot distinguish the causes.

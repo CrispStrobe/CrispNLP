@@ -463,7 +463,8 @@ a paired Arabic comparison and standalone C++ GGUF decoders. The
 can run a [compact pair of Q8 models](experiments/README.md#compact-arabic-model).
 The pilot chooses which letters need marks and the second model revises
 vowel choices. The pair reached [88.35% exact words](validation/sentence/standalone/README.md#compact-two-pass-model)
-on 259 development reports.
+on 259 development reports. With [optional vowel spelling](experiments/README.md#vowel-spelling-and-score-comparisons)
+it reached 88.76% on that panel and [62.03% on two held-out volumes](validation/sentence/standalone/README.md#held-out-volumes).
 The [word encoder and complete-reading ranker](experiments/README.md#word-context-in-the-native-decoder)
 train with Python and run in C++ without Ichkil. Existing defaults remain in effect.
 

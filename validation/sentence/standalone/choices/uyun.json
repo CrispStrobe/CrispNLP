@@ -1,0 +1,100 @@
+{
+  "uyun-akhbar-al-rida-vol-1.csv": {
+    "reports": 347,
+    "pilot": {
+      "words": 72517,
+      "exact": 39018,
+      "internal": 47187,
+      "marked_letters": 210101,
+      "letters_matched": 183505,
+      "supplied_endings": 54904,
+      "endings_matched": 43511
+    },
+    "fresh": {
+      "words": 72517,
+      "exact": 42503,
+      "internal": 49271,
+      "marked_letters": 210101,
+      "letters_matched": 189588,
+      "supplied_endings": 54904,
+      "endings_matched": 46536
+    },
+    "compact": {
+      "words": 72517,
+      "exact": 42531,
+      "internal": 49593,
+      "marked_letters": 210101,
+      "letters_matched": 190941,
+      "supplied_endings": 54904,
+      "endings_matched": 46124
+    },
+    "spelling": {
+      "words": 72517,
+      "exact": 42647,
+      "internal": 49652,
+      "marked_letters": 210101,
+      "letters_matched": 190986,
+      "supplied_endings": 54904,
+      "endings_matched": 46205
+    },
+    "paired": {
+      "corrected": 4927,
+      "lost": 1414,
+      "changed": 13465
+    },
+    "errors": {
+      "choice_only": 7845,
+      "placement_only": 18474,
+      "both": 3667
+    }
+  },
+  "uyun-akhbar-al-rida-vol-2.csv": {
+    "reports": 607,
+    "pilot": {
+      "words": 73689,
+      "exact": 43364,
+      "internal": 52024,
+      "marked_letters": 220770,
+      "letters_matched": 193715,
+      "supplied_endings": 55396,
+      "endings_matched": 43615
+    },
+    "fresh": {
+      "words": 73689,
+      "exact": 47897,
+      "internal": 55090,
+      "marked_letters": 220770,
+      "letters_matched": 200859,
+      "supplied_endings": 55396,
+      "endings_matched": 46915
+    },
+    "compact": {
+      "words": 73689,
+      "exact": 47899,
+      "internal": 55215,
+      "marked_letters": 220770,
+      "letters_matched": 202557,
+      "supplied_endings": 55396,
+      "endings_matched": 46725
+    },
+    "spelling": {
+      "words": 73689,
+      "exact": 48045,
+      "internal": 55308,
+      "marked_letters": 220770,
+      "letters_matched": 202582,
+      "supplied_endings": 55396,
+      "endings_matched": 46810
+    },
+    "paired": {
+      "corrected": 6053,
+      "lost": 1518,
+      "changed": 14108
+    },
+    "errors": {
+      "choice_only": 8250,
+      "placement_only": 14592,
+      "both": 2948
+    }
+  }
+}

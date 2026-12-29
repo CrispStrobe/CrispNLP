@@ -207,8 +207,43 @@ def check_recurrent():
             assert work["retrained"] == compact["scratch"][subset]["works"][name]["standalone"]
 
 
+def check_vowel_choices():
+    base = load("standalone/recurrent/compact-check")
+    scores = load("standalone/choices/choices")
+    spelling = load("standalone/choices/vowel-spelling")
+    raw = load("standalone/recurrent/compact")["scratch"]
+    for panel in ("initial", "fresh", "reserve"):
+        books = base["compact"][panel]["works"]
+        trial = spelling[panel]
+        assert trial["works"].keys() == books.keys() == scores[panel].keys()
+        for field in ("previous", "standalone", "paired"):
+            assert sum((Counter(w[field]) for w in trial["works"].values()), Counter()) == trial["total"][field]
+        for name, work in trial["works"].items():
+            before, after, pairs = work["previous"], work["standalone"], work["paired"]
+            assert before == books[name]["standalone"]
+            assert scores[panel][name]["pilot"] == books[name]["previous"]["exact"]
+            assert scores[panel][name]["compact"] == before["exact"]
+            assert scores[panel][name]["fresh"] == raw[panel]["works"][name]["standalone"]["exact"]
+            assert scores[panel][name]["words"] == before["words"] == after["words"]
+            assert work["reports"] == books[name]["reports"]
+            assert after["exact"] - before["exact"] == pairs["corrected"] - pairs["lost"]
+            assert pairs["corrected"] + pairs["lost"] <= pairs["changed"] <= before["words"]
+            assert all(0 <= n <= before["words"] for n in work["ablation"].values())
+    volumes = load("standalone/choices/uyun")
+    assert len(volumes) == 2
+    assert sum(v["pilot"]["words"] for v in volumes.values()) == 146206
+    assert sum(v["pilot"]["exact"] for v in volumes.values()) == 82382
+    for v in volumes.values():
+        a, b, pairs = v["pilot"], v["compact"], v["paired"]
+        assert b["words"] == a["words"] == v["fresh"]["words"] == v["spelling"]["words"]
+        assert b["exact"] + sum(v["errors"].values()) == a["words"]
+        assert b["exact"] - a["exact"] == pairs["corrected"] - pairs["lost"]
+        assert pairs["corrected"] + pairs["lost"] <= pairs["changed"] <= b["words"]
+
+
 def check():
     check_standalone()
+    check_vowel_choices()
     check_recurrent()
     check_word_context()
     paired = load("paired")
