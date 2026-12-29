@@ -132,7 +132,7 @@ With an existing bundle, use `bash ../../experiments/standalone.sh --build-only`
 
 The two output columns contain the network reading and the corrected reading. Use normalized, unpointed text with a single space between words. The adapter uses the pinned pilot alphabet, 128-position windows and 64-position overlap. The score API requires a compatible Arabic model and label order. Keep the dictionary and coefficients paired with their model.
 
-For the highest observed exact word score, add the native pattern classifier. It trains on unpointed text paired with the supplied marks. Three passes over all retained passages precede two passes over the pilot and related sources. It hashes letter sequences into a fixed table and quantizes each class weight to a signed byte. The fourth argument loads this table and requires the corresponding 24 coefficients for each head. The example selects the corrected column.
+To add the native pattern classifier, use the following commands. It trains on unpointed text paired with the supplied marks. Three passes over all retained passages precede two passes over the pilot and related sources. It hashes letter sequences into a fixed table and quantizes each class weight to a signed byte. The fourth argument loads this table and requires the corresponding 24 coefficients for each head. The example selects the corrected column.
 
 ```sh
 bash ../../experiments/standalone.sh --patterns
@@ -140,6 +140,32 @@ echo 'إنما الأعمال بالنيات' | ./crispnlp-tashkeel standalone/p
     standalone/readings.txt standalone/patterns-weights.txt standalone/patterns.bin | cut -f2
 python ../../experiments/test_standalone_model.py runtime ./crispnlp-tashkeel
 ```
+
+### Additional training text and C++ network
+
+The optional `--spans` screen removes every matching eight-word span from related reports and keeps each remaining stretch separately if it has at least eight words and passes the overlap, duplicate and density checks again. It writes into `standalone-spans/`. The default remains whole-report exclusion. Use `--spans --patterns` to test the screening change in isolation.
+
+The `--network` option includes the pattern classifier and trains a small neural network in C++ on CPU. It sums 64-dimensional embeddings for spelling, position, surrounding characters and adjacent words. It clips hidden units to [0, 2] and uses a 15-class output layer. Four shuffled passes over the full mix precede three passes over pilot and related material. The decoder reloads signed-byte embeddings and adds three inputs per candidate to the calibration. Use the resulting 27 coefficients per head with the exact same network, pattern table and context index.
+
+```sh
+bash ../../experiments/standalone.sh --spans --network
+d=standalone-spans
+echo 'إنما الأعمال بالنيات' | ./crispnlp-tashkeel "$d/pilot.gguf" "$d/readings.txt" \
+    "$d/patterns-network-weights.txt" "$d/patterns.bin" "$d/network.bin" | cut -f2
+```
+
+With a trained network bundle in the working directory, the following commands run the corrected output directly. Start after `runtime.sh` in a clean working directory. All components must come from the same training run.
+
+```sh
+bash ../../experiments/standalone.sh --build-only
+mkdir -p standalone-spans
+tar -xzf crisp-tashkeel-network.tar.gz -C standalone-spans
+d=standalone-spans
+echo 'إنما الأعمال بالنيات' | ./crispnlp-tashkeel "$d/pilot.gguf" "$d/readings.txt" \
+    "$d/patterns-network-weights.txt" "$d/patterns.bin" "$d/network.bin" | cut -f2
+```
+
+### Replacing the recurrent base
 
 For a new neural fit use the following command in the same working directory. It trains from random initialization on the screened mix, then adapts the best development checkpoint to the smaller pilot and related sources. It selects by exact development words across both stages. The exported Q8 network uses CrispEmbed's native LSTM architecture. The context parameters are refitted for that checkpoint. The Q8 network also runs without the context tables.
 

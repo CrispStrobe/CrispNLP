@@ -4,7 +4,7 @@
 
 ## Arabic vocalization
 
-The [standalone follow-up](standalone/README.md) tests the original Q8 pilot with two C++ corrections trained on nearly two million screened readings. They use no Ichkil inference or teacher outputs.
+The [standalone follow-up](standalone/README.md) tests the original Q8 pilot with C++ corrections trained on up to 2,266,466 screened readings. They use no Ichkil inference or teacher outputs.
 
 We reran both published Q8 models on the [66 frozen reports](https://github.com/CrispStrobe/CrispEmbed/blob/544610f9f9f9fc82b0494baaa5ace335f9ac445e/docs/validation/nlp/vowels/README.md#frozen-comparison-on-later-devotional-editions). Every per-book score reproduced. The [paired counts by report](paired.json) identify where the systems complement one another. The target is exact agreement with a supplied reading including bare letters and endings. A legitimate extra vowel can count as a disagreement with a partially marked edition.
 

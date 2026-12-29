@@ -10,11 +10,20 @@ if [[ ${1:-} == --build-only ]]; then
     exit 0
 fi
 python "$src/test_standalone.py" ./crispnlp-tashkeel
-python "$src/standalone_data.py" runtime standalone
+data=standalone
+screen=()
+options=()
+retrain=0
 for option in "$@"; do
-    if [[ $option == --retrained ]]; then
-        python "$src/train_standalone.py" runtime standalone
-        break
-    fi
+    case "$option" in
+        --spans) screen=(--spans); data=standalone-spans ;;
+        --retrained) options+=("$option"); retrain=1 ;;
+        --patterns|--network) options+=("$option") ;;
+        *) echo "Unknown option $option" >&2; exit 2 ;;
+    esac
 done
-python "$src/standalone.py" runtime standalone ./crispnlp-tashkeel "$@"
+python "$src/standalone_data.py" runtime "$data" "${screen[@]}"
+if ((retrain)); then
+    python "$src/train_standalone.py" runtime "$data"
+fi
+python "$src/standalone.py" runtime "$data" ./crispnlp-tashkeel "${options[@]}"

@@ -1,4 +1,5 @@
 """Screen additional Arabic readings against the pilot splits and both reader panels."""
+import argparse
 import csv
 import hashlib
 import io
@@ -44,7 +45,22 @@ def additional(cache, entry):
         raise ValueError(entry["id"])
 
 
-def prepare_data(runtime, out):
+def novel_spans(row, protected, minimum=8):
+    """Remove the union of protected eight-word spans. Never join across a cut."""
+    tokens = [w.translate(str.maketrans("أآإى", "اااي")) for w, _ in row]
+    if " ".join(tokens) in protected:
+        return
+    start = 0
+    for i in range(len(row)-7):
+        if " ".join(tokens[i:i+8]) in protected:
+            if i-start >= minimum:
+                yield row[start:i]
+            start = i+8
+    if len(row)-start >= minimum:
+        yield row[start:]
+
+
+def prepare_data(runtime, out, spans=False):
     sys.path.insert(0, str(runtime / "tools/diacritics/train"))
     from arabic import prepare, keys
     cache = Path("arabic-cache")
@@ -116,6 +132,14 @@ def prepare_data(runtime, out):
                         print(entry["id"], encode(row), sep="\t", file=test)
                     protected.update(grams)
                     counts.update(rows=1, words=len(row))
+                elif spans and role == "related" and keys(row) & protected:
+                    counts["cut_reports"] += 1
+                    for segment in novel_spans(row, protected):
+                        if keys(segment) & protected:
+                            raise ValueError("protected text in retained span")
+                        before = counts["scored"]
+                        keep(segment, role, counts)
+                        counts["recovered"] += counts["scored"] - before
                 else:
                     keep(row, role, counts)
             stats[entry["id"]] = dict(counts, role=role)
@@ -124,4 +148,9 @@ def prepare_data(runtime, out):
 
 
 if __name__ == "__main__":
-    prepare_data(Path(sys.argv[1]), Path(sys.argv[2]))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("runtime", type=Path)
+    parser.add_argument("out", type=Path)
+    parser.add_argument("--spans", action="store_true")
+    args = parser.parse_args()
+    prepare_data(args.runtime, args.out, args.spans)

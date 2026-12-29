@@ -239,3 +239,7 @@ On the 66 Arabic reports even a perfect choice per letter between both published
 ## 29 December 2026, standalone Arabic restoration
 
 The [context and spelling models](validation/sentence/standalone/README.md) trained on 1,981,586 screened word readings. On 259 reports the native pilot matched 17,451 words, context correction reached 17,945 and adding spelling patterns reached 18,059. The final combination gained 608 whole words over the pilot, including 1,336 corrections and 728 regressions. Ichkil remained ahead by 1,424. Both corrections are optional research programs. The neural base in these comparisons remains the published pilot.
+
+## 29 December 2026, Arabic passage screening and neural correction
+
+[Removing only overlapping spans and training a C++ network](validation/sentence/standalone/README.md#c-neural-classifier) raised exact words on 259 reports from 18,059 to 18,398 out of 21,601. The screening change accounted for 264 additional hits, followed by 75 from the neural classifier. The three al-Kāfī books together gained 23 over Ichkil. Kāmil remained 1,108 behind. The neural classifier is an optional additional component. The recurrent base and production defaults are unchanged.

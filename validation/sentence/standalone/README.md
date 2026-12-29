@@ -42,3 +42,50 @@ On the 259 reports the pattern version improves 522 internal readings and 361 su
 ## Verification and limits
 
 A second hosted CPU run rebuilt the index, retrained the pattern classifier and calibration, and reproduced the complete pattern report byte for byte. Both modes passed the native dictionary checks. A small synthetic CPU test exercised both neural training stages, exported a Q8 file and checked alignment and unmodified labels across multiple inference windows with neutral correction coefficients. No full-size replacement neural network was trained for this result.
+
+## Keeping independent stretches of related texts
+
+We ran a second screening policy on the same ten related Thaqalayn books. The original filter rejected an entire report on any eight-word match. The new option removes the union of **all** matching eight-word spans, including overlapping matches. It rejects exact matches, keeps only uninterrupted stretches of at least eight words, then repeats the exclusion, duplicate and marking checks. Cuts never create new neighbors. The pilot, Hadith API sources, calibration set and evaluation passages stayed fixed.
+
+The [new inventory](spans/sources.json) contains 317,726 marked training words from the related books, up from 32,846. That adds 284,880 readings for 2,266,466 in total. The [matched run with spelling patterns](spans/patterns-context.json) uses the same published Q8 network and the same learning procedure as before. The context index grows to 40,190,470 bytes. This is a different training selection, so report the screening method with the scores. Related texts may share paraphrases, names and formulas shorter than eight words with the references.
+
+| Panel | Original screening | After cuts | Net |
+|---|---:|---:|---:|
+| Initial 66 | 5,358 | 5,410 (84.69%) | +52 |
+| Remaining 259 | 18,059 | 18,323 (84.82%) | +264 |
+| Additional 7 | 265 | 276 (85.98%) | +11 |
+
+On the remaining reports Kāmil gains 233 words and the three al-Kāfī books gain 31 in total. The initial book 3 sample loses three words. Keep both configurations available for comparison. These measurements do not establish accuracy on unseen authors.
+
+## C++ neural classifier
+
+The [additional network](../../../experiments/arabic_net.h) trained on CPU from random initialization. It uses the same screened text as the preceding run. Its 64 hidden units combine embeddings of letter sequences, word position and nearby words. We reload its signed-byte embeddings before fitting the final correction on the same 86 development reports. The [measured comparison](spans/patterns-network-context.json) uses the original Q8 pilot, context dictionary, spelling classifier and new network together. The base LSTM is unchanged. No per-book rule is used.
+
+| Reports | With cuts and spelling patterns | With the network | Net | Ichkil |
+|---|---:|---:|---:|---:|
+| Initial 66 | 5,410 | 5,440 / 6,388 (85.16%) | +30 | 5,745 |
+| Remaining 259 | 18,323 | 18,398 / 21,601 (85.17%) | +75 | 19,483 |
+| Additional 7 | 276 | 277 / 321 (86.29%) | +1 | Unmeasured |
+
+Against the previous standalone version before cuts, the new system gets 339 more exact words on the 259 reports. Against the plain pilot it fixes 1,692 words and loses 745. The network adds 16,788,962 bytes to the model files. The context index and both classifiers together occupy about 69.3 MiB on disk beyond the pilot. The live embedding table expands to float32.
+
+| Subset of the 259 reports | New system | Ichkil | Net |
+|---|---:|---:|---:|
+| al-Kāfī, three books | 2,324 / 2,892 (80.36%) | 2,301 (79.56%) | +23 |
+| Kāmil al-ziyārāt | 16,074 / 18,709 (85.92%) | 17,182 (91.84%) | −1,108 |
+
+On the initial al-Kāfī reports the difference is +8 (1,018 against 1,010). The book 3 subset of the 259 reports still trails by one word. These are small, related subsets used for development. The positive differences do not establish superiority on new works.
+
+### Which Kāmil words still fail?
+
+We count exact unpointed spellings in marked training examples. Each error is assigned to exactly one column. The ending is the last Arabic letter.
+
+| Training occurrences | Targets | Correct | Only ending wrong | Only internal marks wrong | Both wrong |
+|---|---:|---:|---:|---:|---:|
+| 0 | 840 | 402 | 44 | 320 | 74 |
+| 1–4 | 825 | 545 | 85 | 158 | 37 |
+| 5 or more | 17,044 | 15,127 | 809 | 864 | 244 |
+
+Frequent words account for 1,917 of 2,635 errors (72.75%). Unseen words have a higher error rate, especially on internal marks. For frequent forms, test alternative complete readings in sentence context and inspect disagreements with the reference edition. These counts describe the standalone model's errors. They cannot identify which particular words Ichkil got right.
+
+A hosted Linux run trained the network, scored all three panels and passed the small dictionary, overlap, Q8 and native window tests. The saved source counts reproduced exactly across the two runs with cuts. The [training recipe](../../../experiments/README.md#additional-training-text-and-c-network) keeps this path optional.

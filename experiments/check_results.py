@@ -15,16 +15,28 @@ def check_standalone():
     sources = load("standalone/sources")
     assert sum(r.get("scored", 0) for r in sources.values()) == 1981586
     assert sum(r["rows"] for r in sources.values() if r.get("role") == "fresh") == 7
-    for report, system in (("context", "pilot"), ("patterns-context", "pilot"), ("neural-context", "retrained")):
-        if report == "neural-context" and not (ROOT / "standalone/neural-context.json").exists():
-            continue
+    spans = load("standalone/spans/sources")
+    assert sources.keys() == spans.keys()
+    for name, old in sources.items():
+        new = spans[name]
+        if old.get("role") != "related":
+            assert old == new
+    assert sum(r.get("scored", 0) for r in spans.values()) == 2266466
+    assert sum(r.get("recovered", 0) for r in spans.values()) == 284880
+    reports_to_check = [("context", "pilot", 21), ("patterns-context", "pilot", 24),
+                        ("spans/patterns-context", "pilot", 24),
+                        ("spans/patterns-network-context", "pilot", 27)]
+    if (ROOT / "standalone/neural-context.json").exists():
+        reports_to_check.append(("neural-context", "retrained", 21))
+    for report, system, width in reports_to_check:
         model = load("standalone/" + report)
         assert model["fit_reports"] == 86
-        width = 24 if report == "patterns-context" else 21
         assert list(map(len, model["weights"])) == [width, width]
-        if width == 24:
+        if width >= 24:
             assert model["pattern_bytes"] == 15728666
-            assert model["lexicon_bytes"] == load("standalone/context")["lexicon_bytes"]
+            assert model["lexicon_bytes"] == (40190470 if report.startswith("spans/") else 34390973)
+        if width == 27:
+            assert 16777216 < model["network_bytes"] < 16800000
         if system == "retrained":
             training = load("standalone/neural")
             hits = [epoch["exact"] for epoch in training["history"]]
@@ -39,6 +51,16 @@ def check_standalone():
                 assert a["words"] == b["words"]
                 assert b["exact"] - a["exact"] == pairs["corrected"] - pairs["lost"]
                 assert pairs["corrected"] + pairs["lost"] <= pairs["changed"] <= a["words"]
+                if width == 27:
+                    bins = book["frequency"]
+                    assert set(bins) <= {"unseen", "rare", "frequent"}
+                    totals = sum(map(Counter, bins.values()), Counter())
+                    assert totals["words"] == b["words"]
+                    assert totals["pilot"] == a["exact"] and totals["standalone"] == b["exact"]
+                    assert totals["ending_only"] + b["exact"] == b["internal"]
+                    for group in bins.values():
+                        assert group["words"] == sum(group[k] for k in
+                            ("standalone", "ending_only", "internal_only", "both_wrong"))
                 if subset != "fresh":
                     record = load("reserve" if subset == "reserve" else "confidence")
                     reference = record["works"][name]["pilot"]

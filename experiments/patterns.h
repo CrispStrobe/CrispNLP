@@ -103,10 +103,9 @@ struct Sample {
     bool related;
 };
 
-inline void train(const char *path, int (*letter)(const std::string &, size_t), std::ostream &out) {
+inline std::vector<Sample> read_samples(const char *path, int (*letter)(const std::string &, size_t)) {
     std::ifstream in(path);
     std::vector<Sample> samples;
-    std::vector<size_t> all, related;
     for (std::string line; std::getline(in, line);) {
         std::istringstream input(line);
         std::string role;
@@ -128,11 +127,19 @@ inline void train(const char *path, int (*letter)(const std::string &, size_t), 
                 row.targets.push_back(valid ? int(k) : -1);
             }
         }
-        if (row.related) related.push_back(samples.size());
-        all.push_back(samples.size());
         samples.push_back(std::move(row));
     }
-    if (!in.eof() || all.empty()) throw std::runtime_error("empty training data");
+    if (!in.eof() || samples.empty()) throw std::runtime_error("empty training data");
+    return samples;
+}
+
+inline void train(const char *path, int (*letter)(const std::string &, size_t), std::ostream &out) {
+    auto samples = read_samples(path, letter);
+    std::vector<size_t> all, related;
+    for (size_t i = 0; i < samples.size(); ++i) {
+        if (samples[i].related) related.push_back(i);
+        all.push_back(i);
+    }
     std::mt19937 rng(291226);
     std::vector<Row> table(buckets);
     for (int epoch = 0; epoch < 5; ++epoch) {

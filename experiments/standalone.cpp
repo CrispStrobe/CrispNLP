@@ -1,7 +1,7 @@
 // Train and apply a context model for the CrispTashkeel Arabic Q8 pilot.
 // Input at inference is normalized unpointed Arabic, one report per line.
 #include "diacritizer.h"
-#include "patterns.h"
+#include "arabic_net.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -17,7 +17,7 @@
 
 namespace {
 using namespace std;
-constexpr size_t classes = 15, channels = 5, base = 6 + 3*channels, dimensions = base+3;
+constexpr size_t classes = 15, channels = 5, base = 6 + 3*channels, dimensions = base+6;
 const string alphabet = "ابتثجحخدذرزسشصضطظعغفقكلمنهوىيءآأؤإئة";
 const array<string, classes> marks = {"", "َ", "ُ", "ِ", "ْ", "ً", "ٌ", "ٍ", "ّ", "َّ", "ُّ", "ِّ", "ًّ", "ٌّ", "ٍّ"};
 using Counts = array<uint32_t, classes>;
@@ -139,7 +139,8 @@ vector<Scores> predict(crispembed_diacritizer *model, const vector<int32_t> &ids
     return output;
 }
 
-void process(crispembed_diacritizer *model, const Lexicon &lex, const Weights &weights, bool dump, const patterns::Model &model2) {
+void process(crispembed_diacritizer *model, const Lexicon &lex, const Weights &weights, bool dump, const patterns::Model &model2,
+             const arabic_net::Network &network, size_t features) {
     for (string line; getline(cin, line);) {
         vector<string> words;
         vector<int32_t> ids;
@@ -182,18 +183,19 @@ void process(crispembed_diacritizer *model, const Lexicon &lex, const Weights &w
                         x[c][8+3*k] = float(row[c] > 0);
                     }
                 }
-                if (!model2.table.empty()) {
-                    auto z = model2.scores(ids, int(t));
+                auto additional = [&](Scores z, size_t offset) {
                     auto top = max_element(z.begin(), z.end()) - z.begin();
                     for (int c = 0; c < int(classes); ++c) {
-                        x[c][base] = z[c]-z[top];
-                        x[c][base+1] = float(c == top);
+                        x[c][offset] = z[c]-z[top];
+                        x[c][offset+1] = float(c == top);
                     }
                     patterns::normalize(z);
-                    for (size_t c = 0; c < classes; ++c) x[c][base+2] = z[c];
-                }
+                    for (size_t c = 0; c < classes; ++c) x[c][offset+2] = z[c];
+                };
+                if (!model2.table.empty()) additional(model2.scores(ids, int(t)), base);
+                if (!network.embeddings.empty()) additional(network.predict(ids, int(t)), base+3);
                 if (dump) {
-                    for (auto &v : x) cout.write(reinterpret_cast<char *>(v.data()), sizeof(float)*(model2.table.empty() ? base : dimensions));
+                    for (auto &v : x) cout.write(reinterpret_cast<char *>(v.data()), sizeof(float)*features);
                     continue;
                 }
                 auto &a = weights[j+1 == word.size()/2];
@@ -213,14 +215,20 @@ int main(int argc, char **argv) {
     try {
         if (argc == 3 && string(argv[1]) == "train") { train(argv[2]); return 0; }
         if (argc == 3 && string(argv[1]) == "patterns") { patterns::train(argv[2], letter, cout); return 0; }
-        require(argc == 4 || argc == 5, "usage: crispnlp-tashkeel train|patterns FIT or crispnlp-tashkeel PILOT LEXICON WEIGHTS|--features [PATTERNS]");
-        patterns::Model model2(argc == 5 ? argv[4] : nullptr);
+        if (argc == 3 && string(argv[1]) == "network") {
+            arabic_net::train(patterns::read_samples(argv[2], letter), cout);
+            return 0;
+        }
+        require(argc >= 4 && argc <= 6, "usage: crispnlp-tashkeel train|patterns|network FIT or crispnlp-tashkeel PILOT LEXICON WEIGHTS|--features [PATTERNS [NETWORK]]");
+        const size_t features = base + 3*(argc-4);
+        arabic_net::Network network(argc == 6 ? argv[5] : nullptr);
+        patterns::Model model2(argc >= 5 ? argv[4] : nullptr);
         bool dump = string(argv[3]) == "--features";
         Weights weights{};
         if (!dump) {
             ifstream input(argv[3]);
             for (auto &a : weights)
-                for (size_t i = 0; i < (argc == 5 ? dimensions : base); ++i)
+                for (size_t i = 0; i < features; ++i)
                     require(bool(input >> a[i]) && isfinite(a[i]), "invalid parameters");
             string extra;
             require(!(input >> extra), "parameter count");
@@ -229,7 +237,7 @@ int main(int argc, char **argv) {
         unique_ptr<crispembed_diacritizer, decltype(&crispembed_diacritizer_close)> engine(
             crispembed_diacritizer_open(argv[1], 1, error, sizeof(error)), crispembed_diacritizer_close);
         require(bool(engine), error);
-        process(engine.get(), load(argv[2]), weights, dump, model2);
+        process(engine.get(), load(argv[2]), weights, dump, model2, network, features);
         return 0;
     } catch (const exception &e) {
         cerr << e.what() << '\n';

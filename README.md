@@ -460,8 +460,8 @@ cover all five languages. The [training recipe](experiments/README.md)
 includes a second inflection dictionary, training-only lemma correction,
 a paired Arabic comparison and standalone C++ GGUF decoders. The
 [standalone Arabic model](validation/sentence/standalone/README.md)
-uses the CrispTashkeel pilot with an optional context index and spelling
-classifier. It runs without Ichkil. Existing defaults remain in effect.
+uses the CrispTashkeel pilot with an optional context index, spelling
+classifier and neural classifier trained in C++. It runs without Ichkil. Existing defaults remain in effect.
 
 ## Biblical Hebrew
 

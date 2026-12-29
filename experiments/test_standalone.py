@@ -3,11 +3,17 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
-from standalone_data import encode, decode
+from standalone_data import encode, decode, novel_spans
 
 
 def main():
     binary = sys.argv[1]
+    row = [(str(i), [1]) for i in range(40)]
+    protected = {" ".join(str(i) for i in range(a, a+8)) for a in (8, 10, 22)}
+    assert list(novel_spans(row, protected)) == [row[:8], row[30:]]
+    assert list(novel_spans(row[:8], {" ".join(str(i) for i in range(8))})) == []
+    with_hamza = [("أ", [1])]*8 + row[:8]
+    assert list(novel_spans(with_hamza, {" ".join(["ا"]*8)})) == [row[:8]]
     row = [("قال", [1, 0, 1]), ("علي", [1, 3, 10]), ("لم", [0, -100])]
     assert decode(encode(row)) == row
     with tempfile.TemporaryDirectory() as work:
