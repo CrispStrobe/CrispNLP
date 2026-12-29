@@ -6,6 +6,7 @@
 #include "reading_rank.h"
 #include "placement.h"
 #include "edition.h"
+#include "context_rank.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -311,7 +312,8 @@ enum class Spelling { off, standard, final_tanwin };
 
 void restore_base(const char *file, bool revise, const char *second, bool explicit_la, Spelling spelling,
                   const char *placement_file = nullptr, const char *profile = nullptr, bool fit = false,
-                  const VowelScorer *scorer = nullptr, bool stable = false) {
+                  const VowelScorer *scorer = nullptr, bool stable = false,
+                  const context_rank::Model *ranker = nullptr) {
     edition::Profile style;
     edition::Trainer trainer;
     if (profile) style.load(profile);
@@ -324,6 +326,7 @@ void restore_base(const char *file, bool revise, const char *second, bool explic
         if (fit) canonical_order(line);
         auto words = tokenize(revise || fit ? unpoint(line, previous) : line, ids);
         auto logits = predict(engine.get(), ids);
+        auto ranked = ranker ? ranker->apply(ids, logits) : vector<context_rank::Decision>();
         auto alternate = second ? predict(reviser.get(), ids) : vector<Scores>();
         size_t t = 0, pos = 0;
         for (size_t i = 0; i < words.size(); ++i) {
@@ -331,7 +334,7 @@ void restore_base(const char *file, bool revise, const char *second, bool explic
             if (t) { if (!fit) cout << ' '; ++t; }
             vector<size_t> chosen;
             for (size_t j = 0; j < word.size()/2; ++j, ++pos, ++t) {
-                size_t tag = best_mark(logits[t]);
+                size_t tag = ranker ? ranked[t].label : best_mark(logits[t]);
                 size_t original = revise ? previous[pos] : tag;
                 if (second) tag = best_mark(alternate[t]);
                 chosen.push_back(original && tag ? tag : original);
@@ -342,11 +345,11 @@ void restore_base(const char *file, bool revise, const char *second, bool explic
                 locator.apply(chosen, ids.data()+start, logits.data()+start, alternate.data()+start);
             if (spelling != Spelling::off) {
                 const auto &last = second ? alternate[t-1] : logits[t-1];
-                auto vote = best_mark(last);
+                auto vote = ranker ? ranked[t-1].label : best_mark(last);
                 // Only reconsider bare alif. Leave possible plural waw + silent alif alone.
                 if (spelling == Spelling::final_tanwin && !vote && chosen.size() >= 2 &&
                     word.compare(word.size()-2, 2, "ا") == 0 && word.compare(word.size()-4, 2, "و") != 0)
-                    vote = max_element(last.begin()+1, last.end())-last.begin();
+                    vote = ranker ? ranked[t-1].nonempty : max_element(last.begin()+1, last.end())-last.begin();
                 vowel_spelling(word, chosen, vote);
                 if (fit) vowel_spelling(word, compact, vote);
             }
@@ -450,6 +453,13 @@ void process(crispembed_diacritizer *model, const Lexicon &lex, const Weights &w
 
 int main(int argc, char **argv) {
     try {
+        if (argc > 1 && string(argv[1]) == "--context-rank") {
+            require(argc == 4, "--context-rank WEIGHTS MODEL");
+            context_rank::Model ranker(argv[2]);
+            restore_base(argv[3], false, nullptr, false, Spelling::final_tanwin,
+                         nullptr, nullptr, false, nullptr, false, &ranker);
+            return 0;
+        }
         if (argc == 3 && string(argv[1]) == "probe-marks") {
             auto engine = open_model(argv[2]);
             for (string line; getline(cin, line);) {

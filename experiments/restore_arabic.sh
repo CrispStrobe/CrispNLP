@@ -2,7 +2,9 @@
 # Read normalized, unpointed reports from stdin. Run from the native build directory.
 set -euo pipefail
 binary=${CRISPNLP_TASHKEEL:-./crispnlp-tashkeel}
-if [[ ${1:-} == --rescore && $# == 2 ]]; then
+if [[ ${1:-} == --context-rank && $# == 3 ]]; then
+    exec "$binary" --context-rank "$2" "$3"
+elif [[ ${1:-} == --rescore && $# == 2 ]]; then
     exec "$binary" --rescore "$2/vowels.txt" "$2/evidence.txt" "$2/pilot.gguf" "$2/reviser.gguf"
 elif [[ ( ${1:-} == fit-edition || ${1:-} == fit-stable ) && $# == 2 ]]; then
     exec "$binary" "$1" "$2/placement.txt" "$2/pilot.gguf" "$2/reviser.gguf"
@@ -37,6 +39,7 @@ fi
 if [[ $# != 1 || ! -d $1 ]]; then
     echo "Usage: restore_arabic.sh [--explicit-la] [--vowel-spelling] [--placement] MODEL_DIRECTORY" >&2
     echo "   or: restore_arabic.sh [--explicit-la] [--vowel-spelling [--final-tanwin]] --base MODEL" >&2
+    echo "   or: restore_arabic.sh --context-rank WEIGHTS MODEL" >&2
     echo "   or: restore_arabic.sh --rescore MODEL_DIRECTORY" >&2
     echo "   or: restore_arabic.sh fit-edition|fit-stable MODEL_DIRECTORY | --edition PROFILE MODEL_DIRECTORY" >&2
     exit 2

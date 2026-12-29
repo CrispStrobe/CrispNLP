@@ -1,0 +1,110 @@
+{
+  "seed": 291241,
+  "model": "8af09ae5d3f155aa1930b39743c8f4dd319341cda6cf31d3a0907775e8e8a6ed",
+  "history": [
+    0.40056443214416504,
+    0.30414244532585144,
+    0.2906183898448944,
+    0.27968907356262207,
+    0.27152639627456665,
+    0.26618513464927673
+  ],
+  "trials": [
+    {
+      "choice": 0.0,
+      "placement": 0.0,
+      "exact": 6153
+    },
+    {
+      "choice": 0.0,
+      "placement": 0.25,
+      "exact": 5464
+    },
+    {
+      "choice": 0.0,
+      "placement": 0.5,
+      "exact": 5277
+    },
+    {
+      "choice": 0.0,
+      "placement": 1.0,
+      "exact": 5229
+    },
+    {
+      "choice": 0.25,
+      "placement": 0.0,
+      "exact": 6154
+    },
+    {
+      "choice": 0.25,
+      "placement": 0.25,
+      "exact": 5465
+    },
+    {
+      "choice": 0.25,
+      "placement": 0.5,
+      "exact": 5278
+    },
+    {
+      "choice": 0.25,
+      "placement": 1.0,
+      "exact": 5230
+    },
+    {
+      "choice": 0.5,
+      "placement": 0.0,
+      "exact": 6159
+    },
+    {
+      "choice": 0.5,
+      "placement": 0.25,
+      "exact": 5473
+    },
+    {
+      "choice": 0.5,
+      "placement": 0.5,
+      "exact": 5286
+    },
+    {
+      "choice": 0.5,
+      "placement": 1.0,
+      "exact": 5238
+    },
+    {
+      "choice": 1.0,
+      "placement": 0.0,
+      "exact": 6123
+    },
+    {
+      "choice": 1.0,
+      "placement": 0.25,
+      "exact": 5445
+    },
+    {
+      "choice": 1.0,
+      "placement": 0.5,
+      "exact": 5264
+    },
+    {
+      "choice": 1.0,
+      "placement": 1.0,
+      "exact": 5217
+    }
+  ],
+  "best": {
+    "choice": 0.5,
+    "placement": 0.0,
+    "exact": 6159
+  },
+  "parameters": 38511,
+  "files": {
+    "selected": {
+      "bytes": 496747,
+      "sha256": "bfdb99c5a202fad9fdddd1fa820f688b430c9887fe837ac0f0e5ef01120eb348"
+    },
+    "joint": {
+      "bytes": 496747,
+      "sha256": "d9e95b662cc963798d3addc0dfb1d66669baebf35f56814bd3417ec3b6ebe640"
+    }
+  }
+}

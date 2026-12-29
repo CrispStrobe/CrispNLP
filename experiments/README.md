@@ -517,6 +517,51 @@ All scored single files use the same C++ interface. For example, to run the seco
 echo 'إنما الأعمال بالنيات' | ./crispnlp-tashkeel --vowel-spelling --final-tanwin --base conditional-291235/attention-q8_0.gguf
 ```
 
+### Contextual ranking with one Q8 model
+
+For routine decoding keep the single-file command above. Neither [tested scorer](../validation/sentence/standalone/README.md#complete-words-after-spelling) improved aggregate exact words on the 259 reports.
+
+This experiment uses the [conditional run](#choosing-among-nonempty-marks) with seed 291235, its metadata and the corresponding native comparison. Work in the same build directory with a newly prepared `standalone-spans` tree. Use fresh output directories for the folds and ranker. The training file has only role tags, so preserve the source and row order emitted by `standalone_data.py`.
+
+```sh
+bash ../../experiments/standalone.sh --build-only
+cmp standalone-spans/sources.json ../../validation/sentence/standalone/spans/sources.json
+python ../../experiments/context_folds.py runtime standalone-spans folds
+model=conditional-291235/attention-q8_0.gguf
+python ../../experiments/train_context_rank.py runtime standalone-spans folds "$model" \
+    conditional-291235/attention.json ./crispnlp-tashkeel rank
+g++ -std=c++17 -O3 -Wall -Wextra ../../experiments/test_context_rank.cpp -o rank-test
+python ../../experiments/test_context_rank.py runtime standalone-spans "$model" rank \
+    ./crispnlp-tashkeel ./rank-test ../../experiments/restore_arabic.sh compare-291235.json
+python ../../experiments/train_context_rank.py runtime standalone-spans folds "$model" \
+    conditional-291235/attention.json ./crispnlp-tashkeel guided --guided
+python ../../experiments/test_context_rank.py runtime standalone-spans "$model" guided \
+    ./crispnlp-tashkeel ./rank-test ../../experiments/restore_arabic.sh compare-291235.json
+echo 'إنما الأعمال بالنيات' | ./crispnlp-tashkeel --context-rank rank/selected.txt "$model"
+echo 'إنما الأعمال بالنيات' | bash ../../experiments/restore_arabic.sh --context-rank rank/joint.txt "$model"
+```
+
+The two proxy taggers start from the same 192-wide recurrent network trained for eight epochs on screened Hadith API passages. Each adapts for six epochs on one of the two related works, then predicts the other. The shared stage excludes overlaps with both works. Adaptation excludes overlaps with the work being predicted. Screening uses the same normalized full passages and eight-word spans as corpus preparation. The pilot split is omitted from both stages. This produces training examples for the scorer without using the final model's own in-sample predictions.
+
+The `--guided` follow-up changes the scorer targets only. The original pilot supplies mark positions on the training works. Use the reference label when both supply marks and the pilot label when the reference is bare. No pilot file is needed to run the resulting decoder.
+
+For each letter, the scorer uses character identity and the original mark probabilities at that position and up to three positions on either side. Spaces have a character feature and no probabilities. Context ends at report boundaries. A 96-unit ReLU layer predicts 15 score adjustments. Train for six epochs with cross entropy plus half the loss conditional on a supplied mark, weighting endings by 1.5. The final model considers the three strongest nonempty candidates and a separate bare decision. Independent multipliers control which mark wins and whether the letter receives a mark. The usual long-vowel and guarded final-alif spelling rules run last.
+
+The [comparison](../validation/sentence/standalone/README.md#contextual-ranking-with-one-q8-model) includes the development winner (`selected.txt`) and a fixed half-strength joint correction (`joint.txt`). Each command needs one sidecar file and one GGUF. The C++ test executable checks intermediate scores and is unnecessary for normal inference. For repeated runs the trainer accepts a final optional development score file and the evaluator accepts an optional directory of `PANEL.bin` files. Generate these only with `probe-marks` on exactly the same model and normalized inputs in report order.
+
+To audit changes before spelling, cache native scores and run the two audits. The audit evaluates the half-strength placement correction against the original reference in both runs. Its counts are per letter. It does not evaluate the selected decoder.
+
+```sh
+mkdir probes
+for panel in dev initial fresh reserve; do
+    cut -f2 standalone-spans/"$panel.txt" | sed -E 's/:[0-9a-f]+//g' | \
+        ./crispnlp-tashkeel probe-marks "$model" >"probes/$panel.bin"
+done
+for dir in rank guided; do
+    python ../../experiments/audit_context_rank.py runtime standalone-spans folds "$dir" probes
+done
+```
+
 ### Single-file Arabic inference
 
 For a compact recurrent GGUF, use the same pinned runtime and build as the larger standalone system. Feed normalized unpointed Arabic reports, one per line. This mode prints one restored line per input and needs no correction tables or Python runtime.

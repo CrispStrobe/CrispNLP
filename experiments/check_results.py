@@ -1,5 +1,6 @@
 """Reconcile saved paired totals independently of training and model downloads."""
 import csv
+import hashlib
 import json
 from collections import Counter
 from pathlib import Path
@@ -596,6 +597,67 @@ def check_average():
             assert before["standalone"]["exact"] == c["exact"]+c["guarded_corrected"]-c["guarded_lost"]
 
 
+def check_context_rank(variant="context"):
+    root = "standalone/attention/"
+    spans = load("standalone/spans/sources")
+    folds = load(root+"context-folds")
+    train = load(root+variant)
+    test = load(root+variant+"-native")
+    audit = load(root+variant+"-audit")
+    if variant == "context-guided":
+        assert train["guidance"]["pilot"] == load(root+"conditional-repeat")["pilot"]
+        for key in ("added", "removed"):
+            assert 0 < train["guidance"][key] <= load(root+"conditional-repeat")["placement"][key]
+    else:
+        assert "guidance" not in train
+    baseline = load(root+"repeat-native")
+    assert folds["sources"] == hashlib.sha256((ROOT/"standalone/spans/sources.json").read_bytes()).hexdigest()
+    assert set(folds["folds"]) == {"al-kulayni", "al-tusi"}
+    for name, fold in folds["folds"].items():
+        assert set(folds["folds"])-{name} == {fold["trained_on"]}
+        inputs = [v for k, v in spans.items() if k.startswith(name+"/") and v.get("role") == "related"]
+        assert fold["reports"] == sum(x["rows"] for x in inputs)
+        assert fold["scored"] == sum(x["scored"] for x in inputs)
+        assert fold["letters"] >= fold["scored"]
+        assert 0 < fold["train"]["words"] <= folds["folds"][fold["trained_on"]]["scored"]
+    assert sum(v["scored"] for v in folds["folds"].values()) == 317726
+    assert folds["shared"]["words"] >= 350000
+    assert folds["seed"] == 291240 and train["seed"] == 291241
+    assert test["model"] == train["model"] == baseline["candidate"]
+    assert test["files"] == train["files"]
+    assert set(train["files"]) == {"selected", "joint"}
+    assert train["parameters"] == (7*55+1)*96+97*15
+    assert len(train["history"]) == 6 and all(0 < x < 10 for x in train["history"])
+    strengths = (0., .25, .5, 1.)
+    trials = train["trials"]
+    assert [(t["choice"], t["placement"]) for t in trials] == [(a, b) for a in strengths for b in strengths]
+    assert train["best"] == max(trials, key=lambda x: x["exact"])
+    assert trials[0]["exact"] == baseline["panels"]["dev"]["total"]["standalone"]["exact"]
+    assert test["panels"].keys() == baseline["panels"].keys()
+    assert set(audit) == set(test["panels"]) | set(folds["folds"])
+    for part, info in audit.items():
+        total = folds["folds"][part] if part in folds["folds"] else test["panels"][part]
+        assert info["letters"] <= total["letters"]
+        assert info["changed"] == sum(info["by_label"].values()) == sum(info["by_letter"].values())
+        assert info["added"] == sum(v for k, v in info["by_label"].items() if k.startswith("0-"))
+        assert info["added"] <= info["predicted_bare"] <= info["letters"]
+        assert info["corrected"]+info["lost"] <= info["changed"] <= info["letters"]
+    for panel, results in test["panels"].items():
+        assert 0 <= results["mean_abs"] <= results["max_abs"] < .0001
+        assert results["letters"] >= baseline["panels"][panel]["total"]["standalone"]["marked_letters"]
+        for name, trial in (("selected", train["best"]), ("choice", trials[8]),
+                            ("placement", trials[2]), ("joint", trials[10])):
+            comparison = results[name]
+            check_report_errors(comparison)
+            if panel == "dev":
+                assert comparison["total"]["standalone"]["exact"] == trial["exact"]
+            previous = baseline["panels"][panel]["works"]
+            assert comparison["works"].keys() == previous.keys()
+            for book, data in comparison["works"].items():
+                assert data["previous"] == previous[book]["standalone"]
+                assert data["reports"] == previous[book]["reports"]
+
+
 def check_attention_cpu():
     root = "standalone/attention/"
     repeats = load(root+"cpu")
@@ -754,6 +816,8 @@ def check():
     check_mixed()
     check_conditional()
     check_average()
+    check_context_rank()
+    check_context_rank("context-guided")
     check_final_alif()
     check_attention_cpu()
     check_word_context()

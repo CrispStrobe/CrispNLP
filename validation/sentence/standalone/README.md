@@ -538,3 +538,35 @@ The [average](attention/average.json) uses the CPU placement model and both T4 m
 On the 259 reports the [paired comparison](attention/averaged.json) found 122 corrections and 97 losses for CPU placement relative to the original mixed file. The 95% interval was −0.020 to +0.264 percentage points. Averaging then corrected 84 and lost 86 relative to CPU placement. Its interval was −0.131 to +0.119 points. The CPU model and second conditional run tied at **19,275/21,601 (89.23%)**. CPU placement reached 16,955 on Kāmil and 2,320 across al-Kāfī. The conditional model did ten words better on al-Kāfī and ten worse on Kāmil.
 
 Both are 208 words behind Ichkil's 19,483 and 1,246 short of exceeding 95% on this panel. These are exploratory results on familiar books without edition calibration. There is no independent edition result for either candidate. The existing default is unchanged.
+
+## Contextual ranking with one Q8 model
+
+The [native ranker](../../../experiments/README.md#contextual-ranking-with-one-q8-model) scores the three strongest nonempty labels and allows adding or removing marks. Its seven-position window contains characters and model probabilities, including adjacent words where they fit. It uses 38,511 learned parameters in a separate text file. The base is the conditional model with seed 291235. All decoded comparisons include the same long-vowel and final-alif spelling rules.
+
+### Training without in-sample predictions
+
+The [two folds](attention/context-folds.json) contain 317,726 scored words. A new proxy network learned from 350,058 screened Hadith API words. One copy then trained on 119,074 al-Kāfī words and predicted al-Ṭūsī. Another trained on 192,827 al-Ṭūsī words and predicted al-Kāfī. We cut overlapping normalized eight-word spans before training each proxy. Only the proxy predictions supply training features. The full standalone model supplies the scores at inference, so its errors and score distribution can differ. This is a test of transfer from smaller taggers.
+
+We retained the [screened source inventory](spans/sources.json). The newer [CrispFolio index](https://github.com/CrispStrobe/CrispFolio/blob/eb5b1193764dfdaa9376c8ff347b716aa3276281/tool/arabic_vocalized_index.json) adds six Tashkeela entries and a Wikisource grammar text since [the earlier index](https://github.com/CrispStrobe/CrispFolio/blob/f7ed2926badc1fbe7b70e11ac84c5445875bbb77/tool/arabic_vocalized_index.json). We kept these separate to hold the training sources constant. No ʿUyūn or al-Ṭūsī control results entered selection.
+
+The [first fit](attention/context.json) targeted the original corpus marks. We chose the strengths of the choice and placement corrections by exact words on 86 development reports, testing 0, 0.25, 0.5 and 1 for each. The strongest development setting used 0.5 for choice and zero for placement. It gained six development words but lost six on the 259 reports. At half strength for both corrections, the model lost 2,838 words there. The placement-only replay lost 2,837.
+
+### Why placement failed
+
+The [letter audit](attention/context-audit.json) counts switches between bare and marked before the final spelling rules. In the al-Kāfī fold the placement correction removed 24,480 marks and added 383. In the al-Ṭūsī fold it added 6,046 and removed 275. The two works favor different pointing conventions. A correction learned from one work's errors on the other can reverse a correct decision on a third set of reports.
+
+On the 259 reports the correction changed 4,477 positions including 3,582 alifs. Of these 4,477 changes, 310 restored the exact label and 4,149 lost a correct one. A [follow-up fit](attention/context-guided.json) applied the pilot's placement policy to the training targets, adding 22,277 marks and removing 47,051. We kept both proxy score streams unchanged. The [second audit](attention/context-guided-audit.json) recorded 346 switches, including 94 alifs, with 102 corrections and 231 losses. The remaining switches changed one wrong prediction into another. The development selection again disabled placement correction.
+
+### Complete words after spelling
+
+| Model | Development / 7,282 | Initial / 6,388 | Remaining / 21,601 | Additional / 321 |
+|---|---:|---:|---:|---:|
+| Conditional Q8 alone | 6,153 | 5,678 | 19,275 | 287 |
+| [Original targets, selected](attention/context-native.json) | 6,159 | 5,670 | 19,269 | 287 |
+| Original targets, both adjustments at 0.5 | 5,286 | 4,753 | 16,437 | 260 |
+| [Guided targets, selected](attention/context-guided-native.json) | 6,165 | 5,670 | 19,273 | 288 |
+| Guided targets, both adjustments at 0.5 | 5,929 | 5,638 | 19,190 | 278 |
+
+On the 259 reports the first selected scorer corrected 77 words and lost 83. The guided scorer corrected 92 and lost 94, gaining one word on al-Kāfī and losing three on Kāmil. Resampling paired reports 10,000 times within books gave central 95% intervals of −0.150 to +0.089 and −0.128 to +0.100 percentage points respectively. These experiments used familiar panels and the second fit followed inspection of the first. Neither selected scorer demonstrated an improvement. The standalone Q8 remains preferable, with no sidecar or extra computation.
+
+We ran the native C++ executable for the selected setting and the joint setting in each fit. Both matched the independent scoring and spelling implementation on every rendered line across all four panels. The maximum absolute differences between C++ and PyTorch adjustments across 139,702 input letters per fit were below 0.000008 and 0.000005 respectively. The placement-only and choice-only comparisons used score replay. Checks also covered the third-ranked label, adding and removing marks, invalid weights, the wrapper, empty and long inputs and the previous single-file flags. The two selected files add 496,747 and 492,798 bytes respectively. The experimental flag remains opt-in.
