@@ -112,3 +112,41 @@ printf 'al-kulayni/al-kafi-vol-2-book-2/thaqalayn/ar-vocalized\tإنما الأ�
 The first invocation fits a regularized logistic model on disagreements in the original pilot development split. The inputs include each model's confidence, word-final position, shadda and bare-letter flags, disagreement rate and mark counts from training. The second invocation verifies the fit, reuses the saved coefficients and scores the complementary reports. The native check builds a private count index and compares scores for each reader. Credit the [original training sources](https://github.com/CrispStrobe/CrispEmbed/blob/544610f9f9f9fc82b0494baaa5ace335f9ac445e/tools/diacritics/train/arabic_sources.json) and retain their terms when working with derived data.
 
 With `--by-reader` provide the full CrispFolio reader ID, a tab and normalized unpointed text. Only the three al-Kāfī volume 2 editions listed in the [comparison](../validation/sentence/reserve.json) use both engines. Other IDs use Ichkil. Without the flag every input line is plain text and runs both engines. This is a research executable. The regular CrispNLP analyzer does not require either model.
+
+## Standalone Arabic restoration
+
+This path runs one CrispTashkeel network. It takes no Ichkil weights, scores or teacher labels. The optional C++ context model learns counts from screened Arabic training passages. A pair of small conditional classifiers uses the native network scores, whole-word counts, a domain-specific count table and contexts containing the previous word, next word or both. Contexts other than unigrams require two observations. Each letter has 15 possible outputs, including no mark. Word endings have their own fitted coefficients.
+
+From the project root on Linux with the Python dependencies above, run the following. Use an empty working directory for a new runtime checkout. The training scripts keep corpus-derived artifacts in the working directory.
+
+```sh
+mkdir -p out/independent
+cd out/independent
+bash ../../experiments/runtime.sh
+bash ../../experiments/standalone.sh
+echo 'إنما الأعمال بالنيات' | ./crispnlp-tashkeel standalone/pilot.gguf \
+    standalone/readings.txt standalone/weights.txt
+```
+
+With an existing bundle, use `bash ../../experiments/standalone.sh --build-only` after the runtime checkout. Extract your matching model and index files into `standalone/`. The standalone executable requires the linked CrispEmbed diacritizer library. The full training and export steps require Python. Inference uses only C++.
+
+The two output columns contain the network reading and the corrected reading. Use normalized, unpointed text with a single space between words. The adapter uses the pinned pilot alphabet, 128-position windows and 64-position overlap. The score API requires a compatible Arabic model and label order. Keep the dictionary and coefficients paired with their model.
+
+For the highest observed exact word score, add the native pattern classifier. It trains on unpointed text paired with the supplied marks. Three passes over all retained passages precede two passes over the pilot and related sources. It hashes letter sequences into a fixed table and quantizes each class weight to a signed byte. The fourth argument loads this table and requires the corresponding 24 coefficients for each head. The example selects the corrected column.
+
+```sh
+bash ../../experiments/standalone.sh --patterns
+echo 'إنما الأعمال بالنيات' | ./crispnlp-tashkeel standalone/pilot.gguf \
+    standalone/readings.txt standalone/patterns-weights.txt standalone/patterns.bin | cut -f2
+python ../../experiments/test_standalone_model.py runtime ./crispnlp-tashkeel
+```
+
+For a new neural fit use the following command in the same working directory. It trains from random initialization on the screened mix, then adapts the best development checkpoint to the smaller pilot and related sources. It selects by exact development words across both stages. The exported Q8 network uses CrispEmbed's native LSTM architecture. The context parameters are refitted for that checkpoint. The Q8 network also runs without the context tables.
+
+```sh
+bash ../../experiments/standalone.sh --retrained
+echo 'إنما الأعمال بالنيات' | ./crispnlp-tashkeel standalone/standalone-q8_0.gguf \
+    standalone/readings.txt standalone/neural-weights.txt
+```
+
+The [source registry](https://github.com/CrispStrobe/CrispFolio/blob/3ff113de0e25ff1dd6245eaef63c903d19d373f7/tool/arabic_vocalized_index.json) gives per-edition credits, upstream URLs and SHA-256 digests. The additional Thaqalayn texts are by al-Kulaynī and al-Ṭūsī, supplied by Stichting Thaqalayn under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The seven Arabic Hadith API collections are credited to Fawaz Ahmed and listed under the Unlicense. The registry notes that the origin of the pointing is undocumented. Preserve these credits and the [pilot credits](https://github.com/CrispStrobe/CrispEmbed/blob/544610f9f9f9fc82b0494baaa5ace335f9ac445e/tools/diacritics/train/arabic_sources.json) including ClArTTS. Processing strips nonalphabetic context, normalizes Arabic letters and groups mark counts by unpointed context. The original passages, count indexes and neural checkpoints are excluded from this repository.

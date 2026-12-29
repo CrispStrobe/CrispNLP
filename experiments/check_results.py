@@ -11,7 +11,44 @@ def load(name):
     return json.loads((ROOT / (name + ".json")).read_text())
 
 
+def check_standalone():
+    sources = load("standalone/sources")
+    assert sum(r.get("scored", 0) for r in sources.values()) == 1981586
+    assert sum(r["rows"] for r in sources.values() if r.get("role") == "fresh") == 7
+    for report, system in (("context", "pilot"), ("patterns-context", "pilot"), ("neural-context", "retrained")):
+        if report == "neural-context" and not (ROOT / "standalone/neural-context.json").exists():
+            continue
+        model = load("standalone/" + report)
+        assert model["fit_reports"] == 86
+        width = 24 if report == "patterns-context" else 21
+        assert list(map(len, model["weights"])) == [width, width]
+        if width == 24:
+            assert model["pattern_bytes"] == 15728666
+            assert model["lexicon_bytes"] == load("standalone/context")["lexicon_bytes"]
+        if system == "retrained":
+            training = load("standalone/neural")
+            hits = [epoch["exact"] for epoch in training["history"]]
+            assert hits.index(max(hits)) + 1 == training["selected"]
+        for subset, reports in (("initial", 66), ("reserve", 259), ("fresh", 7)):
+            panel = model[subset]
+            assert sum(v["reports"] for v in panel["works"].values()) == reports
+            for key in ("paired", system, "standalone"):
+                assert sum((Counter(v[key]) for v in panel["works"].values()), Counter()) == panel["total"][key]
+            for name, book in panel["works"].items():
+                a, b, pairs = book[system], book["standalone"], book["paired"]
+                assert a["words"] == b["words"]
+                assert b["exact"] - a["exact"] == pairs["corrected"] - pairs["lost"]
+                assert pairs["corrected"] + pairs["lost"] <= pairs["changed"] <= a["words"]
+                if subset != "fresh":
+                    record = load("reserve" if subset == "reserve" else "confidence")
+                    reference = record["works"][name]["pilot"]
+                    assert a["words"] == reference["words"]
+                    if system == "pilot":
+                        assert a == reference
+
+
 def check():
+    check_standalone()
     paired = load("paired")
     total = Counter()
     for book, data in paired["works"].items():

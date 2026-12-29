@@ -1,0 +1,238 @@
+// Train and apply a context model for the CrispTashkeel Arabic Q8 pilot.
+// Input at inference is normalized unpointed Arabic, one report per line.
+#include "diacritizer.h"
+#include "patterns.h"
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstdint>
+#include <fstream>
+#include <iostream>
+#include <memory>
+#include <numeric>
+#include <sstream>
+#include <stdexcept>
+#include <unordered_map>
+#include <vector>
+
+namespace {
+using namespace std;
+constexpr size_t classes = 15, channels = 5, base = 6 + 3*channels, dimensions = base+3;
+const string alphabet = "ابتثجحخدذرزسشصضطظعغفقكلمنهوىيءآأؤإئة";
+const array<string, classes> marks = {"", "َ", "ُ", "ِ", "ْ", "ً", "ٌ", "ٍ", "ّ", "َّ", "ُّ", "ِّ", "ًّ", "ٌّ", "ٍّ"};
+using Counts = array<uint32_t, classes>;
+using Lexicon = unordered_map<string, vector<Counts>>;
+using Features = array<float, dimensions>;
+using Scores = array<float, classes>;
+using Weights = array<array<double, dimensions>, 2>;
+
+void require(bool ok, const char *why) {
+    if (!ok) throw runtime_error(why);
+}
+
+int letter(const string &word, size_t i) {
+    size_t pos = alphabet.find(word.substr(2*i, 2));
+    require(pos != string::npos && pos%2 == 0, "unsupported Arabic letter");
+    return int(2+pos/2);
+}
+
+array<string, channels> contexts(const vector<string> &words, size_t i) {
+    const auto &w = words[i];
+    string l = i ? words[i-1] : "^", r = i+1 == words.size() ? "$" : words[i+1];
+    return {"W"+w, "L"+l+"."+w, "R"+w+"."+r, "T"+l+"."+w+"."+r, "D"+w};
+}
+
+void train(const char *file) {
+    ifstream input(file);
+    Lexicon lex;
+    for (string line; getline(input, line);) {
+        istringstream row(line);
+        string source;
+        row >> source;
+        require(source == "pilot" || source == "related" || source == "hadith", "invalid training role");
+        vector<string> words, tags;
+        for (string item; row >> item;) {
+            auto pos = item.find(':');
+            require(pos && pos != string::npos && pos <= 512 && pos == 2*(item.size()-pos-1), "alignment");
+            words.push_back(item.substr(0, pos));
+            tags.push_back(item.substr(pos+1));
+        }
+        for (size_t i = 0; i < words.size(); ++i) {
+            auto &t = tags[i];
+            if (t.find('f') != string::npos || t.find_first_not_of('0') == string::npos) continue;
+            for (const string &key : contexts(words, i)) {
+                if (key[0] == 'D' && source == "hadith") continue;
+                auto &counts = lex[key];
+                if (counts.empty()) counts.resize(t.size());
+                require(counts.size() == t.size(), "inconsistent length");
+                for (size_t j = 0; j < t.size(); ++j) {
+                    size_t m = string("0123456789abcde").find(t[j]);
+                    require(m < classes, "invalid training label");
+                    ++counts[j][m];
+                }
+            }
+        }
+    }
+    require(input.eof() && !lex.empty(), "missing readings");
+    vector<string> keys;
+    for (auto &p : lex) {
+        auto &c = p.second.front();
+        if (p.first[0] == 'W' || p.first[0] == 'D' || accumulate(c.begin(), c.end(), 0u) >= 2)
+            keys.push_back(p.first);
+    }
+    sort(keys.begin(), keys.end());
+    cout << "crisp-tashkeel-context-1 " << keys.size() << '\n';
+    for (const auto &k : keys) {
+        auto &counts = lex.at(k);
+        cout << k << ' ' << counts.size();
+        for (auto &c : counts) {
+            for (size_t j = 0; j < classes; ++j)
+                if (c[j]) cout << ' ' << j << ' ' << c[j];
+            cout << " -1";
+        }
+        cout << '\n';
+    }
+}
+
+Lexicon load(const char *path) {
+    ifstream stream(path);
+    string version;
+    size_t size;
+    require(bool(stream >> version >> size) && version == "crisp-tashkeel-context-1" && size, "bad lexicon");
+    Lexicon lex;
+    for (size_t i = 0; i < size; ++i) {
+        string key;
+        size_t n;
+        require(bool(stream >> key >> n) && n && n <= 256, "invalid entry");
+        auto &rows = lex[key];
+        require(rows.empty(), "duplicate entry");
+        rows.resize(n);
+        for (auto &row : rows) {
+            for (;;) {
+                int id;
+                require(bool(stream >> id), "truncated counts");
+                if (id == -1) break;
+                require(id >= 0 && id < int(classes) && !row[id] && bool(stream >> row[id]) && row[id],
+                        "invalid count");
+            }
+        }
+    }
+    require(!(stream >> version), "trailing entries");
+    return lex;
+}
+
+// Match the pilot's 128-token windows, stride 64 and midpoint ownership.
+vector<Scores> predict(crispembed_diacritizer *model, const vector<int32_t> &ids) {
+    vector<Scores> output(ids.size());
+    size_t begin = 0, done = 0;
+    while (done < ids.size()) {
+        size_t n = min(size_t(128), ids.size()-begin);
+        vector<float> raw(n*classes);
+        require(!crispembed_diacritizer_scores(model, ids.data()+begin, n, raw.data(), raw.size()), "pilot failed");
+        bool last = begin+n == ids.size();
+        size_t next = last ? ids.size() : min(begin+64, ids.size()-128);
+        size_t end = last ? next : (next+begin+n)/2;
+        for (; done < end; ++done)
+            copy_n(raw.data()+(done-begin)*classes, classes, output[done].begin());
+        begin = next;
+    }
+    return output;
+}
+
+void process(crispembed_diacritizer *model, const Lexicon &lex, const Weights &weights, bool dump, const patterns::Model &model2) {
+    for (string line; getline(cin, line);) {
+        vector<string> words;
+        vector<int32_t> ids;
+        istringstream input(line);
+        for (string w; input >> w;) {
+            require(w.size()%2 == 0 && w.size() <= 512, "expected normalized Arabic");
+            if (!words.empty()) ids.push_back(1);
+            words.push_back(w);
+            for (size_t i = 0; i < w.size()/2; ++i) ids.push_back(letter(w, i));
+        }
+        auto logits = predict(model, ids);
+        string raw, corrected;
+        size_t t = 0;
+        for (size_t i = 0; i < words.size(); ++i) {
+            if (i) { ++t; raw += ' '; corrected += ' '; }
+            auto keys = contexts(words, i);
+            auto &word = words[i];
+            for (size_t j = 0; j < word.size()/2; ++j, ++t) {
+                auto &scores = logits[t];
+                int best = int(max_element(scores.begin(), scores.end()) - scores.begin());
+                array<Features, classes> x{};
+                for (int c = 0; c < int(classes); ++c) {
+                    auto &v = x[c];
+                    v[0] = max(-20.f, scores[c]-scores[best]);
+                    v[1] = float(c == best);
+                    v[2] = float(c == 0);
+                    v[3] = float(c >= 8);
+                    v[4] = float(c == 4);
+                    v[5] = float(c >= 5 && c < 8);
+                }
+                for (size_t k = 0; k < channels; ++k) {
+                    auto it = lex.find(keys[k]);
+                    if (it == lex.end()) continue;
+                    require(it->second.size() == word.size()/2, "wrong reading length");
+                    auto &row = it->second[j];
+                    double sum = accumulate(row.begin(), row.end(), 0.);
+                    for (int c = 0; c < int(classes); ++c) {
+                        x[c][6+3*k] = log1p(row[c]);
+                        x[c][7+3*k] = row[c]/(sum+1);
+                        x[c][8+3*k] = float(row[c] > 0);
+                    }
+                }
+                if (!model2.table.empty()) {
+                    auto z = model2.scores(ids, int(t));
+                    auto top = max_element(z.begin(), z.end()) - z.begin();
+                    for (int c = 0; c < int(classes); ++c) {
+                        x[c][base] = z[c]-z[top];
+                        x[c][base+1] = float(c == top);
+                    }
+                    patterns::normalize(z);
+                    for (size_t c = 0; c < classes; ++c) x[c][base+2] = z[c];
+                }
+                if (dump) {
+                    for (auto &v : x) cout.write(reinterpret_cast<char *>(v.data()), sizeof(float)*(model2.table.empty() ? base : dimensions));
+                    continue;
+                }
+                auto &a = weights[j+1 == word.size()/2];
+                array<double, classes> out{};
+                for (size_t c = 0; c < classes; ++c) out[c] = inner_product(a.begin(), a.end(), x[c].begin(), 0.);
+                auto ch = word.substr(2*j, 2);
+                raw += ch + marks[best];
+                corrected += ch + marks[max_element(out.begin(), out.end()) - out.begin()];
+            }
+        }
+        if (!dump) cout << raw << '\t' << corrected << '\n';
+    }
+}
+} // namespace
+
+int main(int argc, char **argv) {
+    try {
+        if (argc == 3 && string(argv[1]) == "train") { train(argv[2]); return 0; }
+        if (argc == 3 && string(argv[1]) == "patterns") { patterns::train(argv[2], letter, cout); return 0; }
+        require(argc == 4 || argc == 5, "usage: crispnlp-tashkeel train|patterns FIT or crispnlp-tashkeel PILOT LEXICON WEIGHTS|--features [PATTERNS]");
+        patterns::Model model2(argc == 5 ? argv[4] : nullptr);
+        bool dump = string(argv[3]) == "--features";
+        Weights weights{};
+        if (!dump) {
+            ifstream input(argv[3]);
+            for (auto &a : weights)
+                for (size_t i = 0; i < (argc == 5 ? dimensions : base); ++i)
+                    require(bool(input >> a[i]) && isfinite(a[i]), "invalid parameters");
+            string extra;
+            require(!(input >> extra), "parameter count");
+        }
+        char error[512] = {};
+        unique_ptr<crispembed_diacritizer, decltype(&crispembed_diacritizer_close)> engine(
+            crispembed_diacritizer_open(argv[1], 1, error, sizeof(error)), crispembed_diacritizer_close);
+        require(bool(engine), error);
+        process(engine.get(), load(argv[2]), weights, dump, model2);
+        return 0;
+    } catch (const exception &e) {
+        cerr << e.what() << '\n';
+        return 2;
+    }
+}
