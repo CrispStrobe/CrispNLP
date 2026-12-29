@@ -294,3 +294,43 @@ The [Linux CPU comparison](choices/compact-speed.json) used the first eight rema
 | Ranked word model | 198,811,495 bytes | 9.020 s | 747.4 MiB |
 
 The compact command completed this short batch about 10.7 times as fast. This comparison excludes edition fitting, the placement trees and profile loading. Longer sessions that reuse loaded weights can have different ratios. These timings do not establish throughput on other hardware.
+
+## Sensitivity to calibration reports
+
+We [enumerated](choices/stability.json) every subset of one, three and five disjoint calibration reports and the complete sample in each edition. The first run rejected an empty calibration record. One of the 13 disjoint al-Kāfī reports had no scored words. We excluded it from subset formation, leaving 12 al-Kāfī and nine Kāmil reports. We kept all 21,601 evaluation words.
+
+The ordinary fitter chooses learned placement if it gains at least one exact calibration word. The optional [stable fitter](../../../experiments/README.md#fitting-an-edition-profile) subtracts the strongest single report's contribution before deciding. Placement must still win. This gives the same choice as removing each report in turn and requiring a win every time. Both modes learn corrections from the whole sample using the decoder they select.
+
+Each row below averages exact words over all subsets of the indicated size. “Below baseline” counts profiles that underperformed compact spelling after applying corrections. Compact spelling got 2,306/2,892 right for al-Kāfī and 16,867/18,709 for Kāmil. The subsets overlap and reuse the same evaluation passages. They measure sensitivity to the available calibration sample.
+
+| Edition | Reports per sample | Samples | Ordinary mean | Stable mean | Below baseline, ordinary → stable |
+|---|---:|---:|---:|---:|---:|
+| al-Kāfī | 1 | 12 | 2,386.33 | 2,314.67 | 0 → 0 |
+| al-Kāfī | 3 | 220 | 2,421.40 | 2,403.52 | 0 → 0 |
+| al-Kāfī | 5 | 792 | 2,425.48 | 2,423.01 | 0 → 0 |
+| Kāmil | 1 | 9 | 16,776.11 | 16,865.00 | 3 → 1 |
+| Kāmil | 3 | 84 | 16,781.58 | 16,843.45 | 35 → 25 |
+| Kāmil | 5 | 126 | 16,823.91 | 16,849.30 | 46 → 39 |
+
+On Kāmil, the ordinary rule selected learned placement for 17 of 84 three-report samples. The stable rule selected it four times. Even when the decoder choice was correct, individual edits could hurt. On al-Kāfī, requiring more support gave up some useful switches. With all labeled reports both methods reproduced 2,431 and 16,867 exact words, respectively. Neither result includes recovered fragments.
+
+The hosted C++ test trained both profiles for each of the 1,245 subsets, including the two complete samples. It used the frozen native scores to replay predictions. A separate implementation verified every decoder choice by explicitly removing each report. The live shell commands checked the one-report and full-sample choices and both full-sample scores.
+
+## Rescoring vowel choices
+
+We tested whether the [standalone C++ decoder](../../../experiments/README.md#rescoring-vowels-without-an-edition-sample) can improve without a pointed sample from the target edition. We kept compact spelling's mark positions fixed. At each marked position the scorer compared all fourteen nonempty labels. No edition profile was applied.
+
+The [experiment](choices/rescore.json) compares three choices for each of internal and final letters. In the results, `base` retains the compact mark, `neural` uses both GGUF models' scores and label features, and `counts` adds word and neighboring-word frequencies from the screened training table. The sparse evidence file retained 56,753 entries in 3,208,594 bytes. The trainer fits separate L2-regularized conditional models for internal and final letters on positions where both the reference and the decoder supplied a mark.
+
+Five folds kept whole development reports together. We compared exact words for the nine combinations using out-of-fold predictions on the same 7,282 words. The two highest combinations tied at 6,213 against 6,200 with compact spelling. We used the first in the declared order, `neural/neural`, which needs no count table. We refitted on all development reports before scoring the other panels. The 259 reports lost 42 words of internal agreement despite gaining eight matching endings. This prompted a follow-up that froze internal marks. Of the three combinations leaving them unchanged, `base/counts` led on development with 6,207 exact words.
+
+| Evaluation panel | Words | Compact spelling | Neural, both positions | Counts, endings only |
+|---|---:|---:|---:|---:|
+| Initial 66 | 6,388 | 5,680 | 5,688 | 5,676 |
+| Remaining 259 | 21,601 | 19,173 | 19,119 | 19,161 |
+| Additional 7 | 321 | 279 | 279 | 278 |
+| ʿUyūn, 954 | 146,206 | 90,692 | 90,620 | 90,661 |
+
+On the 259 reports the neural scorer corrected 193 words and lost 247, including a net loss of 62 on Kāmil. Restricting changes to endings with lexical counts corrected 75 words and lost 87. No combination beat compact spelling on that panel. The follow-up reports all nine combinations for diagnosis. The default stays unchanged. These comparisons use previously examined works. Neither ʿUyūn volume nor the al-Ṭūsī control contributed to training or selection.
+
+The second hosted run reproduced the first scorer's parameter digest and all its paired counts. For each of the two selected variants, live C++ decoding matched the evaluator on 110,393 letters across the three reader panels. The two ʿUyūn volumes used cached native scores with the same evaluator. The C++ checks included malformed parameters. The evidence table and model weights remain outside Git.

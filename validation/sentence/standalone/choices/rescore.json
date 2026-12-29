@@ -1,0 +1,393 @@
+{
+  "files": {
+    "pilot.gguf": "9f4d5564611149d8f062fb1580c5e6bda22ef7e105ae34f1e5c9408c1c4b73ae",
+    "reviser.gguf": "80ec08de73a67e3c229e7f8c654cbf5cce680b5ad1cafbab085d9140a5c69f5a",
+    "vowels.txt": {
+      "bytes": 1375,
+      "sha256": "72b811b47d4d3f24e870fbc1077b63b592f8b4c9af0581486c4458f093b9814e"
+    },
+    "evidence.txt": {
+      "bytes": 3208594,
+      "sha256": "058fc85b4d2dae1a5e8efbb48b73f8e934b0f630777d8f85e378fca705db7e32"
+    },
+    "endings.txt": {
+      "bytes": 1373,
+      "sha256": "5726844a36f82e440223705c5e8cd6a0e08d3cddc63d8d99df8c37891f9709b2"
+    }
+  },
+  "entries": 56753,
+  "panels": {
+    "initial": {
+      "ibn-qulawayh/kamil-al-ziyarat/thaqalayn/ar-vocalized": {
+        "reports": 53,
+        "words": 5174,
+        "baseline": 4652,
+        "rescored": 4656,
+        "fixed": 49,
+        "lost": 45,
+        "changed": 170,
+        "inside": 4831,
+        "prior_inside": 4831,
+        "ending": 4911,
+        "prior_ending": 4911
+      },
+      "al-kulayni/al-kafi-vol-2-book-2/thaqalayn/ar-vocalized": {
+        "reports": 8,
+        "words": 376,
+        "baseline": 324,
+        "rescored": 327,
+        "fixed": 5,
+        "lost": 2,
+        "changed": 12,
+        "inside": 342,
+        "prior_inside": 339,
+        "ending": 356,
+        "prior_ending": 355
+      },
+      "al-kulayni/al-kafi-vol-2-book-3/thaqalayn/ar-vocalized": {
+        "reports": 2,
+        "words": 727,
+        "baseline": 608,
+        "rescored": 609,
+        "fixed": 10,
+        "lost": 9,
+        "changed": 29,
+        "inside": 632,
+        "prior_inside": 633,
+        "ending": 690,
+        "prior_ending": 687
+      },
+      "al-kulayni/al-kafi-vol-2-book-4/thaqalayn/ar-vocalized": {
+        "reports": 3,
+        "words": 111,
+        "baseline": 96,
+        "rescored": 96,
+        "fixed": 0,
+        "lost": 0,
+        "changed": 3,
+        "inside": 101,
+        "prior_inside": 101,
+        "ending": 106,
+        "prior_ending": 106
+      }
+    },
+    "fresh": {
+      "al-kulayni/al-kafi-vol-7-book-7/thaqalayn/ar-vocalized": {
+        "reports": 7,
+        "words": 321,
+        "baseline": 279,
+        "rescored": 279,
+        "fixed": 2,
+        "lost": 2,
+        "changed": 10,
+        "inside": 287,
+        "prior_inside": 289,
+        "ending": 311,
+        "prior_ending": 308
+      }
+    },
+    "reserve": {
+      "ibn-qulawayh/kamil-al-ziyarat/thaqalayn/ar-vocalized": {
+        "reports": 211,
+        "words": 18709,
+        "baseline": 16867,
+        "rescored": 16805,
+        "fixed": 158,
+        "lost": 220,
+        "changed": 646,
+        "inside": 17428,
+        "prior_inside": 17483,
+        "ending": 17845,
+        "prior_ending": 17840
+      },
+      "al-kulayni/al-kafi-vol-2-book-2/thaqalayn/ar-vocalized": {
+        "reports": 32,
+        "words": 2322,
+        "baseline": 1839,
+        "rescored": 1846,
+        "fixed": 29,
+        "lost": 22,
+        "changed": 101,
+        "inside": 1924,
+        "prior_inside": 1912,
+        "ending": 2190,
+        "prior_ending": 2187
+      },
+      "al-kulayni/al-kafi-vol-2-book-3/thaqalayn/ar-vocalized": {
+        "reports": 5,
+        "words": 195,
+        "baseline": 171,
+        "rescored": 172,
+        "fixed": 2,
+        "lost": 1,
+        "changed": 4,
+        "inside": 176,
+        "prior_inside": 177,
+        "ending": 188,
+        "prior_ending": 186
+      },
+      "al-kulayni/al-kafi-vol-2-book-4/thaqalayn/ar-vocalized": {
+        "reports": 11,
+        "words": 375,
+        "baseline": 296,
+        "rescored": 296,
+        "fixed": 4,
+        "lost": 4,
+        "changed": 11,
+        "inside": 306,
+        "prior_inside": 304,
+        "ending": 360,
+        "prior_ending": 362
+      }
+    },
+    "uyun": {
+      "uyun-akhbar-al-rida-vol-1.csv": {
+        "reports": 347,
+        "words": 72517,
+        "baseline": 42647,
+        "rescored": 42635,
+        "fixed": 673,
+        "lost": 685,
+        "changed": 3358,
+        "inside": 49700,
+        "prior_inside": 49652,
+        "ending": 59960,
+        "prior_ending": 59992
+      },
+      "uyun-akhbar-al-rida-vol-2.csv": {
+        "reports": 607,
+        "words": 73689,
+        "baseline": 48045,
+        "rescored": 47985,
+        "fixed": 742,
+        "lost": 802,
+        "changed": 3558,
+        "inside": 55276,
+        "prior_inside": 55308,
+        "ending": 61596,
+        "prior_ending": 61599
+      }
+    }
+  },
+  "endings": {
+    "initial": {
+      "ibn-qulawayh/kamil-al-ziyarat/thaqalayn/ar-vocalized": {
+        "reports": 53,
+        "words": 5174,
+        "baseline": 4652,
+        "rescored": 4648,
+        "fixed": 20,
+        "lost": 24,
+        "changed": 56,
+        "inside": 4831,
+        "prior_inside": 4831,
+        "ending": 4908,
+        "prior_ending": 4911
+      },
+      "al-kulayni/al-kafi-vol-2-book-2/thaqalayn/ar-vocalized": {
+        "reports": 8,
+        "words": 376,
+        "baseline": 324,
+        "rescored": 322,
+        "fixed": 1,
+        "lost": 3,
+        "changed": 6,
+        "inside": 339,
+        "prior_inside": 339,
+        "ending": 354,
+        "prior_ending": 355
+      },
+      "al-kulayni/al-kafi-vol-2-book-3/thaqalayn/ar-vocalized": {
+        "reports": 2,
+        "words": 727,
+        "baseline": 608,
+        "rescored": 610,
+        "fixed": 3,
+        "lost": 1,
+        "changed": 7,
+        "inside": 633,
+        "prior_inside": 633,
+        "ending": 689,
+        "prior_ending": 687
+      },
+      "al-kulayni/al-kafi-vol-2-book-4/thaqalayn/ar-vocalized": {
+        "reports": 3,
+        "words": 111,
+        "baseline": 96,
+        "rescored": 96,
+        "fixed": 0,
+        "lost": 0,
+        "changed": 0,
+        "inside": 101,
+        "prior_inside": 101,
+        "ending": 106,
+        "prior_ending": 106
+      }
+    },
+    "fresh": {
+      "al-kulayni/al-kafi-vol-7-book-7/thaqalayn/ar-vocalized": {
+        "reports": 7,
+        "words": 321,
+        "baseline": 279,
+        "rescored": 278,
+        "fixed": 1,
+        "lost": 2,
+        "changed": 6,
+        "inside": 289,
+        "prior_inside": 289,
+        "ending": 309,
+        "prior_ending": 308
+      }
+    },
+    "reserve": {
+      "ibn-qulawayh/kamil-al-ziyarat/thaqalayn/ar-vocalized": {
+        "reports": 211,
+        "words": 18709,
+        "baseline": 16867,
+        "rescored": 16858,
+        "fixed": 66,
+        "lost": 75,
+        "changed": 198,
+        "inside": 17483,
+        "prior_inside": 17483,
+        "ending": 17837,
+        "prior_ending": 17840
+      },
+      "al-kulayni/al-kafi-vol-2-book-2/thaqalayn/ar-vocalized": {
+        "reports": 32,
+        "words": 2322,
+        "baseline": 1839,
+        "rescored": 1838,
+        "fixed": 7,
+        "lost": 8,
+        "changed": 25,
+        "inside": 1912,
+        "prior_inside": 1912,
+        "ending": 2187,
+        "prior_ending": 2187
+      },
+      "al-kulayni/al-kafi-vol-2-book-3/thaqalayn/ar-vocalized": {
+        "reports": 5,
+        "words": 195,
+        "baseline": 171,
+        "rescored": 173,
+        "fixed": 2,
+        "lost": 0,
+        "changed": 2,
+        "inside": 177,
+        "prior_inside": 177,
+        "ending": 188,
+        "prior_ending": 186
+      },
+      "al-kulayni/al-kafi-vol-2-book-4/thaqalayn/ar-vocalized": {
+        "reports": 11,
+        "words": 375,
+        "baseline": 296,
+        "rescored": 292,
+        "fixed": 0,
+        "lost": 4,
+        "changed": 4,
+        "inside": 304,
+        "prior_inside": 304,
+        "ending": 358,
+        "prior_ending": 362
+      }
+    },
+    "uyun": {
+      "uyun-akhbar-al-rida-vol-1.csv": {
+        "reports": 347,
+        "words": 72517,
+        "baseline": 42647,
+        "rescored": 42609,
+        "fixed": 227,
+        "lost": 265,
+        "changed": 958,
+        "inside": 49652,
+        "prior_inside": 49652,
+        "ending": 59941,
+        "prior_ending": 59992
+      },
+      "uyun-akhbar-al-rida-vol-2.csv": {
+        "reports": 607,
+        "words": 73689,
+        "baseline": 48045,
+        "rescored": 48052,
+        "fixed": 287,
+        "lost": 280,
+        "changed": 1105,
+        "inside": 55308,
+        "prior_inside": 55308,
+        "ending": 61631,
+        "prior_ending": 61599
+      }
+    }
+  },
+  "ablation": {
+    "initial": {
+      "base/base": 5680,
+      "base/neural": 5683,
+      "base/counts": 5676,
+      "neural/base": 5685,
+      "neural/neural": 5688,
+      "neural/counts": 5681,
+      "counts/base": 5690,
+      "counts/neural": 5693,
+      "counts/counts": 5686
+    },
+    "fresh": {
+      "base/base": 279,
+      "base/neural": 280,
+      "base/counts": 278,
+      "neural/base": 278,
+      "neural/neural": 279,
+      "neural/counts": 277,
+      "counts/base": 280,
+      "counts/neural": 281,
+      "counts/counts": 279
+    },
+    "reserve": {
+      "base/base": 19173,
+      "base/neural": 19171,
+      "base/counts": 19161,
+      "neural/base": 19121,
+      "neural/neural": 19119,
+      "neural/counts": 19114,
+      "counts/base": 19145,
+      "counts/neural": 19147,
+      "counts/counts": 19140
+    },
+    "uyun": {
+      "base/base": 90692,
+      "base/neural": 90644,
+      "base/counts": 90661,
+      "neural/base": 90615,
+      "neural/neural": 90620,
+      "neural/counts": 90639,
+      "counts/base": 90694,
+      "counts/neural": 90694,
+      "counts/counts": 90717
+    }
+  },
+  "live": {
+    "initial": 26243,
+    "fresh": 1232,
+    "reserve": 82918
+  },
+  "selection": {
+    "folds": 5,
+    "exact": {
+      "base/base": 6200,
+      "base/neural": 6206,
+      "base/counts": 6207,
+      "neural/base": 6206,
+      "neural/neural": 6213,
+      "neural/counts": 6213,
+      "counts/base": 6203,
+      "counts/neural": 6209,
+      "counts/counts": 6209
+    },
+    "selected": "neural/neural",
+    "labels": 21783,
+    "endings": "base/counts"
+  }
+}

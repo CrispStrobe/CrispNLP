@@ -265,3 +265,9 @@ The separate [weighted reviser](validation/sentence/standalone/README.md#weighte
 ## 29 December 2026, Arabic edition profiles
 
 The [native edition fitter](validation/sentence/standalone/README.md#edition-calibration) used disjoint calibration reports to improve compact spelling from 19,173 to 19,298 exact words on 21,601 development words. Recovering nonoverlapping fragments raised the follow-up to 19,320 with 5,309 words of same-edition supervision. A single Kāmil calibration report cost 400 words. Profiles remain optional. The follow-up reproduced the first report, checked native predictions against score replay and measured [short-batch CPU cost](validation/sentence/standalone/README.md#compact-cpu-cost).
+
+## 29 December 2026, Arabic vowel scoring and calibration stability
+
+The [vowel scorer](validation/sentence/standalone/README.md#rescoring-vowel-choices) gained 13 development words but lost 54 on the 259 reports. Revising only endings lost 12. The two hosted runs reproduced the first scorer and the native output agreed with the evaluator. We kept compact spelling as the reference for uncalibrated use.
+
+Across [1,245 calibration subsets](validation/sentence/standalone/README.md#sensitivity-to-calibration-reports), requiring placement to win after any single report was removed reduced harmful switches on Kāmil and lost useful switches on al-Kāfī. The optional `fit-stable` command preserves the existing profile format. One disjoint report with no usable labels was excluded from subset enumeration after the first run rejected the empty sample.

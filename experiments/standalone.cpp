@@ -239,8 +239,77 @@ void canonical_order(string &line) {
     }
 }
 
+// Rerank only labels 1..14. The compact decoder owns the mask and spelling.
+struct VowelScorer {
+    static constexpr size_t neural = 12, size = neural+3*channels;
+    array<array<double, size>, 2> weights{};
+    Lexicon lex;
+
+    VowelScorer(const char *file, const char *table) {
+        ifstream stream(file);
+        string version;
+        require(bool(stream >> version) && version == "crisp-vowels-1", "invalid vowel scorer");
+        for (auto &row : weights)
+            for (auto &value : row)
+                require(bool(stream >> value) && isfinite(value) && abs(value) <= 100, "bad vowel parameter");
+        require(!(stream >> version), "trailing vowel parameters");
+        for (const auto &row : weights)
+            if (any_of(row.begin()+neural, row.end(), [](double v) { return v != 0; })) {
+                lex = load(table);
+                break;
+            }
+    }
+
+    void apply(const vector<string> &words, size_t i, vector<size_t> &tags,
+               const Scores *pilot, const Scores *reviser) const {
+        array<const vector<Counts> *, channels> evidence{};
+        if (!lex.empty()) {
+            auto keys = contexts(words, i);
+            for (size_t k = 0; k < channels; ++k) {
+                auto it = lex.find(keys[k]);
+                if (it != lex.end()) {
+                    require(it->second.size() == tags.size(), "wrong vowel table alignment");
+                    evidence[k] = &it->second;
+                }
+            }
+        }
+        for (size_t j = 0; j < tags.size(); ++j) {
+            if (!tags[j]) continue;
+            const auto &w = weights[j+1 == tags.size()];
+            if (all_of(w.begin(), w.end(), [](double v) { return v == 0; })) continue;
+            array<double, classes> scores{};
+            auto add = [&](const Scores &row, size_t offset) {
+                const size_t top = max_element(row.begin()+1, row.end())-row.begin();
+                for (size_t t = 1; t < classes; ++t) {
+                    const double gap = max(-12., double(row[t])-row[top]);
+                    scores[t] += w[offset]*gap + w[offset+1]*exp(gap)
+                               + w[offset+2]*(t == top) + w[offset+3]*gap*(row[top] <= row[0]);
+                }
+            };
+            add(pilot[j], 0);
+            add(reviser[j], 4);
+            for (size_t t = 1; t < classes; ++t)
+                scores[t] += w[8]*(t == tags[j]) + w[9]*(t >= 8) + w[10]*(t == 4)
+                           + w[11]*((t >= 5 && t <= 7) || t >= 12);
+            for (size_t k = 0; k < channels; ++k) {
+                if (!evidence[k]) continue;
+                auto &counts = (*evidence[k])[j];
+                const double total = accumulate(counts.begin()+1, counts.end(), 0.);
+                if (!total) continue;
+                const size_t p = neural+3*k;
+                for (size_t t = 1; t < classes; ++t) {
+                    const double n = counts[t];
+                    if (n) scores[t] += w[p]*log1p(n) + w[p+1]*n/total + w[p+2];
+                }
+            }
+            tags[j] = max_element(scores.begin()+1, scores.end())-scores.begin();
+        }
+    }
+};
+
 void restore_base(const char *file, bool revise, const char *second, bool explicit_la, bool spelling,
-                  const char *placement_file = nullptr, const char *profile = nullptr, bool fit = false) {
+                  const char *placement_file = nullptr, const char *profile = nullptr, bool fit = false,
+                  const VowelScorer *scorer = nullptr, bool stable = false) {
     edition::Profile style;
     edition::Trainer trainer;
     if (profile) style.load(profile);
@@ -255,7 +324,8 @@ void restore_base(const char *file, bool revise, const char *second, bool explic
         auto logits = predict(engine.get(), ids);
         auto alternate = second ? predict(reviser.get(), ids) : vector<Scores>();
         size_t t = 0, pos = 0;
-        for (auto &word : words) {
+        for (size_t i = 0; i < words.size(); ++i) {
+            const auto &word = words[i];
             if (t) { if (!fit) cout << ' '; ++t; }
             vector<size_t> chosen;
             for (size_t j = 0; j < word.size()/2; ++j, ++pos, ++t) {
@@ -278,12 +348,14 @@ void restore_base(const char *file, bool revise, const char *second, bool explic
                             edition::Tags(previous.begin()+pos-chosen.size(), previous.begin()+pos));
             } else {
                 if (profile) style.apply(word, chosen);
+                if (scorer) scorer->apply(words, i, chosen, logits.data()+start, alternate.data()+start);
                 cout << render(word, chosen, explicit_la);
             }
         }
-        if (!fit) cout << '\n';
+        if (fit) trainer.end_report();
+        else cout << '\n';
     }
-    if (fit) trainer.finish().write(cout);
+    if (fit) trainer.finish(stable).write(cout);
 }
 
 void process(crispembed_diacritizer *model, const Lexicon &lex, const Weights &weights, bool dump, const patterns::Model &model2,
@@ -399,9 +471,16 @@ int main(int argc, char **argv) {
             }
             return 0;
         }
-        if (argc > 1 && string(argv[1]) == "fit-edition") {
-            require(argc == 5, "fit-edition PLACEMENT PILOT REVISER");
-            restore_base(argv[3], false, argv[4], false, true, argv[2], nullptr, true);
+        if (argc > 1 && string(argv[1]) == "--rescore") {
+            require(argc == 6, "--rescore WEIGHTS TABLE PILOT REVISER");
+            VowelScorer scorer(argv[2], argv[3]);
+            restore_base(argv[4], false, argv[5], false, true, nullptr, nullptr, false, &scorer);
+            return 0;
+        }
+        if (argc > 1 && (string(argv[1]) == "fit-edition" || string(argv[1]) == "fit-stable")) {
+            require(argc == 5, "fit-edition|fit-stable PLACEMENT PILOT REVISER");
+            restore_base(argv[3], false, argv[4], false, true, argv[2], nullptr, true, nullptr,
+                         string(argv[1]) == "fit-stable");
             return 0;
         }
         if (argc > 1 && string(argv[1]) == "--edition") {

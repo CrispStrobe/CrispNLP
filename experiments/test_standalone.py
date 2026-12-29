@@ -50,6 +50,13 @@ def main():
             bad.write_text(payload)
             proc = subprocess.run([binary, "--edition", bad, "placement", "x", "y"], capture_output=True)
             assert proc.returncode and b"edition" in proc.stderr, proc.stderr
+        bad = Path(work) / "vowels.txt"
+        header = "crisp-vowels-1\n"
+        for payload in ("", "other", header+"0 "*53, header+"0 "*55, header+"0 "*53+"nan",
+                        header+"0 "*53+"999"):
+            bad.write_text(payload)
+            proc = subprocess.run([binary, "--rescore", bad, "table", "x", "y"], capture_output=True)
+            assert proc.returncode and b"vowel" in proc.stderr, proc.stderr
     print("Standalone dictionary, placement and edition checks passed.")
 
 

@@ -9,7 +9,7 @@ Track each language, period and task separately. For a claim above 95%, require 
 
 ## Native models
 
-- Test [Arabic edition profiles](validation/sentence/standalone/README.md#edition-calibration) across several randomized calibration samples. Estimate how often small samples select the poorer decoder and when to retain compact spelling. Evaluate on new works with disjoint calibration and evaluation passages, reporting the amount of supervision. Separate incomplete annotations from intended bare positions. Keep the al-Ṭūsī control outside all selection.
+- Evaluate [Arabic edition calibration](validation/sentence/standalone/README.md#sensitivity-to-calibration-reports) on new works with disjoint calibration and evaluation passages. Report the amount of supervision. Test whether edits supported by multiple reports transfer more reliably. Separate incomplete annotations from intended bare positions. Keep the al-Ṭūsī control outside all selection.
 
 - Verify the [sentence models](validation/sentence/README.md) with predicted boundaries, held-out works and the same annotation rules as the existing pipeline. Test the Greek dictionary fallback on a second work. Evaluate the Arabic selector on an unseen edition and add candidate readings beyond the two Q8 systems. Keep new editions out of teacher adaptation until the test split and use terms are settled.
 

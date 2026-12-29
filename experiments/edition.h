@@ -84,10 +84,17 @@ struct Trainer {
     };
     std::array<Candidate, 2> candidates;
     size_t words = 0;
+    int64_t gain = 0, strongest = 0;
+
+    void end_report() {
+        strongest = std::max(strongest, gain);
+        gain = 0;
+    }
 
     void add(const std::string &word, const Tags &compact, const Tags &placed, const Tags &gold) {
         if (std::all_of(gold.begin(), gold.end(), [](size_t t) { return !t; })) return;
         ++words;
+        gain += int(placed == gold)-int(compact == gold);
         const auto target = encode(gold);
         for (size_t k = 0; k < candidates.size(); ++k) {
             auto &c = candidates[k];
@@ -102,10 +109,12 @@ struct Trainer {
         }
     }
 
-    Profile finish() const {
+    Profile finish(bool stable = false) const {
         if (!words) throw std::runtime_error("edition sample has no pointed words");
         Profile model;
-        model.placed = candidates[1].correct > candidates[0].correct;
+        // For stable selection the gain must survive removing any one report.
+        const auto net = int64_t(candidates[1].correct)-int64_t(candidates[0].correct);
+        model.placed = net > (stable ? std::max(strongest, gain) : 0);
         for (auto &[key, votes] : candidates[model.placed].votes) {
             const bool local = key[0] == 'L';
             size_t total = 0;

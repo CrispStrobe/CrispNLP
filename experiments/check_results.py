@@ -346,11 +346,84 @@ def check_compact_speed():
         assert result["bytes"] > 0
 
 
+def check_rescore():
+    base = load("standalone/choices/placement")
+    trial = load("standalone/choices/rescore")
+    assert all(trial["files"][k] == v for k, v in base["files"].items())
+    assert trial["entries"] > 0
+    choice = trial["selection"]
+    assert choice["folds"] == 5 and choice["exact"]["base/base"] == base["dev_spelling"]
+    assert choice["selected"] == max(choice["exact"], key=choice["exact"].get)
+    assert set(trial["live"]) == {"initial", "reserve", "fresh"}
+    for panel, count in trial["live"].items():
+        assert count == base["replay"][panel]["letters"]
+    assert trial["panels"].keys() == base["panels"].keys()
+    for panel, books in trial["panels"].items():
+        prior = base["panels"][panel]
+        assert books.keys() == prior.keys()
+        for book, data in books.items():
+            previous = prior[book]["counts"]
+            assert data["baseline"] == previous["spelling"]
+            assert data["words"] == previous["words"] and data["reports"] == previous["reports"]
+            assert data["rescored"] - data["baseline"] == data["fixed"] - data["lost"]
+            assert data["fixed"] + data["lost"] <= data["changed"] <= data["words"]
+            assert data["rescored"] <= previous["before_mask"]
+            for key, prefix in (("baseline", "prior_"), ("rescored", "")):
+                assert data[key] <= min(data[prefix+"inside"], data[prefix+"ending"])
+                assert data[key] >= data[prefix+"inside"] + data[prefix+"ending"] - data["words"]
+
+
+    grid = choice["exact"]
+    assert choice["endings"] == max((k for k in grid if k.startswith("base/")), key=grid.get)
+    assert trial["endings"].keys() == trial["ablation"].keys() == trial["panels"].keys()
+    for panel, books in trial["endings"].items():
+        assert books.keys() == trial["panels"][panel].keys()
+        cells = trial["ablation"][panel]
+        assert cells.keys() == grid.keys()
+        for book, data in books.items():
+            previous = trial["panels"][panel][book]
+            for k in ("baseline", "reports", "words", "prior_ending", "prior_inside"):
+                assert previous[k] == data[k]
+            assert data["prior_inside"] == data["inside"]
+            assert data["rescored"] - data["baseline"] == data["fixed"] - data["lost"]
+            assert data["fixed"] + data["lost"] <= data["changed"] <= data["words"]
+        assert cells["base/base"] == sum(b["baseline"] for b in books.values())
+        assert cells[choice["selected"]] == sum(b["rescored"] for b in trial["panels"][panel].values())
+        assert cells[choice["endings"]] == sum(b["rescored"] for b in books.values())
+
+
+def check_stability():
+    from math import comb
+    trial = load("standalone/choices/stability")
+    first = load("standalone/choices/edition")
+    assert trial.keys() == first["editions"].keys()
+    for author, data in trial.items():
+        fit = data["fit"]
+        assert fit + data["unscored"] == first["editions"][author]["fit"]["reports"]
+        relevant = [w for k, w in first["works"].items() if k.startswith(author+"/")]
+        assert data["words"] == sum(w["words"] for w in relevant)
+        assert data["baseline"] == sum(w["compact"] for w in relevant)
+        subsets = data["subsets"]
+        assert set(subsets) == {"1", "3", "5", str(fit)}
+        assert subsets["1"]["stable"]["placed"] == 0
+        assert subsets[str(fit)]["ordinary"]["exact_sum"] == sum(w["adapted"] for w in relevant)
+        for k, result in subsets.items():
+            n = result["samples"]
+            assert n == comb(fit, int(k))
+            assert result["ordinary"]["placed"] >= result["stable"]["placed"]
+            for name in ("ordinary", "stable"):
+                record = result[name]
+                assert 0 <= record["placed"] <= n and 0 <= record["worse"] <= n
+                assert 0 <= record["minimum"]*n <= record["exact_sum"] <= record["maximum"]*n <= data["words"]*n
+
+
 def check():
     check_standalone()
     check_vowel_choices()
     check_edition()
     check_compact_speed()
+    check_rescore()
+    check_stability()
     check_recurrent()
     check_word_context()
     paired = load("paired")

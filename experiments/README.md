@@ -322,6 +322,36 @@ python ../../experiments/test_edition_scale.py runtime compact placement-scores.
 python ../../experiments/bench_compact.py runtime compact ranked ./crispnlp-tashkeel compact-speed.json
 ```
 
+For a sample where a single report might dominate the decoder choice, use `fit-stable` in place of `fit-edition`. This asks whether learned placement would still win after removing any single report. If any removal gives a tie or a loss, the fitter keeps compact spelling and still learns recurring corrections from the entire sample. A single report always retains compact spelling in this mode. Keep report boundaries intact. Both fitters write the same profile format and use the same `--edition` command for decoding.
+
+```sh
+../../experiments/restore_arabic.sh fit-stable compact < sample.txt > book.profile
+g++ -std=c++17 -O2 ../../experiments/test_stability.cpp -o test-stability
+python ../../experiments/test_stability.py runtime compact placement-scores.npz stability.json
+```
+
+The [subset comparison](../validation/sentence/standalone/README.md#sensitivity-to-calibration-reports) checks each one-, three- and five-report combination plus the full sample. It uses the same native placement replay executable as the calibration study.
+
+### Rescoring vowels without an edition sample
+
+Use the original compact pair and a fitted vowel scorer. The decoder applies compact vowel spelling first. It keeps the same bare positions and chooses among the 14 nonempty labels at each marked position. The optional scorer needs no sample of the target text. It uses no placement profile.
+
+```sh
+echo 'إنما الأعمال بالنيات' | ../../experiments/restore_arabic.sh --rescore compact
+echo 'إنما الأعمال بالنيات' | ./crispnlp-tashkeel --rescore compact/vowels.txt compact/evidence.txt compact/pilot.gguf compact/reviser.gguf
+```
+
+To fit the scorer, use the same screened training set, original compact pair, native score cache and count table as in the placement and ranked experiments. The compact directory must contain `sources.json` and `compact-check.json`. The table can also be regenerated directly with `./crispnlp-tashkeel train standalone-spans/fit.txt > readings.txt`.
+
+```sh
+cmp standalone-spans/sources.json ranked/sources.json
+python ../../experiments/train_rescore.py runtime standalone-spans compact placement-scores.npz ranked/readings.txt
+```
+
+The [comparison](../validation/sentence/standalone/README.md#rescoring-vowel-choices) also tests the best development variant with internal marks frozen. Use the same native command with `compact/endings.txt` in place of `compact/vowels.txt`. A scorer with zero lexical coefficients skips loading the evidence table.
+
+The trainer writes `vowels.txt`, `endings.txt`, `evidence.txt` and `rescore.json` under `compact`. It retains entries with at least eight observed words in the word tables and sixteen examples in the neighboring-word tables. The counts include bare observations for the support cutoff. The relative frequencies used for choosing a vowel condition on marked positions. Keep the table under the source terms described below.
+
 ### Weighted vowel training
 
 The separate reviser experiment starts from the original compact pair. It scales cross entropy on bare positions by 0.1 and weights word endings by 1.5. It trains on all screened data for three epochs, reloads the best checkpoint including the initial model, then trains on the pilot and related books for four epochs. Selection uses the complete two-pass word prediction in padded development windows. The native comparison measures the exported Q8 model with the spelling option and overlapping inference windows.
