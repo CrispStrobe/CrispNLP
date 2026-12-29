@@ -13,7 +13,7 @@ from adapt_recurrent import initialize
 from evaluate_recurrent import paired, PANELS
 from probe_recurrent import compare, native
 from standalone import inputs, records
-from train_attention import (Attention, Development, export, grouped_batches, internal_targets,
+from train_attention import (Attention, Development, conditional_loss, export, grouped_batches, internal_targets,
                              joint_loss, placement_targets, windows)
 from train_standalone import examples
 
@@ -38,6 +38,16 @@ def check_joint():
     mixed.sum().backward()
     if scores.grad[:2].count_nonzero():
         raise ValueError("ignored letters entered mixed supervision")
+    logits = scores.detach().T.unsqueeze(0).requires_grad_()
+    extra = conditional_loss(logits, gold[None])
+    shifted = logits.detach().clone()
+    shifted[:, 0] += 100
+    torch.testing.assert_close(extra, conditional_loss(shifted, gold[None]))
+    torch.testing.assert_close(extra[0, 4:], -scores[4:, 1:].log_softmax(1)[[0, 1], [4, 5]])
+    extra.sum().backward()
+    if (extra[0, :4].count_nonzero() or logits.grad[:, 0].count_nonzero()
+            or logits.grad[:, :, :4].count_nonzero() or not (logits.grad[0, 1:, 4:].abs().sum(0) > 0).all()):
+        raise ValueError("incorrect conditional supervision")
     ids = torch.tensor([[2, 1, 2], [2, 3, 0], [1, 0, 0], [3, 0, 0], [4, 5, 0]])
     covered = []
     for parts in grouped_batches(ids, size=3):
@@ -92,7 +102,7 @@ def check_block(library):
 
 @torch.no_grad()
 def accuracy(library, data, source, metadata):
-    from arabic import IDS, LABELS, Tagger, tensors
+    from arabic import IDS, LABELS, Tagger
     model = Attention(initialize(source, Tagger, IDS, LABELS)).eval()
     checkpoint = model if "joint" in metadata else model.blocks
     checkpoint.load_state_dict(torch.load(data/"attention.pt", weights_only=True, map_location="cpu"))
@@ -102,6 +112,12 @@ def accuracy(library, data, source, metadata):
     objective = metadata.get("objective", "spelling")
     if unpadded["words"] != best["words"] or abs(unpadded[objective]-best[objective]) > 2:
         raise ValueError("unexpected checkpoint")
+    return dict(unpadded=unpadded, **export_precision(library, data, model))
+
+
+@torch.no_grad()
+def export_precision(library, data, model):
+    from arabic import LABELS, tensors
     x, ref, final = tensors(examples(data/"dev.txt", None), "cpu")
     scores = torch.cat([model(piece) for piece in x.split(64)]).numpy()
     fp, q8 = [native(library, data/("attention-"+kind+".gguf"), x.numpy(), len(LABELS))
@@ -109,7 +125,7 @@ def accuracy(library, data, source, metadata):
     exact = compare(scores, fp, ref.numpy(), final.numpy())
     if exact["max_abs"] >= .005:
         raise ValueError(f"float export mismatch {exact}")
-    return dict(unpadded=unpadded, windows=len(x), export=exact,
+    return dict(windows=len(x), export=exact,
                 quantization=compare(fp, q8, ref.numpy(), final.numpy()))
 
 

@@ -15,7 +15,7 @@ from train_standalone import examples, measure
 from paired_arabic import fetch
 
 
-def initialize(path, tagger, ids, labels):
+def initialize(path, tagger, ids, labels, *, attention=None):
     # Inverse of common.write_tensors in the pinned runtime. The exporter folds the two
     # bias vectors into bx and stores the recurrent matrix with hidden units as rows.
     tensors = {}
@@ -39,6 +39,10 @@ def initialize(path, tagger, ids, labels):
     for param in ("weight", "bias"):
         state["dense."+param] = tensors.pop("dense."+param)
         state["heads.0."+param] = tensors.pop("head.marks."+param)
+    if attention is not None:
+        for name in list(tensors):
+            if name.startswith("attn."):
+                attention[name[5:]] = tensors.pop(name)
     if tensors:
         raise ValueError("unrecognized tensors")
     model.load_state_dict(state, strict=True)

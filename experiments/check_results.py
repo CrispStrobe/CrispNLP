@@ -457,9 +457,14 @@ def check_attention(name):
 def check_precision(train, test):
     history = train["history"]
     precision = test["precision"]
-    assert test["probe"] < 1e-4 and precision["export"]["max_abs"] < .005
+    assert test["probe"] < 1e-4
     objective = train.get("objective", "spelling")
     assert abs(precision["unpadded"][objective]-history[train["selected"]][objective]) <= 2
+    check_export(precision)
+
+
+def check_export(precision):
+    assert precision["export"]["max_abs"] < .005
     for name in ("export", "quantization"):
         p = precision[name]
         assert p["words"] == 7282 and p["after"]-p["before"] == p["gained"]-p["lost"]
@@ -491,22 +496,104 @@ def check_mixed():
         check_precision(train, test)
         assert test["panels"].keys() == styled.keys()
         for panel, results in test["panels"].items():
-            check_attention_totals(results)
+            check_report_errors(results)
             baseline = styled[panel]["placement"]["works"]
             assert baseline.keys() == results["works"].keys()
-            stats = results["reports"]
-            assert sum(stats[k] for k in ("better", "worse", "tied")) == sum(w["reports"] for w in baseline.values())
-            low, high = stats["delta_pp_95"]
-            assert -100 <= low <= high <= 100
             for book, data in results["works"].items():
                 assert data["previous"] == baseline[book]["standalone"]
                 assert data["reports"] == baseline[book]["reports"]
-                for key in ("previous", "standalone"):
-                    counts = data["errors"][key]
-                    wrong = data[key]["words"]-data[key]["exact"]
-                    assert counts["internal_only"]+counts["ending_only"]+counts["both"] == wrong
-                    assert counts["placement_only"]+counts["choice_only"]+counts["both_types"] == wrong
-                    assert data[key]["internal"]-data[key]["exact"] == counts["ending_only"]
+
+
+def check_report_errors(results):
+    check_attention_totals(results)
+    stats = results["reports"]
+    assert sum(stats[k] for k in ("better", "worse", "tied")) == sum(w["reports"] for w in results["works"].values())
+    low, high = stats["delta_pp_95"]
+    assert -100 <= low <= high <= 100
+    for data in results["works"].values():
+        for key in ("previous", "standalone"):
+            counts = data["errors"][key]
+            wrong = data[key]["words"]-data[key]["exact"]
+            assert counts["internal_only"]+counts["ending_only"]+counts["both"] == wrong
+            assert counts["placement_only"]+counts["choice_only"]+counts["both_types"] == wrong
+            assert data[key]["internal"]-data[key]["exact"] == counts["ending_only"]
+
+
+def check_conditional():
+    root = "standalone/attention/"
+    original = load(root+"mixed-pilot")
+    alif = load(root+"mixed-alif")["panels"]
+    for seed, base, candidate, native in (
+            (291231, "mixed-pilot", "conditional", "conditional-native"),
+            (291235, "mixed-repeat", "conditional-repeat", "repeat-native")):
+        prior, train, test = [load(root+name) for name in (base, candidate, native)]
+        assert prior["joint"] == "mixed-pilot" and train["joint"] == "conditional"
+        assert train["seed"] == seed == prior.get("seed", 291231)
+        assert train["conditional"]["weight"] == .5 and train["conditional"]["marks"] == 1244870
+        for model in (prior, train):
+            for key in ("source", "pilot", "windows", "objective", "layers", "heads", "parameters", "trainable",
+                        "counts", "placement", "reference_fraction_internal", "endings_restored"):
+                assert model[key] == original[key]
+            history = model["history"]
+            assert [r["epoch"] for r in history] == list(range(6))
+            assert model["selected"] == max(range(1, len(history)), key=lambda i: history[i]["single"])
+        assert test["baseline"] == prior["q8_0"]["sha256"]
+        assert test["candidate"] == train["q8_0"]["sha256"] != test["baseline"]
+        check_precision(train, test)
+        if base == "mixed-repeat":
+            check_precision(prior, dict(precision=test["baseline_precision"], probe=test["probe"]))
+        assert test["panels"].keys() == test["fixed"].keys() == test["ranks"].keys() == alif.keys()
+        for panel, direct in test["panels"].items():
+            fixed = test["fixed"][panel]
+            for results in direct, fixed:
+                check_report_errors(results)
+                assert results["works"].keys() == alif[panel].keys()
+            same = 0
+            for book, data in direct["works"].items():
+                result = fixed["works"][book]
+                assert data["previous"] == result["previous"]
+                assert data["reports"] == result["reports"]
+                assert data["errors"]["previous"] == result["errors"]["previous"]
+                c = Counter(alif[panel][book])
+                assert data["previous"]["words"] == c["words"]
+                if base == "mixed-pilot":
+                    assert data["previous"]["exact"] == c["exact"]+c["guarded_corrected"]-c["guarded_lost"]
+                before, after = [result[k]["exact"]+result["errors"][k]["choice_only"]
+                                 for k in ("previous", "standalone")]
+                assert before == after
+                same += before
+            ranks = test["ranks"][panel]
+            assert ranks["top1"] == fixed["total"]["standalone"]["exact"]
+            assert ranks["top1"] <= ranks["one_swap"] <= ranks["top2"] <= ranks["top3"] <= same
+            assert same == ranks["same_mask"] <= ranks["words"] == direct["total"]["previous"]["words"]
+
+
+def check_average():
+    root = "standalone/attention/"
+    merged = load(root+"average")
+    cpu = load(root+"cpu-alif")
+    baseline = load(root+"conditional-native")["panels"]
+    results = load(root+"averaged")
+    assert merged["parents"] == {"mixed-pilot": load(root+"mixed-pilot")["q8_0"]["sha256"],
+                                 "placement": cpu["sha256"],
+                                 "conditional": load(root+"conditional")["q8_0"]["sha256"]}
+    assert merged["q8_0"]["sha256"] not in merged["parents"].values()
+    assert merged["q8_0"]["bytes"] == load(root+"conditional")["q8_0"]["bytes"]
+    check_export(merged["precision"])
+    assert results["cpu"].keys() == results["average"].keys() == baseline.keys()
+    for panel, source in baseline.items():
+        first, second = results["cpu"][panel], results["average"][panel]
+        for pair in first, second:
+            check_report_errors(pair)
+            assert pair["works"].keys() == source["works"].keys()
+        for book, data in source["works"].items():
+            before = first["works"][book]
+            after = second["works"][book]
+            assert data["reports"] == before["reports"] == after["reports"]
+            assert data["previous"] == before["previous"]
+            assert before["standalone"] == after["previous"]
+            c = Counter(cpu["panels"][panel][book])
+            assert before["standalone"]["exact"] == c["exact"]+c["guarded_corrected"]-c["guarded_lost"]
 
 
 def check_attention_cpu():
@@ -548,13 +635,22 @@ def check_final_alif():
         for panel, books in test["panels"].items():
             check_alif_books(books, panels[panel]["works"])
 
+    cpu = load(root+"cpu")["placement"]
+    test = load(root+"cpu-alif")
+    assert test["sha256"] == cpu["train"]["q8_0"]["sha256"]
+    assert test["panels"].keys() == cpu["native"]["panels"].keys()
+    for panel, books in test["panels"].items():
+        check_alif_books(books, cpu["native"]["panels"][panel]["works"], raw=True)
 
-def check_alif_books(books, prior):
+
+def check_alif_books(books, prior, raw=False):
     assert books.keys() == prior.keys()
     for book, data in books.items():
         c = Counter(data)
-        for key in ("exact", "words"):
-            assert c[key] == prior[book]["standalone"][key]
+        assert c["words"] == prior[book]["standalone"]["words"]
+        assert 0 <= c["exact"] <= c["words"]
+        if not raw:
+            assert c["exact"] == prior[book]["standalone"]["exact"]
         assert 0 <= c["missing"] <= c["eligible"] <= c["words"]
         assert 0 <= c["guarded_changed"] <= c["changed"] <= c["eligible"]
         assert 0 <= c["guarded_corrected"] <= c["corrected"] <= c["missing"]
@@ -656,6 +752,8 @@ def check():
     check_bare_row()
     check_single_spelling()
     check_mixed()
+    check_conditional()
+    check_average()
     check_final_alif()
     check_attention_cpu()
     check_word_context()

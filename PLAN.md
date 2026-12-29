@@ -9,7 +9,7 @@ Track each language, period and task separately. For a claim above 95%, require 
 
 ## Native models
 
-- Improve vowel choice with pilot-guided placement held fixed. The [mixed model](validation/sentence/standalone/README.md#mixing-placement-supervision-inside-words) missed 1,704 words solely through wrong choices among marks. Repeat matched training with multiple seeds before ranking small gains. Test [optional final alif spelling](validation/sentence/standalone/README.md#optional-fatḥatan-on-final-alif) on an independent edition with a declared spelling convention before changing defaults.
+- Test a contextual Arabic reranker that can change mark placement and consider at least three nonempty labels. [Both seeds](validation/sentence/standalone/README.md#choosing-among-nonempty-marks) fall short of 95% even with perfect selection between two labels at fixed positions. Fit on out-of-fold predictions from screened training works. Compare to the single Q8 conditional model with the same spelling convention. Measure corrections and regressions on an independent edition before changing defaults.
 
 - Evaluate [Arabic edition calibration](validation/sentence/standalone/README.md#sensitivity-to-calibration-reports) on new works with disjoint calibration and evaluation passages. Report the amount of supervision. Test whether edits supported by multiple reports transfer more reliably. Separate incomplete annotations from intended bare positions. Keep the al-Ṭūsī control outside all selection.
 

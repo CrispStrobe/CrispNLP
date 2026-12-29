@@ -1,0 +1,133 @@
+{
+  "sha256": "2e45e2046bd324e2c580925651fcad29ae057a45cce2e406d7be23f1ddd9f0ee",
+  "panels": {
+    "dev": {
+      "al-kafi-vol-1-book-3.csv": {
+        "words": 7282,
+        "exact": 6123,
+        "eligible": 138,
+        "missing": 18,
+        "changed": 59,
+        "corrected": 9,
+        "lost": 30,
+        "guarded_changed": 33,
+        "guarded_corrected": 9,
+        "guarded_lost": 13
+      }
+    },
+    "initial": {
+      "ibn-qulawayh/kamil-al-ziyarat/thaqalayn/ar-vocalized": {
+        "words": 5174,
+        "exact": 4653,
+        "eligible": 41,
+        "missing": 11,
+        "changed": 38,
+        "corrected": 9,
+        "lost": 14,
+        "guarded_changed": 18,
+        "guarded_corrected": 9,
+        "guarded_lost": 0
+      },
+      "al-kulayni/al-kafi-vol-2-book-2/thaqalayn/ar-vocalized": {
+        "words": 376,
+        "exact": 319,
+        "eligible": 6,
+        "missing": 1,
+        "changed": 4,
+        "corrected": 1,
+        "lost": 2,
+        "guarded_changed": 3,
+        "guarded_corrected": 1,
+        "guarded_lost": 1
+      },
+      "al-kulayni/al-kafi-vol-2-book-3/thaqalayn/ar-vocalized": {
+        "words": 727,
+        "exact": 602,
+        "eligible": 3,
+        "missing": 0,
+        "changed": 2,
+        "corrected": 0,
+        "lost": 1,
+        "guarded_changed": 1,
+        "guarded_corrected": 0,
+        "guarded_lost": 0
+      },
+      "al-kulayni/al-kafi-vol-2-book-4/thaqalayn/ar-vocalized": {
+        "words": 111,
+        "exact": 95,
+        "eligible": 1,
+        "missing": 0,
+        "changed": 1,
+        "corrected": 0,
+        "lost": 0,
+        "guarded_changed": 1,
+        "guarded_corrected": 0,
+        "guarded_lost": 0
+      }
+    },
+    "fresh": {
+      "al-kulayni/al-kafi-vol-7-book-7/thaqalayn/ar-vocalized": {
+        "words": 321,
+        "exact": 283,
+        "eligible": 2,
+        "missing": 1,
+        "changed": 1,
+        "corrected": 1,
+        "lost": 0,
+        "guarded_changed": 1,
+        "guarded_corrected": 1,
+        "guarded_lost": 0
+      }
+    },
+    "reserve": {
+      "ibn-qulawayh/kamil-al-ziyarat/thaqalayn/ar-vocalized": {
+        "words": 18709,
+        "exact": 16931,
+        "eligible": 145,
+        "missing": 39,
+        "changed": 137,
+        "corrected": 24,
+        "lost": 56,
+        "guarded_changed": 60,
+        "guarded_corrected": 24,
+        "guarded_lost": 0
+      },
+      "al-kulayni/al-kafi-vol-2-book-2/thaqalayn/ar-vocalized": {
+        "words": 2322,
+        "exact": 1838,
+        "eligible": 32,
+        "missing": 15,
+        "changed": 18,
+        "corrected": 14,
+        "lost": 0,
+        "guarded_changed": 18,
+        "guarded_corrected": 14,
+        "guarded_lost": 0
+      },
+      "al-kulayni/al-kafi-vol-2-book-3/thaqalayn/ar-vocalized": {
+        "words": 195,
+        "exact": 172,
+        "eligible": 1,
+        "missing": 0,
+        "changed": 1,
+        "corrected": 0,
+        "lost": 0,
+        "guarded_changed": 1,
+        "guarded_corrected": 0,
+        "guarded_lost": 0
+      },
+      "al-kulayni/al-kafi-vol-2-book-4/thaqalayn/ar-vocalized": {
+        "words": 375,
+        "exact": 296,
+        "eligible": 3,
+        "missing": 0,
+        "changed": 3,
+        "corrected": 0,
+        "lost": 2,
+        "guarded_changed": 1,
+        "guarded_corrected": 0,
+        "guarded_lost": 0
+      }
+    }
+  }
+}

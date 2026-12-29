@@ -495,3 +495,46 @@ We repeated the same native test on the [mixed model with guided endings](attent
 The last comparison gives **19,250/21,601 (89.12%)** on the 259 reports, 77 ahead of the original compact pair. Kāmil reached 16,935/18,709 and al-Kāfī reached 2,315/2,892. The overall gap to Ichkil was 233 words. Exceeding 95% here would require another 1,271. We have no independent edition result for this model.
 
 The hosted C++ build passed the existing dictionary, placement and edition tests. We checked the wrapper against the binary and the old single-file and compact commands against the preceding build on a short smoke input. Both models produced exactly the expected output across the four panels with the flag enabled. The flag is experimental and the compact default is unchanged.
+
+## Choosing among nonempty marks
+
+Two [paired training runs](../../../experiments/README.md#choosing-among-nonempty-marks) added an auxiliary loss for choosing the correct nonempty label at 1,244,870 marked positions in the same 400,941 words. We kept the internal mixture and guided endings. Both objectives use the same initialization and batch order within each pair. The first pair reuses the [previous baseline](attention/mixed-pilot.json). All four runs used Colab T4. Each exports a single 6,594,592-byte Q8 file. We ran the native C++ decoder with standard spelling and the optional final-alif rule.
+
+| Objective and seed | Selected epoch | Development / 7,282 | Initial / 6,388 | Remaining / 21,601 | Additional / 321 |
+|---|---:|---:|---:|---:|---:|
+| Mixed 291231 | 4 | 6,162 | 5,669 | 19,250 | 284 |
+| [Conditional 291231](attention/conditional.json) | 4 | 6,171 | 5,671 | 19,264 | 286 |
+| [Mixed 291235](attention/mixed-repeat.json) | 4 | 6,159 | 5,671 | 19,250 | 286 |
+| [Conditional 291235](attention/conditional-repeat.json) | 3 | 6,153 | 5,678 | 19,275 | 287 |
+
+On the 259 reports the [first comparison](attention/conditional-native.json) corrected 50 words and lost 36. The [second](attention/repeat-native.json) corrected 98 and lost 73. Resampling paired reports 10,000 times within books gave central 95% intervals of −0.014 to +0.152 and −0.028 to +0.256 percentage points. Both include zero. Development improved for one seed and declined for the other. The second conditional model scored 16,945/18,709 on Kāmil and 2,330/2,892 on al-Kāfī.
+
+We also held the mixed model's rendered positions fixed and inserted the conditional model's highest scoring nonempty label at each marked letter. The respective gains were 13 and 22 words. This diagnostic uses two models. The following counts on the same reports show how much a perfect selector with access to the reference could recover at those fixed positions.
+
+| Allowed nonempty labels | Seed 291231 | Seed 291235 |
+|---|---:|---:|
+| First choice only | 19,263 | 19,272 |
+| Second choice at most once per word | 20,307 | 20,310 |
+| First two at every letter | 20,512 | 20,514 |
+| First three at every letter | 20,821 | 20,818 |
+| Any label with the same placement | 20,959 | 20,953 |
+
+Exceeding 95% requires 20,521 exact words here. Even perfect selection between the top two labels with these masks misses that threshold. The top-three counts assume every ambiguity can be resolved correctly. The remaining 642 and 648 words have incompatible placement. This suggests testing richer candidate readings together with changes to placement.
+
+The three new native F32 exports each reproduced all 27,873 padded development decisions, with maximum absolute score differences below 0.000027. Quantization changed 17 decisions for the first conditional run, 12 for the repeated mixed run and nine for the repeated conditional run. Exact words changed by +3, +1 and −2 respectively. The table uses unpadded Q8 predictions. No ʿUyūn or al-Ṭūsī evaluation was used.
+
+## CPU spelling and checkpoint averaging
+
+We ran the same [spelling check](attention/cpu-alif.json) on the [CPU-trained guided model](attention/cpu.json). On 259 reports, raw decoding got 19,204 words right. Standard vowel spelling raised that to 19,237. The guarded final-alif option changed 80 words, corrected 38 and lost none. Skipping the wāw guard would have lost 58. On development the guarded option corrected nine and lost 13.
+
+The [average](attention/average.json) uses the CPU placement model and both T4 models initialized with seed 291231. We [averaged dequantized weights](../../../experiments/README.md#cpu-spelling-and-checkpoint-averaging) with equal weights and exported the result to one Q8. Its C++ F32 export matched all 27,873 decisions with a maximum absolute error of 0.0000229. Quantization changed 18 decisions and lost two exact words in the padded check.
+
+| Single Q8 with both spelling options | Development | Initial | Remaining | Additional |
+|---|---:|---:|---:|---:|
+| Original mixed | 6,162 | 5,669 | 19,250 | 284 |
+| CPU placement | 6,119 | 5,678 | 19,275 | 284 |
+| Average | 6,127 | 5,676 | 19,273 | 286 |
+
+On the 259 reports the [paired comparison](attention/averaged.json) found 122 corrections and 97 losses for CPU placement relative to the original mixed file. The 95% interval was −0.020 to +0.264 percentage points. Averaging then corrected 84 and lost 86 relative to CPU placement. Its interval was −0.131 to +0.119 points. The CPU model and second conditional run tied at **19,275/21,601 (89.23%)**. CPU placement reached 16,955 on Kāmil and 2,320 across al-Kāfī. The conditional model did ten words better on al-Kāfī and ten worse on Kāmil.
+
+Both are 208 words behind Ichkil's 19,483 and 1,246 short of exceeding 95% on this panel. These are exploratory results on familiar books without edition calibration. There is no independent edition result for either candidate. The existing default is unchanged.

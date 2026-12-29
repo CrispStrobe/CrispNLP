@@ -556,7 +556,9 @@ it reached 88.76% on that panel and [62.03% on two held-out volumes](validation/
 A [single mixed-supervision Q8 file](validation/sentence/standalone/README.md#mixing-placement-supervision-inside-words)
 reached 19,226/21,601 with standard spelling and
 [19,250/21,601 (89.12%)](validation/sentence/standalone/README.md#optional-fatḥatan-on-final-alif)
-with an optional rule for final alif. Those results are on familiar development reports.
-See the [single-file commands](experiments/README.md#optional-fatḥatan-on-final-alif).
+with an optional rule for final alif. [Conditional vowel training](validation/sentence/standalone/README.md#choosing-among-nonempty-marks)
+reached 19,264 and 19,275 (89.23%) across two seeds with the same rule.
+Both gains are uncertain and these results come from familiar development reports.
+See the [single-file commands](experiments/README.md#cpu-spelling-and-checkpoint-averaging).
 The [word encoder and complete-reading ranker](experiments/README.md#word-context-in-the-native-decoder)
 train with Python and run in C++ without Ichkil. Existing defaults remain in effect.

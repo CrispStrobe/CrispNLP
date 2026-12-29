@@ -1,4 +1,5 @@
 """Add two pre-norm attention blocks to an Arabic Q8 recurrent encoder."""
+import argparse
 from collections import defaultdict
 import hashlib
 import json
@@ -273,12 +274,18 @@ def joint_loss(logits, labels, gold, mix):
     return torch.lerp(guided, reference, mix)
 
 
+def conditional_loss(logits, gold):
+    """Learn which mark to supply independently of the bare score."""
+    labels = torch.where(gold > 0, gold-1, -100)
+    return F.cross_entropy(logits[:, 1:], labels, reduction="none")
+
+
 def fit_joint(net, pilot, data, stats, evaluate, device):
     ids, gold, final = matched(examples(data/"fit.txt", {"pilot", "related"}), device)
     stats["counts"]["matched"] = int(((gold >= 0) & final).sum())
     if stats["counts"]["matched"] != 400941:
         raise ValueError("unexpected training split")
-    mix = .25 if stats["joint"] in ("mixed", "mixed-pilot") else 0.
+    mix = .25 if stats["joint"] in ("mixed", "mixed-pilot", "conditional") else 0.
     reference = gold
     if stats["joint"] != "reference":
         labels = teach_placement(pilot, ids, gold)
@@ -286,7 +293,7 @@ def fit_joint(net, pilot, data, stats, evaluate, device):
             stats["endings_restored"] = int(((labels != gold) & final).sum())
             labels = internal_targets(gold, labels, final)
             stats["reference_fraction_internal"] = mix
-        elif stats["joint"] == "mixed-pilot":
+        elif stats["joint"] in ("mixed-pilot", "conditional"):
             stats["reference_fraction_internal"] = mix
             stats["endings_restored"] = 0
             reference = torch.where(final, labels, gold)
@@ -294,8 +301,10 @@ def fit_joint(net, pilot, data, stats, evaluate, device):
                                   removed=int(((gold > 0) & (labels == 0)).sum()))
     else:
         labels = gold
-    # Match the order of the training batches across both objectives.
-    torch.manual_seed(291232)
+    if stats["joint"] == "conditional":
+        stats["conditional"] = dict(weight=.5, marks=int((gold > 0).sum()))
+    # Match the order of the training batches across objectives.
+    torch.manual_seed(stats["seed"]+1)
     optimizer = torch.optim.AdamW([dict(params=net.base.parameters(), lr=.00015),
                                    dict(params=net.blocks.parameters(), lr=.0005)])
     epochs = 5
@@ -309,7 +318,10 @@ def fit_joint(net, pilot, data, stats, evaluate, device):
             for width, idx in parts:
                 x = net.encode(ids[idx, :width])
                 pred = net.classify(F.dropout(x, p=.10))
-                loss = joint_loss(pred.transpose(1, 2), labels[idx, :width], reference[idx, :width], mix)
+                logits = pred.transpose(1, 2)
+                loss = joint_loss(logits, labels[idx, :width], reference[idx, :width], mix)
+                if "conditional" in stats:
+                    loss = loss + stats["conditional"]["weight"] * conditional_loss(logits, gold[idx, :width])
                 loss = (loss*(1+.5*final[idx, :width])).sum()/valid.clamp_min(1)
                 loss.backward()
             torch.nn.utils.clip_grad_norm_(net.parameters(), 1., error_if_nonfinite=True)
@@ -322,14 +334,22 @@ def fit_joint(net, pilot, data, stats, evaluate, device):
 def main():
     objectives = {"--joint": "reference", "--joint-placement": "placement",
                   "--joint-internal": "internal", "--joint-mixed": "mixed",
-                  "--joint-mixed-pilot": "mixed-pilot"}
-    modes = ("--single", "--single-padded", *objectives)
-    if len(sys.argv) not in (5, 6) or (len(sys.argv) == 6 and sys.argv[5] not in modes):
-        raise ValueError("RUNTIME DATA REVISER METADATA ["+"|".join(modes)+"]")
-    objective = "single" if len(sys.argv) == 6 else "spelling"
-    joint = len(sys.argv) == 6 and sys.argv[-1] in objectives
-    mode = "matched" if joint or sys.argv[-1] == "--single" else "padded"
-    runtime, directory, source, metadata = map(Path, sys.argv[1:5])
+                  "--joint-mixed-pilot": "mixed-pilot", "--joint-conditional": "conditional"}
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    for name in ("runtime", "directory", "source", "metadata"):
+        parser.add_argument(name, type=Path)
+    modes = parser.add_mutually_exclusive_group()
+    for flag in ("--single", "--single-padded", *objectives):
+        modes.add_argument(flag, dest="mode", action="store_const", const=flag)
+    parser.add_argument("--seed", type=int, help="joint initialization seed, batch shuffle uses seed + 1")
+    args = parser.parse_args()
+    joint = args.mode in objectives
+    if args.seed is not None and not joint:
+        parser.error("--seed requires a joint objective")
+    seed = 291231 if args.seed is None else args.seed
+    objective = "single" if args.mode else "spelling"
+    mode = "matched" if joint or args.mode == "--single" else "padded"
+    runtime, directory, source, metadata = args.runtime, args.directory, args.source, args.metadata
     sys.path.insert(0, str(runtime/"tools/diacritics/train"))
     from arabic import IDS, LABELS, Tagger
     from devotional import EXPECTED
@@ -340,7 +360,7 @@ def main():
     url = ("https://huggingface.co/cstr/CrispTashkeel-GGUF/resolve/"
            "78e7ed684af9add2dd2b4f2e60e8e5fd0ca88d77/arabic-q8_0.gguf")
     pilot.write_bytes(fetch(url, EXPECTED["pilot"]))
-    torch.manual_seed(291231)
+    torch.manual_seed(seed)
     torch.set_num_threads(4 if joint and not torch.cuda.is_available() else 2)
     device = "cuda" if torch.cuda.is_available() else "cpu"
     net = Attention(initialize(source, Tagger, IDS, LABELS), joint).to(device).eval()
@@ -351,7 +371,8 @@ def main():
                  parameters=sum(p.numel() for p in net.parameters()),
                  trainable=sum(p.numel() for p in checkpoint.parameters()), history=[], counts={})
     if joint:
-        stats["joint"] = objectives[sys.argv[-1]]
+        stats["joint"] = objectives[args.mode]
+        stats["seed"] = seed
     weights = directory/"attention.pt"
 
     def evaluate(phase, epoch):

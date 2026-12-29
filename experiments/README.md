@@ -470,6 +470,53 @@ python ../../experiments/test_final_alif.py runtime standalone-spans mixed-pilot
 
 The option checks bare final alif after a bare letter or a letter carrying shadda alone. It leaves alif after wāw alone. It adds fatḥatan only if that is the model's highest scoring nonempty label. The check uses the scores from the same forward pass. Omit `--final-tanwin` for standard spelling. The flag must follow `--vowel-spelling` and precede `--base`. It cannot be used with the compact pair or revision mode.
 
+### Choosing among nonempty marks
+
+Use the same files as in [mixed supervision](#mixing-placement-supervision-inside-words). The conditional run keeps the mixed internal targets and pilot-guided endings. On every supplied nonempty mark, add half the cross entropy over just the nonempty labels. This also covers marks the pilot left out. A bare or ignored reference contributes no extra loss. The original 1.5 multiplier on word endings applies to both terms.
+
+Use the same seed for both objectives in a comparison. It initializes the attention blocks. The shuffled training batches and dropout use that seed plus one. The commands below run two pairs. For the first baseline we reused the original mixed Q8 and training metadata from the preceding experiment, whose implicit seed was 291231.
+
+```sh
+cmp compact/sources.json standalone-spans/sources.json
+for seed in 291231 291235; do
+    for mode in mixed-pilot conditional; do
+        dir="$mode-$seed"
+        mkdir "$dir"
+        for part in fit dev; do cp "standalone-spans/$part.txt" "$dir/"; done
+        python ../../experiments/train_attention.py runtime "$dir" compact/reviser.gguf compact/neural.json \
+            "--joint-$mode" --seed "$seed"
+    done
+    python ../../experiments/test_conditional.py runtime standalone-spans compact/reviser.gguf \
+        "mixed-pilot-$seed/attention-q8_0.gguf" "mixed-pilot-$seed/attention.json" "conditional-$seed" \
+        diacritics/libcrispembed-diacritizer.so ./crispnlp-tashkeel "compare-$seed.json"
+done
+```
+
+The [native comparison](../validation/sentence/standalone/README.md#choosing-among-nonempty-marks) runs each single file with `--vowel-spelling --final-tanwin --base`. Keep the training directories for export checks. The `fixed` diagnostic takes the rendered positions from the mixed model and fills them with the conditional model's highest scoring nonempty labels. It needs both files. The `ranks` counts use reference labels to test whether a correct reading is among the alternatives. They measure headroom only. No reference labels enter either decoder.
+
+### CPU spelling and checkpoint averaging
+
+Repeat `--joint-placement` on CPU with the original seed and keep the result in `cpu-placement`. Combine that model with the two T4 runs sharing its initialization. The [averaging experiment](../validation/sentence/standalone/README.md#cpu-spelling-and-checkpoint-averaging) verifies all three hashes, dequantizes the parameters, takes their arithmetic mean and exports one new model. The output directory must be new.
+
+```sh
+mkdir cpu-placement
+for part in fit dev; do cp "standalone-spans/$part.txt" cpu-placement/; done
+CUDA_VISIBLE_DEVICES="" python ../../experiments/train_attention.py runtime cpu-placement \
+    compact/reviser.gguf compact/neural.json --joint-placement
+python ../../experiments/test_final_alif.py runtime standalone-spans cpu-placement/attention-q8_0.gguf \
+    cpu-placement/attention.json ./crispnlp-tashkeel cpu-alif.json
+python ../../experiments/average_attention.py standalone-spans runtime diacritics/libcrispembed-diacritizer.so \
+    ./crispnlp-tashkeel average mixed-pilot-291231/attention-q8_0.gguf mixed-pilot-291231/attention.json \
+    cpu-placement/attention-q8_0.gguf cpu-placement/attention.json \
+    conditional-291231/attention-q8_0.gguf conditional-291231/attention.json
+```
+
+All scored single files use the same C++ interface. For example, to run the second conditional checkpoint on normalized text, use
+
+```sh
+echo 'إنما الأعمال بالنيات' | ./crispnlp-tashkeel --vowel-spelling --final-tanwin --base conditional-291235/attention-q8_0.gguf
+```
+
 ### Single-file Arabic inference
 
 For a compact recurrent GGUF, use the same pinned runtime and build as the larger standalone system. Feed normalized unpointed Arabic reports, one per line. This mode prints one restored line per input and needs no correction tables or Python runtime.
