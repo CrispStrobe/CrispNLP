@@ -453,6 +453,14 @@ int main() {
 ```
 
 
+## General Hebrew with vowel points
+
+The pinned runtime uses bare Hebrew spelling internally and preserves the original marks and UTF-8 token ranges in native JSON. Build with the current runtime pin and analyze pointed text with the standard Hebrew model. [Benchmark and controls](https://github.com/CrispStrobe/CrispEmbed/blob/main/docs/validation/nlp/hebrew-clitics/README.md#pointed-input-in-general-hebrew)
+
+```sh
+build/crispnlp analyze he --model inputs/he.gguf --format native 'הַשַּׁעַר הָרִאשׁוֹן בְּבֵאוּר הַתְּשׁוּבָה'
+```
+
 ## Biblical Hebrew
 
 Fetch the 31-book model and pass it to the Hebrew analyzer. The pinned runtime preserves vowel points, cantillation and byte offsets in the output. It skips cantillation in POS inference and recognizes standalone Hebrew verse separators.
@@ -497,10 +505,10 @@ build/crispnlp analyze he --model inputs/he-biblical-clitics.gguf --format nativ
 ## How this uses CrispEmbed
 
 The [runtime checkout](scripts/fetch-runtime.sh) pins
-[CrispEmbed 2c0b60e0](https://github.com/CrispStrobe/CrispEmbed/tree/2c0b60e0c54a0dc3087e52114d6c4d36334860b6)
+[CrispEmbed 7b2febb5](https://github.com/CrispStrobe/CrispEmbed/tree/7b2febb5ba716a91116e9480ad480642bbfd7784)
 and its ggml submodule. CMake builds the standalone `tools/arabic_nlp`
 target `crisparabic`. Despite the historical name it supports all five
-languages. The wrapper calls [Pipeline::process](https://github.com/CrispStrobe/CrispEmbed/blob/2c0b60e0c54a0dc3087e52114d6c4d36334860b6/src/nlp/pipeline.h)
+languages. The wrapper calls [Pipeline::process](https://github.com/CrispStrobe/CrispEmbed/blob/7b2febb5ba716a91116e9480ad480642bbfd7784/src/nlp/pipeline.h)
 in-process. It keeps the original document intact. No subprocess, Python
 interpreter or HTTP server is needed for inference or training.
 
@@ -515,7 +523,7 @@ A full NLP-enabled CrispEmbed build can instead run
 `crispembed --nlp ar nlp-ar-v3-continued 'أين الكتاب؟'`. Registry
 aliases belong to the full executable. Its optional encoder and external
 NER require that full build. The browser worker uses the published
-[WASM release](https://github.com/CrispStrobe/CrispEmbed/tree/crispnlp-wasm-v2)
+[WASM release](https://github.com/CrispStrobe/CrispEmbed/tree/crispnlp-wasm-v3-hebrew-pointed)
 through `crispembed_nlp_init`, `crispembed_arabic_process` and
 `crispembed_arabic_free`. It does not load this wrapper's additions.
 Existing desktop consumers can keep their `crisp-ar` executable and flags.
