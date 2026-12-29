@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 dest=${1:-runtime}
-revision=639e6d40d1c65d539fc3c35358f1fb2e495126bc
+revision=544610f9f9f9fc82b0494baaa5ace335f9ac445e
 mkdir "$dest"
 git -C "$dest" init -q
 git -C "$dest" remote add origin https://github.com/CrispStrobe/CrispEmbed.git
