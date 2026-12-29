@@ -1,6 +1,8 @@
 # Native model compatibility
 
-The default build fetches [CrispEmbed at this revision](https://github.com/CrispStrobe/CrispEmbed/tree/639e6d40d1c65d539fc3c35358f1fb2e495126bc). Its v3 decoder optimizes dependency scores across each sentence, with one self-headed root. The Hebrew entity threshold favors recall. [Five-language results and the precision tradeoff](https://github.com/CrispStrobe/CrispEmbed/blob/639e6d40d1c65d539fc3c35358f1fb2e495126bc/docs/validation/nlp/trees/README.md) refer to the unmodified model outputs, before any optional phrase rules.
+The default build fetches [CrispEmbed at this revision](https://github.com/CrispStrobe/CrispEmbed/tree/2c0b60e0c54a0dc3087e52114d6c4d36334860b6). Its v3 decoder optimizes dependency scores across each sentence, with one self-headed root. The Hebrew entity threshold favors recall. [Five-language results and the precision tradeoff](https://github.com/CrispStrobe/CrispEmbed/blob/2c0b60e0c54a0dc3087e52114d6c4d36334860b6/docs/validation/nlp/trees/README.md) refer to the unmodified model outputs, before any optional phrase rules.
+
+The optional Biblical Hebrew clitic checkpoint adds parallel component tags for source-aligned splits in native JSON. The CLI retained source cantillation and matched the standalone helper on pointed and cantillated samples.
 
 On hosted Linux x64 the document contract passed. Each of the five model digests matched `data/models.tsv`. The doubled examples in `scripts/parity.sh` gave byte-identical JSON from the native export and the standalone CrispEmbed helper. Rerun the comparison after the README build steps.
 
