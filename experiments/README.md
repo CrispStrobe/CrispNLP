@@ -562,6 +562,39 @@ for dir in rank guided; do
 done
 ```
 
+### Adapting Ichkil for one-file Arabic inference
+
+This optional path starts from Maaouia BenHamed’s [Ichkil 0.3.0](https://huggingface.co/ichkil/ichkil). The trainer checks the [pinned GGUF conversion](https://huggingface.co/cstr/ichkil-GGUF/tree/e34a516ccb4105939ac611bb1b665117f8563358) by SHA-256 and saves the [MIT notice](https://huggingface.co/cstr/ichkil-GGUF/blob/e34a516ccb4105939ac611bb1b665117f8563358/LICENSE) with each adaptation. Retain the notice, the training source credits and applicable data terms. The weights remain research artifacts.
+
+Run in `out/sentence` with the pinned runtime and the screened span split. Prepare the split only once. The full model uses 5,557,296 trainable parameters. For the classifier comparison append `--head` and choose a different output directory.
+
+```sh
+bash ../../experiments/standalone.sh --build-only
+python ../../experiments/standalone_data.py runtime standalone-spans --spans
+cmp standalone-spans/sources.json ../../validation/sentence/standalone/spans/sources.json
+lib=diacritics/libcrispembed-diacritizer.so
+python ../../experiments/adapt_ichkil.py runtime standalone-spans "$lib" full
+python ../../experiments/test_adapt_ichkil.py runtime standalone-spans ./crispnlp-tashkeel spelling.json
+python ../../experiments/test_adapt_ichkil.py runtime standalone-spans ./crispnlp-tashkeel full-native.json --adapted full
+python ../../experiments/test_adapt_transfer.py runtime ./crispnlp-tashkeel full transfer.json
+```
+
+For inference, provide one normalized unpointed report per line. The C++ wrapper calls the native CrispEmbed restorer using the model’s own window and 16 output labels. This needs just the adapted GGUF and the compiled runtime. The older `--base` decoder expects 15 labels.
+
+```sh
+echo 'إنما الأعمال بالنيات' | ../../experiments/restore_arabic.sh --reader-spelling full/adapted-q8_0.gguf
+```
+
+Use `./crispnlp-tashkeel compare-spelling MODEL` for raw and styled output separated by a tab. For timing repeated comparisons the evaluator accepts `--baseline-cache DIRECTORY` containing this output from the pinned original Q8 as `PANEL.base` in the exact report order. Generate it anew for each runtime and input revision. The evaluator independently replays the spelling changes and checks word alignment. [Results and limitations](../validation/sentence/standalone/README.md#arabic-domain-adaptation).
+
+The separate distillation experiment starts from the [second conditional checkpoint](#cpu-spelling-and-checkpoint-averaging). It keeps the 15-label CrispNLP architecture and uses Ichkil only for supervision. Run this to reproduce the regression.
+
+```sh
+prev=conditional-291235/attention-q8_0.gguf
+python ../../experiments/distill_arabic.py runtime standalone-spans "$prev" conditional-291235/attention.json "$lib" student
+python ../../experiments/test_distill_arabic.py runtime standalone-spans ./crispnlp-tashkeel "$prev" student student-native.json
+```
+
 ### Single-file Arabic inference
 
 For a compact recurrent GGUF, use the same pinned runtime and build as the larger standalone system. Feed normalized unpointed Arabic reports, one per line. This mode prints one restored line per input and needs no correction tables or Python runtime.

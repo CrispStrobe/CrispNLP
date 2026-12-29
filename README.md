@@ -562,3 +562,10 @@ Both gains are uncertain and these results come from familiar development report
 See the [single-file commands](experiments/README.md#cpu-spelling-and-checkpoint-averaging).
 The [word encoder and complete-reading ranker](experiments/README.md#word-context-in-the-native-decoder)
 train with Python and run in C++ without Ichkil. Existing defaults remain in effect.
+
+A separate [one-file adaptation of Ichkil](experiments/README.md#adapting-ichkil-for-one-file-arabic-inference)
+reached [92.20% exact words](validation/sentence/standalone/README.md#arabic-domain-adaptation)
+against 91.58% for Ichkil under identical spelling rules on the 259 reports.
+The [two-volume sample](validation/sentence/standalone/README.md#transfer-to-two-protected-volumes)
+showed an uncertain gain from 65.75% to 65.92%. This optional model uses
+Ichkil-derived weights and runs through the native C++ restorer.

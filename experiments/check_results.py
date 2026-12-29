@@ -658,6 +658,87 @@ def check_context_rank(variant="context"):
                 assert data["reports"] == previous[book]["reports"]
 
 
+def check_ichkil_adaptation():
+    root = "standalone/adaptation/"
+    replay = load(root+"spelling")
+    assert replay["baseline"] == "58512cdcb82777174786fee001cf03a6c81e527369ae2a4328e32a01070f19fd"
+    assert set(replay["panels"]) == {"initial", "reserve", "dev", "fresh"}
+    for panel, entry in replay["panels"].items():
+        comparison = entry["spelling"]
+        check_report_errors(comparison)
+        if panel in ("initial", "reserve"):
+            earlier = load("paired" if panel == "initial" else "reserve")["works"]
+            assert comparison["works"].keys() == earlier.keys()
+            for book, data in comparison["works"].items():
+                assert data["previous"]["words"] == earlier[book]["ichkil"]["words"]
+                assert abs(data["previous"]["exact"]-earlier[book]["ichkil"]["exact"]) <= 1
+    for name in ("head", "full"):
+        train, native = load(root+name), load(root+name+"-native")
+        assert train["source"] == "c19e049de757595c867d9ea84f18218c0c20f07452b6fd62f0ca0b93e1c5ec86"
+        assert train["sources"] == hashlib.sha256((ROOT/"standalone/spans/sources.json").read_bytes()).hexdigest()
+        assert train["words"] == 400941 and train["segments"] == 22343
+        assert train["head"] == (name == "head")
+        assert (train["trainable"] == 2576) == train["head"]
+        assert len(train["history"]) == (7 if train["head"] else 5)
+        assert train["selected"] == max(range(1, len(train["history"])), key=train["history"].__getitem__)
+        for key in ("probe", "export"):
+            probe = train[key]
+            assert probe["letters"] == 265 and 0 <= probe["mean_abs"] <= probe["max_abs"] < .005
+            assert 0 <= probe["packed_max_abs"] < .005
+        assert native["baseline"] == replay["baseline"]
+        assert train["q8_0"]["sha256"] == native["candidate"] != native["baseline"]
+        assert native["panels"].keys() == replay["panels"].keys()
+        for panel, results in native["panels"].items():
+            baseline = replay["panels"][panel]["spelling"]["works"]
+            assert results.keys() == {"raw", "matched", "overall"}
+            for variant, comparison in results.items():
+                check_report_errors(comparison)
+                assert comparison["works"].keys() == baseline.keys()
+                for book, data in comparison["works"].items():
+                    assert data["reports"] == baseline[book]["reports"]
+                    assert data["previous"] == baseline[book]["standalone" if variant == "matched" else "previous"]
+                    if variant == "overall":
+                        assert data["standalone"] == results["matched"]["works"][book]["standalone"]
+
+    transfer = load(root+"transfer")
+    assert transfer["baseline"] == replay["baseline"]
+    assert transfer["candidate"] == load(root+"full")["q8_0"]["sha256"]
+    assert transfer["seed"] == 291249
+    volumes = load("standalone/choices/uyun")
+    assert transfer["population"] == {k: v["reports"] for k, v in volumes.items()}
+    comparisons = transfer["comparisons"]
+    assert comparisons.keys() == {"raw", "matched", "overall"}
+    for report in comparisons.values():
+        check_report_errors(report)
+        assert report["works"].keys() == volumes.keys()
+        for book, data in report["works"].items():
+            assert data["reports"] == (volumes[book]["reports"]+7)//8
+            assert data["previous"]["words"] == comparisons["raw"]["works"][book]["previous"]["words"]
+    for book, data in comparisons["overall"]["works"].items():
+        assert data["previous"] == comparisons["raw"]["works"][book]["previous"]
+        assert data["standalone"] == comparisons["matched"]["works"][book]["standalone"]
+
+    student = load(root+"student")
+    test = load(root+"student-native")
+    prior = load("standalone/attention/repeat-native")
+    assert student["teacher"] == load(root+"full")["source"]
+    assert student["sources"] == load(root+"full")["sources"]
+    assert student["words"] == 400941 and student["parameters"] == 3239951
+    assert student["source"] == test["baseline"] == prior["candidate"]
+    assert test["candidate"] == student["q8_0"]["sha256"] != test["baseline"]
+    assert len(student["history"]) == 6
+    assert student["selected"] == max(range(1, 6), key=student["history"].__getitem__)
+    check_export(student["precision"])
+    assert test["panels"].keys() == prior["panels"].keys()
+    for panel, report in test["panels"].items():
+        check_report_errors(report)
+        old = prior["panels"][panel]["works"]
+        assert report["works"].keys() == old.keys()
+        for book, data in report["works"].items():
+            assert data["reports"] == old[book]["reports"]
+            assert data["previous"] == old[book]["standalone"]
+
+
 def check_attention_cpu():
     root = "standalone/attention/"
     repeats = load(root+"cpu")
@@ -818,6 +899,7 @@ def check():
     check_average()
     check_context_rank()
     check_context_rank("context-guided")
+    check_ichkil_adaptation()
     check_final_alif()
     check_attention_cpu()
     check_word_context()

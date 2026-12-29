@@ -9,6 +9,8 @@ Track each language, period and task separately. For a claim above 95%, require 
 
 ## Native models
 
+- Test the [frozen Arabic adaptation](validation/sentence/standalone/README.md#arabic-domain-adaptation) against matched Ichkil on an independently reviewed work. Annotate intended bare letters and missing annotations separately. Measure placement and mark choice before selecting an edition policy. Keep the two sampled volumes out of model selection. For the smaller 15-label network, try teaching only nonempty choices while keeping its placement fixed and compare with its original checkpoint.
+
 - Train Arabic predictors with the same architecture and placement policy as the deployed conditional model in every fold. Keep whole volumes separate and balance pointing conventions across training folds. Compare their bare-label margins and alif transitions with the [two-work transfer experiment](validation/sentence/standalone/README.md#why-placement-failed) before fitting another reranker. Require gains on an independent edition before changing defaults.
 
 - Evaluate [Arabic edition calibration](validation/sentence/standalone/README.md#sensitivity-to-calibration-reports) on new works with disjoint calibration and evaluation passages. Report the amount of supervision. Test whether edits supported by multiple reports transfer more reliably. Separate incomplete annotations from intended bare positions. Keep the al-Ṭūsī control outside all selection.

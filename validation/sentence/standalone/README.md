@@ -570,3 +570,48 @@ On the 259 reports the correction changed 4,477 positions including 3,582 alifs.
 On the 259 reports the first selected scorer corrected 77 words and lost 83. The guided scorer corrected 92 and lost 94, gaining one word on al-Kāfī and losing three on Kāmil. Resampling paired reports 10,000 times within books gave central 95% intervals of −0.150 to +0.089 and −0.128 to +0.100 percentage points respectively. These experiments used familiar panels and the second fit followed inspection of the first. Neither selected scorer demonstrated an improvement. The standalone Q8 remains preferable, with no sidecar or extra computation.
 
 We ran the native C++ executable for the selected setting and the joint setting in each fit. Both matched the independent scoring and spelling implementation on every rendered line across all four panels. The maximum absolute differences between C++ and PyTorch adjustments across 139,702 input letters per fit were below 0.000008 and 0.000005 respectively. The placement-only and choice-only comparisons used score replay. Checks also covered the third-ranked label, adding and removing marks, invalid weights, the wrapper, empty and long inputs and the previous single-file flags. The two selected files add 496,747 and 492,798 bytes respectively. The experimental flag remains opt-in.
+
+## Arabic domain adaptation
+
+A single 7,496,704-byte Q8 file reached **19,916 exact words out of 21,601 (92.20%)** on the familiar 259 reports. It runs in C++ without a teacher, selector or second network. It derives from [Ichkil 0.3.0](https://huggingface.co/ichkil/ichkil) by Maaouia BenHamed. The smaller CrispNLP architecture is a separate experiment below. See the [recipe and MIT attribution](../../../experiments/README.md#adapting-ichkil-for-one-file-arabic-inference).
+
+### Separate model gains from spelling
+
+All comparisons use [the same pinned Q8 source](https://huggingface.co/cstr/ichkil-GGUF/tree/e34a516ccb4105939ac611bb1b665117f8563358) and [CrispEmbed runtime](https://github.com/CrispStrobe/CrispEmbed/tree/544610f9f9f9fc82b0494baaa5ace335f9ac445e). The replay scored 19,482 raw words, one fewer than the earlier 19,483. The cause is unresolved. We kept the replay baseline for every paired comparison. The raw C++ CLI output matched the direct runtime on every line of the four panels. An independent spelling implementation checked each styled line.
+
+| Q8 model | Raw exact | Same reader spelling | Change vs styled Ichkil | Paired 95% interval in percentage points |
+|---|---:|---:|---:|---:|
+| [Ichkil](adaptation/spelling.json) | 19,482 | 19,782 | 0 | — |
+| [Classifier only](adaptation/head-native.json) | 19,510 | 19,783 | +1 | −0.09 to +0.10 |
+| [Full adaptation](adaptation/full-native.json) | 19,636 | 19,916 | +134 | +0.43 to +0.83 |
+
+The spelling option removes redundant sukūn on long vowels under the previous rules. It moves existing fatḥatan to a final bare alif and keeps shadda on the preceding consonant. Applying it to Ichkil alone fixed 324 words and lost 24. With both models raw, adaptation gained 154 words (+0.71 points, interval +0.52 to +0.92). With both styled, it corrected 267 words and lost 133. Of 259 reports, 101 improved, 34 declined and 124 tied. The gain split into 117 in *Kāmil al-ziyārāt* and 17 across the three *al-Kāfī* books. Moving from raw Ichkil to the styled adaptation gained 434 words, including the spelling effect.
+
+Intervals use 10,000 paired resamples of whole reports within each book. They measure variation within the panel. Repeated development use and possible exposure in upstream training limit generalization. Of 1,685 remaining errors, 1,097 involved only mark choice, 495 only placement and 93 both. Exceeding 95% on this panel would require another 605 correct words. A general claim requires fresh, independently reviewed data.
+
+| Panel | Words | Raw Ichkil | Raw adaptation | Styled Ichkil | Styled adaptation |
+|---|---:|---:|---:|---:|---:|
+| Initial 66 reports | 6,388 | 5,745 | 5,796 | 5,814 | 5,866 |
+| Main 259 reports | 21,601 | 19,482 | 19,636 | 19,782 | 19,916 |
+| Checkpoint selection | 7,282 | 6,047 | 6,151 | 6,172 | 6,273 |
+| Seven additional reports | 321 | 272 | 277 | 278 | 283 |
+
+### Training and export
+
+We trained the [classifier](adaptation/head.json) and [full model](adaptation/full.json) on the same 400,941 scored words in the pilot and related portions of the [screened inventory](spans/sources.json). Training split at spaces up to 192 characters per segment. The frozen original supplied mark placement and a distribution over labels at temperature two. We used the supplied reading where both sources marked the letter. The loss added twice the divergence from the teacher and weighted word endings by 1.5. We selected the best trained checkpoint by raw development exact words. The full model improved from 6,049 to 6,151 before quantization at epoch three. On the 265-position implementation check the maximum absolute difference from native F32 stayed below 0.00002 before and after the full fit, including packed batches. All panel scores above use decoded Q8 text.
+
+The [distilled student](adaptation/student.json) started from the 3,239,951-parameter conditional CrispNLP model. We combined the two bare teacher classes and matched the other labels by mark string. Every trained epoch lost development accuracy. With the same 15-label decoder, vowel spelling and final tanwin on both sides, the [Q8 comparison](adaptation/student-native.json) fell from 19,275 to 18,859 words. The padded native F32 export changed zero of 27,873 decisions and Q8 changed eight. The training regression was already present before export. We retained the original independent model.
+
+### Transfer to two protected volumes
+
+After freezing the checkpoints and spelling rules, we sampled one eighth of each [original test volume](#held-out-volumes) of *ʿUyūn aḫbār al-Riḍā*, rounding up to 44 and 76 reports. The [paired sample](adaptation/transfer.json) uses seed 291249 and uniform sampling without replacement within volume. These passages were protected during local training. We cannot rule out upstream exposure. This is one existing benchmark work, with no new linguistic review. No control passages entered the test or training.
+
+| Volume | Scored words | Raw Ichkil | Raw adaptation | Styled Ichkil | Styled adaptation |
+|---|---:|---:|---:|---:|---:|
+| 1 | 7,198 | 4,290 | 4,295 | 4,370 | 4,369 |
+| 2 | 9,019 | 6,155 | 6,185 | 6,292 | 6,322 |
+| Total | 16,217 | 10,445 | 10,480 | 10,662 | 10,691 |
+
+The styled adaptation scored 65.92% against 65.75% for styled Ichkil. Its 143 corrections and 114 losses gave a gain of 0.18 points (paired 95% interval −0.07 to +0.40). The raw gain of 35 words was also uncertain (−0.03 to +0.43 points). Comparing the styled adaptation with raw Ichkil gives +246 words (+1.04 to +2.04 points), largely explained by spelling. The matched comparison does **not** establish a clear transfer gain.
+
+Among the 5,526 styled adaptation errors, 3,575 involved only missing or extra marks, 1,479 only wrong choices on marked letters and 472 both. Editorial differences or missing annotations can affect exact agreement. The counts alone cannot determine which readings are linguistically wrong. We kept both volumes out of checkpoint selection and left defaults unchanged.

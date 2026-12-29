@@ -240,6 +240,50 @@ void canonical_order(string &line) {
     }
 }
 
+// Use the runtime's own inventory and windowing, including for adapted 16-label GRU models.
+string reader_spelling(string line) {
+    canonical_order(line);
+    vector<size_t> tags;
+    vector<int32_t> ids;
+    const auto words = tokenize(unpoint(line, tags), ids);
+    string result;
+    size_t pos = 0;
+    for (const auto &word : words) {
+        const size_t n = word.size()/2;
+        vector<size_t> chosen(tags.begin()+pos, tags.begin()+pos+n);
+        pos += n;
+        // Move only an existing fathatan. A shadda stays on its consonant.
+        if (n >= 2 && !chosen.back() && word.compare(word.size()-2, 2, "ا") == 0 &&
+            (chosen[n-2] == 5 || chosen[n-2] == 12)) {
+            chosen[n-2] = chosen[n-2] == 12 ? 8 : 0;
+            chosen.back() = 5;
+        }
+        vowel_spelling(word, chosen, chosen.back());
+        if (!result.empty()) result += ' ';
+        result += render(word, chosen, false);
+    }
+    return result;
+}
+
+void native_reader(const char *file, bool paired) {
+    auto engine = open_model(file);
+    for (string line; getline(cin, line);) {
+        vector<int32_t> ids;
+        tokenize(line, ids);
+        string raw;
+        if (!ids.empty()) {
+            crispembed_diacritizer_result result{};
+            unique_ptr<crispembed_diacritizer_result, decltype(&crispembed_diacritizer_result_free)>
+                guard(&result, crispembed_diacritizer_result_free);
+            require(crispembed_diacritizer_restore(engine.get(), line.data(), line.size(), 0, &result) == 0,
+                    "Arabic restoration failed");
+            raw.assign(result.text, result.text_length);
+        }
+        if (paired) cout << raw << '\t';
+        cout << reader_spelling(raw) << '\n';
+    }
+}
+
 // Rerank only labels 1..14. The compact decoder owns the mask and spelling.
 struct VowelScorer {
     static constexpr size_t neural = 12, size = neural+3*channels;
@@ -453,6 +497,15 @@ void process(crispembed_diacritizer *model, const Lexicon &lex, const Weights &w
 
 int main(int argc, char **argv) {
     try {
+        if (argc > 1 && (string(argv[1]) == "--reader-spelling" || string(argv[1]) == "compare-spelling")) {
+            require(argc == 3, "--reader-spelling MODEL");
+            native_reader(argv[2], string(argv[1]) == "compare-spelling");
+            return 0;
+        }
+        if (argc == 2 && string(argv[1]) == "normalize-spelling") {
+            for (string line; getline(cin, line);) cout << reader_spelling(line) << '\n';
+            return 0;
+        }
         if (argc > 1 && string(argv[1]) == "--context-rank") {
             require(argc == 4, "--context-rank WEIGHTS MODEL");
             context_rank::Model ranker(argv[2]);

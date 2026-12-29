@@ -1,0 +1,39 @@
+{
+  "source": "c19e049de757595c867d9ea84f18218c0c20f07452b6fd62f0ca0b93e1c5ec86",
+  "sources": "0202d607ad54cd91180ae1ada90dffbe5411a22732cc42138a11a283c0edc271",
+  "seed": 291246,
+  "head": true,
+  "probe": {
+    "letters": 265,
+    "max_abs": 1.537799835205078e-05,
+    "mean_abs": 7.420642305078218e-07,
+    "packed_max_abs": 2.86102294921875e-06
+  },
+  "words": 400941,
+  "segments": 22343,
+  "history": [
+    6049,
+    6049,
+    6047,
+    6051,
+    6050,
+    6047,
+    6046
+  ],
+  "trainable": 2576,
+  "selected": 3,
+  "f32": {
+    "sha256": "671430d201d6f743fcc9a92b310c80c879ff8397002d5c0f4a4ebbd9b8a61708",
+    "bytes": 22235904
+  },
+  "export": {
+    "letters": 265,
+    "max_abs": 1.5974044799804688e-05,
+    "mean_abs": 7.993849067133851e-07,
+    "packed_max_abs": 2.9206275939941406e-06
+  },
+  "q8_0": {
+    "sha256": "611c70a2d074e3872250254d67aac184d546b18adf09ad2b81c093a93d856bc1",
+    "bytes": 7496704
+  }
+}

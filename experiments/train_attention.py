@@ -24,8 +24,9 @@ LAYERS = 2
 
 class Block(nn.Module):
     """Match the pinned GGUF runtime's head order, residual scaling and exact GELU."""
-    def __init__(self, width):
+    def __init__(self, width, heads=HEADS):
         super().__init__()
+        self.heads = heads
         self.norm1 = nn.LayerNorm(width)
         self.norm2 = nn.LayerNorm(width)
         self.qkv = nn.Linear(width, 3*width)
@@ -38,7 +39,7 @@ class Block(nn.Module):
 
     def forward(self, x, mask=None):
         b, t, d = x.shape
-        q, k, v = self.qkv(self.norm1(x)).reshape(b, t, 3, HEADS, d//HEADS).permute(2, 0, 3, 1, 4)
+        q, k, v = self.qkv(self.norm1(x)).reshape(b, t, 3, self.heads, d//self.heads).permute(2, 0, 3, 1, 4)
         mixed = F.scaled_dot_product_attention(q, k, v, attn_mask=mask)
         x = x+self.scale1*self.out(mixed.transpose(1, 2).reshape(b, t, d))
         return x+self.scale2*self.down(F.gelu(self.up(self.norm2(x))))

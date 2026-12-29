@@ -295,3 +295,7 @@ On Colab T4, [two matched comparisons](validation/sentence/standalone/README.md#
 ## 29 December 2026, Arabic contextual ranking
 
 [Two screened folds](validation/sentence/standalone/README.md#contextual-ranking-with-one-q8-model) produced 317,726 training words for the C++ contextual ranker. Predicting placement across editions introduced thousands of errors, mostly on alif. Guiding the training targets reduced the joint deficit from 2,838 words to 85. Development selection disabled placement in both fits. The two selected models lost six and two exact words relative to 19,275/21,601. The C++ output matched score replay on all four panels. We recovered completed fold outputs after a hosted connection interruption, kept all weights private and retained the previous default.
+
+## 29 December 2026, Arabic domain adaptation
+
+We [adapted Ichkil 0.3.0](validation/sentence/standalone/README.md#arabic-domain-adaptation) on 400,941 screened words. With identical C++ spelling, the classifier gained one word and the full Q8 gained 134 over 19,782/21,601 for Ichkil. The full model also gained 154 words raw. We recovered a stalled model transfer and verified the exported digest before scoring. The [protected sample](validation/sentence/standalone/README.md#transfer-to-two-protected-volumes) gained 29/16,217 with identical spelling and an interval crossing zero. Distillation into the smaller model lost 416/21,601. We preserved all three Q8 files with training metadata and the upstream notice privately. No default changed.
