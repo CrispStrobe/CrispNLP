@@ -1,4 +1,4 @@
-"""Add two pre-norm attention blocks to a frozen Arabic Q8 recurrent encoder."""
+"""Add two pre-norm attention blocks to an Arabic Q8 recurrent encoder."""
 from collections import defaultdict
 import hashlib
 import json
@@ -44,9 +44,9 @@ class Block(nn.Module):
 
 
 class Attention(nn.Module):
-    def __init__(self, base):
+    def __init__(self, base, joint=False):
         super().__init__()
-        self.base = base.requires_grad_(False)
+        self.base = base.requires_grad_(joint)
         self.blocks = nn.ModuleList(Block(base.embed.embedding_dim) for _ in range(LAYERS))
 
     def encode(self, ids):
@@ -93,7 +93,7 @@ def windows(ids):
 
 class Development:
     @torch.no_grad()
-    def __init__(self, rows, net, pilot, device):
+    def __init__(self, rows, pilot, device):
         from arabic import IDS
         self.rows = rows
         buckets = defaultdict(list)
@@ -113,14 +113,14 @@ class Development:
                 dst.extend(range(start, start+len(keep)))
             src, dst = torch.tensor(src, device=device, dtype=torch.long), torch.tensor(dst, device=device, dtype=torch.long)
             self.pilot[dst] = pilot(ids)[0].argmax(-1).flatten()[src]
-            self.data.append((net.encode(ids), src, dst))
+            self.data.append((ids, src, dst))
 
     @torch.no_grad()
     def score(self, net):
         net.eval()
         tags = torch.empty_like(self.pilot)
-        for hidden, src, dst in self.data:
-            tags[dst] = net.classify(hidden).argmax(-1).flatten()[src]
+        for ids, src, dst in self.data:
+            tags[dst] = net(ids).argmax(-1).flatten()[src]
         a, b = self.pilot.cpu().numpy(), tags.cpu().numpy()
         pair = np.where((a > 0) & (b > 0), b, a)
         counts = dict(words=0, single=0, compact=0, spelling=0)
@@ -226,11 +226,83 @@ def fit(net, data, stats, evaluate, device):
         del hidden, ids, y, final
 
 
+def grouped_batches(ids, size=192):
+    """Shuffle within lengths, then form batches of unpadded slices with similar total size."""
+    groups = defaultdict(list)
+    for i, width in enumerate((ids != 0).sum(1).tolist()):
+        groups[width].append(i)
+    order = []
+    for width, indices in groups.items():
+        order.extend((width, indices[i]) for i in torch.randperm(len(indices)).tolist())
+    batches = []
+    for start in range(0, len(order), size):
+        parts = defaultdict(list)
+        for width, i in order[start:start+size]:
+            parts[width].append(i)
+        batches.append([(w, torch.tensor(rows, device=ids.device)) for w, rows in parts.items()])
+    for i in torch.randperm(len(batches)).tolist():
+        yield batches[i]
+
+
+def placement_targets(gold, pilot):
+    """Imitate the pilot's bare positions while preserving supplied nonempty marks."""
+    return torch.where((gold >= 0) & ((gold == 0) | (pilot == 0)), pilot, gold)
+
+
+@torch.no_grad()
+def teach_placement(pilot, ids, gold):
+    # Never label masked context, unscored words, spaces or padding.
+    placed = gold.clone()
+    for parts in grouped_batches(ids):
+        for width, idx in parts:
+            tags = pilot(ids[idx, :width])[0].argmax(-1)
+            placed[idx, :width] = placement_targets(gold[idx, :width], tags)
+    return placed
+
+
+def fit_joint(net, pilot, data, stats, evaluate, device):
+    ids, gold, final = matched(examples(data/"fit.txt", {"pilot", "related"}), device)
+    stats["counts"]["matched"] = int(((gold >= 0) & final).sum())
+    if stats["counts"]["matched"] != 400941:
+        raise ValueError("unexpected training split")
+    if stats["joint"] == "placement":
+        labels = teach_placement(pilot, ids, gold)
+        stats["placement"] = dict(added=int(((gold == 0) & (labels > 0)).sum()),
+                                  removed=int(((gold > 0) & (labels == 0)).sum()))
+    else:
+        labels = gold
+    # Match the order of the training batches across both objectives.
+    torch.manual_seed(291232)
+    optimizer = torch.optim.AdamW([dict(params=net.base.parameters(), lr=.00015),
+                                   dict(params=net.blocks.parameters(), lr=.0005)])
+    epochs = 5
+    schedule = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, epochs, eta_min=.000015)
+    for epoch in range(1, epochs+1):
+        start = time.monotonic()
+        net.train()
+        for parts in grouped_batches(ids):
+            optimizer.zero_grad(set_to_none=True)
+            valid = sum((labels[idx, :width] >= 0).sum() for width, idx in parts)
+            for width, idx in parts:
+                x = net.encode(ids[idx, :width])
+                pred = net.classify(F.dropout(x, p=.10))
+                loss = F.cross_entropy(pred.transpose(1, 2), labels[idx, :width], reduction="none")
+                loss = (loss*(1+.5*final[idx, :width])).sum()/valid.clamp_min(1)
+                loss.backward()
+            torch.nn.utils.clip_grad_norm_(net.parameters(), 1., error_if_nonfinite=True)
+            optimizer.step()
+        schedule.step()
+        evaluate("matched", epoch)
+        print("seconds", round(time.monotonic()-start, 1), flush=True)
+
+
 def main():
-    if len(sys.argv) not in (5, 6) or (len(sys.argv) == 6 and sys.argv[5] not in ("--single", "--single-padded")):
-        raise ValueError("RUNTIME DATA REVISER METADATA [--single|--single-padded]")
+    modes = ("--single", "--single-padded", "--joint", "--joint-placement")
+    if len(sys.argv) not in (5, 6) or (len(sys.argv) == 6 and sys.argv[5] not in modes):
+        raise ValueError("RUNTIME DATA REVISER METADATA [--single|--single-padded|--joint|--joint-placement]")
     objective = "single" if len(sys.argv) == 6 else "spelling"
-    mode = "matched" if sys.argv[-1] == "--single" else "padded"
+    joint = sys.argv[-1] in ("--joint", "--joint-placement")
+    mode = "matched" if joint or sys.argv[-1] == "--single" else "padded"
     runtime, directory, source, metadata = map(Path, sys.argv[1:5])
     sys.path.insert(0, str(runtime/"tools/diacritics/train"))
     from arabic import IDS, LABELS, Tagger
@@ -243,14 +315,17 @@ def main():
            "78e7ed684af9add2dd2b4f2e60e8e5fd0ca88d77/arabic-q8_0.gguf")
     pilot.write_bytes(fetch(url, EXPECTED["pilot"]))
     torch.manual_seed(291231)
-    torch.set_num_threads(2)
+    torch.set_num_threads(4 if joint and not torch.cuda.is_available() else 2)
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    net = Attention(initialize(source, Tagger, IDS, LABELS)).to(device).eval()
+    net = Attention(initialize(source, Tagger, IDS, LABELS), joint).to(device).eval()
     first = initialize(pilot, Tagger, IDS, LABELS).to(device).eval()
-    dev = Development(list(records(directory/"dev.txt")), net, first, device)
+    checkpoint = net if joint else net.blocks
+    dev = Development(list(records(directory/"dev.txt")), first, device)
     stats = dict(source=digest, objective=objective, windows=mode, pilot=EXPECTED["pilot"], layers=LAYERS, heads=HEADS,
                  parameters=sum(p.numel() for p in net.parameters()),
-                 trainable=sum(p.numel() for p in net.blocks.parameters()), history=[], counts={})
+                 trainable=sum(p.numel() for p in checkpoint.parameters()), history=[], counts={})
+    if joint:
+        stats["joint"] = "placement" if sys.argv[-1] == "--joint-placement" else "reference"
     weights = directory/"attention.pt"
 
     def evaluate(phase, epoch):
@@ -259,14 +334,17 @@ def main():
         if (not stats["history"] or (objective == "single" and epoch == 1) or
                 row[objective] > stats["history"][stats["selected"]][objective]):
             stats["selected"] = len(stats["history"])
-            torch.save(net.blocks.state_dict(), weights)
+            torch.save(checkpoint.state_dict(), weights)
         stats["history"].append(row)
         print(row, flush=True)
 
     evaluate("initial", 0)
-    fit(net, directory, stats, evaluate, device)
+    if joint:
+        fit_joint(net, first, directory, stats, evaluate, device)
+    else:
+        fit(net, directory, stats, evaluate, device)
     net.cpu().eval()
-    net.blocks.load_state_dict(torch.load(weights, weights_only=True, map_location="cpu"))
+    checkpoint.load_state_dict(torch.load(weights, weights_only=True, map_location="cpu"))
     for dtype in ("f32", "q8_0"):
         output = directory/("attention-"+dtype+".gguf")
         export(net, output, weights, dtype)

@@ -402,6 +402,42 @@ done
 python ../../experiments/test_attention_pair.py runtime standalone-spans compact candidates ./crispnlp-tashkeel attention-pair.json
 ```
 
+### Joint training and mark placement
+
+Use the same pinned runtime, screened text files and compact directory as in the [frozen encoder experiment](#recurrent-model-with-attention). The joint runs train the imported embedding, recurrent layers and projections along with both attention blocks. Training uses full precision, five epochs, a starting learning rate of 0.00015 on imported parameters and 0.0005 on the new blocks. Each update combines up to 192 windows, grouped by length so that the backward LSTM never reads padding. Development evaluation recomputes recurrent states after every epoch. The checkpoint now contains the complete model. The same C++ executable reads the resulting GGUF.
+
+Both modes select the best trained epoch by direct single-file exact words on the original development labels. The `--joint` mode uses the original training labels. In `--joint-placement` the pilot decides whether a letter bears a mark. When both pilot and reference supply a mark, the reference determines which one. If only the pilot supplies one, its mark is used. Spaces, padding, positions owned by adjacent windows and unscored words stay outside the loss. Neither mode learns from the reader panels.
+
+```sh
+cmp compact/sources.json standalone-spans/sources.json
+mkdir -p candidates
+for name in joint placement; do
+    mkdir -p "$name"
+    for part in fit dev initial fresh reserve; do cp "standalone-spans/$part.txt" "$name/"; done
+    mode=--joint
+    if [ "$name" = placement ]; then mode=--joint-placement; fi
+    python ../../experiments/train_attention.py runtime "$name" compact/reviser.gguf compact/neural.json "$mode"
+    python ../../experiments/test_attention.py runtime "$name" compact/reviser.gguf diacritics/libcrispembed-diacritizer.so ./crispnlp-tashkeel
+    cp "$name/attention.json" "candidates/$name.json"
+    cp "$name/attention-q8_0.gguf" "candidates/$name-q8_0.gguf"
+    python ../../experiments/test_attention_pair.py runtime standalone-spans compact candidates ./crispnlp-tashkeel "$name-pair.json" "$name"
+done
+```
+
+A smaller control fits only the original reviser's bare-letter output row and bias. The target is the pilot's binary decision on each eligible training letter. The fit minimizes binary cross entropy on the difference between the bare logit and the strongest vowel logit, with a quadratic penalty on moving the row from its starting value. There is no development tuning. The exporter checks every tensor against the original and the native test checks that all nonempty label scores stay identical.
+
+```sh
+python ../../experiments/train_bare_row.py runtime standalone-spans compact diacritics/libcrispembed-diacritizer.so ./crispnlp-tashkeel candidates
+echo 'إنما الأعمال بالنيات' | ./crispnlp-tashkeel --base candidates/bare-q8_0.gguf
+```
+
+Use the [single-file comparison](../validation/sentence/standalone/README.md#joint-training-and-mark-placement) to measure the existing spelling option on both the original and pilot-guided Q8 models. It verifies the native spelling changes letter by letter, then compares the two models with the same option enabled.
+
+```sh
+python ../../experiments/test_single_spelling.py runtime standalone-spans compact/reviser.gguf candidates ./crispnlp-tashkeel single-spelling.json
+echo 'إنما الأعمال بالنيات' | ./crispnlp-tashkeel --vowel-spelling --base candidates/placement-q8_0.gguf
+```
+
 ### Single-file Arabic inference
 
 For a compact recurrent GGUF, use the same pinned runtime and build as the larger standalone system. Feed normalized unpointed Arabic reports, one per line. This mode prints one restored line per input and needs no correction tables or Python runtime.

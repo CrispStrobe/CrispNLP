@@ -13,8 +13,29 @@ from adapt_recurrent import initialize
 from evaluate_recurrent import paired, PANELS
 from probe_recurrent import compare, native
 from standalone import inputs, records
-from train_attention import Attention, Development, export, windows
+from train_attention import Attention, Development, export, grouped_batches, placement_targets, windows
 from train_standalone import examples
+
+
+def check_joint():
+    gold = torch.tensor([-100, -100, 0, 0, 5, 6])
+    pilot = torch.tensor([0, 2, 0, 2, 0, 4])
+    torch.testing.assert_close(placement_targets(gold, pilot), torch.tensor([-100, -100, 0, 2, 0, 6]))
+    ids = torch.tensor([[2, 1, 2], [2, 3, 0], [1, 0, 0], [3, 0, 0], [4, 5, 0]])
+    covered = []
+    for parts in grouped_batches(ids, size=3):
+        for width, idx in parts:
+            if not torch.all(ids[idx, :width] != 0) or torch.any(ids[idx, width:]):
+                raise ValueError("invalid recurrent context")
+            covered.extend(idx.tolist())
+    if sorted(covered) != list(range(len(ids))):
+        raise ValueError("training windows omitted or duplicated")
+    from arabic import IDS, LABELS, Tagger
+    net = Attention(Tagger(len(IDS)+1, 32, [len(LABELS)], 0.), joint=True)
+    net(ids).square().mean().backward()
+    for param in (net.base.rnn[0].weight_ih_l0, net.blocks[0].scale1, net.base.heads[0].weight):
+        if param.grad is None or not param.grad.abs().sum() > 0:
+            raise ValueError("missing joint training gradient")
 
 
 def check_windows():
@@ -56,9 +77,10 @@ def check_block(library):
 def accuracy(library, data, source, metadata):
     from arabic import IDS, LABELS, Tagger, tensors
     model = Attention(initialize(source, Tagger, IDS, LABELS)).eval()
-    model.blocks.load_state_dict(torch.load(data/"attention.pt", weights_only=True, map_location="cpu"))
+    checkpoint = model if "joint" in metadata else model.blocks
+    checkpoint.load_state_dict(torch.load(data/"attention.pt", weights_only=True, map_location="cpu"))
     first = initialize(data/"pilot.gguf", Tagger, IDS, LABELS).eval()
-    unpadded = Development(list(records(data/"dev.txt")), model, first, "cpu").score(model)
+    unpadded = Development(list(records(data/"dev.txt")), first, "cpu").score(model)
     best = metadata["history"][metadata["selected"]]
     objective = metadata.get("objective", "spelling")
     if unpadded["words"] != best["words"] or abs(unpadded[objective]-best[objective]) > 2:
@@ -80,6 +102,7 @@ def main():
     torch.set_num_threads(2)
     lib = ctypes.CDLL(str(Path(library).resolve()))
     check_windows()
+    check_joint()
     probe = check_block(lib)
     print("synthetic attention", probe, flush=True)
     data, original = Path(directory), Path(source)

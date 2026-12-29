@@ -9,7 +9,7 @@ Track each language, period and task separately. For a claim above 95%, require 
 
 ## Native models
 
-- Compare joint training of the recurrent encoder and attention layers with the [frozen-encoder experiments](validation/sentence/standalone/README.md#recurrent-model-with-attention). Keep single-model and two-pass evaluation separate. Test whether gains on Kāmil generalize to other works before changing the compact weights.
+- Train a single Arabic model that can preserve different mark placement conventions. The [pilot-guided model](validation/sentence/standalone/README.md#joint-training-and-mark-placement) gained 2,324 exact words on Kāmil and lost 149 on al-Kāfī. Compare mixed supervision against the original and pilot-guided checkpoints using a fixed selection rule across books. Report performance on an unseen edition before changing the default.
 
 - Evaluate [Arabic edition calibration](validation/sentence/standalone/README.md#sensitivity-to-calibration-reports) on new works with disjoint calibration and evaluation passages. Report the amount of supervision. Test whether edits supported by multiple reports transfer more reliably. Separate incomplete annotations from intended bare positions. Keep the al-Ṭūsī control outside all selection.
 

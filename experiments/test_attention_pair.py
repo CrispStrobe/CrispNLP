@@ -11,12 +11,14 @@ from standalone import inputs, records
 
 
 def main():
-    runtime, directory, compact, candidates, binary, target = sys.argv[1:]
+    runtime, directory, compact, candidates, binary, target, *names = sys.argv[1:]
     sys.path.insert(0, str(Path(runtime)/"tools/diacritics/train"))
     data, root, weights = map(Path, (directory, compact, candidates))
     pilot, original = root/"pilot.gguf", root/"reviser.gguf"
     options = dict(original=original)
-    for name in ("single", "padded"):
+    for name in names or ("single", "padded"):
+        if name in options or not name.isidentifier():
+            raise ValueError("invalid or duplicate model name")
         meta = json.loads((weights/(name+".json")).read_text())
         options[name] = weights/(name+"-q8_0.gguf")
         for path, digest in ((pilot, meta["pilot"]), (original, meta["source"]),

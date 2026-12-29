@@ -374,3 +374,58 @@ A separate hosted CPU run inserted both trained candidates into the [existing tw
 | Additional, 321 words | 279 | 280 | 279 |
 
 On 259 reports the overlapping candidate corrected 59 words and lost 68. The padded candidate corrected 52 and lost 68. We retained the original compact pair. These trials used no edition samples. We left the ʿUyūn volumes and al-Ṭūsī control out of the attention comparison. The aggregate reports include the Q8 digests. Both trained candidates remain private research artifacts.
+
+## Joint training and mark placement
+
+We [trained the entire network](../../../experiments/README.md#joint-training-and-mark-placement) to test whether unfreezing the recurrent encoder would help the single-file decoder. Both trials started from the same original Q8 reviser, added two attention blocks and updated all 3,239,951 parameters. They used the same batch order, overlapping windows, word-ending weight and 400,941 screened training words. We kept whole reports together for development and never added the development or reader labels to training.
+
+The [reference run](attention/joint.json) used the original training targets. In the [pilot-guided run](attention/placement.json) the pilot chose which letters to mark. Where both sources supplied a mark, we kept the corpus label. Where only the pilot did, we used its label. This added 27,333 marks and removed 49,061. Evaluation used the original labels throughout. The pilot is only needed during training for this single-file model.
+
+Both trials selected the best of five trained epochs by unpadded single-file development accuracy. The reference run chose epoch four and the guided run chose epoch five. Neither beat the initial checkpoint on development. We still tested their Q8 exports to measure the effect on the other books. The 259 reports have informed model design across experiments and remain development evidence. Neither ʿUyūn nor the al-Ṭūsī control was scored here.
+
+### Native single-file results
+
+| Exact words | Original reviser | [Joint, reference](attention/joint-native.json) | [Joint, pilot placement](attention/placement-native.json) | [Bare row only](attention/bare.json) |
+|---|---:|---:|---:|---:|
+| Development, 7,282 words | 6,240 | 6,146 | 6,119 | 6,098 |
+| Initial, 6,388 words | 5,046 | 5,062 | 5,656 | 5,604 |
+| Remaining, 21,601 words | 16,988 | 16,972 | 19,163 | 18,962 |
+| Additional, 321 words | 289 | 290 | 283 | 278 |
+
+On the 259 reports the guided model corrected 2,677 words and lost 502 against the original reviser. Its internal readings improved by 2,366 words, while agreement on supplied endings fell by 94 letters. The overall gain of 2,175 words came from Kāmil, which accounts for 18,709 of the 21,601 scored words. On Kāmil it rose from 14,547 to 16,871. Across the three al-Kāfī books it fell from 2,441 to 2,292. The reference run gained six on Kāmil and lost 22 across al-Kāfī.
+
+The two 6,594,592-byte exports use the existing C++ decoder. On the padded precision panel all 27,873 F32 decisions agreed with PyTorch for both models. Maximum absolute differences were 0.0000267 for the reference run and 0.0000229 for the guided run. Quantization changed 22 and 20 decisions respectively, gaining one and six exact words. These precision checks use different windows from the native table.
+
+### Fitting only the bare score
+
+The [small control](attention/bare.json) changed only the 256 coefficients and bias of the bare-letter logit in the original network. It reduced disagreements with the pilot on 1,532,509 training letters from 78,572 to 25,347. The exporter verified all other weights, and the native nonempty label scores were identical on the precision panel. A first comparison mistakenly applied the F32 tolerance to Q8 output and stopped. The repeat separated the two stages. The maximum absolute F32 difference was 0.0000267 with no changed labels. Quantization produced a maximum difference of 0.13736, changing 11 decisions and gaining and losing three words each.
+
+The repeated fit reproduced the Q8 file byte for byte. It kept the original size of 5,452,352 bytes and gained 1,974 exact words, about 91% of the gain from the guided joint model. Kāmil gained 2,097 words while the three al-Kāfī books lost 123. Much of the original gap appears to come from which letters receive marks.
+
+### Replacing the compact reviser
+
+The [reference](attention/joint-pair.json) and [pilot-guided](attention/placement-pair.json) models also ran as the second pass after the original pilot. All three pairs used the existing vowel spelling rules. The combined and sequential commands produced identical text on the additional panel.
+
+| Exact words | Original pair | Joint, reference | Joint, pilot placement |
+|---|---:|---:|---:|
+| Development | 6,200 | 6,162 | 6,163 |
+| Initial | 5,680 | 5,668 | 5,658 |
+| Remaining | 19,173 | 19,125 | 19,108 |
+| Additional | 279 | 278 | 281 |
+
+We kept the original pair. It scored 88.76% on the 259 reports with no edition samples. The raw guided single-file model scored 88.71%, ten fewer exact words. Ichkil scored 19,483 on these reports. These comparisons do not establish transfer to an unseen work.
+
+### Single file with vowel spelling
+
+The [native spelling comparison](attention/single-spelling.json) ran both single-file models with and without the same existing spelling option. It checked the decoded changes against the reference rules. In single-file mode the final vote and the original prediction always agree, so the change comes from the long vowel rule. This follow-up was motivated by the raw results on these same books.
+
+| Exact words | Original with spelling | Guided with spelling | Original compact pair with spelling |
+|---|---:|---:|---:|
+| Development | 6,241 | 6,125 | 6,200 |
+| Initial | 5,047 | 5,665 | 5,680 |
+| Remaining | 16,989 | 19,209 | 19,173 |
+| Additional | 289 | 283 | 279 |
+
+On the 259 reports spelling corrected 46 words for the guided model and lost none. With spelling enabled on both single files the guided model fixed 2,688 and lost 468. It reached **19,209/21,601 (88.93%)**, 36 words ahead of the original compact pair. Kāmil contributed 16,916 exact words, 49 more than the pair. Across the three al-Kāfī books it reached 2,293, 13 fewer than the pair. Ichkil led by 274 overall, and exceeding 95% here would require another 1,312 exact words.
+
+The [single-file command](../../../experiments/README.md#joint-training-and-mark-placement) uses only the guided GGUF and the existing C++ executable. These results support testing it as an optional smaller deployment. The losses on development, the initial panel and al-Kāfī relative to the pair argue for keeping the default unchanged until there is independent evidence.

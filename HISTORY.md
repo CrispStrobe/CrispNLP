@@ -275,3 +275,9 @@ Across [1,245 calibration subsets](validation/sentence/standalone/README.md#sens
 ## 29 December 2026, attention on a frozen Arabic encoder
 
 The [attention experiment](validation/sentence/standalone/README.md#recurrent-model-with-attention) trained two four-head blocks on a Colab T4. The first run selected zero residual scales. We then evaluated active attention checkpoints with two training window schemes. The overlapping-window model gained 43 exact words on 21,601 as a single file and lost nine when used as the reviser. The padded model gained two alone and lost 16 as the reviser. Native F32 decisions matched the reference on 27,873 scored positions for both trained checkpoints. A second hosted CPU run checked the two-pass comparison. The original compact models remain in use.
+
+## 29 December 2026, joint Arabic training and mark placement
+
+The [pilot-guided network](validation/sentence/standalone/README.md#joint-training-and-mark-placement) gained 2,175 exact words on 21,601 as a single Q8 file. Joint training with the original targets lost 16. Fitting only the bare logit gained 1,974. The first bare-logit export check compared Q8 with a float tolerance. The repeat reproduced the same file and separated F32 conversion from quantization. All three native F32 models matched the training implementation on 27,873 letter decisions each.
+
+The [single-file spelling comparison](validation/sentence/standalone/README.md#single-file-with-vowel-spelling) reached 19,209 exact words on 259 reports. It beat the compact pair by 36 overall, losing 13 on al-Kāfī. Using the guided model as the second pass lost 65. The original pair remains the default. These reports come from the Colab T4 runs and the native C++ executable. Only aggregate results are published.
