@@ -452,6 +452,18 @@ int main() {
 }
 ```
 
+
+## Biblical Hebrew
+
+Fetch the 31-book model and pass it to the Hebrew analyzer. The pinned runtime preserves vowel points, cantillation and byte offsets in the output. It skips cantillation in POS inference and recognizes standalone Hebrew verse separators.
+
+```sh
+scripts/fetch.sh he-biblical-library
+build/crispnlp analyze he --model inputs/he-biblical-library.gguf --format native 'וַיְהִ֗י ׀ דְבַר־יְהוָה֙ אֶל־יוֹנָ֣ה׃'
+```
+
+The released Q8 file reaches 92.61% on pointed and 91.00% on unpointed words from five held-out books. The evaluation covers eight projected stem classes with supplied word boundaries. [Training, corpus credits and evaluation](https://github.com/CrispStrobe/CrispEmbed/blob/crispnlp-wasm-v3-hebrew/docs/validation/nlp/hebrew-library/README.md) · [Browser example](https://crispstrobe.github.io/CrispEmbed/nlp/#he-biblical-library)
+
 ## How this uses CrispEmbed
 
 The [runtime checkout](scripts/fetch-runtime.sh) pins
