@@ -464,6 +464,16 @@ build/crispnlp analyze he --model inputs/he-biblical-library.gguf --format nativ
 
 The released Q8 file reaches 92.61% on pointed and 91.00% on unpointed words from five held-out books. The evaluation covers eight projected stem classes with supplied word boundaries. [Training, corpus credits and evaluation](https://github.com/CrispStrobe/CrispEmbed/blob/crispnlp-wasm-v3-hebrew/docs/validation/nlp/hebrew-library/README.md) · [Browser example](https://crispstrobe.github.io/CrispEmbed/nlp/#he-biblical-library)
 
+
+The optional dictionary-assisted model adds STEPBible headwords and raises pointed agreement to 93.69% on the five-book panel. It uses the same Q8 neural tensors as the 31-book model.
+
+```sh
+scripts/fetch.sh he-biblical-library-names
+build/crispnlp analyze he --model inputs/he-biblical-library-names.gguf --format native 'וַיֹּאמֶר לִמְהוּמָן בִּזְּתָא חַרְבוֹנָא בִּגְתָא וַאֲבַגְתָא'
+```
+
+[Dictionary credits and benchmark](https://github.com/CrispStrobe/CrispEmbed/blob/crispnlp-wasm-v3-hebrew-names/docs/validation/nlp/hebrew-names/README.md)
+
 ## How this uses CrispEmbed
 
 The [runtime checkout](scripts/fetch-runtime.sh) pins
