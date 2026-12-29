@@ -243,3 +243,7 @@ The [context and spelling models](validation/sentence/standalone/README.md) trai
 ## 29 December 2026, Arabic passage screening and neural correction
 
 [Removing only overlapping spans and training a C++ network](validation/sentence/standalone/README.md#c-neural-classifier) raised exact words on 259 reports from 18,059 to 18,398 out of 21,601. The screening change accounted for 264 additional hits, followed by 75 from the neural classifier. The three al-Kāfī books together gained 23 over Ichkil. Kāmil remained 1,108 behind. The neural classifier is an optional additional component. The recurrent base and production defaults are unchanged.
+
+## 29 December 2026, Arabic word context and complete readings
+
+A [word encoder and optional second pass](validation/sentence/standalone/README.md#complete-readings) raised the standalone score on 259 reports from 18,398 to 18,565 and then to 18,639 of 21,601 exact words. The first ranking prototype grouped some predicted integer endings differently from the corpus labels. We discarded its scores, standardized the integer representation and fitted the ranking model on the new word encoder. The native and reference second passes agreed on 28,310 scored words. The explicit lām-alif spelling option improved Kāmil and hurt al-Kāfī, so it remains off by default. The experiments retain the published Q8 recurrent base.

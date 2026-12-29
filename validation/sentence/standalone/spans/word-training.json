@@ -1,0 +1,105 @@
+{
+  "blocks": 77151,
+  "related": 21309,
+  "history": [
+    {
+      "phase": "all",
+      "epoch": 1,
+      "words": 7282,
+      "slot_matches": 5366,
+      "letters": 27868,
+      "correct": 24526
+    },
+    {
+      "phase": "all",
+      "epoch": 2,
+      "words": 7282,
+      "slot_matches": 5399,
+      "letters": 27868,
+      "correct": 24569
+    },
+    {
+      "phase": "all",
+      "epoch": 3,
+      "words": 7282,
+      "slot_matches": 5448,
+      "letters": 27868,
+      "correct": 24739
+    },
+    {
+      "phase": "all",
+      "epoch": 4,
+      "words": 7282,
+      "slot_matches": 5481,
+      "letters": 27868,
+      "correct": 24767
+    },
+    {
+      "phase": "all",
+      "epoch": 5,
+      "words": 7282,
+      "slot_matches": 5478,
+      "letters": 27868,
+      "correct": 24781
+    },
+    {
+      "phase": "all",
+      "epoch": 6,
+      "words": 7282,
+      "slot_matches": 5565,
+      "letters": 27868,
+      "correct": 24933
+    },
+    {
+      "phase": "all",
+      "epoch": 7,
+      "words": 7282,
+      "slot_matches": 5556,
+      "letters": 27868,
+      "correct": 24895
+    },
+    {
+      "phase": "all",
+      "epoch": 8,
+      "words": 7282,
+      "slot_matches": 5545,
+      "letters": 27868,
+      "correct": 24847
+    },
+    {
+      "phase": "adapt",
+      "epoch": 1,
+      "words": 7282,
+      "slot_matches": 5664,
+      "letters": 27868,
+      "correct": 25106
+    },
+    {
+      "phase": "adapt",
+      "epoch": 2,
+      "words": 7282,
+      "slot_matches": 5643,
+      "letters": 27868,
+      "correct": 25062
+    },
+    {
+      "phase": "adapt",
+      "epoch": 3,
+      "words": 7282,
+      "slot_matches": 5673,
+      "letters": 27868,
+      "correct": 25151
+    },
+    {
+      "phase": "adapt",
+      "epoch": 4,
+      "words": 7282,
+      "slot_matches": 5631,
+      "letters": 27868,
+      "correct": 25063
+    }
+  ],
+  "selected": 11,
+  "bytes": 8573489,
+  "sha256": "41159ba7714fb19dff61bb95b60f3c4383a43e90314f0fa926a98333210d4547"
+}

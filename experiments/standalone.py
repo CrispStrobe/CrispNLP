@@ -62,16 +62,29 @@ def vocabulary(path):
     return counts
 
 
-def evaluate(cmd, rows, known=None):
+def evaluate(cmd, rows, known=None, baseline=None):
+    output = subprocess.check_output(cmd, text=True, input=inputs(rows))
+    previous = subprocess.check_output(baseline, text=True, input=inputs(rows)) if baseline else None
+    return score_outputs(rows, output, known, previous)
+
+
+def score_outputs(rows, output, known=None, baseline=None):
     from arabic import words
     from eval_arabic import compare
-    output = subprocess.check_output(cmd, text=True, input=inputs(rows))
+    label = "previous" if baseline is not None else "pilot"
+    previous = (baseline if baseline is not None else output).splitlines()
     results = {}
-    for (name, row), line in zip(rows, output.splitlines(), strict=True):
+    for (name, row), line, original in zip(rows, output.splitlines(), previous, strict=True):
+        if baseline is not None:
+            raw, corrected = line.split("\t")
+            check, prior = original.split("\t")
+            if raw != check:
+                raise ValueError("pilot output mismatch")
+            line = prior + "\t" + corrected
         prior, trial = (list(words(s)) for s in line.split("\t"))
-        data = results.setdefault(name, dict(reports=0, pilot=Counter(), standalone=Counter(), paired=Counter()))
+        data = results.setdefault(name, {label: Counter(), "reports": 0, "standalone": Counter(), "paired": Counter()})
         data["reports"] += 1
-        compare(row, prior, data["pilot"])
+        compare(row, prior, data[label])
         compare(row, trial, data["standalone"])
         for (word, gold), (_, a), (_, b) in zip(row, prior, trial, strict=True):
             if min(gold) >= 0 and max(gold) > 0:
@@ -82,12 +95,12 @@ def evaluate(cmd, rows, known=None):
                     bucket = ("unseen" if not known[word] else "rare" if known[word] < 5 else "frequent")
                     counts = data.setdefault("frequency", {}).setdefault(bucket, Counter())
                     counts["words"] += 1
-                    counts["pilot"] += a == gold
+                    counts[label] += a == gold
                     counts["standalone"] += b == gold
                     counts["ending_only"] += b[:-1] == gold[:-1] and b[-1] != gold[-1]
                     counts["internal_only"] += b[:-1] != gold[:-1] and b[-1] == gold[-1]
                     counts["both_wrong"] += b[:-1] != gold[:-1] and b[-1] != gold[-1]
-    total = {k: sum((v[k] for v in results.values()), Counter()) for k in ("pilot", "standalone", "paired")}
+    total = {k: sum((v[k] for v in results.values()), Counter()) for k in (label, "standalone", "paired")}
     print(total, flush=True)
     return dict(works=results, total=total)
 

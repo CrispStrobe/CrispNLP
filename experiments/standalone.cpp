@@ -2,6 +2,8 @@
 // Input at inference is normalized unpointed Arabic, one report per line.
 #include "diacritizer.h"
 #include "arabic_net.h"
+#include "word_context.h"
+#include "reading_rank.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -17,7 +19,7 @@
 
 namespace {
 using namespace std;
-constexpr size_t classes = 15, channels = 5, base = 6 + 3*channels, dimensions = base+6;
+constexpr size_t classes = 15, channels = 5, base = 6 + 3*channels, dimensions = base+9;
 const string alphabet = "ابتثجحخدذرزسشصضطظعغفقكلمنهوىيءآأؤإئة";
 const array<string, classes> marks = {"", "َ", "ُ", "ِ", "ْ", "ً", "ٌ", "ٍ", "ّ", "َّ", "ُّ", "ِّ", "ًّ", "ٌّ", "ٍّ"};
 using Counts = array<uint32_t, classes>;
@@ -139,23 +141,32 @@ vector<Scores> predict(crispembed_diacritizer *model, const vector<int32_t> &ids
     return output;
 }
 
+vector<string> tokenize(const string &line, vector<int32_t> &ids) {
+    vector<string> words;
+    istringstream input(line);
+    for (string w; input >> w;) {
+        require(w.size()%2 == 0 && w.size() <= 512, "expected normalized Arabic");
+        if (!words.empty()) ids.push_back(1);
+        words.push_back(w);
+        for (size_t i = 0; i < w.size()/2; ++i) ids.push_back(letter(w, i));
+    }
+    return words;
+}
+
 void process(crispembed_diacritizer *model, const Lexicon &lex, const Weights &weights, bool dump, const patterns::Model &model2,
-             const arabic_net::Network &network, size_t features) {
+             const arabic_net::Network &network, const word_context::Encoder &encoder, size_t features,
+             const reading_rank::Model &ranker, bool explicit_la) {
     for (string line; getline(cin, line);) {
-        vector<string> words;
         vector<int32_t> ids;
-        istringstream input(line);
-        for (string w; input >> w;) {
-            require(w.size()%2 == 0 && w.size() <= 512, "expected normalized Arabic");
-            if (!words.empty()) ids.push_back(1);
-            words.push_back(w);
-            for (size_t i = 0; i < w.size()/2; ++i) ids.push_back(letter(w, i));
-        }
+        auto words = tokenize(line, ids);
+        auto contextual = encoder.predict(words);
         auto logits = predict(model, ids);
         string raw, corrected;
+        vector<string> first(words.size());
+        vector<vector<reading_rank::Logits>> decisions(ranker.active() ? words.size() : 0);
         size_t t = 0;
         for (size_t i = 0; i < words.size(); ++i) {
-            if (i) { ++t; raw += ' '; corrected += ' '; }
+            if (i) { ++t; raw += ' '; }
             auto keys = contexts(words, i);
             auto &word = words[i];
             for (size_t j = 0; j < word.size()/2; ++j, ++t) {
@@ -194,19 +205,45 @@ void process(crispembed_diacritizer *model, const Lexicon &lex, const Weights &w
                 };
                 if (!model2.table.empty()) additional(model2.scores(ids, int(t)), base);
                 if (!network.embeddings.empty()) additional(network.predict(ids, int(t)), base+3);
+                bool final_letter = j+1 == word.size()/2;
+                if (!contextual.empty() && (final_letter || j < word_context::slots-1))
+                    additional(contextual[i][final_letter ? word_context::slots-1 : j], base+6);
                 if (dump) {
                     for (auto &v : x) cout.write(reinterpret_cast<char *>(v.data()), sizeof(float)*features);
                     continue;
                 }
-                auto &a = weights[j+1 == word.size()/2];
+                auto &a = weights[final_letter];
                 array<double, classes> out{};
                 for (size_t c = 0; c < classes; ++c) out[c] = inner_product(a.begin(), a.end(), x[c].begin(), 0.);
                 auto ch = word.substr(2*j, 2);
                 raw += ch + marks[best];
-                corrected += ch + marks[max_element(out.begin(), out.end()) - out.begin()];
+                first[i] += reading_rank::digits[max_element(out.begin(), out.end()) - out.begin()];
+                if (ranker.active()) decisions[i].push_back(out);
             }
         }
-        if (!dump) cout << raw << '\t' << corrected << '\n';
+        if (dump) continue;
+        for (size_t i = 0; i < words.size(); ++i) {
+            if (i) corrected += ' ';
+            auto &word = words[i];
+            string tags = ranker.active() ? ranker.choose(words, first, decisions[i], i) : first[i];
+            vector<size_t> chosen;
+            for (char tag : tags)
+                chosen.push_back(find(reading_rank::digits, reading_rank::digits+classes, tag)-reading_rank::digits);
+            // Some editions place the fatha on the alif or omit it in a lam-alif ligature.
+            if (explicit_la) {
+                for (size_t j = 1; j < chosen.size(); ++j) {
+                    if (word.compare(2*j-2, 4, "لا") != 0 || chosen[j] > 1) continue;
+                    auto &lam = chosen[j-1];
+                    if (lam == 0 || lam == 1 || lam == 8 || lam == 9) {
+                        lam = lam >= 8 ? 9 : 1;
+                        chosen[j] = 0;
+                    }
+                }
+            }
+            for (size_t j = 0; j < chosen.size(); ++j)
+                corrected += word.substr(2*j, 2) + marks[chosen[j]];
+        }
+        cout << raw << '\t' << corrected << '\n';
     }
 }
 } // namespace
@@ -219,11 +256,32 @@ int main(int argc, char **argv) {
             arabic_net::train(patterns::read_samples(argv[2], letter), cout);
             return 0;
         }
-        require(argc >= 4 && argc <= 6, "usage: crispnlp-tashkeel train|patterns|network FIT or crispnlp-tashkeel PILOT LEXICON WEIGHTS|--features [PATTERNS [NETWORK]]");
+        if (argc == 3 && string(argv[1]) == "probe-words") {
+            word_context::Encoder encoder(argv[2]);
+            for (string line; getline(cin, line);) {
+                vector<int32_t> ids;
+                for (auto &row : encoder.predict(tokenize(line, ids)))
+                    for (auto &slot : row)
+                        cout.write(reinterpret_cast<const char *>(slot.data()), sizeof(float)*slot.size());
+            }
+            return 0;
+        }
+        bool explicit_la = argc > 1 && string(argv[1]) == "--explicit-la";
+        if (explicit_la) { ++argv; --argc; }
+        const char *rank_file = nullptr;
+        if (argc > 2 && string(argv[1]) == "--rank") {
+            rank_file = argv[2];
+            argv += 2;
+            argc -= 2;
+        }
+        require(argc >= 4 && argc <= 7, "usage: crispnlp-tashkeel train|patterns|network FIT or crispnlp-tashkeel [--explicit-la] [--rank FILE] PILOT LEXICON WEIGHTS|--features [PATTERNS [NETWORK [WORDS]]]");
         const size_t features = base + 3*(argc-4);
-        arabic_net::Network network(argc == 6 ? argv[5] : nullptr);
+        word_context::Encoder encoder(argc == 7 ? argv[6] : nullptr);
+        arabic_net::Network network(argc >= 6 ? argv[5] : nullptr);
         patterns::Model model2(argc >= 5 ? argv[4] : nullptr);
         bool dump = string(argv[3]) == "--features";
+        require(!dump || (!explicit_la && !rank_file), "output options only apply to decoded text");
+        reading_rank::Model ranker(rank_file);
         Weights weights{};
         if (!dump) {
             ifstream input(argv[3]);
@@ -237,7 +295,7 @@ int main(int argc, char **argv) {
         unique_ptr<crispembed_diacritizer, decltype(&crispembed_diacritizer_close)> engine(
             crispembed_diacritizer_open(argv[1], 1, error, sizeof(error)), crispembed_diacritizer_close);
         require(bool(engine), error);
-        process(engine.get(), load(argv[2]), weights, dump, model2, network, features);
+        process(engine.get(), load(argv[2]), weights, dump, model2, network, encoder, features, ranker, explicit_la);
         return 0;
     } catch (const exception &e) {
         cerr << e.what() << '\n';

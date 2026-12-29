@@ -69,8 +69,57 @@ def check_standalone():
                         assert a == reference
 
 
+def check_word_context():
+    previous = load("standalone/spans/patterns-network-context")
+    audit = load("standalone/spans/ambiguity")
+    training = load("standalone/spans/word-training")
+    cnn = load("standalone/spans/words-context")
+    style = load("standalone/spans/explicit-la")
+    rank = load("standalone/spans/rank")
+    rank_style = load("standalone/spans/rank-style")
+    assert len(rank["weights"]) == 43 and rank["fit_candidates"] > 0
+    assert rank["table_bytes"] > rank["entries"] > 0
+    history = training["history"]
+    hits = [epoch["slot_matches"] for epoch in history]
+    assert hits.index(max(hits)) + 1 == training["selected"]
+    assert training["sha256"] == cnn["word_sha256"]
+    assert cnn["probe"]["words"] > 0 and cnn["probe"]["slots"] == 9 * cnn["probe"]["words"]
+    assert cnn["probe"]["max_abs"] < .001 and cnn["probe"]["changes"] == 0
+    assert cnn["fit_reports"] == previous["fit_reports"] == 86
+    assert list(map(len, cnn["weights"])) == [30, 30]
+    for subset in ("initial", "reserve", "fresh"):
+        books = previous[subset]["works"]
+        assert books.keys() == audit[subset].keys()
+        for name, book in books.items():
+            error = audit[subset][name]
+            assert error["correct"] == book["standalone"]["exact"]
+            assert error["words"] == book["standalone"]["words"]
+            assert error["words"] == sum(error[k] for k in
+                ("correct", "unseen_form", "unseen_reading", "known_reading"))
+            assert error["unambiguous_gold"] <= error["modal_gold"] <= error["known_reading"]
+        assert rank[subset]["matched"] == cnn[subset]["total"]["standalone"]["words"]
+        for base, report in ((previous, cnn), (cnn, style), (cnn, rank), (rank, rank_style)):
+            books = base[subset]["works"]
+            panel = report[subset]
+            assert books.keys() == panel["works"].keys()
+            for key in ("paired", "previous", "standalone"):
+                assert sum((Counter(v[key]) for v in panel["works"].values()), Counter()) == panel["total"][key]
+            for name, book in panel["works"].items():
+                assert book["reports"] == books[name]["reports"]
+                prior, current, pairs = book["previous"], book["standalone"], book["paired"]
+                assert prior == books[name]["standalone"]
+                assert prior["words"] == current["words"]
+                assert current["exact"] - prior["exact"] == pairs["corrected"] - pairs["lost"]
+                assert pairs["corrected"] + pairs["lost"] <= pairs["changed"] <= prior["words"]
+                if report is cnn:
+                    totals = sum(map(Counter, book["frequency"].values()), Counter())
+                    assert totals["previous"] == prior["exact"] and totals["standalone"] == current["exact"]
+                    assert totals["words"] == current["words"]
+
+
 def check():
     check_standalone()
+    check_word_context()
     paired = load("paired")
     total = Counter()
     for book, data in paired["works"].items():

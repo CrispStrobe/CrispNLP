@@ -165,6 +165,58 @@ echo 'إنما الأعمال بالنيات' | ./crispnlp-tashkeel "$d/pilot.gg
     "$d/patterns-network-weights.txt" "$d/patterns.bin" "$d/network.bin" | cut -f2
 ```
 
+### Word context in the native decoder
+
+Run the following after `standalone.sh --spans --network`. This recipe uses the same screened text, the original Q8 pilot and the two earlier classifiers. The audit counts complete training readings for errors in the earlier combination. The word encoder trains from random weights on CPU using PyTorch. It needs no teacher labels. A second phase adapts the best checkpoint to the pilot and related books. The first checkpoint with the most development words correct across all modeled positions wins.
+
+```sh
+d=standalone-spans
+python ../../experiments/audit_arabic.py runtime "$d" "$d" ./crispnlp-tashkeel
+python ../../experiments/train_word_context.py "$d"
+python ../../experiments/evaluate_word_context.py runtime "$d" "$d" ./crispnlp-tashkeel
+```
+
+The encoder sums ten hashed embeddings for the complete word, its prefix and suffix of lengths one through four, and its length. Three residual convolutions with dilations 1, 2 and 1 see up to four words on each side inside consecutive blocks of 48 words. One head predicts marks on the first eight internal letters and a separate slot predicts the final letter. On longer words the other classifiers supply scores at the intervening positions. No neighboring reference marks enter inference. The calibration learns separate weights for internal and final letters on 86 development reports.
+
+The evaluator checks the encoder digest and compares C++ scores with PyTorch on ten development blocks before calibration. It requires the earlier decoder to reproduce each saved book result. Keep `probe.npy` and the training checkpoint out of the inference package. To run an existing matching bundle after building the CLI and its linked library, use the following commands.
+
+```sh
+mkdir -p words
+tar -xzf crisp-tashkeel-words.tar.gz -C words
+d=words
+echo 'إنما الأعمال بالنيات' | ./crispnlp-tashkeel "$d/pilot.gguf" "$d/readings.txt" \
+    "$d/words-weights.txt" "$d/patterns.bin" "$d/network.bin" "$d/words.bin" | cut -f2
+```
+
+The optional `--explicit-la` flag goes immediately after the executable. It writes fatḥa on lām before plain alif when the pair has only an optional fatḥa or a shadda on lām and an optional fatḥa on alif. It preserves shadda and leaves other vowels alone. Use it for editions that explicitly mark this long vowel. The first column always contains the unchanged pilot prediction. See the [separate comparisons](../validation/sentence/standalone/README.md#word-context-and-orthography) before choosing a spelling convention.
+
+### Complete readings
+
+After the word context recipe, run the following command to train and evaluate a second pass. Its Python trainer holds several million counters in memory. Use a hosted CPU machine with ample RAM. The executable loads the exported lookup table and runs both passes in C++.
+
+```sh
+d=standalone-spans
+python ../../experiments/rank_readings.py runtime "$d" "$d" ./crispnlp-tashkeel --words
+```
+
+The candidates are the first prediction and all complete readings observed for an ambiguous spelling with at least ten marked examples. Training counts use the two words on either side, their endings and nearby letter and vowel patterns. The second pass uses only the first pass predictions for these contexts at inference. The calibration fits examples with multiple candidates and a reachable development reference. Evaluation includes all eligible words regardless of reachability. Export folds the calibrated count contributions into the index and drops contexts seen only once. The evaluator checks every scored C++ reading against the uncompressed reference computation.
+
+For an existing ranked bundle, use the same build instructions and the following invocation. The index must match the first pass it was fitted with. To request explicit fatḥa on lām before alif, put `--explicit-la` before `--rank`.
+
+```sh
+mkdir -p ranked
+tar -xzf crisp-tashkeel-ranked.tar.gz -C ranked
+d=ranked
+echo 'إنما الأعمال بالنيات' | ../../experiments/restore_arabic.sh "$d"
+
+# Equivalent direct call
+echo 'إنما الأعمال بالنيات' | ./crispnlp-tashkeel --rank "$d/rank.txt" \
+    "$d/pilot.gguf" "$d/readings.txt" "$d/words-weights.txt" \
+    "$d/patterns.bin" "$d/network.bin" "$d/words.bin" | cut -f2
+```
+
+The shell launcher selects the most complete set of files present, applies the ranker if `rank.txt` exists and prints the second column. Extract each bundle to its own clean directory. The launcher assumes a matching set of files and does not check their provenance. It expects `./crispnlp-tashkeel` unless `CRISPNLP_TASHKEEL` gives the path to the executable. It accepts `--explicit-la` before the directory argument.
+
 ### Replacing the recurrent base
 
 For a new neural fit use the following command in the same working directory. It trains from random initialization on the screened mix, then adapts the best development checkpoint to the smaller pilot and related sources. It selects by exact development words across both stages. The exported Q8 network uses CrispEmbed's native LSTM architecture. The context parameters are refitted for that checkpoint. The Q8 network also runs without the context tables.

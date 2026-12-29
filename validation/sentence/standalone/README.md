@@ -89,3 +89,39 @@ We count exact unpointed spellings in marked training examples. Each error is as
 Frequent words account for 1,917 of 2,635 errors (72.75%). Unseen words have a higher error rate, especially on internal marks. For frequent forms, test alternative complete readings in sentence context and inspect disagreements with the reference edition. These counts describe the standalone model's errors. They cannot identify which particular words Ichkil got right.
 
 A hosted Linux run trained the network, scored all three panels and passed the small dictionary, overlap, Q8 and native window tests. The saved source counts reproduced exactly across the two runs with cuts. The [training recipe](../../../experiments/README.md#additional-training-text-and-c-network) keeps this path optional.
+
+## Word context and orthography
+
+The [complete-reading audit](spans/ambiguity.json) distinguishes missing words from missing readings. Of the 2,635 Kāmil errors above, 438 had unseen spellings and 501 had known spellings with unseen reference readings. The remaining 1,696 had the reference reading in training, but only 75 had that as their sole reading. The model produced an unattested reading on 407 of those 1,696 words.
+
+We trained a [word encoder](spans/word-training.json) on the same 2,266,466 readings. The network sees up to four words on either side. Its 8,573,489 bytes supplement the existing classifiers. The best development checkpoint matched all modeled slots on 5,673 of 7,282 words after adaptation, up from 5,565 before adaptation. This checkpoint metric omits some positions on long words. The [native decoder comparison](spans/words-context.json) below includes every position.
+
+| Panel | Previous | With word context | Exact | Corrected | Lost |
+|---|---:|---:|---:|---:|---:|
+| Initial 66 | 5,440 | 5,487 / 6,388 | 85.90% | 109 | 62 |
+| Remaining 259 | 18,398 | 18,565 / 21,601 | 85.95% | 356 | 189 |
+| Additional 7 | 277 | 282 / 321 | 87.85% | 7 | 2 |
+
+On the 259 reports the model gained 43 internal readings and 138 supplied endings. These counts overlap. Kāmil gained 153 words. The three al-Kāfī books gained 14 in aggregate, with a one-word drop on book 3. The 375-word development check found a maximum absolute score difference of 0.00000859 between PyTorch and C++ and identical decisions on all 3,375 slots.
+
+### Explicit fatḥa on lām before alif
+
+The [spelling comparison](spans/explicit-la.json) applies a single optional output convention to the same word model. It moves or restores fatḥa in لَا without changing the reference. On the 259 reports Kāmil moved from 16,227 to 16,547 and al-Kāfī fell from 2,338 to 2,233. Overall the option fixed 324 words and broke 109, reaching 18,780 (86.94%). The initial panel gained 55 and the additional book lost 10. We chose the option after inspecting disagreements on Kāmil, so its score there is exploratory. Leave it off unless the requested edition uses this convention.
+
+The [training and inference recipe](../../../experiments/README.md#word-context-in-the-native-decoder) describes the feature layout, spelling option and reproduction checks. All panels here remain development data. The al-Ṭūsī control volume remains outside this comparison.
+
+## Complete readings
+
+The [second pass](spans/rank.json) compares the first prediction with complete training readings for ambiguous spellings. It uses neighboring predictions from the first pass. The scorer saw 5,538 development words with multiple candidates and a reachable reference. The evaluation counts every scored word, including those outside the candidate set. All 28,310 scored native outputs matched the Python reference. This agreement checks the implementation. The exact matches with the editions are lower.
+
+| Panel | Word context | With ranking | Exact | Corrected | Lost | Ichkil |
+|---|---:|---:|---:|---:|---:|---:|
+| Initial 66 | 5,487 | 5,495 / 6,388 | 86.02% | 44 | 36 | 5,745 |
+| Remaining 259 | 18,565 | 18,639 / 21,601 | 86.29% | 194 | 120 | 19,483 |
+| Additional 7 | 282 | 283 / 321 | 88.16% | 2 | 1 | Unmeasured |
+
+On the 259 reports the ranked model gained 241 exact words over the earlier standalone model and 1,188 over the pilot. The three al-Kāfī books together reached 2,367/2,892, ahead of Ichkil by 66. Kāmil reached 16,272/18,709, behind by 910. Overall, 844 words separate this model from Ichkil and 1,882 from the first count above 95%. None of these comparisons establishes accuracy on a new work.
+
+The [optional spelling rule after ranking](spans/rank-style.json) moved Kāmil to 16,559 and al-Kāfī to 2,261, for 18,820/21,601 (87.13%) overall. Applying it to the additional book lost ten words. These differences depend on editorial practice and the rule was developed on known disagreements.
+
+The table contains 2,091,146 contexts and adds 114,447,166 bytes on disk. Live C++ memory also includes the hash index. For smaller deployments, omitting this table costs 74 exact words on the 259 reports. The [recipe and launcher](../../../experiments/README.md#complete-readings) support either choice. Hosted CPU tests covered invalid models, block boundaries, Q8 export, all four feature widths, the optional spelling convention and synthetic ranking decisions.
