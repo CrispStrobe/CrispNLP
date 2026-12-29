@@ -271,6 +271,33 @@ python ../../experiments/test_uyun.py runtime compact ./crispnlp-tashkeel uyun.j
 
 The score probe returns the fifteen raw scores for each letter in order, omitting spaces. The score comparison combines nonempty label scores with each pilot weight in 0.25, 0.5, 1 and 2, keeping the reviser weight at 1. The `shared` variants preserve the original pilot label when the reviser proposes leaving the position bare. The `nonzero` column takes the reviser's best nonempty prediction wherever the pilot supplies a mark. The [evaluation](../validation/sentence/standalone/README.md#vowel-choice-and-spelling) keeps all of these comparisons separate from deployed behavior.
 
+### Learned placement
+
+The optional classifier can remove a mark or supply the reviser's best nonempty prediction where the pilot left a letter bare. It preserves the compact pair's choice wherever the original mark survives. The independent spelling rules run last. The runtime reads two small ensembles of decision trees in C++17. It needs no Python package or dictionary.
+
+Rebuild the standalone executable with the pinned runtime and use the same compact models and screened data as above. Install LightGBM for training. Run on a little-endian CPU host. The private score cache stores native float32 scores, input hashes and model hashes. Keep it separate from the inference bundle.
+
+```sh
+python ../../experiments/cache_placement.py runtime standalone-spans compact ./crispnlp-tashkeel placement-scores.npz
+g++ -std=c++17 -O2 ../../experiments/test_placement.cpp -o test-placement
+python ../../experiments/train_placement.py runtime standalone-spans compact placement-scores.npz ./crispnlp-tashkeel
+echo 'إنما الأعمال بالنيات' | ./crispnlp-tashkeel --vowel-spelling --placement compact/placement.txt --compact compact/pilot.gguf compact/reviser.gguf
+echo 'إنما الأعمال بالنيات' | ../../experiments/restore_arabic.sh --vowel-spelling --placement compact
+```
+
+The trainer writes `placement.txt` and `placement.json` into the compact directory. The first ensemble uses five letters, distances to word boundaries and adjacent marks from the screened training words. At prediction time it reads adjacent predictions from a frozen copy of the compact output. The second ensemble combines that score with the same context and both models' margins and top nonempty labels. It trains on development reports only. Each of five folds withholds every fifth report from this second fit. The decision threshold maximizes pooled exact words for the held-out folds after spelling. The classifier is then refitted on all 86 development reports before reading evaluation scores. The [evaluation](../validation/sentence/standalone/README.md#learned-placement) includes successes and regressions.
+
+### Weighted vowel training
+
+The separate reviser experiment starts from the original compact pair. It scales cross entropy on bare positions by 0.1 and weights word endings by 1.5. It trains on all screened data for three epochs, reloads the best checkpoint including the initial model, then trains on the pilot and related books for four epochs. Selection uses the complete two-pass word prediction in padded development windows. The native comparison measures the exported Q8 model with the spelling option and overlapping inference windows.
+
+```sh
+python ../../experiments/train_vowel_choice.py runtime standalone-spans compact/reviser.gguf compact/neural.json
+python ../../experiments/test_vowel_choice.py runtime standalone-spans compact/reviser.gguf ./crispnlp-tashkeel
+```
+
+This writes `choice.gguf`, `choice.json` and `choice-native.json` into the screened data directory. Keep the original compact weights for the separately fitted placement model.
+
 ### Single-file Arabic inference
 
 For a compact recurrent GGUF, use the same pinned runtime and build as the larger standalone system. Feed normalized unpointed Arabic reports, one per line. This mode prints one restored line per input and needs no correction tables or Python runtime.

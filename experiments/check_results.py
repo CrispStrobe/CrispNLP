@@ -240,6 +240,52 @@ def check_vowel_choices():
         assert b["exact"] - a["exact"] == pairs["corrected"] - pairs["lost"]
         assert pairs["corrected"] + pairs["lost"] <= pairs["changed"] <= b["words"]
 
+    learner = load("standalone/choices/placement")
+    assert learner["files"] == {k: v["sha256"] for k, v in base["files"].items()}
+    assert learner["threshold"] == float(max(learner["cross_validation"], key=learner["cross_validation"].get))
+    assert set(learner["panels"]) == set(learner["replay"]) == {"initial", "fresh", "reserve", "uyun"}
+    for panel, works in learner["panels"].items():
+        replay = learner["replay"][panel]
+        assert replay["letters"] > 0 and 0 <= replay["max_abs"] <= 1e-10
+        reference = volumes if panel == "uyun" else spelling[panel]["works"]
+        assert works.keys() == reference.keys()
+        for book, data in works.items():
+            counts = data["counts"]
+            old = reference[book]
+            assert counts["reports"] == old["reports"]
+            before = old["compact" if panel == "uyun" else "previous"]
+            after = old["spelling" if panel == "uyun" else "standalone"]
+            assert counts["compact"] == before["exact"] and counts["spelling"] == after["exact"]
+            assert counts["words"] == before["words"] == after["words"]
+            assert counts["placement"] - counts["spelling"] == counts["fixed"] - counts["lost"]
+            assert counts["fixed"] + counts["lost"] <= counts["changed"] <= counts["words"]
+            assert counts["spelling"] <= counts["before_mask"] <= counts["words"]
+            assert counts["placement"] <= counts["after_mask"] <= counts["words"]
+            for field in ("extra", "missing"):
+                assert sum(data[field].values()) == sum(data[field+"_letters"].values())
+
+    weighted = load("standalone/choices/choice")
+    assert weighted["source"] == learner["files"]["reviser.gguf"]
+    assert weighted["counts"] == {"all": 2266466, "adapt": 400941}
+    history = weighted["history"]
+    assert len(history) == 8 and all(h["words"] == 7282 for h in history)
+    assert weighted["selected"] == max(range(len(history)), key=lambda i: history[i]["exact"])
+    native = load("standalone/choices/choice-native")
+    assert set(native) == {"dev", "initial", "fresh", "reserve"}
+    for panel, result in native.items():
+        total = result["total"]
+        for field in ("previous", "standalone", "paired"):
+            assert sum((Counter(w[field]) for w in result["works"].values()), Counter()) == total[field]
+        if panel == "dev":
+            assert total["previous"]["exact"] == learner["dev_spelling"]
+        else:
+            assert total["previous"] == spelling[panel]["total"]["standalone"]
+        for work in result["works"].values():
+            before, after, pairs = work["previous"], work["standalone"], work["paired"]
+            assert before["words"] == after["words"]
+            assert after["exact"] - before["exact"] == pairs["corrected"] - pairs["lost"]
+            assert pairs["corrected"] + pairs["lost"] <= pairs["changed"] <= before["words"]
+
 
 def check():
     check_standalone()

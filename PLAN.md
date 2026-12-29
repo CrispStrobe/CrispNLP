@@ -9,7 +9,7 @@ Track each language, period and task separately. For a claim above 95%, require 
 
 ## Native models
 
-- Train a separate mark placement predictor on screened training editions. Compare it with the original pilot across withheld works and distinguish optional editorial marks from wrong readings. The [two-volume comparison](validation/sentence/standalone/README.md#held-out-volumes) shows the limit of retaining the pilot’s placement. Measure compact memory and latency against the ranked model. Specify the spelling convention before scoring an unseen edition and keep the al-Ṭūsī control outside all selection.
+- Learn how densely each training edition marks words, including partially vocalized text. Test whether a small disjoint calibration sample from a new edition can predict its conventions. Compare on separate passages with [frozen learned placement](validation/sentence/standalone/README.md#learned-placement) and compact spelling. Include the cost of supervision in the comparison. Measure compact memory and latency against the ranked model. Keep the al-Ṭūsī control outside all selection.
 
 - Verify the [sentence models](validation/sentence/README.md) with predicted boundaries, held-out works and the same annotation rules as the existing pipeline. Test the Greek dictionary fallback on a second work. Evaluate the Arabic selector on an unseen edition and add candidate readings beyond the two Q8 systems. Keep new editions out of teacher adaptation until the test split and use terms are settled.
 

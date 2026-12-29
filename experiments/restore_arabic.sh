@@ -10,12 +10,24 @@ if [[ ${1:-} == --vowel-spelling ]]; then
     options+=(--vowel-spelling)
     shift
 fi
+placement=0
+if [[ ${1:-} == --placement ]]; then
+    placement=1
+    shift
+fi
 if [[ $# != 1 || ! -d $1 ]]; then
-    echo "Usage: restore_arabic.sh [--explicit-la] [--vowel-spelling] MODEL_DIRECTORY" >&2
+    echo "Usage: restore_arabic.sh [--explicit-la] [--vowel-spelling] [--placement] MODEL_DIRECTORY" >&2
     exit 2
 fi
 root=$1
 binary=${CRISPNLP_TASHKEEL:-./crispnlp-tashkeel}
+if (( placement )); then
+    if [[ ! -s $root/placement.txt || ! -s $root/reviser.gguf ]]; then
+        echo "Placement requires placement.txt and the compact pair" >&2
+        exit 2
+    fi
+    options+=(--placement "$root/placement.txt")
+fi
 if [[ -f $root/reviser.gguf ]]; then
     exec "$binary" ${options[@]+"${options[@]}"} --compact "$root/pilot.gguf" "$root/reviser.gguf"
 fi

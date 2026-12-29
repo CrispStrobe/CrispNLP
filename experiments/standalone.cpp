@@ -4,6 +4,7 @@
 #include "arabic_net.h"
 #include "word_context.h"
 #include "reading_rank.h"
+#include "placement.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -224,7 +225,9 @@ void vowel_spelling(const string &word, vector<size_t> &chosen, size_t final_vot
     if (!before || before == 8) chosen.back() = 5;
 }
 
-void restore_base(const char *file, bool revise, const char *second, bool explicit_la, bool spelling) {
+void restore_base(const char *file, bool revise, const char *second, bool explicit_la, bool spelling,
+                  const char *placement_file = nullptr) {
+    placement::Model locator(placement_file);
     auto engine = open_model(file);
     auto reviser = second ? open_model(second) : decltype(engine)(nullptr, crispembed_diacritizer_close);
     for (string line; getline(cin, line);) {
@@ -242,6 +245,10 @@ void restore_base(const char *file, bool revise, const char *second, bool explic
                 size_t original = revise ? previous[pos] : tag;
                 if (second) tag = best_mark(alternate[t]);
                 chosen.push_back(original && tag ? tag : original);
+            }
+            if (placement_file) {
+                const size_t start = t-chosen.size();
+                locator.apply(chosen, ids.data()+start, logits.data()+start, alternate.data()+start);
             }
             if (spelling)
                 vowel_spelling(word, chosen, best_mark(second ? alternate[t-1] : logits[t-1]));
@@ -372,6 +379,11 @@ int main(int argc, char **argv) {
             restore_base(argv[2], string(argv[1]) == "--revise", nullptr, explicit_la, spelling);
             return 0;
         }
+        if (argc > 1 && string(argv[1]) == "--placement") {
+            require(argc == 6 && string(argv[3]) == "--compact", "--placement FILE requires --compact PILOT REVISER");
+            restore_base(argv[4], false, argv[5], explicit_la, spelling, argv[2]);
+            return 0;
+        }
         if (argc == 4 && string(argv[1]) == "--compact") {
             restore_base(argv[2], false, argv[3], explicit_la, spelling);
             return 0;
@@ -383,7 +395,7 @@ int main(int argc, char **argv) {
             argv += 2;
             argc -= 2;
         }
-        require(argc >= 4 && argc <= 7, "usage: crispnlp-tashkeel [--explicit-la] [--vowel-spelling] --compact PILOT REVISER or --base|--revise MODEL or "
+        require(argc >= 4 && argc <= 7, "usage: crispnlp-tashkeel [--explicit-la] [--vowel-spelling] [--placement FILE] --compact PILOT REVISER or --base|--revise MODEL or "
                 "train|patterns|network FIT or [--explicit-la] [--rank FILE] MODEL LEXICON "
                 "WEIGHTS|--features [PATTERNS [NETWORK [WORDS]]]");
         const size_t features = base + 3*(argc-4);

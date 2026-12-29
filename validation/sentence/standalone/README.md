@@ -213,3 +213,37 @@ The [full-volume report](choices/uyun.json) covers 954 reports. We reproduced th
 The compact pair fixed 10,980 of the pilot’s errors and lost 2,932 previously correct words. The spelling option gained another 262 exact words. Ichkil was not evaluated on this split.
 
 Among the compact pair’s 55,776 missed words, 33,066 had only missing or extra marks, 16,095 had only wrong labels at marked positions, and 6,615 had both. With the pilot’s placement fixed, even perfect vowel selection could reach only 106,525/146,206 (72.86%). A placement mismatch counts against exact agreement whether it reflects an editorial convention, partial marking or a linguistic mistake. These aggregate counts cannot distinguish the causes.
+
+## Learned placement
+
+The [optional C++ classifier](../../../experiments/README.md#learned-placement) uses two ensembles totalling 135,557 bytes. The first learns placement from the screened 400,941 words in the pilot and related books. The second calibrates the predictions on 86 al-Kāfī development reports. With five folds by report, the selected threshold of −0.5 produced 6,388 exact development words out of 7,282, compared with 6,200 for compact with vowel spelling. Those development counts include threshold selection. They do not measure transfer.
+
+The [paired report](choices/placement.json) uses the frozen threshold and the same final vowel spelling rules on both sides. A word is correct only when all letters match, including bare positions. Fixed and lost count words that moved into or out of exact agreement.
+
+| Reports | With spelling | With placement and spelling | Fixed | Lost | Net |
+|---|---:|---:|---:|---:|---:|
+| Initial 66 | 5,680 | 5,575 / 6,388 (87.27%) | 84 | 189 | −105 |
+| Remaining 259 | 19,173 | 18,875 / 21,601 (87.38%) | 254 | 552 | −298 |
+| Additional 7 | 279 | 295 / 321 (91.90%) | 16 | 0 | +16 |
+| ʿUyūn, 954 | 90,692 | 92,120 / 146,206 (63.01%) | 4,559 | 3,131 | +1,428 |
+
+On the 259 reports the three al-Kāfī books gained 102 words to reach 2,408/2,892, 107 ahead of Ichkil. Kāmil lost 400 to reach 16,467/18,709. The default stays unchanged. Selecting a different decoder for each work after seeing its answers would overstate the result.
+
+The ʿUyūn gains were 459 and 969 words in volumes 1 and 2. Before the classifier the spelling option supplied 41,345 marks on bare reference positions and missed 7,969 marked positions. Of the extra marks, 18,947 were internal fatḥas and 8,788 internal sukūns. These are counts of letters within scored words. Entirely bare reference words are excluded. Both partial vocalization and editorial choices could affect these counts. The number of words with the correct pattern of marked positions rose from 106,750 to 108,747. Even perfect mark choice with those positions would leave 37,459 errors.
+
+A hosted CPU build passed the dictionary and malformed model checks. Replaying both native GGUF score streams through the C++ trees matched LightGBM's raw calibration scores with maximum absolute error zero on 726,885 letters. Every placement decision agreed. A separate live run on the seven additional reports verified the final rendered text against the evaluator and a shell smoke test exercised the launcher. Neither held-out volume was used to fit the classifier or choose its threshold. The al-Ṭūsī control remains reserved.
+
+## Weighted vowel training
+
+The [training run](choices/choice.json) continued from the compact reviser. It reduced the loss on bare positions to one tenth and gave word endings 1.5 times the usual weight. On a T4 the best of seven additional epochs was the second epoch on all 2,266,466 words. It scored 6,092/7,282 in padded development windows, up from 6,084. Four epochs on the 400,941 words in the closer books did not beat it.
+
+The [native Q8 comparison](choices/choice-native.json) used the original pilot, overlapping windows and the same final vowel spelling rules on each side. The two-pass rendering matched the single command on the seven additional reports. This trial uses no placement classifier.
+
+| Reports | Original reviser | Weighted reviser | Fixed | Lost |
+|---|---:|---:|---:|---:|
+| Development 86 | 6,200 | 6,219 / 7,282 | 101 | 82 |
+| Initial 66 | 5,680 | 5,690 / 6,388 | 77 | 67 |
+| Remaining 259 | 19,173 | 19,173 / 21,601 | 220 | 220 |
+| Additional 7 | 279 | 277 / 321 | 1 | 3 |
+
+The weighted reviser changed 721 scored words on the 259 reports. It gained five exact words on al-Kāfī and lost five on Kāmil. Internal agreement rose by 25 words and agreement on supplied endings fell by 18 letters. We kept the original reviser. We did not run this candidate on either ʿUyūn volume or the al-Ṭūsī control.

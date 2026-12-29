@@ -32,7 +32,16 @@ def main():
         for invalid in ("fresh\tقال:101", "pilot\tقال:10", "pilot\tقال:ggg"):
             train.write_text(invalid)
             assert subprocess.run(cmd, capture_output=True).returncode
-    print("Standalone dictionary checks passed.")
+        bad = Path(work) / "placement.txt"
+        header = "crisp-placement-1 0\n1\n"
+        leaf = "-1 0\n"
+        for payload in ("", "crisp-placement-1 0\n129", header+"9 2\n"+leaf*2+"1\n"+leaf,
+                        header+"0 0\n"*7+leaf*8+"1\n"+leaf, header+leaf+"1\n16 2\n"+leaf*2,
+                        header+leaf+"1\n"+leaf+"trailing", header+leaf+"1\n-1 nan", header+leaf):
+            bad.write_text(payload)
+            proc = subprocess.run([binary, "--placement", bad, "--compact", "x", "y"], capture_output=True)
+            assert proc.returncode and b"placement" in proc.stderr, proc.stderr
+    print("Standalone dictionary and placement checks passed.")
 
 
 if __name__ == "__main__":

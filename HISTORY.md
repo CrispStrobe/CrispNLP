@@ -255,3 +255,9 @@ The [new Q8 base](validation/sentence/standalone/README.md#recurrent-base-compar
 ## 29 December 2026, compact spelling and held-out volumes
 
 [Testing compact score combinations](validation/sentence/standalone/README.md#vowel-choice-and-spelling) found that the best development weight lost three exact words on 259 reports. The optional spelling convention gained 89 words with unchanged weights, reaching 19,173/21,601. The [two original test volumes](validation/sentence/standalone/README.md#held-out-volumes) reproduced the original pilot’s 82,382 hits. The compact model reached 90,430 and the spelling option reached 90,692 of 146,206. Placement mismatches affected 39,681 missed words before applying that option.
+
+## 29 December 2026, learning Arabic mark placement
+
+The [optional placement classifier](validation/sentence/standalone/README.md#learned-placement) gained 1,428 exact words on the two ʿUyūn volumes. On the 259 development reports al-Kāfī gained 102 and Kāmil lost 400. We kept placement opt-in. The native tree scores matched the training implementation on 726,885 letters. The comparison uses the original compact models with vowel spelling on both sides.
+
+The separate [weighted reviser](validation/sentence/standalone/README.md#weighted-vowel-training) improved native development agreement by 19 words. It corrected 220 and lost 220 on the 259 reports, so the original compact pair remains in use.
