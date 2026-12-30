@@ -20,7 +20,7 @@ from train_joint_letters import Joint, digest
 from transfer_data import TEST, sample
 
 
-def screen(data, split, tmp):
+def screen(data, split, tmp, return_keys=False):
     from arabic import keys, prepare
     inventory = {e["id"].split("/")[1]: e for e in json.loads(fetch(INDEX, DIGEST))}
     cache = Path("arabic-cache")
@@ -52,7 +52,7 @@ def screen(data, split, tmp):
                     protected.update(keys(row))
                 stats[name] = dict(counts, role=role, revision=e["revision"], sha256=e["sha256"])
                 print(name, counts, flush=True)
-    return stats
+    return (stats, protected) if return_keys else stats
 
 
 def run(runtime, executable, data, split, full, trained, previous, out):

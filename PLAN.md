@@ -9,7 +9,7 @@ Track each language, period and task separately. For a claim above 95%, require 
 
 ## Native models
 
-- Validate the [joint Arabic decoder](validation/sentence/standalone/README.md#matching-the-tashkeela-source-convention) on independently proofread material. Compare calibration across multiple editions and genres with whole authors held out. Explain the loss on prayers and test whether the bare-letter convention can be estimated from a disjoint sample before choosing placement strength. Keep all previously scored works for diagnosis.
+- Validate [Arabic joint profiles](validation/sentence/standalone/README.md#fixed-and-same-edition-joint-profiles) on independently proofread editions. Freeze the spelling search before scoring. Measure how gains vary under multiple disjoint calibration samples per work, including no sample. Compare against original and equally calibrated Ichkil. Keep the eight previously scored works for diagnosis.
 
 - Test the [frozen Arabic adaptation](validation/sentence/standalone/README.md#arabic-domain-adaptation) against matched Ichkil on an independently reviewed work. Annotate intended bare letters and missing annotations separately. Measure placement and mark choice before selecting an edition policy. Keep both ʿUyūn volumes out of model selection. Test whether a separate placement decision preserves improvements in vowel choice across editions. Compare with the [complete volume results](validation/sentence/standalone/README.md#complete-protected-volumes).
 

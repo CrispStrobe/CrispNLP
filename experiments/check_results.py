@@ -1403,6 +1403,90 @@ def check_joint_source():
                 assert results["ichkil"]["works"][book]["previous"] == ref["previous"]
 
 
+def check_joint_profiles(auto=False):
+    root = "standalone/transfer/"
+    source = load(root+"joint-source")
+    cache = load(root+"joint-cache")
+    new = load(root+"joint-panels")
+    styled = load(root+"joint-profiles")
+    result = load(root+"joint-auto") if auto else styled
+    assert result["cache"] == hashlib.sha256((ROOT/(root+"joint-cache.json")).read_bytes()).hexdigest()
+    assert cache["joint"] == source["sha256"] and cache["ichkil"] == source["ichkil"]
+    assert cache["panels"].keys() == {"calibration", "unseen", "transfer", "additional"}
+    for panel in cache["panels"].values():
+        assert panel.keys() == {"independent", "adapted", "network", "ichkil", "input", "labels"}
+        assert all(len(bytes.fromhex(value)) == 32 for value in panel.values())
+    assert new.keys() == {"al-waraqat", "nasb-al-raya", "nayl-al-awtar", "al-siyasa-al-shariyya"}
+    assert sum(v["scored"] for v in new.values()) == 4845
+    inventory = {name: v for name, v in source["sources"].items() if v["role"] == "unseen"}
+    inventory.update({name: v for name, v in load(root+"transfer-data")["works"].items()
+                      if v["role"] == "transfer"})
+    inventory.update(new)
+    assert inventory.keys() == result["reports"].keys()
+    for name, v in inventory.items():
+        split = result["reports"][name]
+        assert split["panel"] == v.get("role", "additional")
+        assert split["fit"] == v["rows"]//5 and split["fit"]+split["test"] == v["rows"]
+        assert split["labeled"]+split["scored"] == v["scored"]
+        assert split["labeled"] > 0 and split["scored"] > 0
+        if auto:
+            assert {k: v for k, v in split.items() if k != "reference"} == styled["reports"][name]
+            ref = split["reference"]
+            assert ref["raw"] == (ref["scores"][0] > ref["scores"][1])
+            assert 0 <= min(ref["scores"]) <= max(ref["scores"]) <= split["labeled"]
+    grid = result["grid"]
+    assert grid == [0, .125, .25, .5, 1, 2]
+    choices = [[p, c] for p in grid for c in grid]
+    refs = {}
+    assert result["models"].keys() == {"independent", "adapted"}
+    for name, model in result["models"].items():
+        old = load("standalone/"+("attention" if name == "independent" else "adaptation")+"/penalties")
+        assert cache[name] == dict(model=old["model"], table=old["variants"]["full"]["sha256"])
+        fixed = model["fixed"]
+        assert fixed["labeled"] == 8057 and fixed["reports"] == 200
+        votes = fixed["votes"]
+        assert len(votes) == len(choices)*(2 if auto else 1)
+        best = votes.index(max(votes))
+        assert fixed["strengths"] == choices[best % len(choices)]
+        if auto:
+            assert fixed["raw"] == (best >= len(choices))
+            assert votes[:len(choices)] == styled["models"][name]["fixed"]["votes"]
+        if name == "independent":
+            assert votes[0] == 6016 and votes[choices.index([1, 1])] == 6221
+        assert model["local"].keys() == inventory.keys()
+        for book, v in model["local"].items():
+            assert v["strengths"] in choices and len(bytes.fromhex(v["sha256"])) == 32
+            assert v["reports"] == result["reports"][book]["fit"]
+            assert v["labeled"] == result["reports"][book]["labeled"]
+        assert model["frozen"].keys() == model["panels"].keys() == {"transfer", "unseen", "additional"}
+        for mode in ("frozen", "panels"):
+            for panel, pairs in model[mode].items():
+                expected = {b for b, v in result["reports"].items() if v["panel"] == panel}
+                keys = {"raw", "ichkil", "base"} if mode == "frozen" else {
+                    "base_to_fixed", "raw_to_fixed", "ichkil_to_fixed", "fixed_to_weights",
+                    "weights_to_edited", "fixed_to_edited", "ichkil_to_edited"}
+                if auto and mode == "panels":
+                    keys.update(("raw_to_edited", "reference_to_edited"))
+                assert pairs.keys() == keys
+                for pair, scores in pairs.items():
+                    check_report_errors(scores)
+                    assert scores["works"].keys() == expected
+                    a, b = (pair, "fixed") if mode == "frozen" else pair.split("_to_")
+                    for book, data in scores["works"].items():
+                        split = result["reports"][book]
+                        whole = mode == "frozen"
+                        assert data["reports"] == (inventory[book]["rows"] if whole else split["test"])
+                        assert data["previous"]["words"] == (inventory[book]["scored"] if whole else split["scored"])
+                        for role, field in ((a, "previous"), (b, "standalone")):
+                            key = (mode, book, role, None if role in ("raw", "ichkil", "reference") else name)
+                            assert refs.setdefault(key, data[field]) == data[field]
+                        if auto and a in ("base", "raw", "ichkil") and pair in styled["models"][name][mode][panel]:
+                            before = styled["models"][name][mode][panel][pair]["works"][book]
+                            assert before["previous"] == data["previous"]
+                        if whole and panel != "additional" and pair == "ichkil":
+                            assert data["previous"] == source["panels"][panel]["ichkil"]["works"][book]["previous"]
+
+
 def check_edit_gate():
     root = "standalone/attention/"
     for compact in (False, True):
@@ -1689,6 +1773,10 @@ def check():
     check_transfer()
     check_joint_letters()
     check_joint_source()
+    check_joint_profiles()
+    check_joint_profiles(auto=True)
+    from summarize_joint_profiles import totals
+    assert totals(load("standalone/transfer/joint-auto")) == load("standalone/transfer/joint-totals")
     check_edit_gate()
     check_joint_patterns()
     check_final_alif()

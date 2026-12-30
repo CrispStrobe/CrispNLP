@@ -37,6 +37,10 @@ struct Profile {
 
     void load(const char *file) {
         std::ifstream in(file);
+        read(in);
+    }
+
+    void read(std::istream &in) {
         std::string version, key, value;
         size_t count;
         int choice;

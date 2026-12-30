@@ -4,7 +4,9 @@ set -euo pipefail
 binary=${CRISPNLP_TASHKEEL:-./crispnlp-tashkeel}
 if [[ ${1:-} == --reader-spelling && $# == 2 ]]; then
     exec "$binary" --reader-spelling "$2"
-elif [[ ${1:-} == --joint-letters && ( $# == 3 || $# == 4 ) ]]; then
+elif [[ ( ${1:-} == --joint-letters || ${1:-} == fit-joint ) && ( $# == 3 || $# == 4 ) ]]; then
+    exec "$binary" "$@"
+elif [[ ${1:-} == --joint-profile && ( $# == 4 || $# == 5 ) ]]; then
     exec "$binary" "$@"
 elif [[ ${1:-} == --word-beam && $# == 3 ]]; then
     exec "$binary" --word-beam "$2" "$3"
@@ -46,6 +48,8 @@ if [[ $# != 1 || ! -d $1 ]]; then
     echo "Usage: restore_arabic.sh [--explicit-la] [--vowel-spelling] [--placement] MODEL_DIRECTORY" >&2
     echo "   or: restore_arabic.sh [--explicit-la] [--vowel-spelling [--final-tanwin]] --base MODEL" >&2
     echo "   or: restore_arabic.sh --reader-spelling MODEL" >&2
+    echo "   or: restore_arabic.sh fit-joint JOINT [RANKER] MODEL" >&2
+    echo "   or: restore_arabic.sh --joint-profile PROFILE JOINT [RANKER] MODEL" >&2
     echo "   or: restore_arabic.sh --joint-letters JOINT [RANKER] MODEL" >&2
     echo "   or: restore_arabic.sh --word-beam RANKER MODEL" >&2
     echo "   or: restore_arabic.sh --context-rank WEIGHTS MODEL" >&2

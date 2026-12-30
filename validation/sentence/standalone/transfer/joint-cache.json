@@ -1,0 +1,46 @@
+{
+  "joint": "628caba02284e81f3bd5d3c2e21158be20796ea020c198302ec2c33f740706eb",
+  "ichkil": "58512cdcb82777174786fee001cf03a6c81e527369ae2a4328e32a01070f19fd",
+  "panels": {
+    "calibration": {
+      "ichkil": "ebfd5b3b5b17b4df117da4ccdbf0f464556d41e66836061a700af999067536f9",
+      "network": "7abec41df5c2a34d7f318da7c58b382bc24aeae11b8f888b6296b077630c3439",
+      "independent": "f60cc24194da4516746d3a639d9b87be113075e9a51ec61db878dfdd51b1b418",
+      "adapted": "2994385061813a556b5170c8d9d8c29c6fa4282271cf26c245b126cb69eb21f0",
+      "input": "7c50039f4ce8cb112863e7c3c4d9c5ed106f7d677ff1d524f06112397916b0cd",
+      "labels": "9e09a0187eeadd974d96516c09812d9bbc37916b848493b7d414ad33f3e95240"
+    },
+    "unseen": {
+      "ichkil": "e17cd2a74fcb00900ddb894e0d81e8a8ca6e0e2e38803bcafd5369a41ad03f6b",
+      "network": "7f5fae1bddea8d36a231eec1b1fe37c2cdaa017b0a62074cd30b3b325cfb86c4",
+      "independent": "dda7b5b5fc1ddb0f6b29c90a4dc062118dec5ef66ec218aac3ea84aaee528134",
+      "adapted": "fb625aa9de3df1b52739fc43643d0023ee0249e782f9a9879f3f5f72ccd76188",
+      "input": "764a5003fa77585fe955338162effb0b6e838d07980d0012d4b75dbbf4257a01",
+      "labels": "88a7a355b2b1ae178eed1341391ca0ecf2332614c809ce49913ea8ea7f184c30"
+    },
+    "transfer": {
+      "ichkil": "5e42b22a974bf31908018f837513717eb3ee5eecba50eb7228e3d3b0ae9aa3ea",
+      "network": "ad0b44154c37366da6d23b503971dc1c75faf0603d9b2a3e3c4f25d71863143e",
+      "independent": "6a2b589805fac4e9259b9041ae54cad9e0c31eb4c04d108acff58e0ed5712a0c",
+      "adapted": "cc7938201bbce526ea6412905c0975a21229f17860dbc202569ea09f5430b97e",
+      "input": "bc417f0f45344c11a41f05fccec01fcd943a905f51160f7d01660037c4ad841d",
+      "labels": "fe5a2709ad87466094f2c1a02367a431af7f65d9ec74b839ff4fc648932af621"
+    },
+    "additional": {
+      "ichkil": "b8def61c28b88a3c0774a65c5ae2dc795b96e075a666fcc91f1416664464dbef",
+      "network": "23a5e8be84fa649ce18f4b5245e9b072f57f05dd7b001e949beff0d116e4029f",
+      "independent": "c108426926561721d92ec1488c750570a4496f69a584be3d5822788a9af3fed4",
+      "adapted": "2acf0a24dd88de43f56ff700713f8d280283a8967cac019e14d9c3d67fd38ab4",
+      "input": "8703947bfc2ff150a9b0edada50e502778b880047801acf12a352d7878280954",
+      "labels": "74a180bd0658586be7c2c9ac4a16b645ca0515fef3f700043dc14fd7c39d1208"
+    }
+  },
+  "independent": {
+    "model": "8af09ae5d3f155aa1930b39743c8f4dd319341cda6cf31d3a0907775e8e8a6ed",
+    "table": "aaa146b584f80cddebd1a0eb8050bb32c8792789c461ed0a2eb41ddb7c317a13"
+  },
+  "adapted": {
+    "model": "54193ba4529d53af7d51d08754f649d6293eeabdcc7d164375005a9b2ce5927f",
+    "table": "1bbdcda2f303c06fb90e0b58983e5f22a588b6f43f12103de13b437f68edb876"
+  }
+}

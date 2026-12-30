@@ -818,6 +818,42 @@ echo 'إنما الأعمال بالنيات' | ../../experiments/restore_arabic
 
 The `CJT1` header requests Tashkeela features. It has the same layout as `CJL1`. The two files use identical network weights. The `source_only` comparison keeps the pilot-model strengths and switches the category. The `pilot` comparison includes recalibration as well. The other comparisons use the unchanged Q8 or original Ichkil with reader spelling. No evaluation work determines which convention the executable uses.
 
+### Fitting the joint decoder to a pointed sample
+
+The C++ `fit-joint` command reads one normalized, pointed Arabic report per line. Supply a separate calibration sample from the target edition. Completely bare words provide context and do not vote. Reserve different passages for evaluation. This command stores the selected weights and repeated corrections in a small text profile, which can include words from the sample. Keep the profile private when the sample is private.
+
+```sh
+tool=../../experiments/restore_arabic.sh
+net=joint-source/tashkeela.bin
+bash "$tool" fit-joint "$net" tuned/model.gguf < sample.txt > independent.profile
+echo 'إنما الأعمال بالنيات' | bash "$tool" --joint-profile independent.profile "$net" tuned/model.gguf
+
+bash "$tool" fit-joint "$net" reader-tuned/full.bin reader-tuned/model.gguf \
+    < sample.txt > reader.profile
+echo 'إنما الأعمال بالنيات' | bash "$tool" --joint-profile reader.profile "$net" \
+    reader-tuned/full.bin reader-tuned/model.gguf
+```
+
+The same `--joint-letters` command now also accepts a matching adapted reader ranker and GGUF. Use the same network, ranker and GGUF at calibration and inference. Profile headers check the source category and decoder type, without embedding a model hash. The first line holds the spelling policy and version (`crisp-joint-1` for standard spelling or `crisp-joint-raw-1` to skip it), source, layout (0 for unranked Q8, 1 for ranked Q8 or 2 for ranked reader), placement and choice weights. The remaining lines use the existing edition correction format. To transfer only the weights, retain the first line and replace the rest with `crisp-edition-1 0 0`.
+
+Each candidate uses native windowing, label alignment, spelling and optional ranking. The grid crosses 0, 0.125, 0.25, 0.5, 1 and 2 for placement and choice. Each pair is evaluated with and without the usual spelling transformations, for 72 combinations. Ties in exact word matches prefer the usual spelling, then the lowest placement and then lowest choice weight. Repeated word and stem edits need two observations and 80% agreement. Local letter edits need four observations and 90% agreement. Unchanged labels count in both denominators. These thresholds do not require distinct reports.
+
+To reproduce the [fixed and same-edition comparisons](../validation/sentence/standalone/README.md#fixed-and-same-edition-joint-profiles), use the screened splits, Tashkeela network and independent and adapted full tables above. The additional four works carry the same [Tashkeela research conditions](#transfer-to-two-tashkeela-works). The private cache contains labels, reader outputs and score arrays. The repository retains only digests and aggregate counts.
+
+```sh
+bash ../../experiments/standalone.sh --build-only
+python ../../experiments/joint_panels.py runtime standalone-spans split joint-source batch
+python ../../experiments/cache_joint_panels.py ./crispnlp-tashkeel \
+    tuned reader-tuned joint-source batch
+python ../../experiments/evaluate_joint_profiles.py runtime ./crispnlp-tashkeel \
+    batch joint-source tuned reader-tuned profiles
+python ../../experiments/evaluate_joint_profiles.py --auto runtime ./crispnlp-tashkeel \
+    batch joint-source tuned reader-tuned automatic
+python ../../experiments/summarize_joint_profiles.py automatic/joint-auto.json
+```
+
+The first evaluation forces standard spelling with the experimental executable's `fit-joint-styled` command. The second runs the regular `fit-joint` command and includes an original Ichkil comparison with equal access to the sample. It uses the same spelling selection and repeated corrections on Ichkil outputs. The two profiles in each output directory use the shared calibration works. Remove the edit section as above to reproduce the fixed comparison. The same-edition comparison fits a separate temporary profile for each work using the first fifth of its sampled passages and tests only the remaining passages.
+
 ### Checking confidence before a vowel edit
 
 The optional confidence check considers the two winners from a single beam. One uses the scores before applying the shared mark network, the other uses the complete pattern scores. If they differ, the decoder can reject the edit and return the earlier winner. Both decisions preserve the same bare positions. See the [paired confidence results](../validation/sentence/standalone/README.md#checking-confidence-before-a-vowel-edit).

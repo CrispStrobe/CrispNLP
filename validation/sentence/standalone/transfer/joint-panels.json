@@ -1,0 +1,38 @@
+{
+  "al-waraqat": {
+    "passages": 92,
+    "raw_words": 1572,
+    "rows": 58,
+    "words": 1175,
+    "scored": 1160,
+    "revision": "7413552d3bfec3a2a940a20c8076929b42942eaf",
+    "sha256": "31aa3db6b9e1dbfd1011f19b548bc00d1e97cee804b26459ff5192602a2f1615"
+  },
+  "nasb-al-raya": {
+    "passages": 28,
+    "raw_words": 4747,
+    "rows": 28,
+    "words": 973,
+    "scored": 973,
+    "revision": "7413552d3bfec3a2a940a20c8076929b42942eaf",
+    "sha256": "13eca3c9c9e1f0569923becbbdec1ac030f1cdef587e8e800ce13746b6c7ab84"
+  },
+  "nayl-al-awtar": {
+    "passages": 39,
+    "raw_words": 6416,
+    "rows": 38,
+    "words": 1861,
+    "scored": 1859,
+    "revision": "7413552d3bfec3a2a940a20c8076929b42942eaf",
+    "sha256": "b647b0138809b6abf8f84fe43e6c726f58d14f34366d2b30ab81cd5546a47ed2"
+  },
+  "al-siyasa-al-shariyya": {
+    "passages": 23,
+    "raw_words": 3311,
+    "rows": 22,
+    "words": 853,
+    "scored": 853,
+    "revision": "7413552d3bfec3a2a940a20c8076929b42942eaf",
+    "sha256": "7eb69b17e9e72e6d6033bb6506b277605a9ca84949d83e1cad3757677c21e4a2"
+  }
+}

@@ -10,7 +10,6 @@ import unicodedata
 
 import numpy as np
 
-from cache_placement import fingerprints
 from paired_arabic import panel
 from standalone import inputs
 from test_vowel_spelling import rules
@@ -77,6 +76,7 @@ def apply(word, labels, edits):
 
 
 def main():
+    from cache_placement import fingerprints
     runtime, directory, scores, target = sys.argv[1:]
     sys.path.insert(0, str(Path(runtime)/"tools/diacritics/train"))
     from arabic import keys, words

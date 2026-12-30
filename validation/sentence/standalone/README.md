@@ -1025,3 +1025,50 @@ Both placement and choice selected 1.0, the upper edge of the development grid. 
 Relative to the Q8 model, the native decoder added 156 marks and removed 321 on scored words. Of these 477 changes, 421 restored the supplied placement and 56 lost a match. Another 538 letters switched between nonempty marks. Native auxiliary scores differed from Python by at most 0.00001145 across calibration, new test and earlier samples. The native output matched score replay line for line.
 
 On the earlier two samples the same settings gained 140 words over Q8 on history and lost 112 on prayers. Their combined change of +28 had a paired interval of −0.34 to +1.03 points. Calibration for one source does not establish a general pointing convention. Use this profile experimentally. All four source files carry the same Tashkeela attribution and research limits as the [earlier study](#transfer-to-two-tashkeela-works). The intervals sample passages within works and do not estimate uncertainty across authors or editions.
+
+## Fixed and same-edition joint profiles
+
+The [native profile fitter](../../../experiments/README.md#fitting-the-joint-decoder-to-a-pointed-sample) can calibrate the independent Q8 directly or combine the joint network with the adapted Ichkil reader and its full table. For the latter, the decoder maps the 16 reader outputs to 15 joint labels, taking the larger of the two bare scores. It mixes the scores before spelling and word ranking. These results concern the independent model and an Ichkil derivative separately.
+
+The [four additional works](transfer/joint-panels.json) came from [Tashkeela v0.3 in CrispFolio](https://huggingface.co/datasets/cstr/crispfolio-sources/tree/7413552d3bfec3a2a940a20c8076929b42942eaf). The same [attribution and research conditions](../../../experiments/README.md#transfer-to-two-tashkeela-works) apply. We reused the screened corpora and the earlier sampling procedure, excluding overlaps with the training data, previous calibration and evaluation works, pilot split and controls. Each passage contributes at most one chunk of 8–60 words with at least 90% scorable words. We checked normalized eight-word overlap across all sampled passages. Shorter repeated phrases and prior pretraining remain possible.
+
+| Group | Works | All scored words | Same-edition labels | Remaining words |
+|---|---|---:|---:|---:|
+| Earlier legal works | Ibn Qayyim and al-Jaṣṣāṣ | 6,949 | 1,401 | 5,548 |
+| History and prayers | al-Wāqidī and ʿAlī Zayn al-ʿĀbidīn | 8,048 | 1,486 | 6,562 |
+| Additional works | al-Juwaynī, al-Zaylaʿī, al-Shawkānī and Ibn Taymiyya | 4,845 | 957 | 3,888 |
+
+The fixed comparison uses all words, with weights selected on 8,057 words from al-Ājurrī and al-Bukhārī. It transfers no sample-specific edit table. The other comparison uses the first fifth of each work's randomly sampled passages, rounded down, to fit the weights and edits for that work. It scores the remaining passages only. Calibration cost ranges from 94 to 819 labeled words per work. The [score digests](transfer/joint-cache.json) identify identical bare inputs for all comparisons. Intervals use 10,000 paired resamples of reports within work. They describe the sampled passages, excluding variation across authors and training runs.
+
+### Effect of reader spelling
+
+In the [first run](transfer/joint-profiles.json), each decoder kept its usual spelling rules. The independent model selected weights 1 and 1 for placement and choice. The adapted reader selected 2 and 0.25. On the additional works it reached 4,118/4,845, ahead of Ichkil with reader spelling (4,087) and behind Ichkil with its original spelling (4,151). The two baselines differ by 64 words on those same inputs. That finding motivated the spelling experiment below. Treat its results as exploratory even on the additional works. No target labels participated in the shared grid search.
+
+### Selecting spelling and weights together
+
+The [second run](transfer/joint-auto.json) let the grid search keep or bypass the usual spelling transformations. The independent model retained its settings. The adapted reader selected raw spelling, placement 1 and choice 0.25, matching 6,767 calibration words compared with 6,664 under mandatory reader spelling. No evaluation work selected these fixed weights. All scores below include the last letter of the word.
+
+| Fixed comparison | Words | Independent Q8 | Independent with joint network | Adapted with full table | Adapted with table and joint network | Original Ichkil, raw |
+|---|---:|---:|---:|---:|---:|---:|
+| Earlier legal works | 6,949 | 5,488 | 5,807 | 6,028 | 6,223 | 6,165 |
+| History and prayers | 8,048 | 5,890 | 5,918 | 6,346 | 6,359 | 6,366 |
+| Additional works | 4,845 | 3,680 | 3,834 | 4,086 | 4,160 | 4,151 |
+| **All eight works** | **19,842** | **15,058** | **15,559** | **16,460** | **16,742** | **16,682** |
+
+The joint network improved independent Q8 from 75.89% to 78.41%. The adapted reader reached 84.38% against 84.07% for raw Ichkil. Its 60-word lead split into +58 on the earlier legal works, −7 on history and prayers and +9 on the additional works. The three respective paired 95% intervals in percentage points were +0.36 to +1.32, −0.76 to +0.59 and −0.28 to +0.65. The adapted reader led on six works. Omitting any one work left a lead between 0.13 and 0.64 points. This range describes sensitivity to individual works and does not provide a confidence bound.
+
+### How much the pointed sample helps
+
+The same-edition experiment used 3,844 labels in 98 passages across eight works, leaving 15,998 words in 409 passages to score. Both CrispNLP configurations fit weights, spelling and repeated edits. For an equal-label reference we selected the better of original and reader spelling on the same samples of Ichkil outputs, then applied the same correction thresholds. The uncalibrated reference is the original raw output. The table shows exact matches on identical remaining passages in each row.
+
+| Decoder | Fixed | Refit spelling and weights | Also learn edits | Final agreement |
+|---|---:|---:|---:|---:|
+| Independent | 12,530 | 12,732 | 13,146 | 82.17% |
+| Adapted | 13,482 | 13,750 | 14,112 | 88.21% |
+| Original Ichkil | 13,440 | 13,501 (spelling only) | 14,087 | 88.05% |
+
+The independent model gained 616 words (+3.85 points) and the adapted reader gained 630 (+3.94 points). Both improved seven works and lost one word on the eighth. History contributed 411 and 382 of their respective gains. On prayers, each selected standard spelling and reduced both weights to 0.125. That recovered 112 independent and 57 adapted words versus the fixed settings. The higher placement and choice weights selected on the history were both 2. A single Tashkeela-wide policy misses this difference.
+
+Against equally calibrated Ichkil, the adapted reader led by 25 words, with four wins and four losses by work. Each group's paired interval included zero. Omitting one work at a time moved the pooled difference from −0.06 to +0.30 points. The independent model trailed by 941 words. These unreviewed sources do not demonstrate consistent superiority or 95% accuracy. Keep both profiles optional.
+
+The [aggregate checks](transfer/joint-totals.json) include changes with equal weight per work. The native fitter's shared calibration choices matched a separate enumeration of all 72 settings. Replaying the saved logits with independently mixed scores and applying the exported edits reproduced native predictions. The hosted checks also exercised existing decoder modes, the wrapper, empty supervision, a mismatched decoder type and trailing profile data. The trained network and profiles remain private research artifacts.
