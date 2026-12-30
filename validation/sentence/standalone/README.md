@@ -821,3 +821,63 @@ The [independent audit](attention/beam-context-audit.json) and [adapted audit](a
 The first four rows account for 852 independent references outside the beam. The remaining 1,400 are present. On 704 of these the unsupported anchor switches the entire correction off. On another 129 the correct reading has a fixed score and trails another fixed score, including ties lost by candidate order. The anchor and unsupported alternatives keep fixed scores. Even allowing arbitrary scores for every eligible alternative leaves at most 567 recoverable mistakes. Keeping all earlier correct words gives an upper bound of **19,916/21,601 (92.20%)**. The analogous bound for the adapted ranker is **20,356/21,601 (94.24%)**. Both bounds assume the previous coefficients, spelling and proposals stay fixed.
 
 With this trained network, even choosing a different grid value per word with access to the answer could recover only 199 independent errors. The selected global value recovered 19 and introduced nine. The audit never chose a new weight on these reports. Reaching 95% will require other changes. One candidate is to train a separate scorer for low-frequency readings using shared letter and mark patterns, then test on unseen works before changing the support rule.
+
+## Shared letter patterns for rare readings
+
+The [earlier support audit](#limits-of-the-context-correction) found that 833 independent model errors had the correct reading among the candidates but could never be corrected by the context term. We added a [C++ mark scorer](../../../experiments/README.md#shared-letter-patterns-for-rare-readings) that can score any proposed reading. We kept both Q8 checkpoints, their spelling policies, the positions of marks and the 12 candidate limit fixed.
+
+The [training run](pattern-training.json) used 6,997,220 supplied marks from the same 2,266,466 screened words. For each marked letter the network sees the unpointed word, its edges, the distances to each end, local sequences of one to three letters, the pattern of marked positions and the two neighboring words. It never sees the other vowels. Each of five groups sums four hashed embeddings. A hidden layer of 64 units with a rectified linear activation maps the resulting 120 values to scores for 14 nonempty labels. Hash collisions can share parameters between unrelated features.
+
+For checkpoint selection we supplied the reference mark positions on the 86 development reports. Exact words over four epochs went from 5,755 to 5,888, 5,901 and 5,924. We continued from the best checkpoint for two epochs on the 1,244,870 pilot and related marks. This yielded 6,052 and 6,063 of 7,282 words. The last checkpoint matched 20,264 of 21,878 supplied marks. These counts describe the auxiliary task with known placement. The decoded comparisons below use the original model's predicted positions.
+
+At inference, we sum differences in mark scores between each candidate and the Q8 anchor. We scale this term separately for anchors seen fewer than three times in training and those seen at least three times. The independent parent includes the earlier context scorer at 0.125. The adapted parent uses its previous full table without the context scorer. Neither parent changes its earlier coefficients or spelling policy. The new parameters and strengths add 3,180,368 bytes per ranker.
+
+We refit the 49 original coefficients on four development folds at a time and scored the fifth, retaining the previously selected edit costs. Within each anchor group we counted exact words at strengths 0, 0.0625, 0.125, 0.25, 0.5, 0.75, 1 and 1.5. We chose the first maximum. The checkpoint and prior settings had seen development labels. The folds are for selection. The comparison panels, both protected volumes and the al-Ṭūsī control stayed outside this selection.
+
+### Scores by training support
+
+The [independent run](attention/beam-patterns.json) selected 0.5 for unsupported readings and 0.25 for supported readings. This yielded 784 and 5,452 exact words across development folds, up from 776 and 5,449. The [adapted run](adaptation/beam-patterns.json) selected zero for both groups. We retained its previous ranker and measured the prespecified 0.125 diagnostic for both groups.
+
+| Model | Development refit / 7,282 | Initial / 6,388 | Main / 21,601 | Additional / 321 |
+|---|---:|---:|---:|---:|
+| Independent with previous context term | 6,224 | 5,680 | 19,359 | 286 |
+| Independent with shared patterns | 6,240 | 5,710 | 19,390 | 289 |
+| Adapted with previous full table | 6,313 | 5,867 | 19,921 | 280 |
+| Adapted with diagnostic weights | 6,297 | 5,869 | 19,920 | 280 |
+
+On the 259 main reports the independent model reached **89.76%**. The scorer changed 530 words, correcting 167 and losing 136. Fifty-seven reports improved, 45 declined and 157 tied. The paired 95% interval from 10,000 resamples within books was −0.010 to +0.292 percentage points. The net gain was 12 in *Kāmil* and 19 in *al-Kāfī*. Exact internal readings gained 23 and correct supplied endings fell by three. On the initial 66 reports the gain of 30 words had an interval of +0.108 to +0.782 points. These are familiar works.
+
+| Independent Q8 anchor on the main reports | Words | Previous exact | New exact | Corrected | Lost |
+|---|---:|---:|---:|---:|---:|
+| Seen fewer than three times | 2,892 | 1,751 | 1,766 | 134 | 119 |
+| Seen at least three times | 18,709 | 17,608 | 17,624 | 33 | 17 |
+
+The new scorer recovered 134 of the 704 errors blocked by an unsupported Q8 anchor and two of the 129 blocked by a fixed competing score. Of the 136 newly recovered cases, most came from the same group that lost 119 previously correct words. The main challenge is deciding when to trust the correction.
+
+Against original Ichkil with reader spelling, the independent system corrected 564 words and lost 956. Its deficit was 392 words, with a paired interval of −2.320 to −1.256 percentage points. It needs another 1,131 net exact words for 95% here. For the adapted model the diagnostic corrected 38 words and lost 39, with an interval of −0.085 to +0.078 points against its previous full ranker.
+
+We checked the two support groups using the original training strings and replayed the scores with PyTorch. The largest absolute difference from native pattern scores was below 0.000016. Every decoded line matched. The hosted tests covered previously unseen words, short and long inputs, sentence boundaries, malformed parameter files and the previous ranker formats.
+
+### Mark network without a count table
+
+We removed the entire count table and earlier context network from the independent model. The [compact scorer](../../../experiments/README.md#using-the-mark-network-without-a-count-table) uses Q8 scores plus the shared mark network. It keeps the original spelling, mark positions and beam. On 86 development reports we tried all 64 pairs from the same strength grid, with internal letters in rows and final letters in columns. The first maximum selected 1 for internal marks and 0.5 for final marks. The resulting development score includes this selection.
+
+A [separate native run](attention/compact-patterns.json) compared the compact and full variants with the original independent Q8 model. Each cell below counts exact words. The main panel intervals use 10,000 paired resamples of reports within books.
+
+| Independent model | Development / 7,282 | Initial / 6,388 | Main / 21,601 | Additional / 321 |
+|---|---:|---:|---:|---:|
+| Q8 alone | 6,153 | 5,678 | 19,275 | 287 |
+| Q8 and compact scorer | 6,213 | 5,700 | 19,351 | 285 |
+| Q8 and full ranker | 6,240 | 5,710 | 19,390 | 289 |
+
+The compact version reached **89.58%** on the main reports, correcting 246 words and losing 170 against Q8 alone. The 95% change was +0.175 to +0.524 percentage points. The full ranker corrected 286 and lost 171 against Q8 alone, a gain of 115 with an interval of +0.309 to +0.749 points. Against the full ranker the compact version lost 39 net words, with an interval of −0.348 to +0.005 points. The interval includes zero and does not establish equivalence. Native outputs matched replay on all reports and maximum absolute error in compact score differences was below 0.000014.
+
+The [Linux CPU benchmark](attention/pattern-speed.json) used the same first eight main reports with 431 input words as the [previous timings](#linux-cpu-measurements). After warming each configuration we timed three fresh processes on one worker, reversing the order on the second repeat. Times include loading both the model and any auxiliary file. Peak RSS can include inherited launcher memory.
+
+| Independent model | Combined bytes | Median seconds | Maximum peak KiB |
+|---|---:|---:|---:|
+| Q8 alone | 6,594,592 | 0.8691 | 25,096 |
+| Q8 and compact scorer | 9,774,960 | 0.9018 | 25,096 |
+| Q8 and full ranker | 25,215,861 | 1.0793 | 38,560 |
+
+The compact files save 15,440,901 bytes against the full pair. The two options remain experimental. The smaller panels show mixed results and these comparisons cannot establish performance on unseen editions.

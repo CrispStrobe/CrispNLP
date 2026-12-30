@@ -715,6 +715,50 @@ python ../../experiments/audit_beam_context.py runtime standalone-spans \
 
 The audit checks the frozen model's decoded counts. For each previous error it records only the first obstacle to recovery, including whether any development grid value can produce the correct reading. This is a per-word diagnostic with access to the answer. It never selects a weight on the comparison reports.
 
+### Shared letter patterns for rare readings
+
+This optional scorer predicts the nonempty mark at each position where the Q8 model placed a mark. It can compare readings missing from the lexical count table. The choice of strength depends on whether the original Q8 reading occurs in that table. The [evaluation](../validation/sentence/standalone/README.md#shared-letter-patterns-for-rare-readings) separates both groups and checks the words blocked by the earlier support rule.
+
+Start from the [context experiment](#learning-context-for-competing-readings) and its screened span split. Use the independent ranker selected there and the adapted reader's earlier full table. For the independent parent, `independent-context` needs `model.gguf`, `ranker.bin`, `evaluation.json` and `penalties.json`. The `reader-tuned` parent needs `model.gguf`, `full.bin` and `penalties.json`. Use a new directory for each output.
+
+```sh
+bash ../../experiments/standalone.sh --build-only
+python ../../experiments/test_word_beam.py ./crispnlp-tashkeel
+python ../../experiments/test_beam_context.py ./crispnlp-tashkeel
+python ../../experiments/test_beam_patterns.py ./crispnlp-tashkeel
+cp tuned/model.gguf tuned/penalties.json independent-context/
+export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+python ../../experiments/train_beam_patterns.py standalone-spans shared
+python ../../experiments/evaluate_beam_patterns.py runtime standalone-spans \
+    ./crispnlp-tashkeel independent-context shared independent-patterns
+python ../../experiments/evaluate_beam_patterns.py runtime standalone-spans \
+    ./crispnlp-tashkeel reader-tuned shared adapted-patterns
+echo 'إنما الأعمال بالنيات' | ../../experiments/restore_arabic.sh \
+    --word-beam independent-patterns/ranker.bin independent-context/model.gguf
+```
+
+The evaluator accepts the matching score cache as an optional final argument. It verifies the parent artifacts, independently reconstructs training support from strings, checks C++ score differences against PyTorch, verifies all decoded lines and runs original Ichkil. In `pattern-evaluation.json`, `selection.strengths` gives the unsupported and supported strengths in that order. If both values are zero the parent remains selected and the evaluator writes a diagnostic pair with strengths 0.125. The `breakdown` section tracks corrected and lost words per group. It separately counts recoveries from each category of previously fixed scores.
+
+For inference check `model` and `sha256` in the report against the GGUF and ranker. The C++ ranker file inserts `CWP1` after the optional reader header, followed by two little-endian binary64 strengths and a `BPT1` network. This network contains binary32 tensors in little-endian order, with a 32,768 by 24 embedding table, a 64 by 120 hidden projection, 64 biases, a 14 by 64 output projection and 14 biases. The prior `CWB1` or `CWB2` payload follows unchanged. Inference uses the same native executable and library. Retain the previous model credits and source terms, including the Ichkil license for adapted weights.
+
+### Using the mark network without a count table
+
+The compact independent decoder uses only the conditional Q8 checkpoint and `compact.bin`. It scores the same candidates by combining Q8 gaps with mark score differences for internal and final letters. The `CWM1` file contains two little-endian binary64 strengths in that order, then the same `BPT1` network. It omits all word counts and context parameters.
+
+To reproduce the [comparison and CPU benchmark](../validation/sentence/standalone/README.md#mark-network-without-a-count-table), run the preceding experiment first. The evaluator needs the full ranker for its paired comparison. The inference command needs only the new compact file and its matching GGUF alongside the native executable and library.
+
+```sh
+cp tuned/model.gguf tuned/beam.json independent-patterns/
+python ../../experiments/evaluate_compact_patterns.py runtime standalone-spans \
+    ./crispnlp-tashkeel independent-patterns shared compact-patterns
+python ../../experiments/bench_word_beam.py standalone-spans \
+    ./crispnlp-tashkeel independent-patterns compact-patterns
+echo 'إنما الأعمال بالنيات' | ../../experiments/restore_arabic.sh \
+    --word-beam compact-patterns/compact.bin tuned/model.gguf
+```
+
+The evaluator accepts the independent score cache as an optional final argument. Verify both digests in `compact-patterns.json`. Its `panels` section compares the new file with the GGUF alone, `ranked` compares the full ranker with the GGUF alone and `comparison` compares the new file with the full ranker. In `bench.json`, `published` refers to the full shared-pattern ranker.
+
 ### Single-file Arabic inference
 
 For a compact recurrent GGUF, use the same pinned runtime and build as the larger standalone system. Feed normalized unpointed Arabic reports, one per line. This mode prints one restored line per input and needs no correction tables or Python runtime.

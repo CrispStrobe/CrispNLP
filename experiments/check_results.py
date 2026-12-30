@@ -1082,6 +1082,140 @@ def check_beam_context():
                 assert compatible[0] == compatible[1]
 
 
+def check_beam_patterns():
+    root = "standalone/"
+    train = load(root+"pattern-training")
+    assert train["seed"] == 301202 and train["scored"] == 2266466
+    assert 0 < train["domain"] < train["marks"] and train["scored"] <= train["marks"]
+    assert train["dev"] == 7282 and train["dev_marks"] >= train["dev"]
+    assert train["bytes"] == 4+4*(32768*24+120*64+64+64*14+14)
+    assert len(bytes.fromhex(train["sha256"])) == 32
+    assert [(h["phase"], h["epoch"]) for h in train["history"]] == [
+        (phase, n+1) for phase, epochs in (("all", 4), ("domain", 2)) for n in range(epochs)]
+    assert train["best"] == max(h["exact"] for h in train["history"]) <= train["dev"]
+    for h in train["history"]:
+        assert 0 <= h["exact"] <= h["marks"] <= train["dev_marks"]
+    for folder in ("attention", "adaptation"):
+        path = root+folder+"/"
+        prior = load(path+"penalties")
+        context = load(path+"beam-context")
+        audit = load(path+"beam-context-audit")
+        data = load(path+"beam-patterns")
+        old = context if folder == "attention" else prior["variants"]["full"]
+        assert train["sources"] == prior["sources"] and data["patterns"] == train["sha256"]
+        assert data["previous"] == old["sha256"] and data["model"] == prior["model"]
+        assert data["ichkil"] == context["ichkil"]
+        assert data["bytes"] == old["bytes"]+20+train["bytes"]
+        assert len(bytes.fromhex(data["sha256"])) == 32
+        assert old["panels"]["dev"]["total"]["standalone"]["marked_letters"] == train["dev_marks"]
+        sel = data["selection"]
+        grid, folds = sel["grid"], sel["folds"]
+        assert grid == [0, .0625, .125, .25, .5, .75, 1, 1.5]
+        assert set(folds) == {"unsupported", "supported"}
+        for k, name in enumerate(("unsupported", "supported")):
+            votes = folds[name]
+            assert len(votes) == 5 and all(len(row) == len(grid) and min(row) >= 0 for row in votes)
+            totals = [sum(col) for col in zip(*votes)]
+            assert sel["strengths"][k] == grid[totals.index(max(totals))]
+        baseline = context["selection"]
+        idx = baseline["grid"].index(baseline["strength"])
+        assert [a[0]+b[0] for a, b in zip(folds["unsupported"], folds["supported"])] == [
+            v[idx] for v in baseline["folds"]]
+        assert data["tested_strengths"] == (sel["strengths"] if any(sel["strengths"]) else [.125, .125])
+        for key in ("panels", "probe", "breakdown", "reference"):
+            assert data[key].keys() == old["panels"].keys()
+        for panel, report in data["panels"].items():
+            ref = data["reference"][panel]
+            check_report_errors(report)
+            check_report_errors(ref)
+            probe = data["probe"][panel]
+            assert probe["positions"] >= report["total"]["previous"]["marked_letters"]
+            assert 0 <= probe["max_error"] < .0002
+            groups = data["breakdown"][panel]["groups"]
+            assert groups.keys() == folds.keys()
+            for k, name in enumerate(("unsupported", "supported")):
+                group = groups[name]
+                assert group["trial"]-group["previous"] == group["corrected"]-group["lost"]
+                assert 0 <= group["corrected"] <= group["words"]-group["previous"]
+                assert 0 <= group["lost"] <= group["previous"]
+                if not data["tested_strengths"][k]:
+                    assert not group["corrected"] and not group["lost"]
+            total = sum((Counter(group) for group in groups.values()), Counter())
+            for key, field in (("previous", "previous"), ("trial", "standalone")):
+                assert total[key] == report["total"][field]["exact"]
+                assert total["words"] == report["total"][field]["words"]
+            for key in ("corrected", "lost"):
+                assert total[key] == report["total"]["paired"].get(key, 0)
+            blocked = data["breakdown"][panel]["blocked"]
+            for reason, group in (("unknown_base", "unsupported"), ("fixed_rival", "supported")):
+                counts = Counter(blocked[reason])
+                assert counts["words"] == audit["panels"][panel]["total"].get(reason, 0)
+                assert 0 <= counts["corrected"] <= min(counts["words"], groups[group]["corrected"])
+            assert report["works"].keys() == ref["works"].keys() == old["panels"][panel]["works"].keys()
+            for book, after in report["works"].items():
+                before = old["panels"][panel]["works"][book]
+                direct = ref["works"][book]
+                assert after["reports"] == before["reports"] == direct["reports"]
+                assert after["previous"] == before["standalone"]
+                assert direct["previous"] == context["reference"][panel]["works"][book]["previous"]
+                assert direct["standalone"] == after["standalone"]
+                assert after["previous"]["exact"]+after["errors"]["previous"]["choice_only"] == (
+                    after["standalone"]["exact"]+after["errors"]["standalone"]["choice_only"])
+
+
+def check_compact_patterns():
+    path = "standalone/attention/"
+    full = load(path+"beam-patterns")
+    parent = load(path+"beam")
+    run = load(path+"compact-patterns")
+    assert run["model"] == full["model"] and run["full"] == full["sha256"]
+    assert run["patterns"] == full["patterns"] and len(bytes.fromhex(run["sha256"])) == 32
+    assert run["bytes"] == load("standalone/pattern-training")["bytes"]+20
+    selection = run["selection"]
+    grid, votes = selection["grid"], selection["votes"]
+    assert grid == full["selection"]["grid"]
+    assert len(votes) == len(grid) and all(len(row) == len(grid) and min(row) >= 0 for row in votes)
+    assert votes[0][0] == parent["coverage"]["dev"]["baseline"]
+    scores = {(a, b): votes[i][j] for i, a in enumerate(grid) for j, b in enumerate(grid)}
+    best = max(scores, key=scores.get)
+    assert list(best) == selection["strengths"]
+    assert scores[best] == run["panels"]["dev"]["total"]["standalone"]["exact"]
+    for field in ("ranked", "panels", "comparison", "probe"):
+        assert run[field].keys() == full["panels"].keys()
+    for panel, report in run["panels"].items():
+        probe = run["probe"][panel]
+        assert probe["positions"] == full["probe"][panel]["positions"]
+        assert 0 <= probe["max_error"] < .0002
+        expected = full["panels"][panel]["works"]
+        for field in ("ranked", "panels", "comparison"):
+            pair = run[field][panel]
+            check_report_errors(pair)
+            assert pair["works"].keys() == expected.keys()
+            for book, data in pair["works"].items():
+                base = parent["panels"][panel]["works"][book]["previous"]
+                ranked = expected[book]["standalone"]
+                compact = report["works"][book]["standalone"]
+                assert data["reports"] == expected[book]["reports"]
+                assert data["previous"] == (ranked if field == "comparison" else base)
+                assert data["standalone"] == (ranked if field == "ranked" else compact)
+                assert data["previous"]["exact"]+data["errors"]["previous"]["choice_only"] == (
+                    data["standalone"]["exact"]+data["errors"]["standalone"]["choice_only"])
+    speed = load(path+"pattern-speed")
+    ref = load(path+"beam-speed")
+    for field in ("reports", "words", "letters", "input_sha256", "base"):
+        if field == "base":
+            assert speed[field]["bytes"] == ref[field]["bytes"]
+            assert speed[field]["digest"] == ref[field]["digest"]
+        else:
+            assert speed[field] == ref[field]
+    for key, size in (("base", 0), ("published", full["bytes"]), ("compact", run["bytes"])):
+        timing = speed[key]
+        assert timing["bytes"] == speed["base"]["bytes"]+size
+        assert len(bytes.fromhex(timing["digest"])) == 32 and len(timing["runs"]) == 3
+        assert timing["median_seconds"] == sorted(t["seconds"] for t in timing["runs"])[1] > 0
+        assert timing["max_peak_kib"] == max(t["peak_kib"] for t in timing["runs"]) > 0
+
+
 def check_attention_cpu():
     root = "standalone/attention/"
     repeats = load(root+"cpu")
@@ -1250,6 +1384,8 @@ def check():
     check_beam_penalties(reader=True)
     check_beam_reference()
     check_beam_context()
+    check_beam_patterns()
+    check_compact_patterns()
     check_final_alif()
     check_attention_cpu()
     check_word_context()

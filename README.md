@@ -590,3 +590,11 @@ A [neural context scorer](validation/sentence/standalone/README.md#learning-cont
 raised the independent result to **89.62%**. Its ten-word gain came entirely
 from *Kāmil* and the paired interval touches zero. The adapted model selected
 zero weight for this scorer.
+
+The [shared mark network](validation/sentence/standalone/README.md#scores-by-training-support)
+recovered 136 errors that the earlier context scorer could never fix. The full
+independent system reached **89.76%** with 25.22 MB of model files on the
+same 259 reports. The [compact option](experiments/README.md#using-the-mark-network-without-a-count-table)
+reached **89.58%** with 9.77 MB. Both improved on the independent Q8 model
+alone. The full system still trails original Ichkil by 392 words. The adapted
+model selected zero weight for the new scorer.

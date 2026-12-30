@@ -119,6 +119,105 @@ inline vector<Candidate> propose(const Tags &base, const Scores *scores) {
     return beam;
 }
 
+inline void read_parameters(std::istream &in, vector<float> &data) {
+    static_assert(sizeof(float) == 4, "expected 32-bit float");
+    for (float &v : data) {
+        unsigned char b[4];
+        check(bool(in.read(reinterpret_cast<char *>(b), 4)), "truncated network");
+        uint32_t bits = b[0] | (uint32_t(b[1]) << 8) | (uint32_t(b[2]) << 16) | (uint32_t(b[3]) << 24);
+        std::memcpy(&v, &bits, sizeof(v));
+        check(std::isfinite(v) && std::abs(v) <= 100, "invalid network parameter");
+    }
+}
+
+// Predict each nonempty mark once per position, then compare complete readings.
+// Neither training nor inference sees the identities of the surrounding marks.
+class MarkPatterns {
+    static constexpr size_t buckets = 32768, dim = 24, hidden = 64;
+    static constexpr size_t matrix = buckets*dim, bias = matrix+5*dim*hidden;
+    static constexpr size_t head = bias+hidden, intercept = head+14*hidden;
+    vector<float> data;
+    using Input = std::array<float, 5*dim>;
+
+    void add(Input &x, size_t group, size_t channel, const string &key) const {
+        const auto h = fingerprint(channel, key);
+        const size_t start = ((h ^ (h >> 32)) % buckets)*dim;
+        for (size_t j = 0; j < dim; ++j) x[group*dim+j] += data[start+j];
+    }
+
+    void neighbor(Input &x, size_t group, const string &word) const {
+        add(x, group, 12, word);
+        add(x, group, 13, word.substr(0, 4));
+        add(x, group, 14, word.substr(word.size()>4 ? word.size()-4 : 0));
+        add(x, group, 15, word.substr(word.size()>2 ? word.size()-2 : 0));
+    }
+
+    Scores predict(const Input &x) const {
+        std::array<float, hidden> h;
+        for (size_t j = 0; j < hidden; ++j) {
+            float v = data[bias+j];
+            size_t pos = matrix+j*x.size();
+            for (float a : x) v += a*data[pos++];
+            h[j] = std::max(0.f, v);
+        }
+        Scores out{};
+        for (size_t j = 0; j < 14; ++j) {
+            out[1+j] = std::inner_product(h.begin(), h.end(), data.begin()+head+j*hidden, data[intercept+j]);
+        }
+        return out;
+    }
+
+public:
+    bool standalone = false;
+    // Without a table use separate costs for internal and final letters.
+    // With a table distinguish absent and present Q8 readings instead.
+    std::array<double, 2> strength{};
+    explicit operator bool() const { return !data.empty(); }
+
+    void load(std::istream &in) {
+        char magic[4];
+        check(bool(in.read(magic, 4)) && string(magic, 4) == "BPT1", "invalid pattern network");
+        data.resize(intercept+14);
+        read_parameters(in, data);
+    }
+
+    vector<Scores> evaluate(const vector<string> &words, size_t i, const Tags &base) const {
+        const string &w = words[i];
+        const string padded = "^^"+w+"$$";
+        string mask;
+        for (auto tag : base) mask.push_back(tag ? '1' : '0');
+        Input shared{};
+        neighbor(shared, 3, i ? words[i-1] : "^");
+        neighbor(shared, 4, i+1 < words.size() ? words[i+1] : "$");
+        vector<Scores> output(base.size());
+        for (size_t j = 0; j < base.size(); ++j) {
+            if (!base[j]) continue;
+            const auto pos = std::to_string(j), end = std::to_string(base.size()-1-j);
+            Input x = shared;
+            add(x, 0, 0, w+":"+pos);
+            add(x, 0, 1, w.substr(0, 4)+":"+pos);
+            add(x, 0, 2, w.substr(w.size()>4 ? w.size()-4 : 0)+":"+end);
+            add(x, 0, 3, mask+":"+pos);
+            const size_t p = 2+2*j;
+            // Each Arabic letter occupies two UTF-8 bytes, each boundary marker one.
+            const size_t left = p-(j ? 2 : 1);
+            const size_t right = p+2+(j+1 < base.size() ? 2 : 1);
+            const size_t start = j < 2 ? j : p-4;
+            const size_t stop = right+(j+2 < base.size() ? 2 : 1);
+            add(x, 1, 4, w.substr(2*j, 2));
+            add(x, 1, 5, padded.substr(left, p+2-left));
+            add(x, 1, 6, padded.substr(p, right-p));
+            add(x, 1, 7, padded.substr(left, right-left));
+            add(x, 2, 8, padded.substr(start, p+2-start));
+            add(x, 2, 9, padded.substr(p, stop-p));
+            add(x, 2, 10, pos);
+            add(x, 2, 11, end);
+            output[j] = predict(x);
+        }
+        return output;
+    }
+};
+
 // Predict deviations from lexical log frequencies using two words on each
 // side. The current word enters only through the proposed reading.
 class Context {
@@ -150,17 +249,10 @@ public:
     explicit operator bool() const { return !data.empty(); }
 
     void load(std::istream &in) {
-        static_assert(sizeof(float) == 4, "expected 32-bit float");
         char magic[4];
         check(bool(in.read(magic, 4)) && string(magic, 4) == "BCX1", "invalid context model");
         data.resize(parameters);
-        for (float &v : data) {
-            unsigned char b[4];
-            check(bool(in.read(reinterpret_cast<char *>(b), 4)), "truncated context model");
-            uint32_t bits = b[0] | (uint32_t(b[1]) << 8) | (uint32_t(b[2]) << 16) | (uint32_t(b[3]) << 24);
-            std::memcpy(&v, &bits, sizeof(v));
-            check(std::isfinite(v) && std::abs(v) <= 100, "invalid context parameter");
-        }
+        read_parameters(in, data);
     }
 
     Vector hidden(const vector<string> &words, size_t i) const {
@@ -199,6 +291,7 @@ class Model {
     std::unordered_map<uint64_t, uint32_t> counts;
     Features weights{};
     Context context;
+    MarkPatterns patterns;
 
     uint32_t lookup(uint64_t id) const {
         const size_t bucket = id >> 48;
@@ -279,6 +372,22 @@ public:
             }
             check(bool(in.read(magic, 4)), "missing reader counts");
         }
+        patterns.standalone = string(magic, 4) == "CWM1";
+        if (patterns.standalone || string(magic, 4) == "CWP1") {
+            for (double &v : patterns.strength) {
+                const auto bits = get(in, 8);
+                static_assert(sizeof(v) == sizeof(bits), "expected 64-bit double");
+                std::memcpy(&v, &bits, sizeof(v));
+                check(v >= 0 && v <= 4, "invalid pattern strength");
+            }
+            patterns.load(in);
+            if (patterns.standalone) {
+                check(!window && in.peek() == std::istream::traits_type::eof(), "invalid standalone pattern file");
+                weights[0] = weights[1] = 1;
+                return;
+            }
+            check(bool(in.read(magic, 4)), "missing pattern counts");
+        }
         const bool contextual = string(magic, 4) == "CWB2";
         check(contextual || string(magic, 4) == "CWB1", "invalid beam header");
         const size_t total = get(in, 4);
@@ -321,6 +430,7 @@ public:
     Features features(const vector<string> &words, size_t i, const Candidate &c, const Tags &base) const {
         Features row{-c.internal, -c.ending, double(c.changes),
                      double(c.tags.back() != base.back()), double(c.changes > 1)};
+        if (patterns.standalone) return row;
         auto ids = keys(words, i, encode(c.tags));
         for (size_t j = 0; j < ids.size(); ++j) {
             auto count = lookup(ids[j]);
@@ -337,6 +447,7 @@ public:
         Tags result = base;
         Features anchor{};
         const auto h = context ? context.hidden(words, i) : Context::Vector{};
+        const auto marks = patterns ? patterns.evaluate(words, i, base) : vector<Scores>{};
         double reference = 0;
         for (const auto &item : propose(base, scores)) {
             auto row = features(words, i, item, base);
@@ -358,6 +469,15 @@ public:
                 }
                 if (probe) *probe << ' ' << delta;
                 value += context.strength*delta;
+            }
+            if (patterns) {
+                std::array<double, 2> delta{};
+                for (size_t j = 0; j < base.size(); ++j) {
+                    const bool second = patterns.standalone ? j+1 == base.size() : anchor[6] != 0;
+                    delta[second] += double(marks[j][item.tags[j]])-marks[j][base[j]];
+                }
+                if (probe) *probe << ' ' << delta[0] << ' ' << delta[1];
+                value += patterns.strength[0]*delta[0]+patterns.strength[1]*delta[1];
             }
             if (probe) *probe << '\n';
             if (value > best) {
