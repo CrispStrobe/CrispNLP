@@ -9,6 +9,8 @@ Track each language, period and task separately. For a claim above 95%, require 
 
 ## Native models
 
+- Address the [3,091 independent vowel-choice errors](validation/sentence/standalone/README.md#same-edition-profiles-on-15998-words) with a context model trained on work-balanced, disjoint sources. Compare against both the single expanded network and the larger average at the same calibration budget. Check the effect on prayers and on supplied marks as well as exact words.
+
 - Validate [Arabic joint profiles](validation/sentence/standalone/README.md#fixed-and-same-edition-joint-profiles) on independently proofread editions. Freeze the spelling search before scoring. Measure how gains vary under multiple disjoint calibration samples per work, including no sample. Compare against original and equally calibrated Ichkil. Keep the eight previously scored works for diagnosis.
 
 - Test the [frozen Arabic adaptation](validation/sentence/standalone/README.md#arabic-domain-adaptation) against matched Ichkil on an independently reviewed work. Annotate intended bare letters and missing annotations separately. Measure placement and mark choice before selecting an edition policy. Keep both ʿUyūn volumes out of model selection. Test whether a separate placement decision preserves improvements in vowel choice across editions. Compare with the [complete volume results](validation/sentence/standalone/README.md#complete-protected-volumes).

@@ -10,7 +10,8 @@ import numpy as np
 import torch
 
 from standalone import inputs, records
-from test_joint_letters import compare, packed
+from pack_joint import packed
+from test_joint_letters import compare
 from test_mixed import compare_reports, verify
 from train_joint_letters import Joint, digest
 

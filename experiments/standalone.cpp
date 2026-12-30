@@ -288,7 +288,7 @@ void joint_scores(const char *file) {
         vector<int32_t> ids;
         auto words = tokenize(line, ids);
         for (size_t i = 0; i < words.size(); ++i) {
-            auto rows = joint.net.evaluate(words, i, word_beam::Tags(words[i].size()/2));
+            auto rows = joint.evaluate(words, i);
             for (const auto &row : rows)
                 cout.write(reinterpret_cast<const char *>(row.data()), sizeof(float)*classes);
         }
@@ -370,7 +370,7 @@ void beam_restore(const char *table, bool native, const char *source, bool dump 
             const auto &word = words[i];
             const size_t start = t;
             vector<Scores> auxiliary;
-            if (joint_file) auxiliary = joint.net.evaluate(words, i, word_beam::Tags(word.size()/2));
+            if (joint_file) auxiliary = joint.evaluate(words, i);
             for (size_t j = 0; j < word.size()/2; ++j, ++t) {
                 auto &row = scores[t];
                 if (!native)
@@ -441,7 +441,7 @@ void fit_joint(const char *network, const char *table, const char *model, bool s
             item.readings.resize(exact.size());
             item.word = words[i];
             item.target.assign(begin, begin+n);
-            const auto auxiliary = joint.net.evaluate(words, i, word_beam::Tags(n));
+            const auto auxiliary = joint.evaluate(words, i);
             vector<Scores> scores(n);
             for (size_t k = 0; k < count; ++k) {
                 joint.placement = grid[k/grid.size()];

@@ -1,0 +1,5889 @@
+{
+  "prior": "df34111cd89fe8978c36c5b99417238e86d4d29cd2fb289e9bcb77b9b76ad6af",
+  "grid": [
+    0.0,
+    0.125,
+    0.25,
+    0.5,
+    1.0,
+    2.0
+  ],
+  "networks": {
+    "expanded": {
+      "fit": "75a125eafc0e2dcc144265649ca434026ed9b3f87dbfd726f5de1f29c987ef1d",
+      "sha256": "c9505cedda4c4a5a9933f80afa5b1a64fe7d7d7b37836351a822aa4e19883946",
+      "probe": {
+        "calibration": {
+          "letters": 34151,
+          "max_error": 1.33514404296875e-05
+        },
+        "unseen": {
+          "letters": 28951,
+          "max_error": 1.33514404296875e-05
+        },
+        "transfer": {
+          "letters": 30663,
+          "max_error": 1.33514404296875e-05
+        },
+        "additional": {
+          "letters": 20183,
+          "max_error": 1.33514404296875e-05
+        }
+      }
+    },
+    "specialist": {
+      "fit": "99950e840dcbc87b490fd70f2bdbf67db9055424ef29799d72f0e64295976db3",
+      "sha256": "e30998bc9d086ce9870cc709816f4f1cf84002f914b82ae01820af5bab89bac0",
+      "probe": {
+        "calibration": {
+          "letters": 34151,
+          "max_error": 1.1444091796875e-05
+        },
+        "unseen": {
+          "letters": 28951,
+          "max_error": 9.5367431640625e-06
+        },
+        "transfer": {
+          "letters": 30663,
+          "max_error": 7.62939453125e-06
+        },
+        "additional": {
+          "letters": 20183,
+          "max_error": 9.5367431640625e-06
+        }
+      }
+    },
+    "average": {
+      "sha256": "d50ccc7f33ffff2824ae5658e1bc55f75d7dc54eea68727b46bb6deb56ac7600",
+      "bytes": 8573068,
+      "probe": {
+        "calibration": {
+          "letters": 34151,
+          "max_error": 7.62939453125e-06
+        },
+        "unseen": {
+          "letters": 28951,
+          "max_error": 7.62939453125e-06
+        },
+        "transfer": {
+          "letters": 30663,
+          "max_error": 7.62939453125e-06
+        },
+        "additional": {
+          "letters": 20183,
+          "max_error": 7.62939453125e-06
+        }
+      }
+    }
+  },
+  "models": {
+    "independent": {
+      "profiles": {
+        "network": {
+          "reports": 200,
+          "labeled": 8057,
+          "strengths": [
+            1.0,
+            1.0
+          ],
+          "edits": 152,
+          "bytes": 3433,
+          "sha256": "80f393814e597d1566c554fcd5638f1b4ecaf277becb4d5ba7073c2f38880d26",
+          "raw": false,
+          "votes": [
+            6016,
+            6043,
+            6065,
+            6081,
+            6095,
+            6019,
+            6047,
+            6075,
+            6096,
+            6109,
+            6123,
+            6045,
+            6088,
+            6116,
+            6138,
+            6151,
+            6163,
+            6084,
+            6128,
+            6156,
+            6178,
+            6192,
+            6204,
+            6123,
+            6144,
+            6172,
+            6195,
+            6209,
+            6221,
+            6140,
+            6141,
+            6168,
+            6191,
+            6203,
+            6214,
+            6135,
+            6011,
+            6039,
+            6061,
+            6077,
+            6090,
+            6014,
+            6045,
+            6073,
+            6094,
+            6107,
+            6121,
+            6043,
+            6087,
+            6115,
+            6137,
+            6150,
+            6162,
+            6083,
+            6127,
+            6155,
+            6177,
+            6191,
+            6203,
+            6122,
+            6144,
+            6172,
+            6195,
+            6209,
+            6221,
+            6140,
+            6139,
+            6165,
+            6188,
+            6200,
+            6212,
+            6135
+          ]
+        },
+        "expanded": {
+          "reports": 200,
+          "labeled": 8057,
+          "strengths": [
+            1.0,
+            1.0
+          ],
+          "edits": 149,
+          "bytes": 3327,
+          "sha256": "c19a9cf80642a2f301525bf31e3b53bf3fc61ce9d2373eb9e4171aed946468a9",
+          "raw": false,
+          "votes": [
+            6016,
+            6041,
+            6064,
+            6092,
+            6116,
+            6080,
+            6063,
+            6090,
+            6112,
+            6138,
+            6161,
+            6124,
+            6102,
+            6128,
+            6150,
+            6177,
+            6201,
+            6165,
+            6138,
+            6164,
+            6187,
+            6216,
+            6239,
+            6202,
+            6152,
+            6180,
+            6203,
+            6232,
+            6256,
+            6218,
+            6123,
+            6153,
+            6176,
+            6206,
+            6229,
+            6195,
+            6011,
+            6037,
+            6060,
+            6087,
+            6109,
+            6071,
+            6060,
+            6087,
+            6109,
+            6134,
+            6155,
+            6117,
+            6101,
+            6127,
+            6149,
+            6175,
+            6198,
+            6161,
+            6138,
+            6164,
+            6187,
+            6215,
+            6237,
+            6200,
+            6151,
+            6179,
+            6202,
+            6230,
+            6254,
+            6216,
+            6121,
+            6150,
+            6173,
+            6202,
+            6226,
+            6193
+          ]
+        },
+        "specialist": {
+          "reports": 200,
+          "labeled": 8057,
+          "strengths": [
+            0.5,
+            0.5
+          ],
+          "edits": 156,
+          "bytes": 3485,
+          "sha256": "b79f2a42cc5727e843b5520c95557494c0eed2689c66ebd78d17b8eb2e23dad2",
+          "raw": false,
+          "votes": [
+            6016,
+            6050,
+            6076,
+            6120,
+            6111,
+            5977,
+            6067,
+            6101,
+            6127,
+            6172,
+            6163,
+            6028,
+            6109,
+            6142,
+            6170,
+            6214,
+            6207,
+            6075,
+            6140,
+            6175,
+            6203,
+            6248,
+            6242,
+            6111,
+            6132,
+            6167,
+            6195,
+            6244,
+            6239,
+            6103,
+            6091,
+            6127,
+            6155,
+            6205,
+            6200,
+            6062,
+            6011,
+            6046,
+            6072,
+            6115,
+            6106,
+            5971,
+            6064,
+            6098,
+            6124,
+            6168,
+            6159,
+            6023,
+            6107,
+            6140,
+            6168,
+            6212,
+            6205,
+            6072,
+            6140,
+            6175,
+            6203,
+            6247,
+            6241,
+            6110,
+            6130,
+            6165,
+            6193,
+            6241,
+            6237,
+            6102,
+            6086,
+            6120,
+            6148,
+            6197,
+            6194,
+            6060
+          ]
+        },
+        "average": {
+          "reports": 200,
+          "labeled": 8057,
+          "strengths": [
+            1.0,
+            1.0
+          ],
+          "edits": 159,
+          "bytes": 3589,
+          "sha256": "5d9f63422bfec9f9c14e98a1375be3eaf9da89820477f604ebe9bee5b430cb73",
+          "raw": false,
+          "votes": [
+            6016,
+            6048,
+            6069,
+            6113,
+            6136,
+            6076,
+            6063,
+            6097,
+            6116,
+            6162,
+            6183,
+            6124,
+            6113,
+            6145,
+            6165,
+            6212,
+            6231,
+            6174,
+            6141,
+            6174,
+            6196,
+            6242,
+            6261,
+            6204,
+            6154,
+            6188,
+            6211,
+            6256,
+            6275,
+            6218,
+            6122,
+            6157,
+            6180,
+            6230,
+            6251,
+            6194,
+            6011,
+            6044,
+            6065,
+            6109,
+            6131,
+            6069,
+            6060,
+            6094,
+            6113,
+            6159,
+            6179,
+            6118,
+            6112,
+            6144,
+            6164,
+            6211,
+            6230,
+            6171,
+            6141,
+            6174,
+            6196,
+            6242,
+            6261,
+            6203,
+            6153,
+            6187,
+            6210,
+            6255,
+            6274,
+            6217,
+            6118,
+            6152,
+            6175,
+            6225,
+            6248,
+            6192
+          ]
+        }
+      },
+      "selected": "average",
+      "tested": "average",
+      "fixed": {
+        "expanded": {
+          "works": {
+            "al-turuq-al-hukmiyya": {
+              "reports": 81,
+              "standalone": {
+                "words": 4026,
+                "exact": 3368,
+                "internal": 3608,
+                "supplied_endings": 3042,
+                "endings_matched": 2803,
+                "marked_letters": 13113,
+                "letters_matched": 12377
+              },
+              "paired": {
+                "corrected": 79,
+                "lost": 74,
+                "changed": 238
+              },
+              "previous": {
+                "words": 4026,
+                "exact": 3363,
+                "internal": 3607,
+                "supplied_endings": 3042,
+                "endings_matched": 2793,
+                "marked_letters": 13113,
+                "letters_matched": 12372
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 354,
+                  "ending_only": 244,
+                  "both": 65,
+                  "placement_only": 144,
+                  "choice_only": 481,
+                  "both_types": 38
+                },
+                "standalone": {
+                  "internal_only": 356,
+                  "ending_only": 240,
+                  "both": 62,
+                  "placement_only": 151,
+                  "choice_only": 472,
+                  "both_types": 35
+                }
+              }
+            },
+            "ahkam-al-quran": {
+              "reports": 59,
+              "standalone": {
+                "words": 2923,
+                "exact": 2456,
+                "internal": 2611,
+                "supplied_endings": 2174,
+                "endings_matched": 1990,
+                "marked_letters": 9507,
+                "letters_matched": 8935
+              },
+              "paired": {
+                "corrected": 76,
+                "lost": 64,
+                "changed": 203
+              },
+              "previous": {
+                "words": 2923,
+                "exact": 2444,
+                "internal": 2602,
+                "supplied_endings": 2174,
+                "endings_matched": 1992,
+                "marked_letters": 9507,
+                "letters_matched": 8930
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 278,
+                  "ending_only": 158,
+                  "both": 43,
+                  "placement_only": 100,
+                  "choice_only": 359,
+                  "both_types": 20
+                },
+                "standalone": {
+                  "internal_only": 264,
+                  "ending_only": 155,
+                  "both": 48,
+                  "placement_only": 102,
+                  "choice_only": 340,
+                  "both_types": 25
+                }
+              }
+            },
+            "al-maghazi": {
+              "reports": 111,
+              "standalone": {
+                "words": 4030,
+                "exact": 2656,
+                "internal": 3021,
+                "marked_letters": 12761,
+                "letters_matched": 11216,
+                "supplied_endings": 2956,
+                "endings_matched": 2540
+              },
+              "paired": {
+                "corrected": 59,
+                "lost": 41,
+                "changed": 193
+              },
+              "previous": {
+                "words": 4030,
+                "exact": 2638,
+                "internal": 3012,
+                "marked_letters": 12761,
+                "letters_matched": 11226,
+                "supplied_endings": 2956,
+                "endings_matched": 2543
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 886,
+                  "ending_only": 374,
+                  "both": 132,
+                  "placement_only": 139,
+                  "choice_only": 1178,
+                  "both_types": 75
+                },
+                "standalone": {
+                  "internal_only": 869,
+                  "ending_only": 365,
+                  "both": 140,
+                  "placement_only": 124,
+                  "choice_only": 1170,
+                  "both_types": 80
+                }
+              }
+            },
+            "al-sahifa-al-sajjadiyya": {
+              "reports": 110,
+              "standalone": {
+                "words": 4018,
+                "exact": 3271,
+                "internal": 3485,
+                "supplied_endings": 3068,
+                "endings_matched": 2701,
+                "marked_letters": 11758,
+                "letters_matched": 10770
+              },
+              "paired": {
+                "corrected": 84,
+                "lost": 93,
+                "changed": 303
+              },
+              "previous": {
+                "words": 4018,
+                "exact": 3280,
+                "internal": 3484,
+                "supplied_endings": 3068,
+                "endings_matched": 2709,
+                "marked_letters": 11758,
+                "letters_matched": 10777
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 373,
+                  "ending_only": 204,
+                  "both": 161,
+                  "placement_only": 123,
+                  "choice_only": 587,
+                  "both_types": 28
+                },
+                "standalone": {
+                  "internal_only": 373,
+                  "ending_only": 214,
+                  "both": 160,
+                  "placement_only": 147,
+                  "choice_only": 577,
+                  "both_types": 23
+                }
+              }
+            },
+            "al-waraqat": {
+              "reports": 58,
+              "standalone": {
+                "words": 1160,
+                "exact": 707,
+                "internal": 809,
+                "supplied_endings": 899,
+                "endings_matched": 759,
+                "marked_letters": 3762,
+                "letters_matched": 3430
+              },
+              "paired": {
+                "corrected": 42,
+                "lost": 12,
+                "changed": 107
+              },
+              "previous": {
+                "words": 1160,
+                "exact": 677,
+                "internal": 783,
+                "supplied_endings": 899,
+                "endings_matched": 750,
+                "marked_letters": 3762,
+                "letters_matched": 3399
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 303,
+                  "ending_only": 106,
+                  "both": 74,
+                  "placement_only": 237,
+                  "choice_only": 204,
+                  "both_types": 42
+                },
+                "standalone": {
+                  "internal_only": 282,
+                  "ending_only": 102,
+                  "both": 69,
+                  "placement_only": 233,
+                  "choice_only": 179,
+                  "both_types": 41
+                }
+              }
+            },
+            "nasb-al-raya": {
+              "reports": 28,
+              "standalone": {
+                "words": 973,
+                "exact": 867,
+                "internal": 924,
+                "supplied_endings": 762,
+                "endings_matched": 716,
+                "marked_letters": 3039,
+                "letters_matched": 2932
+              },
+              "paired": {
+                "corrected": 18,
+                "lost": 13,
+                "changed": 40
+              },
+              "previous": {
+                "words": 973,
+                "exact": 862,
+                "internal": 914,
+                "supplied_endings": 762,
+                "endings_matched": 719,
+                "marked_letters": 3039,
+                "letters_matched": 2929
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 50,
+                  "ending_only": 52,
+                  "both": 9,
+                  "placement_only": 32,
+                  "choice_only": 74,
+                  "both_types": 5
+                },
+                "standalone": {
+                  "internal_only": 43,
+                  "ending_only": 57,
+                  "both": 6,
+                  "placement_only": 31,
+                  "choice_only": 71,
+                  "both_types": 4
+                }
+              }
+            },
+            "nayl-al-awtar": {
+              "reports": 38,
+              "standalone": {
+                "words": 1859,
+                "exact": 1592,
+                "internal": 1704,
+                "supplied_endings": 1442,
+                "endings_matched": 1320,
+                "marked_letters": 6037,
+                "letters_matched": 5734
+              },
+              "paired": {
+                "corrected": 47,
+                "lost": 38,
+                "changed": 131
+              },
+              "previous": {
+                "words": 1859,
+                "exact": 1583,
+                "internal": 1694,
+                "supplied_endings": 1442,
+                "endings_matched": 1323,
+                "marked_letters": 6037,
+                "letters_matched": 5724
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 136,
+                  "ending_only": 111,
+                  "both": 29,
+                  "placement_only": 57,
+                  "choice_only": 202,
+                  "both_types": 17
+                },
+                "standalone": {
+                  "internal_only": 123,
+                  "ending_only": 112,
+                  "both": 32,
+                  "placement_only": 59,
+                  "choice_only": 194,
+                  "both_types": 14
+                }
+              }
+            },
+            "al-siyasa-al-shariyya": {
+              "reports": 22,
+              "standalone": {
+                "words": 853,
+                "exact": 708,
+                "internal": 766,
+                "supplied_endings": 672,
+                "endings_matched": 605,
+                "marked_letters": 2798,
+                "letters_matched": 2626
+              },
+              "paired": {
+                "corrected": 15,
+                "lost": 19,
+                "changed": 57
+              },
+              "previous": {
+                "words": 853,
+                "exact": 712,
+                "internal": 770,
+                "supplied_endings": 672,
+                "endings_matched": 605,
+                "marked_letters": 2798,
+                "letters_matched": 2632
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 69,
+                  "ending_only": 58,
+                  "both": 14,
+                  "placement_only": 18,
+                  "choice_only": 119,
+                  "both_types": 4
+                },
+                "standalone": {
+                  "internal_only": 73,
+                  "ending_only": 58,
+                  "both": 14,
+                  "placement_only": 24,
+                  "choice_only": 118,
+                  "both_types": 3
+                }
+              }
+            }
+          },
+          "total": {
+            "standalone": {
+              "words": 19842,
+              "exact": 15625,
+              "internal": 16928,
+              "supplied_endings": 15015,
+              "endings_matched": 13434,
+              "marked_letters": 62775,
+              "letters_matched": 58020
+            },
+            "paired": {
+              "corrected": 420,
+              "lost": 354,
+              "changed": 1272
+            },
+            "previous": {
+              "words": 19842,
+              "exact": 15559,
+              "internal": 16866,
+              "supplied_endings": 15015,
+              "endings_matched": 13434,
+              "marked_letters": 62775,
+              "letters_matched": 57989
+            }
+          },
+          "reports": {
+            "better": 181,
+            "worse": 130,
+            "tied": 196,
+            "delta_pp_95": [
+              0.0396,
+              0.61
+            ]
+          }
+        },
+        "specialist": {
+          "works": {
+            "al-turuq-al-hukmiyya": {
+              "reports": 81,
+              "standalone": {
+                "words": 4026,
+                "exact": 3340,
+                "internal": 3581,
+                "supplied_endings": 3042,
+                "endings_matched": 2807,
+                "marked_letters": 13113,
+                "letters_matched": 12396
+              },
+              "paired": {
+                "corrected": 89,
+                "lost": 112,
+                "changed": 292
+              },
+              "previous": {
+                "words": 4026,
+                "exact": 3363,
+                "internal": 3607,
+                "supplied_endings": 3042,
+                "endings_matched": 2793,
+                "marked_letters": 13113,
+                "letters_matched": 12372
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 354,
+                  "ending_only": 244,
+                  "both": 65,
+                  "placement_only": 144,
+                  "choice_only": 481,
+                  "both_types": 38
+                },
+                "standalone": {
+                  "internal_only": 387,
+                  "ending_only": 241,
+                  "both": 58,
+                  "placement_only": 190,
+                  "choice_only": 458,
+                  "both_types": 38
+                }
+              }
+            },
+            "ahkam-al-quran": {
+              "reports": 59,
+              "standalone": {
+                "words": 2923,
+                "exact": 2404,
+                "internal": 2579,
+                "supplied_endings": 2174,
+                "endings_matched": 1970,
+                "marked_letters": 9507,
+                "letters_matched": 8913
+              },
+              "paired": {
+                "corrected": 73,
+                "lost": 113,
+                "changed": 255
+              },
+              "previous": {
+                "words": 2923,
+                "exact": 2444,
+                "internal": 2602,
+                "supplied_endings": 2174,
+                "endings_matched": 1992,
+                "marked_letters": 9507,
+                "letters_matched": 8930
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 278,
+                  "ending_only": 158,
+                  "both": 43,
+                  "placement_only": 100,
+                  "choice_only": 359,
+                  "both_types": 20
+                },
+                "standalone": {
+                  "internal_only": 293,
+                  "ending_only": 175,
+                  "both": 51,
+                  "placement_only": 131,
+                  "choice_only": 362,
+                  "both_types": 26
+                }
+              }
+            },
+            "al-maghazi": {
+              "reports": 111,
+              "standalone": {
+                "words": 4030,
+                "exact": 2595,
+                "internal": 2979,
+                "marked_letters": 12761,
+                "letters_matched": 11178,
+                "supplied_endings": 2956,
+                "endings_matched": 2525
+              },
+              "paired": {
+                "corrected": 46,
+                "lost": 89,
+                "changed": 262
+              },
+              "previous": {
+                "words": 4030,
+                "exact": 2638,
+                "internal": 3012,
+                "marked_letters": 12761,
+                "letters_matched": 11226,
+                "supplied_endings": 2956,
+                "endings_matched": 2543
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 886,
+                  "ending_only": 374,
+                  "both": 132,
+                  "placement_only": 139,
+                  "choice_only": 1178,
+                  "both_types": 75
+                },
+                "standalone": {
+                  "internal_only": 906,
+                  "ending_only": 384,
+                  "both": 145,
+                  "placement_only": 156,
+                  "choice_only": 1181,
+                  "both_types": 98
+                }
+              }
+            },
+            "al-sahifa-al-sajjadiyya": {
+              "reports": 110,
+              "standalone": {
+                "words": 4018,
+                "exact": 3306,
+                "internal": 3504,
+                "supplied_endings": 3068,
+                "endings_matched": 2724,
+                "marked_letters": 11758,
+                "letters_matched": 10806
+              },
+              "paired": {
+                "corrected": 127,
+                "lost": 101,
+                "changed": 374
+              },
+              "previous": {
+                "words": 4018,
+                "exact": 3280,
+                "internal": 3484,
+                "supplied_endings": 3068,
+                "endings_matched": 2709,
+                "marked_letters": 11758,
+                "letters_matched": 10777
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 373,
+                  "ending_only": 204,
+                  "both": 161,
+                  "placement_only": 123,
+                  "choice_only": 587,
+                  "both_types": 28
+                },
+                "standalone": {
+                  "internal_only": 361,
+                  "ending_only": 198,
+                  "both": 153,
+                  "placement_only": 110,
+                  "choice_only": 581,
+                  "both_types": 21
+                }
+              }
+            },
+            "al-waraqat": {
+              "reports": 58,
+              "standalone": {
+                "words": 1160,
+                "exact": 693,
+                "internal": 791,
+                "supplied_endings": 899,
+                "endings_matched": 762,
+                "marked_letters": 3762,
+                "letters_matched": 3423
+              },
+              "paired": {
+                "corrected": 35,
+                "lost": 19,
+                "changed": 108
+              },
+              "previous": {
+                "words": 1160,
+                "exact": 677,
+                "internal": 783,
+                "supplied_endings": 899,
+                "endings_matched": 750,
+                "marked_letters": 3762,
+                "letters_matched": 3399
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 303,
+                  "ending_only": 106,
+                  "both": 74,
+                  "placement_only": 237,
+                  "choice_only": 204,
+                  "both_types": 42
+                },
+                "standalone": {
+                  "internal_only": 297,
+                  "ending_only": 98,
+                  "both": 72,
+                  "placement_only": 236,
+                  "choice_only": 191,
+                  "both_types": 40
+                }
+              }
+            },
+            "nasb-al-raya": {
+              "reports": 28,
+              "standalone": {
+                "words": 973,
+                "exact": 852,
+                "internal": 908,
+                "supplied_endings": 762,
+                "endings_matched": 716,
+                "marked_letters": 3039,
+                "letters_matched": 2923
+              },
+              "paired": {
+                "corrected": 12,
+                "lost": 22,
+                "changed": 47
+              },
+              "previous": {
+                "words": 973,
+                "exact": 862,
+                "internal": 914,
+                "supplied_endings": 762,
+                "endings_matched": 719,
+                "marked_letters": 3039,
+                "letters_matched": 2929
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 50,
+                  "ending_only": 52,
+                  "both": 9,
+                  "placement_only": 32,
+                  "choice_only": 74,
+                  "both_types": 5
+                },
+                "standalone": {
+                  "internal_only": 58,
+                  "ending_only": 56,
+                  "both": 7,
+                  "placement_only": 40,
+                  "choice_only": 77,
+                  "both_types": 4
+                }
+              }
+            },
+            "nayl-al-awtar": {
+              "reports": 38,
+              "standalone": {
+                "words": 1859,
+                "exact": 1550,
+                "internal": 1662,
+                "supplied_endings": 1442,
+                "endings_matched": 1318,
+                "marked_letters": 6037,
+                "letters_matched": 5714
+              },
+              "paired": {
+                "corrected": 40,
+                "lost": 73,
+                "changed": 166
+              },
+              "previous": {
+                "words": 1859,
+                "exact": 1583,
+                "internal": 1694,
+                "supplied_endings": 1442,
+                "endings_matched": 1323,
+                "marked_letters": 6037,
+                "letters_matched": 5724
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 136,
+                  "ending_only": 111,
+                  "both": 29,
+                  "placement_only": 57,
+                  "choice_only": 202,
+                  "both_types": 17
+                },
+                "standalone": {
+                  "internal_only": 161,
+                  "ending_only": 112,
+                  "both": 36,
+                  "placement_only": 89,
+                  "choice_only": 202,
+                  "both_types": 18
+                }
+              }
+            },
+            "al-siyasa-al-shariyya": {
+              "reports": 22,
+              "standalone": {
+                "words": 853,
+                "exact": 708,
+                "internal": 766,
+                "supplied_endings": 672,
+                "endings_matched": 611,
+                "marked_letters": 2798,
+                "letters_matched": 2637
+              },
+              "paired": {
+                "corrected": 18,
+                "lost": 22,
+                "changed": 64
+              },
+              "previous": {
+                "words": 853,
+                "exact": 712,
+                "internal": 770,
+                "supplied_endings": 672,
+                "endings_matched": 605,
+                "marked_letters": 2798,
+                "letters_matched": 2632
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 69,
+                  "ending_only": 58,
+                  "both": 14,
+                  "placement_only": 18,
+                  "choice_only": 119,
+                  "both_types": 4
+                },
+                "standalone": {
+                  "internal_only": 79,
+                  "ending_only": 58,
+                  "both": 8,
+                  "placement_only": 26,
+                  "choice_only": 116,
+                  "both_types": 3
+                }
+              }
+            }
+          },
+          "total": {
+            "standalone": {
+              "words": 19842,
+              "exact": 15448,
+              "internal": 16770,
+              "supplied_endings": 15015,
+              "endings_matched": 13433,
+              "marked_letters": 62775,
+              "letters_matched": 57990
+            },
+            "paired": {
+              "corrected": 440,
+              "lost": 551,
+              "changed": 1568
+            },
+            "previous": {
+              "words": 19842,
+              "exact": 15559,
+              "internal": 16866,
+              "supplied_endings": 15015,
+              "endings_matched": 13434,
+              "marked_letters": 62775,
+              "letters_matched": 57989
+            }
+          },
+          "reports": {
+            "better": 132,
+            "worse": 168,
+            "tied": 207,
+            "delta_pp_95": [
+              -0.871,
+              -0.247
+            ]
+          }
+        },
+        "average": {
+          "works": {
+            "al-turuq-al-hukmiyya": {
+              "reports": 81,
+              "standalone": {
+                "words": 4026,
+                "exact": 3393,
+                "internal": 3623,
+                "supplied_endings": 3042,
+                "endings_matched": 2818,
+                "marked_letters": 13113,
+                "letters_matched": 12404
+              },
+              "paired": {
+                "corrected": 94,
+                "lost": 64,
+                "changed": 249
+              },
+              "previous": {
+                "words": 4026,
+                "exact": 3363,
+                "internal": 3607,
+                "supplied_endings": 3042,
+                "endings_matched": 2793,
+                "marked_letters": 13113,
+                "letters_matched": 12372
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 354,
+                  "ending_only": 244,
+                  "both": 65,
+                  "placement_only": 144,
+                  "choice_only": 481,
+                  "both_types": 38
+                },
+                "standalone": {
+                  "internal_only": 345,
+                  "ending_only": 230,
+                  "both": 58,
+                  "placement_only": 153,
+                  "choice_only": 445,
+                  "both_types": 35
+                }
+              }
+            },
+            "ahkam-al-quran": {
+              "reports": 59,
+              "standalone": {
+                "words": 2923,
+                "exact": 2448,
+                "internal": 2600,
+                "supplied_endings": 2174,
+                "endings_matched": 1995,
+                "marked_letters": 9507,
+                "letters_matched": 8934
+              },
+              "paired": {
+                "corrected": 74,
+                "lost": 70,
+                "changed": 218
+              },
+              "previous": {
+                "words": 2923,
+                "exact": 2444,
+                "internal": 2602,
+                "supplied_endings": 2174,
+                "endings_matched": 1992,
+                "marked_letters": 9507,
+                "letters_matched": 8930
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 278,
+                  "ending_only": 158,
+                  "both": 43,
+                  "placement_only": 100,
+                  "choice_only": 359,
+                  "both_types": 20
+                },
+                "standalone": {
+                  "internal_only": 278,
+                  "ending_only": 152,
+                  "both": 45,
+                  "placement_only": 110,
+                  "choice_only": 337,
+                  "both_types": 28
+                }
+              }
+            },
+            "al-maghazi": {
+              "reports": 111,
+              "standalone": {
+                "words": 4030,
+                "exact": 2674,
+                "internal": 3033,
+                "marked_letters": 12761,
+                "letters_matched": 11232,
+                "supplied_endings": 2956,
+                "endings_matched": 2552
+              },
+              "paired": {
+                "corrected": 85,
+                "lost": 49,
+                "changed": 241
+              },
+              "previous": {
+                "words": 4030,
+                "exact": 2638,
+                "internal": 3012,
+                "marked_letters": 12761,
+                "letters_matched": 11226,
+                "supplied_endings": 2956,
+                "endings_matched": 2543
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 886,
+                  "ending_only": 374,
+                  "both": 132,
+                  "placement_only": 139,
+                  "choice_only": 1178,
+                  "both_types": 75
+                },
+                "standalone": {
+                  "internal_only": 863,
+                  "ending_only": 359,
+                  "both": 134,
+                  "placement_only": 111,
+                  "choice_only": 1163,
+                  "both_types": 82
+                }
+              }
+            },
+            "al-sahifa-al-sajjadiyya": {
+              "reports": 110,
+              "standalone": {
+                "words": 4018,
+                "exact": 3255,
+                "internal": 3477,
+                "supplied_endings": 3068,
+                "endings_matched": 2692,
+                "marked_letters": 11758,
+                "letters_matched": 10743
+              },
+              "paired": {
+                "corrected": 82,
+                "lost": 107,
+                "changed": 342
+              },
+              "previous": {
+                "words": 4018,
+                "exact": 3280,
+                "internal": 3484,
+                "supplied_endings": 3068,
+                "endings_matched": 2709,
+                "marked_letters": 11758,
+                "letters_matched": 10777
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 373,
+                  "ending_only": 204,
+                  "both": 161,
+                  "placement_only": 123,
+                  "choice_only": 587,
+                  "both_types": 28
+                },
+                "standalone": {
+                  "internal_only": 378,
+                  "ending_only": 222,
+                  "both": 163,
+                  "placement_only": 147,
+                  "choice_only": 586,
+                  "both_types": 30
+                }
+              }
+            },
+            "al-waraqat": {
+              "reports": 58,
+              "standalone": {
+                "words": 1160,
+                "exact": 706,
+                "internal": 806,
+                "supplied_endings": 899,
+                "endings_matched": 761,
+                "marked_letters": 3762,
+                "letters_matched": 3429
+              },
+              "paired": {
+                "corrected": 43,
+                "lost": 14,
+                "changed": 105
+              },
+              "previous": {
+                "words": 1160,
+                "exact": 677,
+                "internal": 783,
+                "supplied_endings": 899,
+                "endings_matched": 750,
+                "marked_letters": 3762,
+                "letters_matched": 3399
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 303,
+                  "ending_only": 106,
+                  "both": 74,
+                  "placement_only": 237,
+                  "choice_only": 204,
+                  "both_types": 42
+                },
+                "standalone": {
+                  "internal_only": 284,
+                  "ending_only": 100,
+                  "both": 70,
+                  "placement_only": 235,
+                  "choice_only": 180,
+                  "both_types": 39
+                }
+              }
+            },
+            "nasb-al-raya": {
+              "reports": 28,
+              "standalone": {
+                "words": 973,
+                "exact": 863,
+                "internal": 918,
+                "supplied_endings": 762,
+                "endings_matched": 718,
+                "marked_letters": 3039,
+                "letters_matched": 2929
+              },
+              "paired": {
+                "corrected": 16,
+                "lost": 15,
+                "changed": 45
+              },
+              "previous": {
+                "words": 973,
+                "exact": 862,
+                "internal": 914,
+                "supplied_endings": 762,
+                "endings_matched": 719,
+                "marked_letters": 3039,
+                "letters_matched": 2929
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 50,
+                  "ending_only": 52,
+                  "both": 9,
+                  "placement_only": 32,
+                  "choice_only": 74,
+                  "both_types": 5
+                },
+                "standalone": {
+                  "internal_only": 48,
+                  "ending_only": 55,
+                  "both": 7,
+                  "placement_only": 33,
+                  "choice_only": 73,
+                  "both_types": 4
+                }
+              }
+            },
+            "nayl-al-awtar": {
+              "reports": 38,
+              "standalone": {
+                "words": 1859,
+                "exact": 1583,
+                "internal": 1692,
+                "supplied_endings": 1442,
+                "endings_matched": 1324,
+                "marked_letters": 6037,
+                "letters_matched": 5724
+              },
+              "paired": {
+                "corrected": 48,
+                "lost": 48,
+                "changed": 150
+              },
+              "previous": {
+                "words": 1859,
+                "exact": 1583,
+                "internal": 1694,
+                "supplied_endings": 1442,
+                "endings_matched": 1323,
+                "marked_letters": 6037,
+                "letters_matched": 5724
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 136,
+                  "ending_only": 111,
+                  "both": 29,
+                  "placement_only": 57,
+                  "choice_only": 202,
+                  "both_types": 17
+                },
+                "standalone": {
+                  "internal_only": 136,
+                  "ending_only": 109,
+                  "both": 31,
+                  "placement_only": 69,
+                  "choice_only": 190,
+                  "both_types": 17
+                }
+              }
+            },
+            "al-siyasa-al-shariyya": {
+              "reports": 22,
+              "standalone": {
+                "words": 853,
+                "exact": 710,
+                "internal": 766,
+                "supplied_endings": 672,
+                "endings_matched": 609,
+                "marked_letters": 2798,
+                "letters_matched": 2629
+              },
+              "paired": {
+                "corrected": 18,
+                "lost": 20,
+                "changed": 58
+              },
+              "previous": {
+                "words": 853,
+                "exact": 712,
+                "internal": 770,
+                "supplied_endings": 672,
+                "endings_matched": 605,
+                "marked_letters": 2798,
+                "letters_matched": 2632
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 69,
+                  "ending_only": 58,
+                  "both": 14,
+                  "placement_only": 18,
+                  "choice_only": 119,
+                  "both_types": 4
+                },
+                "standalone": {
+                  "internal_only": 75,
+                  "ending_only": 56,
+                  "both": 12,
+                  "placement_only": 23,
+                  "choice_only": 117,
+                  "both_types": 3
+                }
+              }
+            }
+          },
+          "total": {
+            "standalone": {
+              "words": 19842,
+              "exact": 15632,
+              "internal": 16915,
+              "supplied_endings": 15015,
+              "endings_matched": 13469,
+              "marked_letters": 62775,
+              "letters_matched": 58024
+            },
+            "paired": {
+              "corrected": 460,
+              "lost": 387,
+              "changed": 1408
+            },
+            "previous": {
+              "words": 19842,
+              "exact": 15559,
+              "internal": 16866,
+              "supplied_endings": 15015,
+              "endings_matched": 13434,
+              "marked_letters": 62775,
+              "letters_matched": 57989
+            }
+          },
+          "reports": {
+            "better": 177,
+            "worse": 130,
+            "tied": 200,
+            "delta_pp_95": [
+              0.0795,
+              0.6534
+            ]
+          }
+        },
+        "ichkil": {
+          "works": {
+            "al-turuq-al-hukmiyya": {
+              "reports": 81,
+              "standalone": {
+                "words": 4026,
+                "exact": 3393,
+                "internal": 3623,
+                "supplied_endings": 3042,
+                "endings_matched": 2818,
+                "marked_letters": 13113,
+                "letters_matched": 12404
+              },
+              "paired": {
+                "corrected": 185,
+                "lost": 373,
+                "changed": 636
+              },
+              "previous": {
+                "words": 4026,
+                "exact": 3581,
+                "internal": 3782,
+                "supplied_endings": 3042,
+                "endings_matched": 2881,
+                "marked_letters": 13113,
+                "letters_matched": 12812
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 227,
+                  "ending_only": 201,
+                  "both": 17,
+                  "placement_only": 194,
+                  "choice_only": 245,
+                  "both_types": 6
+                },
+                "standalone": {
+                  "internal_only": 345,
+                  "ending_only": 230,
+                  "both": 58,
+                  "placement_only": 153,
+                  "choice_only": 445,
+                  "both_types": 35
+                }
+              }
+            },
+            "ahkam-al-quran": {
+              "reports": 59,
+              "standalone": {
+                "words": 2923,
+                "exact": 2448,
+                "internal": 2600,
+                "supplied_endings": 2174,
+                "endings_matched": 1995,
+                "marked_letters": 9507,
+                "letters_matched": 8934
+              },
+              "paired": {
+                "corrected": 172,
+                "lost": 308,
+                "changed": 541
+              },
+              "previous": {
+                "words": 2923,
+                "exact": 2584,
+                "internal": 2727,
+                "supplied_endings": 2174,
+                "endings_matched": 2029,
+                "marked_letters": 9507,
+                "letters_matched": 9233
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 178,
+                  "ending_only": 143,
+                  "both": 18,
+                  "placement_only": 120,
+                  "choice_only": 212,
+                  "both_types": 7
+                },
+                "standalone": {
+                  "internal_only": 278,
+                  "ending_only": 152,
+                  "both": 45,
+                  "placement_only": 110,
+                  "choice_only": 337,
+                  "both_types": 28
+                }
+              }
+            },
+            "al-maghazi": {
+              "reports": 111,
+              "standalone": {
+                "words": 4030,
+                "exact": 2674,
+                "internal": 3033,
+                "marked_letters": 12761,
+                "letters_matched": 11232,
+                "supplied_endings": 2956,
+                "endings_matched": 2552
+              },
+              "paired": {
+                "corrected": 136,
+                "lost": 273,
+                "changed": 611
+              },
+              "previous": {
+                "words": 4030,
+                "exact": 2811,
+                "internal": 3141,
+                "marked_letters": 12761,
+                "letters_matched": 11503,
+                "supplied_endings": 2956,
+                "endings_matched": 2613
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 781,
+                  "ending_only": 330,
+                  "both": 108,
+                  "placement_only": 157,
+                  "choice_only": 987,
+                  "both_types": 75
+                },
+                "standalone": {
+                  "internal_only": 863,
+                  "ending_only": 359,
+                  "both": 134,
+                  "placement_only": 111,
+                  "choice_only": 1163,
+                  "both_types": 82
+                }
+              }
+            },
+            "al-sahifa-al-sajjadiyya": {
+              "reports": 110,
+              "standalone": {
+                "words": 4018,
+                "exact": 3255,
+                "internal": 3477,
+                "supplied_endings": 3068,
+                "endings_matched": 2692,
+                "marked_letters": 11758,
+                "letters_matched": 10743
+              },
+              "paired": {
+                "corrected": 104,
+                "lost": 404,
+                "changed": 673
+              },
+              "previous": {
+                "words": 4018,
+                "exact": 3555,
+                "internal": 3712,
+                "supplied_endings": 3068,
+                "endings_matched": 2811,
+                "marked_letters": 11758,
+                "letters_matched": 11177
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 206,
+                  "ending_only": 157,
+                  "both": 100,
+                  "placement_only": 77,
+                  "choice_only": 368,
+                  "both_types": 18
+                },
+                "standalone": {
+                  "internal_only": 378,
+                  "ending_only": 222,
+                  "both": 163,
+                  "placement_only": 147,
+                  "choice_only": 586,
+                  "both_types": 30
+                }
+              }
+            },
+            "al-waraqat": {
+              "reports": 58,
+              "standalone": {
+                "words": 1160,
+                "exact": 706,
+                "internal": 806,
+                "supplied_endings": 899,
+                "endings_matched": 761,
+                "marked_letters": 3762,
+                "letters_matched": 3429
+              },
+              "paired": {
+                "corrected": 37,
+                "lost": 136,
+                "changed": 238
+              },
+              "previous": {
+                "words": 1160,
+                "exact": 805,
+                "internal": 871,
+                "supplied_endings": 899,
+                "endings_matched": 813,
+                "marked_letters": 3762,
+                "letters_matched": 3596
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 237,
+                  "ending_only": 66,
+                  "both": 52,
+                  "placement_only": 239,
+                  "choice_only": 90,
+                  "both_types": 26
+                },
+                "standalone": {
+                  "internal_only": 284,
+                  "ending_only": 100,
+                  "both": 70,
+                  "placement_only": 235,
+                  "choice_only": 180,
+                  "both_types": 39
+                }
+              }
+            },
+            "nasb-al-raya": {
+              "reports": 28,
+              "standalone": {
+                "words": 973,
+                "exact": 863,
+                "internal": 918,
+                "supplied_endings": 762,
+                "endings_matched": 718,
+                "marked_letters": 3039,
+                "letters_matched": 2929
+              },
+              "paired": {
+                "corrected": 31,
+                "lost": 61,
+                "changed": 101
+              },
+              "previous": {
+                "words": 973,
+                "exact": 893,
+                "internal": 937,
+                "supplied_endings": 762,
+                "endings_matched": 731,
+                "marked_letters": 3039,
+                "letters_matched": 2982
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 33,
+                  "ending_only": 44,
+                  "both": 3,
+                  "placement_only": 36,
+                  "choice_only": 41,
+                  "both_types": 3
+                },
+                "standalone": {
+                  "internal_only": 48,
+                  "ending_only": 55,
+                  "both": 7,
+                  "placement_only": 33,
+                  "choice_only": 73,
+                  "both_types": 4
+                }
+              }
+            },
+            "nayl-al-awtar": {
+              "reports": 38,
+              "standalone": {
+                "words": 1859,
+                "exact": 1583,
+                "internal": 1692,
+                "supplied_endings": 1442,
+                "endings_matched": 1324,
+                "marked_letters": 6037,
+                "letters_matched": 5724
+              },
+              "paired": {
+                "corrected": 75,
+                "lost": 187,
+                "changed": 293
+              },
+              "previous": {
+                "words": 1859,
+                "exact": 1695,
+                "internal": 1762,
+                "supplied_endings": 1442,
+                "endings_matched": 1385,
+                "marked_letters": 6037,
+                "letters_matched": 5913
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 89,
+                  "ending_only": 67,
+                  "both": 8,
+                  "placement_only": 68,
+                  "choice_only": 92,
+                  "both_types": 4
+                },
+                "standalone": {
+                  "internal_only": 136,
+                  "ending_only": 109,
+                  "both": 31,
+                  "placement_only": 69,
+                  "choice_only": 190,
+                  "both_types": 17
+                }
+              }
+            },
+            "al-siyasa-al-shariyya": {
+              "reports": 22,
+              "standalone": {
+                "words": 853,
+                "exact": 710,
+                "internal": 766,
+                "supplied_endings": 672,
+                "endings_matched": 609,
+                "marked_letters": 2798,
+                "letters_matched": 2629
+              },
+              "paired": {
+                "corrected": 36,
+                "lost": 84,
+                "changed": 135
+              },
+              "previous": {
+                "words": 853,
+                "exact": 758,
+                "internal": 801,
+                "supplied_endings": 672,
+                "endings_matched": 630,
+                "marked_letters": 2798,
+                "letters_matched": 2718
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 49,
+                  "ending_only": 43,
+                  "both": 3,
+                  "placement_only": 34,
+                  "choice_only": 60,
+                  "both_types": 1
+                },
+                "standalone": {
+                  "internal_only": 75,
+                  "ending_only": 56,
+                  "both": 12,
+                  "placement_only": 23,
+                  "choice_only": 117,
+                  "both_types": 3
+                }
+              }
+            }
+          },
+          "total": {
+            "standalone": {
+              "words": 19842,
+              "exact": 15632,
+              "internal": 16915,
+              "supplied_endings": 15015,
+              "endings_matched": 13469,
+              "marked_letters": 62775,
+              "letters_matched": 58024
+            },
+            "paired": {
+              "corrected": 776,
+              "lost": 1826,
+              "changed": 3228
+            },
+            "previous": {
+              "words": 19842,
+              "exact": 16682,
+              "internal": 17733,
+              "supplied_endings": 15015,
+              "endings_matched": 13893,
+              "marked_letters": 62775,
+              "letters_matched": 59934
+            }
+          },
+          "reports": {
+            "better": 77,
+            "worse": 347,
+            "tied": 83,
+            "delta_pp_95": [
+              -5.8617,
+              -4.7201
+            ]
+          }
+        }
+      },
+      "local": {
+        "network": {
+          "works": {
+            "al-turuq-al-hukmiyya": {
+              "reports": 65,
+              "standalone": {
+                "words": 3207,
+                "exact": 2736,
+                "internal": 2919,
+                "supplied_endings": 2428,
+                "endings_matched": 2253,
+                "marked_letters": 10416,
+                "letters_matched": 9884
+              },
+              "paired": {
+                "corrected": 96,
+                "lost": 57,
+                "changed": 221
+              },
+              "previous": {
+                "words": 3207,
+                "exact": 2697,
+                "internal": 2887,
+                "supplied_endings": 2428,
+                "endings_matched": 2233,
+                "marked_letters": 10416,
+                "letters_matched": 9826
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 267,
+                  "ending_only": 190,
+                  "both": 53,
+                  "placement_only": 110,
+                  "choice_only": 373,
+                  "both_types": 27
+                },
+                "standalone": {
+                  "internal_only": 238,
+                  "ending_only": 183,
+                  "both": 50,
+                  "placement_only": 103,
+                  "choice_only": 340,
+                  "both_types": 28
+                }
+              }
+            },
+            "ahkam-al-quran": {
+              "reports": 48,
+              "standalone": {
+                "words": 2341,
+                "exact": 1975,
+                "internal": 2105,
+                "marked_letters": 7643,
+                "letters_matched": 7200,
+                "supplied_endings": 1768,
+                "endings_matched": 1618
+              },
+              "paired": {
+                "corrected": 54,
+                "lost": 61,
+                "changed": 175
+              },
+              "previous": {
+                "words": 2341,
+                "exact": 1982,
+                "internal": 2118,
+                "marked_letters": 7643,
+                "letters_matched": 7198,
+                "supplied_endings": 1768,
+                "endings_matched": 1614
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 193,
+                  "ending_only": 136,
+                  "both": 30,
+                  "placement_only": 54,
+                  "choice_only": 284,
+                  "both_types": 21
+                },
+                "standalone": {
+                  "internal_only": 202,
+                  "ending_only": 130,
+                  "both": 34,
+                  "placement_only": 74,
+                  "choice_only": 270,
+                  "both_types": 22
+                }
+              }
+            },
+            "al-maghazi": {
+              "reports": 89,
+              "standalone": {
+                "words": 3238,
+                "exact": 2545,
+                "internal": 2753,
+                "supplied_endings": 2352,
+                "endings_matched": 2098,
+                "marked_letters": 10220,
+                "letters_matched": 9370
+              },
+              "paired": {
+                "corrected": 81,
+                "lost": 67,
+                "changed": 263
+              },
+              "previous": {
+                "words": 3238,
+                "exact": 2531,
+                "internal": 2750,
+                "supplied_endings": 2352,
+                "endings_matched": 2090,
+                "marked_letters": 10220,
+                "letters_matched": 9368
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 382,
+                  "ending_only": 219,
+                  "both": 106,
+                  "placement_only": 79,
+                  "choice_only": 570,
+                  "both_types": 58
+                },
+                "standalone": {
+                  "internal_only": 381,
+                  "ending_only": 208,
+                  "both": 104,
+                  "placement_only": 71,
+                  "choice_only": 570,
+                  "both_types": 52
+                }
+              }
+            },
+            "al-sahifa-al-sajjadiyya": {
+              "reports": 88,
+              "standalone": {
+                "words": 3324,
+                "exact": 2820,
+                "internal": 2970,
+                "supplied_endings": 2522,
+                "endings_matched": 2309,
+                "marked_letters": 9733,
+                "letters_matched": 9046
+              },
+              "paired": {
+                "corrected": 12,
+                "lost": 13,
+                "changed": 41
+              },
+              "previous": {
+                "words": 3324,
+                "exact": 2821,
+                "internal": 2966,
+                "supplied_endings": 2522,
+                "endings_matched": 2310,
+                "marked_letters": 9733,
+                "letters_matched": 9047
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 284,
+                  "ending_only": 145,
+                  "both": 74,
+                  "placement_only": 33,
+                  "choice_only": 457,
+                  "both_types": 13
+                },
+                "standalone": {
+                  "internal_only": 282,
+                  "ending_only": 150,
+                  "both": 72,
+                  "placement_only": 31,
+                  "choice_only": 460,
+                  "both_types": 13
+                }
+              }
+            },
+            "al-waraqat": {
+              "reports": 47,
+              "standalone": {
+                "words": 927,
+                "exact": 584,
+                "internal": 666,
+                "supplied_endings": 708,
+                "endings_matched": 609,
+                "marked_letters": 3002,
+                "letters_matched": 2747
+              },
+              "paired": {
+                "corrected": 15,
+                "lost": 12,
+                "changed": 53
+              },
+              "previous": {
+                "words": 927,
+                "exact": 581,
+                "internal": 662,
+                "supplied_endings": 708,
+                "endings_matched": 607,
+                "marked_letters": 3002,
+                "letters_matched": 2733
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 218,
+                  "ending_only": 81,
+                  "both": 47,
+                  "placement_only": 159,
+                  "choice_only": 160,
+                  "both_types": 27
+                },
+                "standalone": {
+                  "internal_only": 217,
+                  "ending_only": 82,
+                  "both": 44,
+                  "placement_only": 162,
+                  "choice_only": 157,
+                  "both_types": 24
+                }
+              }
+            },
+            "nasb-al-raya": {
+              "reports": 23,
+              "standalone": {
+                "words": 879,
+                "exact": 772,
+                "internal": 826,
+                "supplied_endings": 694,
+                "endings_matched": 646,
+                "marked_letters": 2741,
+                "letters_matched": 2624
+              },
+              "paired": {
+                "corrected": 17,
+                "lost": 24,
+                "changed": 52
+              },
+              "previous": {
+                "words": 879,
+                "exact": 779,
+                "internal": 825,
+                "supplied_endings": 694,
+                "endings_matched": 654,
+                "marked_letters": 2741,
+                "letters_matched": 2635
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 46,
+                  "ending_only": 46,
+                  "both": 8,
+                  "placement_only": 23,
+                  "choice_only": 71,
+                  "both_types": 6
+                },
+                "standalone": {
+                  "internal_only": 44,
+                  "ending_only": 54,
+                  "both": 9,
+                  "placement_only": 24,
+                  "choice_only": 78,
+                  "both_types": 5
+                }
+              }
+            },
+            "nayl-al-awtar": {
+              "reports": 31,
+              "standalone": {
+                "words": 1449,
+                "exact": 1240,
+                "internal": 1326,
+                "supplied_endings": 1129,
+                "endings_matched": 1035,
+                "marked_letters": 4741,
+                "letters_matched": 4503
+              },
+              "paired": {
+                "corrected": 45,
+                "lost": 39,
+                "changed": 136
+              },
+              "previous": {
+                "words": 1449,
+                "exact": 1234,
+                "internal": 1323,
+                "supplied_endings": 1129,
+                "endings_matched": 1033,
+                "marked_letters": 4741,
+                "letters_matched": 4485
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 103,
+                  "ending_only": 89,
+                  "both": 23,
+                  "placement_only": 44,
+                  "choice_only": 158,
+                  "both_types": 13
+                },
+                "standalone": {
+                  "internal_only": 98,
+                  "ending_only": 86,
+                  "both": 25,
+                  "placement_only": 46,
+                  "choice_only": 147,
+                  "both_types": 16
+                }
+              }
+            },
+            "al-siyasa-al-shariyya": {
+              "reports": 18,
+              "standalone": {
+                "words": 633,
+                "exact": 516,
+                "internal": 558,
+                "supplied_endings": 506,
+                "endings_matched": 460,
+                "marked_letters": 2097,
+                "letters_matched": 1965
+              },
+              "paired": {
+                "corrected": 16,
+                "lost": 21,
+                "changed": 57
+              },
+              "previous": {
+                "words": 633,
+                "exact": 521,
+                "internal": 563,
+                "supplied_endings": 506,
+                "endings_matched": 459,
+                "marked_letters": 2097,
+                "letters_matched": 1955
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 61,
+                  "ending_only": 42,
+                  "both": 9,
+                  "placement_only": 14,
+                  "choice_only": 95,
+                  "both_types": 3
+                },
+                "standalone": {
+                  "internal_only": 67,
+                  "ending_only": 42,
+                  "both": 8,
+                  "placement_only": 22,
+                  "choice_only": 92,
+                  "both_types": 3
+                }
+              }
+            }
+          },
+          "total": {
+            "standalone": {
+              "words": 15998,
+              "exact": 13188,
+              "internal": 14123,
+              "supplied_endings": 12107,
+              "endings_matched": 11028,
+              "marked_letters": 50593,
+              "letters_matched": 47339
+            },
+            "paired": {
+              "corrected": 336,
+              "lost": 294,
+              "changed": 998
+            },
+            "previous": {
+              "words": 15998,
+              "exact": 13146,
+              "internal": 14094,
+              "supplied_endings": 12107,
+              "endings_matched": 11000,
+              "marked_letters": 50593,
+              "letters_matched": 47247
+            }
+          },
+          "reports": {
+            "better": 125,
+            "worse": 105,
+            "tied": 179,
+            "delta_pp_95": [
+              -0.0609,
+              0.583
+            ]
+          }
+        },
+        "reference": {
+          "works": {
+            "al-turuq-al-hukmiyya": {
+              "reports": 65,
+              "standalone": {
+                "words": 3207,
+                "exact": 2736,
+                "internal": 2919,
+                "supplied_endings": 2428,
+                "endings_matched": 2253,
+                "marked_letters": 10416,
+                "letters_matched": 9884
+              },
+              "paired": {
+                "corrected": 80,
+                "lost": 290,
+                "changed": 425
+              },
+              "previous": {
+                "words": 3207,
+                "exact": 2946,
+                "internal": 3108,
+                "supplied_endings": 2428,
+                "endings_matched": 2304,
+                "marked_letters": 10416,
+                "letters_matched": 10197
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 84,
+                  "ending_only": 162,
+                  "both": 15,
+                  "placement_only": 76,
+                  "choice_only": 182,
+                  "both_types": 3
+                },
+                "standalone": {
+                  "internal_only": 238,
+                  "ending_only": 183,
+                  "both": 50,
+                  "placement_only": 103,
+                  "choice_only": 340,
+                  "both_types": 28
+                }
+              }
+            },
+            "ahkam-al-quran": {
+              "reports": 48,
+              "standalone": {
+                "words": 2341,
+                "exact": 1975,
+                "internal": 2105,
+                "marked_letters": 7643,
+                "letters_matched": 7200,
+                "supplied_endings": 1768,
+                "endings_matched": 1618
+              },
+              "paired": {
+                "corrected": 78,
+                "lost": 246,
+                "changed": 369
+              },
+              "previous": {
+                "words": 2341,
+                "exact": 2143,
+                "internal": 2234,
+                "marked_letters": 7643,
+                "letters_matched": 7443,
+                "supplied_endings": 1768,
+                "endings_matched": 1675
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 91,
+                  "ending_only": 91,
+                  "both": 16,
+                  "placement_only": 47,
+                  "choice_only": 145,
+                  "both_types": 6
+                },
+                "standalone": {
+                  "internal_only": 202,
+                  "ending_only": 130,
+                  "both": 34,
+                  "placement_only": 74,
+                  "choice_only": 270,
+                  "both_types": 22
+                }
+              }
+            },
+            "al-maghazi": {
+              "reports": 89,
+              "standalone": {
+                "words": 3238,
+                "exact": 2545,
+                "internal": 2753,
+                "supplied_endings": 2352,
+                "endings_matched": 2098,
+                "marked_letters": 10220,
+                "letters_matched": 9370
+              },
+              "paired": {
+                "corrected": 123,
+                "lost": 188,
+                "changed": 470
+              },
+              "previous": {
+                "words": 3238,
+                "exact": 2610,
+                "internal": 2828,
+                "supplied_endings": 2352,
+                "endings_matched": 2127,
+                "marked_letters": 10220,
+                "letters_matched": 9529
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 326,
+                  "ending_only": 218,
+                  "both": 84,
+                  "placement_only": 92,
+                  "choice_only": 489,
+                  "both_types": 47
+                },
+                "standalone": {
+                  "internal_only": 381,
+                  "ending_only": 208,
+                  "both": 104,
+                  "placement_only": 71,
+                  "choice_only": 570,
+                  "both_types": 52
+                }
+              }
+            },
+            "al-sahifa-al-sajjadiyya": {
+              "reports": 88,
+              "standalone": {
+                "words": 3324,
+                "exact": 2820,
+                "internal": 2970,
+                "supplied_endings": 2522,
+                "endings_matched": 2309,
+                "marked_letters": 9733,
+                "letters_matched": 9046
+              },
+              "paired": {
+                "corrected": 87,
+                "lost": 263,
+                "changed": 480
+              },
+              "previous": {
+                "words": 3324,
+                "exact": 2996,
+                "internal": 3122,
+                "supplied_endings": 2522,
+                "endings_matched": 2369,
+                "marked_letters": 9733,
+                "letters_matched": 9314
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 175,
+                  "ending_only": 126,
+                  "both": 27,
+                  "placement_only": 21,
+                  "choice_only": 299,
+                  "both_types": 8
+                },
+                "standalone": {
+                  "internal_only": 282,
+                  "ending_only": 150,
+                  "both": 72,
+                  "placement_only": 31,
+                  "choice_only": 460,
+                  "both_types": 13
+                }
+              }
+            },
+            "al-waraqat": {
+              "reports": 47,
+              "standalone": {
+                "words": 927,
+                "exact": 584,
+                "internal": 666,
+                "supplied_endings": 708,
+                "endings_matched": 609,
+                "marked_letters": 3002,
+                "letters_matched": 2747
+              },
+              "paired": {
+                "corrected": 14,
+                "lost": 116,
+                "changed": 183
+              },
+              "previous": {
+                "words": 927,
+                "exact": 686,
+                "internal": 738,
+                "supplied_endings": 708,
+                "endings_matched": 665,
+                "marked_letters": 3002,
+                "letters_matched": 2896
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 171,
+                  "ending_only": 52,
+                  "both": 18,
+                  "placement_only": 150,
+                  "choice_only": 76,
+                  "both_types": 15
+                },
+                "standalone": {
+                  "internal_only": 217,
+                  "ending_only": 82,
+                  "both": 44,
+                  "placement_only": 162,
+                  "choice_only": 157,
+                  "both_types": 24
+                }
+              }
+            },
+            "nasb-al-raya": {
+              "reports": 23,
+              "standalone": {
+                "words": 879,
+                "exact": 772,
+                "internal": 826,
+                "supplied_endings": 694,
+                "endings_matched": 646,
+                "marked_letters": 2741,
+                "letters_matched": 2624
+              },
+              "paired": {
+                "corrected": 37,
+                "lost": 68,
+                "changed": 111
+              },
+              "previous": {
+                "words": 879,
+                "exact": 803,
+                "internal": 844,
+                "supplied_endings": 694,
+                "endings_matched": 665,
+                "marked_letters": 2741,
+                "letters_matched": 2688
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 32,
+                  "ending_only": 41,
+                  "both": 3,
+                  "placement_only": 35,
+                  "choice_only": 38,
+                  "both_types": 3
+                },
+                "standalone": {
+                  "internal_only": 44,
+                  "ending_only": 54,
+                  "both": 9,
+                  "placement_only": 24,
+                  "choice_only": 78,
+                  "both_types": 5
+                }
+              }
+            },
+            "nayl-al-awtar": {
+              "reports": 31,
+              "standalone": {
+                "words": 1449,
+                "exact": 1240,
+                "internal": 1326,
+                "supplied_endings": 1129,
+                "endings_matched": 1035,
+                "marked_letters": 4741,
+                "letters_matched": 4503
+              },
+              "paired": {
+                "corrected": 42,
+                "lost": 147,
+                "changed": 208
+              },
+              "previous": {
+                "words": 1449,
+                "exact": 1345,
+                "internal": 1400,
+                "supplied_endings": 1129,
+                "endings_matched": 1083,
+                "marked_letters": 4741,
+                "letters_matched": 4646
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 44,
+                  "ending_only": 55,
+                  "both": 5,
+                  "placement_only": 35,
+                  "choice_only": 68,
+                  "both_types": 1
+                },
+                "standalone": {
+                  "internal_only": 98,
+                  "ending_only": 86,
+                  "both": 25,
+                  "placement_only": 46,
+                  "choice_only": 147,
+                  "both_types": 16
+                }
+              }
+            },
+            "al-siyasa-al-shariyya": {
+              "reports": 18,
+              "standalone": {
+                "words": 633,
+                "exact": 516,
+                "internal": 558,
+                "supplied_endings": 506,
+                "endings_matched": 460,
+                "marked_letters": 2097,
+                "letters_matched": 1965
+              },
+              "paired": {
+                "corrected": 18,
+                "lost": 60,
+                "changed": 91
+              },
+              "previous": {
+                "words": 633,
+                "exact": 558,
+                "internal": 596,
+                "supplied_endings": 506,
+                "endings_matched": 469,
+                "marked_letters": 2097,
+                "letters_matched": 2025
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 34,
+                  "ending_only": 38,
+                  "both": 3,
+                  "placement_only": 22,
+                  "choice_only": 52,
+                  "both_types": 1
+                },
+                "standalone": {
+                  "internal_only": 67,
+                  "ending_only": 42,
+                  "both": 8,
+                  "placement_only": 22,
+                  "choice_only": 92,
+                  "both_types": 3
+                }
+              }
+            }
+          },
+          "total": {
+            "standalone": {
+              "words": 15998,
+              "exact": 13188,
+              "internal": 14123,
+              "supplied_endings": 12107,
+              "endings_matched": 11028,
+              "marked_letters": 50593,
+              "letters_matched": 47339
+            },
+            "paired": {
+              "corrected": 479,
+              "lost": 1378,
+              "changed": 2337
+            },
+            "previous": {
+              "words": 15998,
+              "exact": 14087,
+              "internal": 14870,
+              "supplied_endings": 12107,
+              "endings_matched": 11357,
+              "marked_letters": 50593,
+              "letters_matched": 48738
+            }
+          },
+          "reports": {
+            "better": 46,
+            "worse": 301,
+            "tied": 62,
+            "delta_pp_95": [
+              -6.191,
+              -5.0522
+            ]
+          }
+        }
+      },
+      "works": {
+        "al-turuq-al-hukmiyya": {
+          "network": {
+            "reports": 16,
+            "labeled": 819,
+            "strengths": [
+              2.0,
+              1.0
+            ],
+            "edits": 6,
+            "bytes": 161,
+            "sha256": "c42485e8c6cd852f6410d6ea2a2bda780910dd0fa942f9ab8ef25bfe59b13ad1",
+            "raw": false
+          },
+          "average": {
+            "reports": 16,
+            "labeled": 819,
+            "strengths": [
+              1.0,
+              1.0
+            ],
+            "edits": 8,
+            "bytes": 191,
+            "sha256": "d1a1c9c0c0fa4c25eb5d8bf278c5cff1bc7efec777ea33931538d996d5243102",
+            "raw": false
+          }
+        },
+        "ahkam-al-quran": {
+          "network": {
+            "reports": 11,
+            "labeled": 582,
+            "strengths": [
+              2.0,
+              1.0
+            ],
+            "edits": 8,
+            "bytes": 210,
+            "sha256": "0ec67d20b6531a05796a15c9aaf009e92a54ab13b7a8fe537866f3448988076b",
+            "raw": false
+          },
+          "average": {
+            "reports": 11,
+            "labeled": 582,
+            "strengths": [
+              1.0,
+              1.0
+            ],
+            "edits": 6,
+            "bytes": 148,
+            "sha256": "be03f33ce0524dea72057d1b28242e94630ed6364773c97e4ee6a6bd0cf6ecf4",
+            "raw": false
+          }
+        },
+        "al-maghazi": {
+          "network": {
+            "reports": 22,
+            "labeled": 792,
+            "strengths": [
+              2.0,
+              2.0
+            ],
+            "edits": 48,
+            "bytes": 1001,
+            "sha256": "7e151dc3d66c867372c4a9b091f5e173d683c943a7560e86f379cf9c3797bbd7",
+            "raw": false
+          },
+          "average": {
+            "reports": 22,
+            "labeled": 792,
+            "strengths": [
+              2.0,
+              2.0
+            ],
+            "edits": 42,
+            "bytes": 881,
+            "sha256": "9ca5b0269d8cd2e6d5b65208b36ad6ede3b569affde6ef5e9d77e3628d9c1269",
+            "raw": false
+          }
+        },
+        "al-sahifa-al-sajjadiyya": {
+          "network": {
+            "reports": 22,
+            "labeled": 694,
+            "strengths": [
+              0.125,
+              0.125
+            ],
+            "edits": 7,
+            "bytes": 185,
+            "sha256": "18f9307cb99d701233efb8d2513724cc335b393ac33731809fcd4624f98a159c",
+            "raw": false
+          },
+          "average": {
+            "reports": 22,
+            "labeled": 694,
+            "strengths": [
+              0.0,
+              0.125
+            ],
+            "edits": 7,
+            "bytes": 181,
+            "sha256": "d059daca0c1e35d830836d007d3e2bfb6194985ae323918f03aed8c0cac051bf",
+            "raw": false
+          }
+        },
+        "al-waraqat": {
+          "network": {
+            "reports": 11,
+            "labeled": 233,
+            "strengths": [
+              0.0,
+              0.125
+            ],
+            "edits": 12,
+            "bytes": 281,
+            "sha256": "cb8dae66fcbfd619df8fde31215252e99128bc845ec2dad516bd5936d5a345a0",
+            "raw": false
+          },
+          "average": {
+            "reports": 11,
+            "labeled": 233,
+            "strengths": [
+              0.0,
+              0.5
+            ],
+            "edits": 9,
+            "bytes": 220,
+            "sha256": "bab2b3587a6171df414b0eee9a56ced399ea73222c0368f363b30f41874ce792",
+            "raw": false
+          }
+        },
+        "nasb-al-raya": {
+          "network": {
+            "reports": 5,
+            "labeled": 94,
+            "strengths": [
+              2.0,
+              1.0
+            ],
+            "edits": 0,
+            "bytes": 42,
+            "sha256": "b1dfc0922833fe4929a1ec6232bdab98b4cf3591b282771b93d64b7570d7886c",
+            "raw": false
+          },
+          "average": {
+            "reports": 5,
+            "labeled": 94,
+            "strengths": [
+              2.0,
+              0.25
+            ],
+            "edits": 0,
+            "bytes": 45,
+            "sha256": "6c4abac07fcd23ef28332faf7fa810864e7bda0ec6181c2c79527184b9432593",
+            "raw": false
+          }
+        },
+        "nayl-al-awtar": {
+          "network": {
+            "reports": 7,
+            "labeled": 410,
+            "strengths": [
+              2.0,
+              1.0
+            ],
+            "edits": 2,
+            "bytes": 72,
+            "sha256": "5eba747d15756f770247f9791cf9208fcb4f8b49cf3f36b3c026048536275ab0",
+            "raw": false
+          },
+          "average": {
+            "reports": 7,
+            "labeled": 410,
+            "strengths": [
+              1.0,
+              2.0
+            ],
+            "edits": 4,
+            "bytes": 94,
+            "sha256": "bf4c93ec316f14665cc98f186e5dda482fd3f362c3809a8cda15f4e8353ceffe",
+            "raw": false
+          }
+        },
+        "al-siyasa-al-shariyya": {
+          "network": {
+            "reports": 4,
+            "labeled": 220,
+            "strengths": [
+              2.0,
+              1.0
+            ],
+            "edits": 0,
+            "bytes": 42,
+            "sha256": "b1dfc0922833fe4929a1ec6232bdab98b4cf3591b282771b93d64b7570d7886c",
+            "raw": false
+          },
+          "average": {
+            "reports": 4,
+            "labeled": 220,
+            "strengths": [
+              0.5,
+              1.0
+            ],
+            "edits": 0,
+            "bytes": 44,
+            "sha256": "4005b800cd42952bc0564ec3ccb1c9155694209b78276c54511db100ffbba962",
+            "raw": false
+          }
+        }
+      }
+    },
+    "adapted": {
+      "profiles": {
+        "network": {
+          "reports": 200,
+          "labeled": 8057,
+          "strengths": [
+            1.0,
+            0.25
+          ],
+          "edits": 97,
+          "bytes": 2175,
+          "sha256": "eadecf1c55ed0a423f1fdb72d176a1f617da48fd6cbb5d06e91ef1dbe15580ed",
+          "raw": true,
+          "votes": [
+            6615,
+            6642,
+            6651,
+            6628,
+            6479,
+            6193,
+            6617,
+            6644,
+            6653,
+            6630,
+            6481,
+            6195,
+            6618,
+            6645,
+            6654,
+            6630,
+            6481,
+            6195,
+            6620,
+            6647,
+            6656,
+            6633,
+            6484,
+            6197,
+            6625,
+            6652,
+            6661,
+            6639,
+            6491,
+            6200,
+            6625,
+            6654,
+            6664,
+            6643,
+            6494,
+            6206,
+            6722,
+            6748,
+            6756,
+            6731,
+            6580,
+            6282,
+            6724,
+            6750,
+            6758,
+            6733,
+            6582,
+            6284,
+            6725,
+            6751,
+            6759,
+            6733,
+            6582,
+            6284,
+            6727,
+            6753,
+            6761,
+            6736,
+            6585,
+            6286,
+            6732,
+            6759,
+            6767,
+            6743,
+            6593,
+            6290,
+            6727,
+            6756,
+            6765,
+            6741,
+            6590,
+            6294
+          ]
+        },
+        "expanded": {
+          "reports": 200,
+          "labeled": 8057,
+          "strengths": [
+            1.0,
+            0.25
+          ],
+          "edits": 93,
+          "bytes": 2089,
+          "sha256": "401e5eedacf1ef2be433a98a1ae02547ebaeb5a2a5a5c61cfc86c7f772e9856c",
+          "raw": true,
+          "votes": [
+            6615,
+            6631,
+            6648,
+            6641,
+            6513,
+            6199,
+            6617,
+            6633,
+            6650,
+            6643,
+            6515,
+            6201,
+            6619,
+            6635,
+            6652,
+            6645,
+            6516,
+            6202,
+            6621,
+            6638,
+            6656,
+            6649,
+            6520,
+            6204,
+            6633,
+            6650,
+            6668,
+            6663,
+            6533,
+            6219,
+            6618,
+            6638,
+            6656,
+            6650,
+            6521,
+            6209,
+            6722,
+            6736,
+            6753,
+            6743,
+            6611,
+            6293,
+            6724,
+            6738,
+            6755,
+            6745,
+            6613,
+            6295,
+            6726,
+            6740,
+            6757,
+            6747,
+            6614,
+            6296,
+            6728,
+            6743,
+            6761,
+            6751,
+            6618,
+            6298,
+            6741,
+            6757,
+            6775,
+            6767,
+            6633,
+            6315,
+            6718,
+            6736,
+            6754,
+            6745,
+            6614,
+            6301
+          ]
+        },
+        "specialist": {
+          "reports": 200,
+          "labeled": 8057,
+          "strengths": [
+            1.0,
+            0.25
+          ],
+          "edits": 90,
+          "bytes": 2091,
+          "sha256": "c818562d0ac1494a795db3f4f6954dbe80ecf02047817ddbb0fa91b04cbe36c9",
+          "raw": true,
+          "votes": [
+            6615,
+            6643,
+            6651,
+            6612,
+            6438,
+            6032,
+            6617,
+            6645,
+            6653,
+            6614,
+            6439,
+            6033,
+            6619,
+            6647,
+            6655,
+            6616,
+            6440,
+            6033,
+            6617,
+            6646,
+            6654,
+            6615,
+            6439,
+            6032,
+            6630,
+            6661,
+            6671,
+            6632,
+            6458,
+            6051,
+            6594,
+            6627,
+            6637,
+            6599,
+            6424,
+            6019,
+            6722,
+            6750,
+            6758,
+            6718,
+            6539,
+            6127,
+            6724,
+            6752,
+            6760,
+            6720,
+            6540,
+            6128,
+            6726,
+            6754,
+            6762,
+            6722,
+            6541,
+            6128,
+            6725,
+            6754,
+            6762,
+            6722,
+            6541,
+            6128,
+            6736,
+            6765,
+            6774,
+            6733,
+            6557,
+            6144,
+            6692,
+            6721,
+            6730,
+            6690,
+            6517,
+            6106
+          ]
+        },
+        "average": {
+          "reports": 200,
+          "labeled": 8057,
+          "strengths": [
+            1.0,
+            0.25
+          ],
+          "edits": 85,
+          "bytes": 1955,
+          "sha256": "12ed4a9b921ae9d31cfe44548e61410c4fd819a073f7fe9ae866f667087c5c39",
+          "raw": true,
+          "votes": [
+            6615,
+            6638,
+            6658,
+            6646,
+            6515,
+            6192,
+            6617,
+            6640,
+            6660,
+            6648,
+            6516,
+            6193,
+            6619,
+            6642,
+            6662,
+            6650,
+            6517,
+            6194,
+            6617,
+            6641,
+            6661,
+            6649,
+            6516,
+            6193,
+            6632,
+            6656,
+            6677,
+            6667,
+            6535,
+            6209,
+            6613,
+            6638,
+            6660,
+            6650,
+            6517,
+            6191,
+            6722,
+            6743,
+            6763,
+            6750,
+            6614,
+            6288,
+            6724,
+            6745,
+            6765,
+            6752,
+            6615,
+            6289,
+            6726,
+            6747,
+            6767,
+            6754,
+            6616,
+            6290,
+            6725,
+            6747,
+            6767,
+            6754,
+            6616,
+            6290,
+            6740,
+            6763,
+            6784,
+            6773,
+            6636,
+            6307,
+            6714,
+            6736,
+            6758,
+            6746,
+            6611,
+            6284
+          ]
+        }
+      },
+      "selected": "average",
+      "tested": "average",
+      "fixed": {
+        "expanded": {
+          "works": {
+            "al-turuq-al-hukmiyya": {
+              "reports": 81,
+              "standalone": {
+                "words": 4026,
+                "exact": 3631,
+                "internal": 3797,
+                "supplied_endings": 3042,
+                "endings_matched": 2914,
+                "marked_letters": 13113,
+                "letters_matched": 12822
+              },
+              "paired": {
+                "corrected": 32,
+                "lost": 22,
+                "changed": 67
+              },
+              "previous": {
+                "words": 4026,
+                "exact": 3621,
+                "internal": 3782,
+                "supplied_endings": 3042,
+                "endings_matched": 2919,
+                "marked_letters": 13113,
+                "letters_matched": 12828
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 226,
+                  "ending_only": 161,
+                  "both": 18,
+                  "placement_only": 178,
+                  "choice_only": 220,
+                  "both_types": 7
+                },
+                "standalone": {
+                  "internal_only": 210,
+                  "ending_only": 166,
+                  "both": 19,
+                  "placement_only": 163,
+                  "choice_only": 222,
+                  "both_types": 10
+                }
+              }
+            },
+            "ahkam-al-quran": {
+              "reports": 59,
+              "standalone": {
+                "words": 2923,
+                "exact": 2608,
+                "internal": 2737,
+                "supplied_endings": 2174,
+                "endings_matched": 2047,
+                "marked_letters": 9507,
+                "letters_matched": 9229
+              },
+              "paired": {
+                "corrected": 31,
+                "lost": 25,
+                "changed": 69
+              },
+              "previous": {
+                "words": 2923,
+                "exact": 2602,
+                "internal": 2733,
+                "supplied_endings": 2174,
+                "endings_matched": 2041,
+                "marked_letters": 9507,
+                "letters_matched": 9223
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 172,
+                  "ending_only": 131,
+                  "both": 18,
+                  "placement_only": 103,
+                  "choice_only": 213,
+                  "both_types": 5
+                },
+                "standalone": {
+                  "internal_only": 172,
+                  "ending_only": 129,
+                  "both": 14,
+                  "placement_only": 96,
+                  "choice_only": 214,
+                  "both_types": 5
+                }
+              }
+            },
+            "al-maghazi": {
+              "reports": 111,
+              "standalone": {
+                "words": 4030,
+                "exact": 2771,
+                "internal": 3106,
+                "marked_letters": 12761,
+                "letters_matched": 11454,
+                "supplied_endings": 2956,
+                "endings_matched": 2601
+              },
+              "paired": {
+                "corrected": 20,
+                "lost": 19,
+                "changed": 74
+              },
+              "previous": {
+                "words": 4030,
+                "exact": 2770,
+                "internal": 3103,
+                "marked_letters": 12761,
+                "letters_matched": 11447,
+                "supplied_endings": 2956,
+                "endings_matched": 2605
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 815,
+                  "ending_only": 333,
+                  "both": 112,
+                  "placement_only": 148,
+                  "choice_only": 1039,
+                  "both_types": 73
+                },
+                "standalone": {
+                  "internal_only": 813,
+                  "ending_only": 335,
+                  "both": 111,
+                  "placement_only": 144,
+                  "choice_only": 1050,
+                  "both_types": 65
+                }
+              }
+            },
+            "al-sahifa-al-sajjadiyya": {
+              "reports": 110,
+              "standalone": {
+                "words": 4018,
+                "exact": 3576,
+                "internal": 3719,
+                "supplied_endings": 3068,
+                "endings_matched": 2827,
+                "marked_letters": 11758,
+                "letters_matched": 11199
+              },
+              "paired": {
+                "corrected": 29,
+                "lost": 42,
+                "changed": 101
+              },
+              "previous": {
+                "words": 4018,
+                "exact": 3589,
+                "internal": 3728,
+                "supplied_endings": 3068,
+                "endings_matched": 2830,
+                "marked_letters": 11758,
+                "letters_matched": 11210
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 190,
+                  "ending_only": 139,
+                  "both": 100,
+                  "placement_only": 84,
+                  "choice_only": 333,
+                  "both_types": 12
+                },
+                "standalone": {
+                  "internal_only": 200,
+                  "ending_only": 143,
+                  "both": 99,
+                  "placement_only": 93,
+                  "choice_only": 336,
+                  "both_types": 13
+                }
+              }
+            },
+            "al-waraqat": {
+              "reports": 58,
+              "standalone": {
+                "words": 1160,
+                "exact": 793,
+                "internal": 862,
+                "supplied_endings": 899,
+                "endings_matched": 813,
+                "marked_letters": 3762,
+                "letters_matched": 3583
+              },
+              "paired": {
+                "corrected": 5,
+                "lost": 8,
+                "changed": 18
+              },
+              "previous": {
+                "words": 1160,
+                "exact": 796,
+                "internal": 867,
+                "supplied_endings": 899,
+                "endings_matched": 811,
+                "marked_letters": 3762,
+                "letters_matched": 3583
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 244,
+                  "ending_only": 71,
+                  "both": 49,
+                  "placement_only": 243,
+                  "choice_only": 97,
+                  "both_types": 24
+                },
+                "standalone": {
+                  "internal_only": 249,
+                  "ending_only": 69,
+                  "both": 49,
+                  "placement_only": 250,
+                  "choice_only": 95,
+                  "both_types": 22
+                }
+              }
+            },
+            "nasb-al-raya": {
+              "reports": 28,
+              "standalone": {
+                "words": 973,
+                "exact": 900,
+                "internal": 944,
+                "supplied_endings": 762,
+                "endings_matched": 732,
+                "marked_letters": 3039,
+                "letters_matched": 2988
+              },
+              "paired": {
+                "corrected": 5,
+                "lost": 3,
+                "changed": 10
+              },
+              "previous": {
+                "words": 973,
+                "exact": 898,
+                "internal": 941,
+                "supplied_endings": 762,
+                "endings_matched": 733,
+                "marked_letters": 3039,
+                "letters_matched": 2986
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 30,
+                  "ending_only": 43,
+                  "both": 2,
+                  "placement_only": 34,
+                  "choice_only": 37,
+                  "both_types": 4
+                },
+                "standalone": {
+                  "internal_only": 27,
+                  "ending_only": 44,
+                  "both": 2,
+                  "placement_only": 30,
+                  "choice_only": 39,
+                  "both_types": 4
+                }
+              }
+            },
+            "nayl-al-awtar": {
+              "reports": 38,
+              "standalone": {
+                "words": 1859,
+                "exact": 1721,
+                "internal": 1789,
+                "supplied_endings": 1442,
+                "endings_matched": 1385,
+                "marked_letters": 6037,
+                "letters_matched": 5913
+              },
+              "paired": {
+                "corrected": 25,
+                "lost": 5,
+                "changed": 34
+              },
+              "previous": {
+                "words": 1859,
+                "exact": 1701,
+                "internal": 1771,
+                "supplied_endings": 1442,
+                "endings_matched": 1383,
+                "marked_letters": 6037,
+                "letters_matched": 5911
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 81,
+                  "ending_only": 70,
+                  "both": 7,
+                  "placement_only": 63,
+                  "choice_only": 92,
+                  "both_types": 3
+                },
+                "standalone": {
+                  "internal_only": 63,
+                  "ending_only": 68,
+                  "both": 7,
+                  "placement_only": 47,
+                  "choice_only": 88,
+                  "both_types": 3
+                }
+              }
+            },
+            "al-siyasa-al-shariyya": {
+              "reports": 22,
+              "standalone": {
+                "words": 853,
+                "exact": 765,
+                "internal": 804,
+                "supplied_endings": 672,
+                "endings_matched": 633,
+                "marked_letters": 2798,
+                "letters_matched": 2719
+              },
+              "paired": {
+                "corrected": 5,
+                "lost": 5,
+                "changed": 14
+              },
+              "previous": {
+                "words": 853,
+                "exact": 765,
+                "internal": 806,
+                "supplied_endings": 672,
+                "endings_matched": 631,
+                "marked_letters": 2798,
+                "letters_matched": 2717
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 43,
+                  "ending_only": 41,
+                  "both": 4,
+                  "placement_only": 28,
+                  "choice_only": 59,
+                  "both_types": 1
+                },
+                "standalone": {
+                  "internal_only": 45,
+                  "ending_only": 39,
+                  "both": 4,
+                  "placement_only": 28,
+                  "choice_only": 58,
+                  "both_types": 2
+                }
+              }
+            }
+          },
+          "total": {
+            "standalone": {
+              "words": 19842,
+              "exact": 16765,
+              "internal": 17758,
+              "supplied_endings": 15015,
+              "endings_matched": 13952,
+              "marked_letters": 62775,
+              "letters_matched": 59907
+            },
+            "paired": {
+              "corrected": 152,
+              "lost": 129,
+              "changed": 387
+            },
+            "previous": {
+              "words": 19842,
+              "exact": 16742,
+              "internal": 17731,
+              "supplied_endings": 15015,
+              "endings_matched": 13953,
+              "marked_letters": 62775,
+              "letters_matched": 59905
+            }
+          },
+          "reports": {
+            "better": 92,
+            "worse": 73,
+            "tied": 342,
+            "delta_pp_95": [
+              -0.0508,
+              0.2745
+            ]
+          }
+        },
+        "specialist": {
+          "works": {
+            "al-turuq-al-hukmiyya": {
+              "reports": 81,
+              "standalone": {
+                "words": 4026,
+                "exact": 3655,
+                "internal": 3817,
+                "supplied_endings": 3042,
+                "endings_matched": 2923,
+                "marked_letters": 13113,
+                "letters_matched": 12828
+              },
+              "paired": {
+                "corrected": 73,
+                "lost": 39,
+                "changed": 130
+              },
+              "previous": {
+                "words": 4026,
+                "exact": 3621,
+                "internal": 3782,
+                "supplied_endings": 3042,
+                "endings_matched": 2919,
+                "marked_letters": 13113,
+                "letters_matched": 12828
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 226,
+                  "ending_only": 161,
+                  "both": 18,
+                  "placement_only": 178,
+                  "choice_only": 220,
+                  "both_types": 7
+                },
+                "standalone": {
+                  "internal_only": 185,
+                  "ending_only": 162,
+                  "both": 24,
+                  "placement_only": 151,
+                  "choice_only": 209,
+                  "both_types": 11
+                }
+              }
+            },
+            "ahkam-al-quran": {
+              "reports": 59,
+              "standalone": {
+                "words": 2923,
+                "exact": 2623,
+                "internal": 2747,
+                "supplied_endings": 2174,
+                "endings_matched": 2054,
+                "marked_letters": 9507,
+                "letters_matched": 9240
+              },
+              "paired": {
+                "corrected": 59,
+                "lost": 38,
+                "changed": 113
+              },
+              "previous": {
+                "words": 2923,
+                "exact": 2602,
+                "internal": 2733,
+                "supplied_endings": 2174,
+                "endings_matched": 2041,
+                "marked_letters": 9507,
+                "letters_matched": 9223
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 172,
+                  "ending_only": 131,
+                  "both": 18,
+                  "placement_only": 103,
+                  "choice_only": 213,
+                  "both_types": 5
+                },
+                "standalone": {
+                  "internal_only": 162,
+                  "ending_only": 124,
+                  "both": 14,
+                  "placement_only": 89,
+                  "choice_only": 207,
+                  "both_types": 4
+                }
+              }
+            },
+            "al-maghazi": {
+              "reports": 111,
+              "standalone": {
+                "words": 4030,
+                "exact": 2792,
+                "internal": 3119,
+                "marked_letters": 12761,
+                "letters_matched": 11455,
+                "supplied_endings": 2956,
+                "endings_matched": 2610
+              },
+              "paired": {
+                "corrected": 46,
+                "lost": 24,
+                "changed": 119
+              },
+              "previous": {
+                "words": 4030,
+                "exact": 2770,
+                "internal": 3103,
+                "marked_letters": 12761,
+                "letters_matched": 11447,
+                "supplied_endings": 2956,
+                "endings_matched": 2605
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 815,
+                  "ending_only": 333,
+                  "both": 112,
+                  "placement_only": 148,
+                  "choice_only": 1039,
+                  "both_types": 73
+                },
+                "standalone": {
+                  "internal_only": 801,
+                  "ending_only": 327,
+                  "both": 110,
+                  "placement_only": 130,
+                  "choice_only": 1035,
+                  "both_types": 73
+                }
+              }
+            },
+            "al-sahifa-al-sajjadiyya": {
+              "reports": 110,
+              "standalone": {
+                "words": 4018,
+                "exact": 3518,
+                "internal": 3692,
+                "supplied_endings": 3068,
+                "endings_matched": 2796,
+                "marked_letters": 11758,
+                "letters_matched": 11139
+              },
+              "paired": {
+                "corrected": 25,
+                "lost": 96,
+                "changed": 163
+              },
+              "previous": {
+                "words": 4018,
+                "exact": 3589,
+                "internal": 3728,
+                "supplied_endings": 3068,
+                "endings_matched": 2830,
+                "marked_letters": 11758,
+                "letters_matched": 11210
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 190,
+                  "ending_only": 139,
+                  "both": 100,
+                  "placement_only": 84,
+                  "choice_only": 333,
+                  "both_types": 12
+                },
+                "standalone": {
+                  "internal_only": 226,
+                  "ending_only": 174,
+                  "both": 100,
+                  "placement_only": 127,
+                  "choice_only": 354,
+                  "both_types": 19
+                }
+              }
+            },
+            "al-waraqat": {
+              "reports": 58,
+              "standalone": {
+                "words": 1160,
+                "exact": 793,
+                "internal": 860,
+                "supplied_endings": 899,
+                "endings_matched": 816,
+                "marked_letters": 3762,
+                "letters_matched": 3583
+              },
+              "paired": {
+                "corrected": 11,
+                "lost": 14,
+                "changed": 36
+              },
+              "previous": {
+                "words": 1160,
+                "exact": 796,
+                "internal": 867,
+                "supplied_endings": 899,
+                "endings_matched": 811,
+                "marked_letters": 3762,
+                "letters_matched": 3583
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 244,
+                  "ending_only": 71,
+                  "both": 49,
+                  "placement_only": 243,
+                  "choice_only": 97,
+                  "both_types": 24
+                },
+                "standalone": {
+                  "internal_only": 250,
+                  "ending_only": 67,
+                  "both": 50,
+                  "placement_only": 254,
+                  "choice_only": 91,
+                  "both_types": 22
+                }
+              }
+            },
+            "nasb-al-raya": {
+              "reports": 28,
+              "standalone": {
+                "words": 973,
+                "exact": 901,
+                "internal": 945,
+                "supplied_endings": 762,
+                "endings_matched": 733,
+                "marked_letters": 3039,
+                "letters_matched": 2986
+              },
+              "paired": {
+                "corrected": 9,
+                "lost": 6,
+                "changed": 15
+              },
+              "previous": {
+                "words": 973,
+                "exact": 898,
+                "internal": 941,
+                "supplied_endings": 762,
+                "endings_matched": 733,
+                "marked_letters": 3039,
+                "letters_matched": 2986
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 30,
+                  "ending_only": 43,
+                  "both": 2,
+                  "placement_only": 34,
+                  "choice_only": 37,
+                  "both_types": 4
+                },
+                "standalone": {
+                  "internal_only": 26,
+                  "ending_only": 44,
+                  "both": 2,
+                  "placement_only": 29,
+                  "choice_only": 39,
+                  "both_types": 4
+                }
+              }
+            },
+            "nayl-al-awtar": {
+              "reports": 38,
+              "standalone": {
+                "words": 1859,
+                "exact": 1717,
+                "internal": 1780,
+                "supplied_endings": 1442,
+                "endings_matched": 1390,
+                "marked_letters": 6037,
+                "letters_matched": 5911
+              },
+              "paired": {
+                "corrected": 29,
+                "lost": 13,
+                "changed": 49
+              },
+              "previous": {
+                "words": 1859,
+                "exact": 1701,
+                "internal": 1771,
+                "supplied_endings": 1442,
+                "endings_matched": 1383,
+                "marked_letters": 6037,
+                "letters_matched": 5911
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 81,
+                  "ending_only": 70,
+                  "both": 7,
+                  "placement_only": 63,
+                  "choice_only": 92,
+                  "both_types": 3
+                },
+                "standalone": {
+                  "internal_only": 71,
+                  "ending_only": 63,
+                  "both": 8,
+                  "placement_only": 52,
+                  "choice_only": 87,
+                  "both_types": 3
+                }
+              }
+            },
+            "al-siyasa-al-shariyya": {
+              "reports": 22,
+              "standalone": {
+                "words": 853,
+                "exact": 779,
+                "internal": 816,
+                "supplied_endings": 672,
+                "endings_matched": 636,
+                "marked_letters": 2798,
+                "letters_matched": 2723
+              },
+              "paired": {
+                "corrected": 19,
+                "lost": 5,
+                "changed": 29
+              },
+              "previous": {
+                "words": 853,
+                "exact": 765,
+                "internal": 806,
+                "supplied_endings": 672,
+                "endings_matched": 631,
+                "marked_letters": 2798,
+                "letters_matched": 2717
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 43,
+                  "ending_only": 41,
+                  "both": 4,
+                  "placement_only": 28,
+                  "choice_only": 59,
+                  "both_types": 1
+                },
+                "standalone": {
+                  "internal_only": 33,
+                  "ending_only": 37,
+                  "both": 4,
+                  "placement_only": 16,
+                  "choice_only": 57,
+                  "both_types": 1
+                }
+              }
+            }
+          },
+          "total": {
+            "standalone": {
+              "words": 19842,
+              "exact": 16778,
+              "internal": 17776,
+              "supplied_endings": 15015,
+              "endings_matched": 13958,
+              "marked_letters": 62775,
+              "letters_matched": 59865
+            },
+            "paired": {
+              "corrected": 271,
+              "lost": 235,
+              "changed": 654
+            },
+            "previous": {
+              "words": 19842,
+              "exact": 16742,
+              "internal": 17731,
+              "supplied_endings": 15015,
+              "endings_matched": 13953,
+              "marked_letters": 62775,
+              "letters_matched": 59905
+            }
+          },
+          "reports": {
+            "better": 135,
+            "worse": 111,
+            "tied": 261,
+            "delta_pp_95": [
+              -0.0469,
+              0.4075
+            ]
+          }
+        },
+        "average": {
+          "works": {
+            "al-turuq-al-hukmiyya": {
+              "reports": 81,
+              "standalone": {
+                "words": 4026,
+                "exact": 3649,
+                "internal": 3807,
+                "supplied_endings": 3042,
+                "endings_matched": 2922,
+                "marked_letters": 13113,
+                "letters_matched": 12831
+              },
+              "paired": {
+                "corrected": 48,
+                "lost": 20,
+                "changed": 84
+              },
+              "previous": {
+                "words": 4026,
+                "exact": 3621,
+                "internal": 3782,
+                "supplied_endings": 3042,
+                "endings_matched": 2919,
+                "marked_letters": 13113,
+                "letters_matched": 12828
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 226,
+                  "ending_only": 161,
+                  "both": 18,
+                  "placement_only": 178,
+                  "choice_only": 220,
+                  "both_types": 7
+                },
+                "standalone": {
+                  "internal_only": 198,
+                  "ending_only": 158,
+                  "both": 21,
+                  "placement_only": 154,
+                  "choice_only": 212,
+                  "both_types": 11
+                }
+              }
+            },
+            "ahkam-al-quran": {
+              "reports": 59,
+              "standalone": {
+                "words": 2923,
+                "exact": 2618,
+                "internal": 2746,
+                "supplied_endings": 2174,
+                "endings_matched": 2048,
+                "marked_letters": 9507,
+                "letters_matched": 9241
+              },
+              "paired": {
+                "corrected": 39,
+                "lost": 23,
+                "changed": 75
+              },
+              "previous": {
+                "words": 2923,
+                "exact": 2602,
+                "internal": 2733,
+                "supplied_endings": 2174,
+                "endings_matched": 2041,
+                "marked_letters": 9507,
+                "letters_matched": 9223
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 172,
+                  "ending_only": 131,
+                  "both": 18,
+                  "placement_only": 103,
+                  "choice_only": 213,
+                  "both_types": 5
+                },
+                "standalone": {
+                  "internal_only": 163,
+                  "ending_only": 128,
+                  "both": 14,
+                  "placement_only": 93,
+                  "choice_only": 207,
+                  "both_types": 5
+                }
+              }
+            },
+            "al-maghazi": {
+              "reports": 111,
+              "standalone": {
+                "words": 4030,
+                "exact": 2782,
+                "internal": 3112,
+                "marked_letters": 12761,
+                "letters_matched": 11459,
+                "supplied_endings": 2956,
+                "endings_matched": 2606
+              },
+              "paired": {
+                "corrected": 31,
+                "lost": 19,
+                "changed": 88
+              },
+              "previous": {
+                "words": 4030,
+                "exact": 2770,
+                "internal": 3103,
+                "marked_letters": 12761,
+                "letters_matched": 11447,
+                "supplied_endings": 2956,
+                "endings_matched": 2605
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 815,
+                  "ending_only": 333,
+                  "both": 112,
+                  "placement_only": 148,
+                  "choice_only": 1039,
+                  "both_types": 73
+                },
+                "standalone": {
+                  "internal_only": 807,
+                  "ending_only": 330,
+                  "both": 111,
+                  "placement_only": 140,
+                  "choice_only": 1038,
+                  "both_types": 70
+                }
+              }
+            },
+            "al-sahifa-al-sajjadiyya": {
+              "reports": 110,
+              "standalone": {
+                "words": 4018,
+                "exact": 3555,
+                "internal": 3709,
+                "supplied_endings": 3068,
+                "endings_matched": 2815,
+                "marked_letters": 11758,
+                "letters_matched": 11179
+              },
+              "paired": {
+                "corrected": 23,
+                "lost": 57,
+                "changed": 111
+              },
+              "previous": {
+                "words": 4018,
+                "exact": 3589,
+                "internal": 3728,
+                "supplied_endings": 3068,
+                "endings_matched": 2830,
+                "marked_letters": 11758,
+                "letters_matched": 11210
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 190,
+                  "ending_only": 139,
+                  "both": 100,
+                  "placement_only": 84,
+                  "choice_only": 333,
+                  "both_types": 12
+                },
+                "standalone": {
+                  "internal_only": 208,
+                  "ending_only": 154,
+                  "both": 101,
+                  "placement_only": 108,
+                  "choice_only": 339,
+                  "both_types": 16
+                }
+              }
+            },
+            "al-waraqat": {
+              "reports": 58,
+              "standalone": {
+                "words": 1160,
+                "exact": 793,
+                "internal": 860,
+                "supplied_endings": 899,
+                "endings_matched": 814,
+                "marked_letters": 3762,
+                "letters_matched": 3580
+              },
+              "paired": {
+                "corrected": 6,
+                "lost": 9,
+                "changed": 22
+              },
+              "previous": {
+                "words": 1160,
+                "exact": 796,
+                "internal": 867,
+                "supplied_endings": 899,
+                "endings_matched": 811,
+                "marked_letters": 3762,
+                "letters_matched": 3583
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 244,
+                  "ending_only": 71,
+                  "both": 49,
+                  "placement_only": 243,
+                  "choice_only": 97,
+                  "both_types": 24
+                },
+                "standalone": {
+                  "internal_only": 249,
+                  "ending_only": 67,
+                  "both": 51,
+                  "placement_only": 251,
+                  "choice_only": 93,
+                  "both_types": 23
+                }
+              }
+            },
+            "nasb-al-raya": {
+              "reports": 28,
+              "standalone": {
+                "words": 973,
+                "exact": 901,
+                "internal": 945,
+                "supplied_endings": 762,
+                "endings_matched": 732,
+                "marked_letters": 3039,
+                "letters_matched": 2987
+              },
+              "paired": {
+                "corrected": 7,
+                "lost": 4,
+                "changed": 11
+              },
+              "previous": {
+                "words": 973,
+                "exact": 898,
+                "internal": 941,
+                "supplied_endings": 762,
+                "endings_matched": 733,
+                "marked_letters": 3039,
+                "letters_matched": 2986
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 30,
+                  "ending_only": 43,
+                  "both": 2,
+                  "placement_only": 34,
+                  "choice_only": 37,
+                  "both_types": 4
+                },
+                "standalone": {
+                  "internal_only": 26,
+                  "ending_only": 44,
+                  "both": 2,
+                  "placement_only": 29,
+                  "choice_only": 39,
+                  "both_types": 4
+                }
+              }
+            },
+            "nayl-al-awtar": {
+              "reports": 38,
+              "standalone": {
+                "words": 1859,
+                "exact": 1722,
+                "internal": 1787,
+                "supplied_endings": 1442,
+                "endings_matched": 1388,
+                "marked_letters": 6037,
+                "letters_matched": 5915
+              },
+              "paired": {
+                "corrected": 25,
+                "lost": 4,
+                "changed": 34
+              },
+              "previous": {
+                "words": 1859,
+                "exact": 1701,
+                "internal": 1771,
+                "supplied_endings": 1442,
+                "endings_matched": 1383,
+                "marked_letters": 6037,
+                "letters_matched": 5911
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 81,
+                  "ending_only": 70,
+                  "both": 7,
+                  "placement_only": 63,
+                  "choice_only": 92,
+                  "both_types": 3
+                },
+                "standalone": {
+                  "internal_only": 65,
+                  "ending_only": 65,
+                  "both": 7,
+                  "placement_only": 49,
+                  "choice_only": 85,
+                  "both_types": 3
+                }
+              }
+            },
+            "al-siyasa-al-shariyya": {
+              "reports": 22,
+              "standalone": {
+                "words": 853,
+                "exact": 771,
+                "internal": 809,
+                "supplied_endings": 672,
+                "endings_matched": 635,
+                "marked_letters": 2798,
+                "letters_matched": 2722
+              },
+              "paired": {
+                "corrected": 10,
+                "lost": 4,
+                "changed": 18
+              },
+              "previous": {
+                "words": 853,
+                "exact": 765,
+                "internal": 806,
+                "supplied_endings": 672,
+                "endings_matched": 631,
+                "marked_letters": 2798,
+                "letters_matched": 2717
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 43,
+                  "ending_only": 41,
+                  "both": 4,
+                  "placement_only": 28,
+                  "choice_only": 59,
+                  "both_types": 1
+                },
+                "standalone": {
+                  "internal_only": 41,
+                  "ending_only": 38,
+                  "both": 3,
+                  "placement_only": 23,
+                  "choice_only": 58,
+                  "both_types": 1
+                }
+              }
+            }
+          },
+          "total": {
+            "standalone": {
+              "words": 19842,
+              "exact": 16791,
+              "internal": 17775,
+              "supplied_endings": 15015,
+              "endings_matched": 13960,
+              "marked_letters": 62775,
+              "letters_matched": 59914
+            },
+            "paired": {
+              "corrected": 189,
+              "lost": 140,
+              "changed": 443
+            },
+            "previous": {
+              "words": 19842,
+              "exact": 16742,
+              "internal": 17731,
+              "supplied_endings": 15015,
+              "endings_matched": 13953,
+              "marked_letters": 62775,
+              "letters_matched": 59905
+            }
+          },
+          "reports": {
+            "better": 117,
+            "worse": 75,
+            "tied": 315,
+            "delta_pp_95": [
+              0.0667,
+              0.4218
+            ]
+          }
+        },
+        "ichkil": {
+          "works": {
+            "al-turuq-al-hukmiyya": {
+              "reports": 81,
+              "standalone": {
+                "words": 4026,
+                "exact": 3649,
+                "internal": 3807,
+                "supplied_endings": 3042,
+                "endings_matched": 2922,
+                "marked_letters": 13113,
+                "letters_matched": 12831
+              },
+              "paired": {
+                "corrected": 111,
+                "lost": 43,
+                "changed": 180
+              },
+              "previous": {
+                "words": 4026,
+                "exact": 3581,
+                "internal": 3782,
+                "supplied_endings": 3042,
+                "endings_matched": 2881,
+                "marked_letters": 13113,
+                "letters_matched": 12812
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 227,
+                  "ending_only": 201,
+                  "both": 17,
+                  "placement_only": 194,
+                  "choice_only": 245,
+                  "both_types": 6
+                },
+                "standalone": {
+                  "internal_only": 198,
+                  "ending_only": 158,
+                  "both": 21,
+                  "placement_only": 154,
+                  "choice_only": 212,
+                  "both_types": 11
+                }
+              }
+            },
+            "ahkam-al-quran": {
+              "reports": 59,
+              "standalone": {
+                "words": 2923,
+                "exact": 2618,
+                "internal": 2746,
+                "supplied_endings": 2174,
+                "endings_matched": 2048,
+                "marked_letters": 9507,
+                "letters_matched": 9241
+              },
+              "paired": {
+                "corrected": 82,
+                "lost": 48,
+                "changed": 154
+              },
+              "previous": {
+                "words": 2923,
+                "exact": 2584,
+                "internal": 2727,
+                "supplied_endings": 2174,
+                "endings_matched": 2029,
+                "marked_letters": 9507,
+                "letters_matched": 9233
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 178,
+                  "ending_only": 143,
+                  "both": 18,
+                  "placement_only": 120,
+                  "choice_only": 212,
+                  "both_types": 7
+                },
+                "standalone": {
+                  "internal_only": 163,
+                  "ending_only": 128,
+                  "both": 14,
+                  "placement_only": 93,
+                  "choice_only": 207,
+                  "both_types": 5
+                }
+              }
+            },
+            "al-maghazi": {
+              "reports": 111,
+              "standalone": {
+                "words": 4030,
+                "exact": 2782,
+                "internal": 3112,
+                "marked_letters": 12761,
+                "letters_matched": 11459,
+                "supplied_endings": 2956,
+                "endings_matched": 2606
+              },
+              "paired": {
+                "corrected": 74,
+                "lost": 103,
+                "changed": 253
+              },
+              "previous": {
+                "words": 4030,
+                "exact": 2811,
+                "internal": 3141,
+                "marked_letters": 12761,
+                "letters_matched": 11503,
+                "supplied_endings": 2956,
+                "endings_matched": 2613
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 781,
+                  "ending_only": 330,
+                  "both": 108,
+                  "placement_only": 157,
+                  "choice_only": 987,
+                  "both_types": 75
+                },
+                "standalone": {
+                  "internal_only": 807,
+                  "ending_only": 330,
+                  "both": 111,
+                  "placement_only": 140,
+                  "choice_only": 1038,
+                  "both_types": 70
+                }
+              }
+            },
+            "al-sahifa-al-sajjadiyya": {
+              "reports": 110,
+              "standalone": {
+                "words": 4018,
+                "exact": 3555,
+                "internal": 3709,
+                "supplied_endings": 3068,
+                "endings_matched": 2815,
+                "marked_letters": 11758,
+                "letters_matched": 11179
+              },
+              "paired": {
+                "corrected": 88,
+                "lost": 88,
+                "changed": 236
+              },
+              "previous": {
+                "words": 4018,
+                "exact": 3555,
+                "internal": 3712,
+                "supplied_endings": 3068,
+                "endings_matched": 2811,
+                "marked_letters": 11758,
+                "letters_matched": 11177
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 206,
+                  "ending_only": 157,
+                  "both": 100,
+                  "placement_only": 77,
+                  "choice_only": 368,
+                  "both_types": 18
+                },
+                "standalone": {
+                  "internal_only": 208,
+                  "ending_only": 154,
+                  "both": 101,
+                  "placement_only": 108,
+                  "choice_only": 339,
+                  "both_types": 16
+                }
+              }
+            },
+            "al-waraqat": {
+              "reports": 58,
+              "standalone": {
+                "words": 1160,
+                "exact": 793,
+                "internal": 860,
+                "supplied_endings": 899,
+                "endings_matched": 814,
+                "marked_letters": 3762,
+                "letters_matched": 3580
+              },
+              "paired": {
+                "corrected": 14,
+                "lost": 26,
+                "changed": 61
+              },
+              "previous": {
+                "words": 1160,
+                "exact": 805,
+                "internal": 871,
+                "supplied_endings": 899,
+                "endings_matched": 813,
+                "marked_letters": 3762,
+                "letters_matched": 3596
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 237,
+                  "ending_only": 66,
+                  "both": 52,
+                  "placement_only": 239,
+                  "choice_only": 90,
+                  "both_types": 26
+                },
+                "standalone": {
+                  "internal_only": 249,
+                  "ending_only": 67,
+                  "both": 51,
+                  "placement_only": 251,
+                  "choice_only": 93,
+                  "both_types": 23
+                }
+              }
+            },
+            "nasb-al-raya": {
+              "reports": 28,
+              "standalone": {
+                "words": 973,
+                "exact": 901,
+                "internal": 945,
+                "supplied_endings": 762,
+                "endings_matched": 732,
+                "marked_letters": 3039,
+                "letters_matched": 2987
+              },
+              "paired": {
+                "corrected": 15,
+                "lost": 7,
+                "changed": 26
+              },
+              "previous": {
+                "words": 973,
+                "exact": 893,
+                "internal": 937,
+                "supplied_endings": 762,
+                "endings_matched": 731,
+                "marked_letters": 3039,
+                "letters_matched": 2982
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 33,
+                  "ending_only": 44,
+                  "both": 3,
+                  "placement_only": 36,
+                  "choice_only": 41,
+                  "both_types": 3
+                },
+                "standalone": {
+                  "internal_only": 26,
+                  "ending_only": 44,
+                  "both": 2,
+                  "placement_only": 29,
+                  "choice_only": 39,
+                  "both_types": 4
+                }
+              }
+            },
+            "nayl-al-awtar": {
+              "reports": 38,
+              "standalone": {
+                "words": 1859,
+                "exact": 1722,
+                "internal": 1787,
+                "supplied_endings": 1442,
+                "endings_matched": 1388,
+                "marked_letters": 6037,
+                "letters_matched": 5915
+              },
+              "paired": {
+                "corrected": 50,
+                "lost": 23,
+                "changed": 82
+              },
+              "previous": {
+                "words": 1859,
+                "exact": 1695,
+                "internal": 1762,
+                "supplied_endings": 1442,
+                "endings_matched": 1385,
+                "marked_letters": 6037,
+                "letters_matched": 5913
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 89,
+                  "ending_only": 67,
+                  "both": 8,
+                  "placement_only": 68,
+                  "choice_only": 92,
+                  "both_types": 4
+                },
+                "standalone": {
+                  "internal_only": 65,
+                  "ending_only": 65,
+                  "both": 7,
+                  "placement_only": 49,
+                  "choice_only": 85,
+                  "both_types": 3
+                }
+              }
+            },
+            "al-siyasa-al-shariyya": {
+              "reports": 22,
+              "standalone": {
+                "words": 853,
+                "exact": 771,
+                "internal": 809,
+                "supplied_endings": 672,
+                "endings_matched": 635,
+                "marked_letters": 2798,
+                "letters_matched": 2722
+              },
+              "paired": {
+                "corrected": 20,
+                "lost": 7,
+                "changed": 32
+              },
+              "previous": {
+                "words": 853,
+                "exact": 758,
+                "internal": 801,
+                "supplied_endings": 672,
+                "endings_matched": 630,
+                "marked_letters": 2798,
+                "letters_matched": 2718
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 49,
+                  "ending_only": 43,
+                  "both": 3,
+                  "placement_only": 34,
+                  "choice_only": 60,
+                  "both_types": 1
+                },
+                "standalone": {
+                  "internal_only": 41,
+                  "ending_only": 38,
+                  "both": 3,
+                  "placement_only": 23,
+                  "choice_only": 58,
+                  "both_types": 1
+                }
+              }
+            }
+          },
+          "total": {
+            "standalone": {
+              "words": 19842,
+              "exact": 16791,
+              "internal": 17775,
+              "supplied_endings": 15015,
+              "endings_matched": 13960,
+              "marked_letters": 62775,
+              "letters_matched": 59914
+            },
+            "paired": {
+              "corrected": 454,
+              "lost": 345,
+              "changed": 1024
+            },
+            "previous": {
+              "words": 19842,
+              "exact": 16682,
+              "internal": 17733,
+              "supplied_endings": 15015,
+              "endings_matched": 13893,
+              "marked_letters": 62775,
+              "letters_matched": 59934
+            }
+          },
+          "reports": {
+            "better": 180,
+            "worse": 114,
+            "tied": 213,
+            "delta_pp_95": [
+              0.2084,
+              0.8872
+            ]
+          }
+        }
+      },
+      "local": {
+        "network": {
+          "works": {
+            "al-turuq-al-hukmiyya": {
+              "reports": 65,
+              "standalone": {
+                "words": 3207,
+                "exact": 2944,
+                "internal": 3068,
+                "supplied_endings": 2428,
+                "endings_matched": 2333,
+                "marked_letters": 10416,
+                "letters_matched": 10175
+              },
+              "paired": {
+                "corrected": 41,
+                "lost": 50,
+                "changed": 109
+              },
+              "previous": {
+                "words": 3207,
+                "exact": 2953,
+                "internal": 3086,
+                "supplied_endings": 2428,
+                "endings_matched": 2330,
+                "marked_letters": 10416,
+                "letters_matched": 10187
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 107,
+                  "ending_only": 133,
+                  "both": 14,
+                  "placement_only": 81,
+                  "choice_only": 170,
+                  "both_types": 3
+                },
+                "standalone": {
+                  "internal_only": 106,
+                  "ending_only": 124,
+                  "both": 33,
+                  "placement_only": 96,
+                  "choice_only": 164,
+                  "both_types": 3
+                }
+              }
+            },
+            "ahkam-al-quran": {
+              "reports": 48,
+              "standalone": {
+                "words": 2341,
+                "exact": 2128,
+                "internal": 2213,
+                "marked_letters": 7643,
+                "letters_matched": 7404,
+                "supplied_endings": 1768,
+                "endings_matched": 1682
+              },
+              "paired": {
+                "corrected": 47,
+                "lost": 58,
+                "changed": 115
+              },
+              "previous": {
+                "words": 2341,
+                "exact": 2139,
+                "internal": 2228,
+                "marked_letters": 7643,
+                "letters_matched": 7416,
+                "supplied_endings": 1768,
+                "endings_matched": 1674
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 98,
+                  "ending_only": 89,
+                  "both": 15,
+                  "placement_only": 44,
+                  "choice_only": 153,
+                  "both_types": 5
+                },
+                "standalone": {
+                  "internal_only": 112,
+                  "ending_only": 85,
+                  "both": 16,
+                  "placement_only": 48,
+                  "choice_only": 161,
+                  "both_types": 4
+                }
+              }
+            },
+            "al-maghazi": {
+              "reports": 89,
+              "standalone": {
+                "words": 3238,
+                "exact": 2674,
+                "internal": 2862,
+                "supplied_endings": 2352,
+                "endings_matched": 2132,
+                "marked_letters": 10220,
+                "letters_matched": 9550
+              },
+              "paired": {
+                "corrected": 146,
+                "lost": 69,
+                "changed": 306
+              },
+              "previous": {
+                "words": 3238,
+                "exact": 2597,
+                "internal": 2796,
+                "supplied_endings": 2352,
+                "endings_matched": 2130,
+                "marked_letters": 10220,
+                "letters_matched": 9474
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 354,
+                  "ending_only": 199,
+                  "both": 88,
+                  "placement_only": 72,
+                  "choice_only": 521,
+                  "both_types": 48
+                },
+                "standalone": {
+                  "internal_only": 287,
+                  "ending_only": 188,
+                  "both": 89,
+                  "placement_only": 58,
+                  "choice_only": 461,
+                  "both_types": 45
+                }
+              }
+            },
+            "al-sahifa-al-sajjadiyya": {
+              "reports": 88,
+              "standalone": {
+                "words": 3324,
+                "exact": 3030,
+                "internal": 3137,
+                "supplied_endings": 2522,
+                "endings_matched": 2387,
+                "marked_letters": 9733,
+                "letters_matched": 9348
+              },
+              "paired": {
+                "corrected": 14,
+                "lost": 13,
+                "changed": 35
+              },
+              "previous": {
+                "words": 3324,
+                "exact": 3029,
+                "internal": 3140,
+                "supplied_endings": 2522,
+                "endings_matched": 2386,
+                "marked_letters": 9733,
+                "letters_matched": 9349
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 159,
+                  "ending_only": 111,
+                  "both": 25,
+                  "placement_only": 21,
+                  "choice_only": 265,
+                  "both_types": 9
+                },
+                "standalone": {
+                  "internal_only": 159,
+                  "ending_only": 107,
+                  "both": 28,
+                  "placement_only": 20,
+                  "choice_only": 265,
+                  "both_types": 9
+                }
+              }
+            },
+            "al-waraqat": {
+              "reports": 47,
+              "standalone": {
+                "words": 927,
+                "exact": 674,
+                "internal": 734,
+                "supplied_endings": 708,
+                "endings_matched": 655,
+                "marked_letters": 3002,
+                "letters_matched": 2876
+              },
+              "paired": {
+                "corrected": 7,
+                "lost": 18,
+                "changed": 32
+              },
+              "previous": {
+                "words": 927,
+                "exact": 685,
+                "internal": 737,
+                "supplied_endings": 708,
+                "endings_matched": 665,
+                "marked_letters": 3002,
+                "letters_matched": 2890
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 172,
+                  "ending_only": 52,
+                  "both": 18,
+                  "placement_only": 155,
+                  "choice_only": 73,
+                  "both_types": 14
+                },
+                "standalone": {
+                  "internal_only": 173,
+                  "ending_only": 60,
+                  "both": 20,
+                  "placement_only": 152,
+                  "choice_only": 87,
+                  "both_types": 14
+                }
+              }
+            },
+            "nasb-al-raya": {
+              "reports": 23,
+              "standalone": {
+                "words": 879,
+                "exact": 801,
+                "internal": 845,
+                "supplied_endings": 694,
+                "endings_matched": 663,
+                "marked_letters": 2741,
+                "letters_matched": 2688
+              },
+              "paired": {
+                "corrected": 0,
+                "lost": 4,
+                "changed": 4
+              },
+              "previous": {
+                "words": 879,
+                "exact": 805,
+                "internal": 847,
+                "supplied_endings": 694,
+                "endings_matched": 665,
+                "marked_letters": 2741,
+                "letters_matched": 2692
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 30,
+                  "ending_only": 42,
+                  "both": 2,
+                  "placement_only": 35,
+                  "choice_only": 36,
+                  "both_types": 3
+                },
+                "standalone": {
+                  "internal_only": 32,
+                  "ending_only": 44,
+                  "both": 2,
+                  "placement_only": 35,
+                  "choice_only": 40,
+                  "both_types": 3
+                }
+              }
+            },
+            "nayl-al-awtar": {
+              "reports": 31,
+              "standalone": {
+                "words": 1449,
+                "exact": 1339,
+                "internal": 1401,
+                "supplied_endings": 1129,
+                "endings_matched": 1080,
+                "marked_letters": 4741,
+                "letters_matched": 4629
+              },
+              "paired": {
+                "corrected": 28,
+                "lost": 21,
+                "changed": 56
+              },
+              "previous": {
+                "words": 1449,
+                "exact": 1332,
+                "internal": 1396,
+                "supplied_endings": 1129,
+                "endings_matched": 1076,
+                "marked_letters": 4741,
+                "letters_matched": 4631
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 50,
+                  "ending_only": 64,
+                  "both": 3,
+                  "placement_only": 45,
+                  "choice_only": 72,
+                  "both_types": 0
+                },
+                "standalone": {
+                  "internal_only": 42,
+                  "ending_only": 62,
+                  "both": 6,
+                  "placement_only": 36,
+                  "choice_only": 73,
+                  "both_types": 1
+                }
+              }
+            },
+            "al-siyasa-al-shariyya": {
+              "reports": 18,
+              "standalone": {
+                "words": 633,
+                "exact": 575,
+                "internal": 606,
+                "supplied_endings": 506,
+                "endings_matched": 475,
+                "marked_letters": 2097,
+                "letters_matched": 2027
+              },
+              "paired": {
+                "corrected": 10,
+                "lost": 7,
+                "changed": 23
+              },
+              "previous": {
+                "words": 633,
+                "exact": 572,
+                "internal": 604,
+                "supplied_endings": 506,
+                "endings_matched": 474,
+                "marked_letters": 2097,
+                "letters_matched": 2026
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 25,
+                  "ending_only": 32,
+                  "both": 4,
+                  "placement_only": 10,
+                  "choice_only": 50,
+                  "both_types": 1
+                },
+                "standalone": {
+                  "internal_only": 23,
+                  "ending_only": 31,
+                  "both": 4,
+                  "placement_only": 8,
+                  "choice_only": 49,
+                  "both_types": 1
+                }
+              }
+            }
+          },
+          "total": {
+            "standalone": {
+              "words": 15998,
+              "exact": 14165,
+              "internal": 14866,
+              "supplied_endings": 12107,
+              "endings_matched": 11407,
+              "marked_letters": 50593,
+              "letters_matched": 48697
+            },
+            "paired": {
+              "corrected": 293,
+              "lost": 240,
+              "changed": 680
+            },
+            "previous": {
+              "words": 15998,
+              "exact": 14112,
+              "internal": 14834,
+              "supplied_endings": 12107,
+              "endings_matched": 11400,
+              "marked_letters": 50593,
+              "letters_matched": 48665
+            }
+          },
+          "reports": {
+            "better": 118,
+            "worse": 86,
+            "tied": 205,
+            "delta_pp_95": [
+              0.0443,
+              0.6191
+            ]
+          }
+        },
+        "reference": {
+          "works": {
+            "al-turuq-al-hukmiyya": {
+              "reports": 65,
+              "standalone": {
+                "words": 3207,
+                "exact": 2944,
+                "internal": 3068,
+                "supplied_endings": 2428,
+                "endings_matched": 2333,
+                "marked_letters": 10416,
+                "letters_matched": 10175
+              },
+              "paired": {
+                "corrected": 79,
+                "lost": 81,
+                "changed": 176
+              },
+              "previous": {
+                "words": 3207,
+                "exact": 2946,
+                "internal": 3108,
+                "supplied_endings": 2428,
+                "endings_matched": 2304,
+                "marked_letters": 10416,
+                "letters_matched": 10197
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 84,
+                  "ending_only": 162,
+                  "both": 15,
+                  "placement_only": 76,
+                  "choice_only": 182,
+                  "both_types": 3
+                },
+                "standalone": {
+                  "internal_only": 106,
+                  "ending_only": 124,
+                  "both": 33,
+                  "placement_only": 96,
+                  "choice_only": 164,
+                  "both_types": 3
+                }
+              }
+            },
+            "ahkam-al-quran": {
+              "reports": 48,
+              "standalone": {
+                "words": 2341,
+                "exact": 2128,
+                "internal": 2213,
+                "marked_letters": 7643,
+                "letters_matched": 7404,
+                "supplied_endings": 1768,
+                "endings_matched": 1682
+              },
+              "paired": {
+                "corrected": 71,
+                "lost": 86,
+                "changed": 180
+              },
+              "previous": {
+                "words": 2341,
+                "exact": 2143,
+                "internal": 2234,
+                "marked_letters": 7643,
+                "letters_matched": 7443,
+                "supplied_endings": 1768,
+                "endings_matched": 1675
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 91,
+                  "ending_only": 91,
+                  "both": 16,
+                  "placement_only": 47,
+                  "choice_only": 145,
+                  "both_types": 6
+                },
+                "standalone": {
+                  "internal_only": 112,
+                  "ending_only": 85,
+                  "both": 16,
+                  "placement_only": 48,
+                  "choice_only": 161,
+                  "both_types": 4
+                }
+              }
+            },
+            "al-maghazi": {
+              "reports": 89,
+              "standalone": {
+                "words": 3238,
+                "exact": 2674,
+                "internal": 2862,
+                "supplied_endings": 2352,
+                "endings_matched": 2132,
+                "marked_letters": 10220,
+                "letters_matched": 9550
+              },
+              "paired": {
+                "corrected": 194,
+                "lost": 130,
+                "changed": 444
+              },
+              "previous": {
+                "words": 3238,
+                "exact": 2610,
+                "internal": 2828,
+                "supplied_endings": 2352,
+                "endings_matched": 2127,
+                "marked_letters": 10220,
+                "letters_matched": 9529
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 326,
+                  "ending_only": 218,
+                  "both": 84,
+                  "placement_only": 92,
+                  "choice_only": 489,
+                  "both_types": 47
+                },
+                "standalone": {
+                  "internal_only": 287,
+                  "ending_only": 188,
+                  "both": 89,
+                  "placement_only": 58,
+                  "choice_only": 461,
+                  "both_types": 45
+                }
+              }
+            },
+            "al-sahifa-al-sajjadiyya": {
+              "reports": 88,
+              "standalone": {
+                "words": 3324,
+                "exact": 3030,
+                "internal": 3137,
+                "supplied_endings": 2522,
+                "endings_matched": 2387,
+                "marked_letters": 9733,
+                "letters_matched": 9348
+              },
+              "paired": {
+                "corrected": 65,
+                "lost": 31,
+                "changed": 137
+              },
+              "previous": {
+                "words": 3324,
+                "exact": 2996,
+                "internal": 3122,
+                "supplied_endings": 2522,
+                "endings_matched": 2369,
+                "marked_letters": 9733,
+                "letters_matched": 9314
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 175,
+                  "ending_only": 126,
+                  "both": 27,
+                  "placement_only": 21,
+                  "choice_only": 299,
+                  "both_types": 8
+                },
+                "standalone": {
+                  "internal_only": 159,
+                  "ending_only": 107,
+                  "both": 28,
+                  "placement_only": 20,
+                  "choice_only": 265,
+                  "both_types": 9
+                }
+              }
+            },
+            "al-waraqat": {
+              "reports": 47,
+              "standalone": {
+                "words": 927,
+                "exact": 674,
+                "internal": 734,
+                "supplied_endings": 708,
+                "endings_matched": 655,
+                "marked_letters": 3002,
+                "letters_matched": 2876
+              },
+              "paired": {
+                "corrected": 10,
+                "lost": 22,
+                "changed": 42
+              },
+              "previous": {
+                "words": 927,
+                "exact": 686,
+                "internal": 738,
+                "supplied_endings": 708,
+                "endings_matched": 665,
+                "marked_letters": 3002,
+                "letters_matched": 2896
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 171,
+                  "ending_only": 52,
+                  "both": 18,
+                  "placement_only": 150,
+                  "choice_only": 76,
+                  "both_types": 15
+                },
+                "standalone": {
+                  "internal_only": 173,
+                  "ending_only": 60,
+                  "both": 20,
+                  "placement_only": 152,
+                  "choice_only": 87,
+                  "both_types": 14
+                }
+              }
+            },
+            "nasb-al-raya": {
+              "reports": 23,
+              "standalone": {
+                "words": 879,
+                "exact": 801,
+                "internal": 845,
+                "supplied_endings": 694,
+                "endings_matched": 663,
+                "marked_letters": 2741,
+                "letters_matched": 2688
+              },
+              "paired": {
+                "corrected": 6,
+                "lost": 8,
+                "changed": 17
+              },
+              "previous": {
+                "words": 879,
+                "exact": 803,
+                "internal": 844,
+                "supplied_endings": 694,
+                "endings_matched": 665,
+                "marked_letters": 2741,
+                "letters_matched": 2688
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 32,
+                  "ending_only": 41,
+                  "both": 3,
+                  "placement_only": 35,
+                  "choice_only": 38,
+                  "both_types": 3
+                },
+                "standalone": {
+                  "internal_only": 32,
+                  "ending_only": 44,
+                  "both": 2,
+                  "placement_only": 35,
+                  "choice_only": 40,
+                  "both_types": 3
+                }
+              }
+            },
+            "nayl-al-awtar": {
+              "reports": 31,
+              "standalone": {
+                "words": 1449,
+                "exact": 1339,
+                "internal": 1401,
+                "supplied_endings": 1129,
+                "endings_matched": 1080,
+                "marked_letters": 4741,
+                "letters_matched": 4629
+              },
+              "paired": {
+                "corrected": 37,
+                "lost": 43,
+                "changed": 87
+              },
+              "previous": {
+                "words": 1449,
+                "exact": 1345,
+                "internal": 1400,
+                "supplied_endings": 1129,
+                "endings_matched": 1083,
+                "marked_letters": 4741,
+                "letters_matched": 4646
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 44,
+                  "ending_only": 55,
+                  "both": 5,
+                  "placement_only": 35,
+                  "choice_only": 68,
+                  "both_types": 1
+                },
+                "standalone": {
+                  "internal_only": 42,
+                  "ending_only": 62,
+                  "both": 6,
+                  "placement_only": 36,
+                  "choice_only": 73,
+                  "both_types": 1
+                }
+              }
+            },
+            "al-siyasa-al-shariyya": {
+              "reports": 18,
+              "standalone": {
+                "words": 633,
+                "exact": 575,
+                "internal": 606,
+                "supplied_endings": 506,
+                "endings_matched": 475,
+                "marked_letters": 2097,
+                "letters_matched": 2027
+              },
+              "paired": {
+                "corrected": 23,
+                "lost": 6,
+                "changed": 35
+              },
+              "previous": {
+                "words": 633,
+                "exact": 558,
+                "internal": 596,
+                "supplied_endings": 506,
+                "endings_matched": 469,
+                "marked_letters": 2097,
+                "letters_matched": 2025
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 34,
+                  "ending_only": 38,
+                  "both": 3,
+                  "placement_only": 22,
+                  "choice_only": 52,
+                  "both_types": 1
+                },
+                "standalone": {
+                  "internal_only": 23,
+                  "ending_only": 31,
+                  "both": 4,
+                  "placement_only": 8,
+                  "choice_only": 49,
+                  "both_types": 1
+                }
+              }
+            }
+          },
+          "total": {
+            "standalone": {
+              "words": 15998,
+              "exact": 14165,
+              "internal": 14866,
+              "supplied_endings": 12107,
+              "endings_matched": 11407,
+              "marked_letters": 50593,
+              "letters_matched": 48697
+            },
+            "paired": {
+              "corrected": 485,
+              "lost": 407,
+              "changed": 1118
+            },
+            "previous": {
+              "words": 15998,
+              "exact": 14087,
+              "internal": 14870,
+              "supplied_endings": 12107,
+              "endings_matched": 11357,
+              "marked_letters": 50593,
+              "letters_matched": 48738
+            }
+          },
+          "reports": {
+            "better": 133,
+            "worse": 117,
+            "tied": 159,
+            "delta_pp_95": [
+              0.0823,
+              0.8926
+            ]
+          }
+        }
+      },
+      "works": {
+        "al-turuq-al-hukmiyya": {
+          "network": {
+            "reports": 16,
+            "labeled": 819,
+            "strengths": [
+              2.0,
+              0.25
+            ],
+            "edits": 6,
+            "bytes": 123,
+            "sha256": "b5a248641b71ebe201202fed93408f7d73ba7b31ee5e0db2249f4bc489c137ea",
+            "raw": true
+          },
+          "average": {
+            "reports": 16,
+            "labeled": 819,
+            "strengths": [
+              2.0,
+              0.25
+            ],
+            "edits": 5,
+            "bytes": 113,
+            "sha256": "e78966f13c1df6c81effb6a0d0c130b59c55d173dc8b74b7406c6b5fd00836de",
+            "raw": true
+          }
+        },
+        "ahkam-al-quran": {
+          "network": {
+            "reports": 11,
+            "labeled": 582,
+            "strengths": [
+              2.0,
+              0.125
+            ],
+            "edits": 4,
+            "bytes": 103,
+            "sha256": "240c5875d0c4a45eb91f5e6bc1e82006917ec49d965059a4547137fd7a8bb271",
+            "raw": true
+          },
+          "average": {
+            "reports": 11,
+            "labeled": 582,
+            "strengths": [
+              2.0,
+              0.5
+            ],
+            "edits": 7,
+            "bytes": 158,
+            "sha256": "e1bb8d0cc0a7b249d296893ab06e82085e9cb1128993a8a2de990db3e8839b82",
+            "raw": true
+          }
+        },
+        "al-maghazi": {
+          "network": {
+            "reports": 22,
+            "labeled": 792,
+            "strengths": [
+              2.0,
+              2.0
+            ],
+            "edits": 40,
+            "bytes": 820,
+            "sha256": "37cbe48c8ea4a45522c1258b1927663a69b4c51ca0f929786fc6ef6d13833b55",
+            "raw": true
+          },
+          "average": {
+            "reports": 22,
+            "labeled": 792,
+            "strengths": [
+              2.0,
+              2.0
+            ],
+            "edits": 34,
+            "bytes": 721,
+            "sha256": "28cad1ffb1c368e844c951f08f6bdab6a1879569e2a5237a5a09be41fd443cda",
+            "raw": true
+          }
+        },
+        "al-sahifa-al-sajjadiyya": {
+          "network": {
+            "reports": 22,
+            "labeled": 694,
+            "strengths": [
+              0.125,
+              0.125
+            ],
+            "edits": 2,
+            "bytes": 81,
+            "sha256": "0bd81d3075fb0cca8e6d554bd24985d29dda06dbf66df1cca71ec7cfe0610600",
+            "raw": false
+          },
+          "average": {
+            "reports": 22,
+            "labeled": 694,
+            "strengths": [
+              0.125,
+              0.125
+            ],
+            "edits": 2,
+            "bytes": 81,
+            "sha256": "0bd81d3075fb0cca8e6d554bd24985d29dda06dbf66df1cca71ec7cfe0610600",
+            "raw": false
+          }
+        },
+        "al-waraqat": {
+          "network": {
+            "reports": 11,
+            "labeled": 233,
+            "strengths": [
+              1.0,
+              0.0
+            ],
+            "edits": 9,
+            "bytes": 206,
+            "sha256": "80a6f49e86571339857c9ab682f84c0cd1427dccaf1bd4700c7f5ba4dcfc9556",
+            "raw": false
+          },
+          "average": {
+            "reports": 11,
+            "labeled": 233,
+            "strengths": [
+              0.0,
+              0.5
+            ],
+            "edits": 8,
+            "bytes": 196,
+            "sha256": "7ceeda6880b0f17bfc9004d4ecd97177c3289f693a862f9b6fe416e33ec54864",
+            "raw": false
+          }
+        },
+        "nasb-al-raya": {
+          "network": {
+            "reports": 5,
+            "labeled": 94,
+            "strengths": [
+              0.0,
+              0.125
+            ],
+            "edits": 0,
+            "bytes": 50,
+            "sha256": "a72bd2d99bcbbb8981719046d8abe9e8a6bc6d9c844acb9962755471f9bb178f",
+            "raw": true
+          },
+          "average": {
+            "reports": 5,
+            "labeled": 94,
+            "strengths": [
+              0.0,
+              0.125
+            ],
+            "edits": 0,
+            "bytes": 50,
+            "sha256": "a72bd2d99bcbbb8981719046d8abe9e8a6bc6d9c844acb9962755471f9bb178f",
+            "raw": true
+          }
+        },
+        "nayl-al-awtar": {
+          "network": {
+            "reports": 7,
+            "labeled": 410,
+            "strengths": [
+              2.0,
+              0.0
+            ],
+            "edits": 0,
+            "bytes": 46,
+            "sha256": "99fe851836b7917446cfc6fe1a4bbff41f1d518a31e6ea82167c6857f2c78e32",
+            "raw": true
+          },
+          "average": {
+            "reports": 7,
+            "labeled": 410,
+            "strengths": [
+              2.0,
+              0.5
+            ],
+            "edits": 4,
+            "bytes": 100,
+            "sha256": "da0a019534e399cdb4e588bffed582b26540e343d6ac34addd44a5893d2ec9cc",
+            "raw": true
+          }
+        },
+        "al-siyasa-al-shariyya": {
+          "network": {
+            "reports": 4,
+            "labeled": 220,
+            "strengths": [
+              2.0,
+              0.5
+            ],
+            "edits": 0,
+            "bytes": 48,
+            "sha256": "a269ff53fd36f3fffc54782c7386faaf646dd2109d459be228415d35e10b2bf6",
+            "raw": true
+          },
+          "average": {
+            "reports": 4,
+            "labeled": 220,
+            "strengths": [
+              2.0,
+              0.25
+            ],
+            "edits": 0,
+            "bytes": 49,
+            "sha256": "d71fe8c1d93488f37801081eeae48e6f6fc05df3b2ecc30c7180b6730735f7b1",
+            "raw": true
+          }
+        }
+      }
+    }
+  }
+}

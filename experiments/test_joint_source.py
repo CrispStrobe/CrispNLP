@@ -14,7 +14,8 @@ from ichkil_model import DIGESTS, original
 from paired_arabic import fetch
 from standalone import inputs, records
 from standalone_data import INDEX, DIGEST, encode, additional, decode
-from test_joint_letters import packed, compare
+from pack_joint import packed
+from test_joint_letters import compare
 from test_mixed import compare_reports, verify
 from train_joint_letters import Joint, digest
 from transfer_data import TEST, sample

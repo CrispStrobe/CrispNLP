@@ -1072,3 +1072,56 @@ The independent model gained 616 words (+3.85 points) and the adapted reader gai
 Against equally calibrated Ichkil, the adapted reader led by 25 words, with four wins and four losses by work. Each group's paired interval included zero. Omitting one work at a time moved the pooled difference from −0.06 to +0.30 points. The independent model trailed by 941 words. These unreviewed sources do not demonstrate consistent superiority or 95% accuracy. Keep both profiles optional.
 
 The [aggregate checks](transfer/joint-totals.json) include changes with equal weight per work. The native fitter's shared calibration choices matched a separate enumeration of all 72 settings. Replaying the saved logits with independently mixed scores and applying the exported edits reproduced native predictions. The hosted checks also exercised existing decoder modes, the wrapper, empty supervision, a mismatched decoder type and trailing profile data. The trained network and profiles remain private research artifacts.
+
+## Expanding the Tashkeela training sample
+
+How much can the independent reader gain from more text with the same label conventions? The [screen](expanded/expanded-data.json) reserved the eight works above and the two shared calibration works in full before collecting additional training spans. It retained the same 200 calibration passages byte for byte. The same [CrispFolio inventory and Tashkeela terms](../../../experiments/README.md#transfer-to-two-tashkeela-works) apply.
+
+| Training work | Earlier eligible words | Expanded eligible words |
+|---|---:|---:|
+| al-Muḥallā | 100,010 | 398,870 |
+| al-Rawḍ al-unuf | 100,036 | 417,064 |
+| al-Sīra al-nabawiyya | 100,011 | 30,467 |
+| al-Umm | 5,627 | 5,624 |
+| Total | 305,684 | 852,025 |
+
+The order matters. Each accepted training span excludes overlapping material later in the screen. The first two works now contribute 95.8% of the added corpus. This experiment changes both the amount of data and the balance of sources.
+
+The [mixed fit](expanded/joint-fit.json) combined those words with 2,266,466 earlier words. Its best standalone letter network got 5,384/7,282 pilot development words right, up from 5,368. The [specialist](expanded/special-fit.json) used only these four training works and selected epoch four on the shared calibration works (5,038/8,057). The [C++ comparison](../../../experiments/README.md#training-on-the-expanded-tashkeela-sample) also tested the average of their scores before deciding which letters take a mark. Each decoder chose its network, spelling and weights using the two shared calibration works. The eight previously measured works remain exploratory and unreviewed.
+
+### Fixed profiles on 19,842 words
+
+Both decoders selected the average on calibration. The independent model retained standard spelling and both weights at 1. The adapted reader kept raw spelling, placement 1 and choice 0.25. The [paired results](expanded/expanded-eval.json) compare each candidate with the earlier scorer on identical inputs. Intervals use 10,000 paired report resamples within work and exclude uncertainty about new authors and training runs.
+
+| Scorer | Independent calibration | Independent exact | Adapted calibration | Adapted exact |
+|---|---:|---:|---:|---:|
+| Earlier | 6,221 | 15,559 | 6,767 | 16,742 |
+| Expanded mixture | 6,256 | 15,625 | 6,775 | 16,765 |
+| Specialist | 6,248 | 15,448 | 6,774 | 16,778 |
+| Average | 6,275 | 15,632 | 6,784 | 16,791 |
+
+Independent Q8 improved from 78.41% to 78.78%. The average corrected 460 words and lost 387 (+0.37 percentage points, 95% interval +0.08 to +0.65). The single expanded network got within seven words of the average at half the scorer size. The specialist alone lost 111 words despite its calibration gain.
+
+The adapted reader improved from 84.38% to 84.62%. It corrected 189 words and lost 140 (+0.25 points, +0.07 to +0.42). Against original Ichkil at 16,682/19,842 (84.07%), it corrected 454 and lost 345 (+0.55 points, +0.21 to +0.89). It matched 59,914 supplied marks versus Ichkil's 59,934 out of 62,775. The exact-word advantage does not extend to every metric.
+
+### Same-edition profiles on 15,998 words
+
+The same 3,844 labels as before were available to all systems for edition calibration. The independent average improved from 13,146 to 13,188 (82.44%, change +0.26 points, −0.06 to +0.58). The adapted average improved from 14,112 to 14,165 (88.54%, change +0.33 points, +0.04 to +0.62). Equally calibrated Ichkil scored 14,087 (88.05%). The adapted lead was 78 words (+0.49 points, +0.08 to +0.89), with 64 from al-Maghāzī alone.
+
+Each column below gives the net change in exact words. The fixed columns include all sampled passages. The same-edition columns exclude the first fifth of passages per work used to fit each profile.
+
+| Work | Fixed independent vs earlier | Fixed adapted vs Ichkil | Same-edition independent vs earlier | Same-edition adapted vs Ichkil |
+|---|---:|---:|---:|---:|
+| al-Ṭuruq al-ḥukmiyya | +30 | +68 | +39 | −2 |
+| Aḥkām al-Qurʾān | +4 | +34 | −7 | −15 |
+| al-Maghāzī | +36 | −29 | +14 | +64 |
+| al-Ṣaḥīfa al-Sajjādiyya | −25 | 0 | −1 | +34 |
+| al-Waraqāt | +29 | −12 | +3 | −12 |
+| Naṣb al-rāya | +1 | +8 | −7 | −2 |
+| Nayl al-awṭār | 0 | +27 | +6 | −6 |
+| al-Siyāsa al-sharʿiyya | −2 | +13 | −5 | +17 |
+| Total | +73 | +109 | +42 | +78 |
+
+The adapted reader won five works and tied one with fixed settings. With equal calibration it won three and lost five. Removing any one work kept the pooled adapted lead positive, ranging from +0.26 to +0.87 points fixed and +0.11 to +0.68 with calibration. The independent model lost to Ichkil on all eight works in both comparisons. Of its 4,210 fixed errors, 3,091 had the correct placement but a wrong mark, 881 had placement errors only and 238 had both. Improving vowel choice is the largest remaining opportunity.
+
+Maximum absolute logit discrepancies against PyTorch were 0.00001336 for the mixture, 0.00001145 for the specialist and 0.00000763 for the average, rounded up. Native averaged logits exactly matched the mean of the two native arrays. Final native output matched separate score replay on all three new fixed profiles per decoder. The five hosted native checks and the export checks passed, including rejection of a mismatched training receipt and an existing destination file. All new weights remain private research artifacts. The default decoder is unchanged.

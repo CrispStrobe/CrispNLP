@@ -1487,6 +1487,107 @@ def check_joint_profiles(auto=False):
                             assert data["previous"] == source["panels"][panel]["ichkil"]["works"][book]["previous"]
 
 
+def check_expanded():
+    root = "standalone/expanded/"
+    old = "standalone/transfer/"
+
+    def digest(path):
+        return hashlib.sha256((ROOT/(path+".json")).read_bytes()).hexdigest()
+
+    data = load(root+"expanded-data")
+    run = load(root+"expanded-eval")
+    previous = load(old+"joint-auto")
+    cache = load(old+"joint-cache")
+    capped = load(old+"joint-fit")
+    transfer = load(old+"transfer-data")
+    assert run["prior"] == digest(old+"joint-auto") and run["grid"] == previous["grid"]
+    assert data["sources"] == capped["sources"] and data["registry"] == transfer["registry"]
+    assert data["calibration"] == cache["panels"]["calibration"]["labels"]
+    known = {**transfer["works"], **load(old+"joint-source")["sources"], **load(old+"joint-panels")}
+    assert data["works"].keys() == known.keys()
+    extra = 0
+    for book, v in data["works"].items():
+        prior = known[book]
+        assert all(v[k] == prior[k] for k in ("revision", "sha256"))
+        if book in previous["reports"]:
+            assert v["role"] == ("excluded" if previous["reports"][book]["panel"] == "additional" else "protected")
+        elif prior["role"] == "calibration":
+            assert v == prior
+        else:
+            assert prior["role"] == "extra" and v["role"] == "training"
+            assert v["passages"] == prior["passages"] and v["raw_words"] == prior["raw_words"]
+            assert 0 < v["scored"] <= v["words"] <= v["raw_words"]
+            extra += v["scored"]
+    assert extra == 852025
+    keys = ("expanded", "specialist", "average")
+    assert run["networks"].keys() == set(keys)
+    for key, file in zip(keys[:2], ("joint-fit", "special-fit")):
+        net = run["networks"][key]
+        fit = load(root+file)
+        assert net["fit"] == digest(root+file) and fit["split"] == digest(root+"expanded-data")
+        assert fit["sources"] == data["sources"] and fit["seed"] == capped["seed"]
+        assert fit["bytes"] == capped["bytes"]
+        assert all(len(bytes.fromhex(r["sha256"])) == 32 for r in (fit, net))
+        mixed = key == "expanded"
+        assert fit["words"] == extra + (2266466 if mixed else 0)
+        assert fit["related"] == (capped["related"] if mixed else 0)
+        assert fit["letters"] > fit["words"] and 0 < fit["bare"] < fit["letters"]
+        assert fit["dev"] == (7282 if mixed else 8057)
+        assert fit["best"] == max(t["exact"] for t in fit["history"])
+        phases = [("all", 4), ("domain", 2)] if mixed else [("tashkeela", 6)]
+        assert [(t["phase"], t["epoch"]) for t in fit["history"]] == [
+            (p, i+1) for p, n in phases for i in range(n)]
+        assert all(0 <= t["exact"] <= t["mask"] <= fit["dev"] for t in fit["history"])
+    average = run["networks"]["average"]
+    assert average["bytes"] == 12+2*capped["bytes"] and len(bytes.fromhex(average["sha256"])) == 32
+    for net in run["networks"].values():
+        assert net["probe"].keys() == cache["panels"].keys()
+        for panel, probe in net["probe"].items():
+            assert 0 <= probe["max_error"] < .0002 and probe["letters"] > 0
+            assert probe["letters"] == run["networks"]["expanded"]["probe"][panel]["letters"]
+
+    grid = [[p, c] for p in run["grid"] for c in run["grid"]]
+    assert run["models"].keys() == previous["models"].keys()
+    for name, result in run["models"].items():
+        before = previous["models"][name]
+        profiles = result["profiles"]
+        assert profiles.keys() == {"network", *keys} and profiles["network"] == before["fixed"]
+        for profile in profiles.values():
+            assert profile["labeled"] == 8057 and profile["reports"] == 200
+            votes = profile["votes"]
+            assert len(votes) == 2*len(grid) and 0 <= min(votes) <= max(votes) <= 8057
+            best = votes.index(max(votes))
+            assert profile["strengths"] == grid[best % len(grid)] and profile["raw"] == (best >= len(grid))
+        scores = {k: max(v["votes"]) for k, v in profiles.items()}
+        assert result["selected"] == max(("network", *keys), key=scores.get)
+        tested = result["tested"]
+        assert tested == max(keys, key=scores.get)
+        fixed, local = result["fixed"], result["local"]
+        assert fixed.keys() == {"ichkil", *keys} and local.keys() == {"network", "reference"}
+        assert result["works"].keys() == previous["reports"].keys()
+        for pair in (*fixed.values(), *local.values()):
+            check_report_errors(pair)
+            assert pair["works"].keys() == previous["reports"].keys()
+        for book, split in previous["reports"].items():
+            fits = result["works"][book]
+            assert fits["network"] == before["local"][book]
+            assert fits[tested]["labeled"] == split["labeled"] and fits[tested]["reports"] == split["fit"]
+            assert fits[tested]["strengths"] in grid and len(bytes.fromhex(fits[tested]["sha256"])) == 32
+            panel = split["panel"]
+            frozen = before["frozen"][panel]["raw"]["works"][book]
+            calibrated = before["panels"][panel]["reference_to_edited"]["works"][book]
+            for key, pair in fixed.items():
+                work = pair["works"][book]
+                assert work["reports"] == split["fit"]+split["test"]
+                assert work["previous"] == frozen["previous" if key == "ichkil" else "standalone"]
+            assert fixed["ichkil"]["works"][book]["standalone"] == fixed[tested]["works"][book]["standalone"]
+            for key, pair in local.items():
+                work = pair["works"][book]
+                assert work["reports"] == split["test"]
+                assert work["previous"] == calibrated["previous" if key == "reference" else "standalone"]
+            assert local["network"]["works"][book]["standalone"] == local["reference"]["works"][book]["standalone"]
+
+
 def check_edit_gate():
     root = "standalone/attention/"
     for compact in (False, True):
@@ -1775,6 +1876,7 @@ def check():
     check_joint_source()
     check_joint_profiles()
     check_joint_profiles(auto=True)
+    check_expanded()
     from summarize_joint_profiles import totals
     assert totals(load("standalone/transfer/joint-auto")) == load("standalone/transfer/joint-totals")
     check_edit_gate()

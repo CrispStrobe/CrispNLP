@@ -93,20 +93,27 @@ class Joint(nn.Module):
         return self.eval()
 
 
-def train(data, split, out):
+def train(data, split, out, *, expanded=False, specialist=False):
     torch.set_num_threads(3)
     torch.manual_seed(SEED)
-    dx, dy, dg, _, dev = examples([data/"dev.txt"], True)
-    x, y, _, related, scored = examples([data/"fit.txt", split/"extra.txt"])
-    info = dict(seed=SEED, sources=digest(data/"sources.json"), split=digest(split/"transfer-data.json"),
+    if specialist and not expanded:
+        raise ValueError("the specialist needs the expanded corpus and calibration set")
+    development = split/"calibration.txt" if specialist else data/"dev.txt"
+    dx, dy, dg, _, dev = examples([development], not specialist)
+    extra = split/("training.txt" if expanded else "extra.txt")
+    x, y, _, related, scored = examples([extra] if specialist else [data/"fit.txt", extra])
+    inventory = split/("expanded-data.json" if expanded else "transfer-data.json")
+    info = dict(seed=SEED, sources=digest(data/"sources.json"), split=digest(inventory),
                 words=scored, letters=len(y), bare=int((y == 0).sum()), related=int(related.sum()),
                 dev=dev, history=[])
     print(info, flush=True)
     net = Joint()
     path = out/"joint.bin"
     best = -1
-    for phase, epochs, indices, lr in (("all", 4, torch.arange(len(y)), .006),
-                                      ("domain", 2, torch.where(related)[0], .0015)):
+    phases = [("all", 4, torch.arange(len(y)), .006), ("domain", 2, torch.where(related)[0], .0015)]
+    if specialist:
+        phases = [("tashkeela", 6, torch.arange(len(y)), .006)]
+    for phase, epochs, indices, lr in phases:
         if phase == "domain":
             net.load(path)
         opt = torch.optim.AdamW(net.parameters(), lr=lr)
@@ -135,4 +142,10 @@ def train(data, split, out):
 
 
 if __name__ == "__main__":
-    train(*map(Path, sys.argv[1:]))
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("data", "split", "out"):
+        parser.add_argument(name, type=Path)
+    parser.add_argument("--expanded", action="store_true")
+    parser.add_argument("--specialist", action="store_true")
+    train(**vars(parser.parse_args()))

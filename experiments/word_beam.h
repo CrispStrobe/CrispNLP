@@ -240,22 +240,41 @@ public:
 using MarkPatterns = LetterNetwork<false>;
 
 struct JointLetters {
-    LetterNetwork<true> net;
+    LetterNetwork<true> net, second;
     float placement = 0, choice = 0;
 
     void load(const char *file) {
         std::ifstream in(file, std::ios::binary);
         char magic[4];
         check(bool(in.read(magic, 4)), "missing joint header");
-        if (string(magic, 4) == "CJT1") net.convention = "t";
-        else check(string(magic, 4) == "CJL1", "invalid joint header");
+        const string kind(magic, 4);
+        check(kind == "CJT1" || kind == "CJT2" || kind == "CJL1", "invalid joint header");
+        net.convention = kind == "CJL1" ? "p" : "t";
         vector<float> weights(2);
         read_parameters(in, weights);
         for (auto w : weights) check(w >= 0 && w <= 2, "invalid joint weight");
         placement = weights[0];
         choice = weights[1];
         net.load(in);
+        second = LetterNetwork<true>{};
+        if (kind == "CJT2") {
+            second.convention = net.convention;
+            second.load(in);
+        }
         check(in.peek() == EOF, "trailing joint bytes");
+    }
+
+    vector<Scores> evaluate(const vector<string> &words, size_t i) const {
+        const Tags blank(words[i].size()/2);
+        auto scores = net.evaluate(words, i, blank);
+        if (second) {
+            // Average logits before finding the best mark or computing the bare margin.
+            const auto other = second.evaluate(words, i, blank);
+            for (size_t j = 0; j < scores.size(); ++j)
+                for (size_t k = 0; k < scores[j].size(); ++k)
+                    scores[j][k] = .5f*scores[j][k] + .5f*other[j][k];
+        }
+        return scores;
     }
 
     // Fuse the bare margin separately from relative scores among marks.

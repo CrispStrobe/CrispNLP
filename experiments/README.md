@@ -854,6 +854,40 @@ python ../../experiments/summarize_joint_profiles.py automatic/joint-auto.json
 
 The first evaluation forces standard spelling with the experimental executable's `fit-joint-styled` command. The second runs the regular `fit-joint` command and includes an original Ichkil comparison with equal access to the sample. It uses the same spelling selection and repeated corrections on Ichkil outputs. The two profiles in each output directory use the shared calibration works. Remove the edit section as above to reproduce the fixed comparison. The same-edition comparison fits a separate temporary profile for each work using the first fifth of its sampled passages and tests only the remaining passages.
 
+### Training on the expanded Tashkeela sample
+
+Use the [same screened inputs and score cache](#fitting-the-joint-decoder-to-a-pointed-sample) and the [Tashkeela terms](#transfer-to-two-tashkeela-works) above. This recipe reproduces the [comparison of two training mixtures and their average](../validation/sentence/standalone/README.md#expanding-the-tashkeela-training-sample). The screen first reproduces the calibration sample and checks its SHA-256 against the existing cache. It protects all passages from both calibration works and eight evaluation works before removing the cap on training spans.
+
+```sh
+python ../../experiments/expand_joint_data.py runtime standalone-spans split batch/joint-cache.json expanded
+mkdir -p expanded-mixed expanded-specialist
+python ../../experiments/train_joint_letters.py standalone-spans expanded expanded-mixed --expanded
+python ../../experiments/train_joint_letters.py standalone-spans expanded expanded-specialist --expanded --specialist
+mv expanded-specialist/joint.bin expanded-specialist/special.bin
+mv expanded-specialist/joint-fit.json expanded-specialist/special-fit.json
+python ../../experiments/evaluate_expanded.py runtime ./crispnlp-tashkeel batch joint-source \
+    tuned reader-tuned automatic/joint-auto.json expanded-mixed expanded-specialist comparison
+```
+
+The mixed model retains the original training schedule and pilot development set. The specialist trains only on the screened Tashkeela spans, selecting the best of six epochs on the two calibration works. Each decoder independently chooses the highest calibration count across the earlier scorer, expanded mixture, specialist and average, in that tie order. The report records that choice as `selected`. It also records the highest scoring new candidate as `tested` for the same-edition comparison, even if the earlier scorer wins.
+
+The evaluation writes three private networks named `expanded.bin`, `specialist.bin` and `average.bin`, with corresponding fixed profiles for each decoder. Use matching files together. For example, to run the average on independent Q8, use
+
+```sh
+echo 'إنما الأعمال بالنيات' | bash ../../experiments/restore_arabic.sh --joint-profile \
+    comparison/independent-average.profile comparison/average.bin tuned/model.gguf
+```
+
+To export a scorer directly from training, the standard-library packer checks each network against the adjacent `*-fit.json` receipt. It needs no reference reader, test data or PyTorch installation. Omit the second input for a single scorer. The exported weights start at 1 for both adjustments. Use a separate pointed sample to fit them for the target edition.
+
+```sh
+python ../../experiments/pack_joint.py pair.bin expanded-mixed/joint.bin expanded-specialist/special.bin
+bash ../../experiments/restore_arabic.sh fit-joint pair.bin tuned/model.gguf < sample.txt > pair.profile
+bash ../../experiments/restore_arabic.sh --joint-profile pair.profile pair.bin tuned/model.gguf < reports.txt
+```
+
+The C++ loader accepts a `CJT2` header followed by the same two little-endian float weights as `CJT1` and exactly two complete `JLT1` networks. It takes the arithmetic mean of their 15 logits per letter before computing either adjustment. The file costs 8,573,068 bytes and evaluates both networks on every word. Single-network files still use 4,286,540 bytes. The paired format also works with `fit-joint` for a new edition.
+
 ### Checking confidence before a vowel edit
 
 The optional confidence check considers the two winners from a single beam. One uses the scores before applying the shared mark network, the other uses the complete pattern scores. If they differ, the decoder can reject the edit and return the earlier winner. Both decisions preserve the same bare positions. See the [paired confidence results](../validation/sentence/standalone/README.md#checking-confidence-before-a-vowel-edit).

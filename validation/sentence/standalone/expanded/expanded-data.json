@@ -1,0 +1,107 @@
+{
+  "registry": "32dd45bfd265eb6ee285597e90bb944e07c74ddf0ea750fab96568d722e9f25c",
+  "sources": "0202d607ad54cd91180ae1ada90dffbe5411a22732cc42138a11a283c0edc271",
+  "works": {
+    "al-maghazi": {
+      "role": "protected",
+      "revision": "d8a3617712e58f884c149fa19067125a92e490b5",
+      "sha256": "63c8efb53912a99289d55cb8ff00018fcdc74c808ca4b24065a8a27d83b1ae24"
+    },
+    "al-sahifa-al-sajjadiyya": {
+      "role": "protected",
+      "revision": "d8a3617712e58f884c149fa19067125a92e490b5",
+      "sha256": "8f8e7c76ecf5939cdeef9f1a8ff1629adbc847ae45604f348b94fefcde75273d"
+    },
+    "al-turuq-al-hukmiyya": {
+      "role": "protected",
+      "revision": "7413552d3bfec3a2a940a20c8076929b42942eaf",
+      "sha256": "631bc61d996e60cc661013a9349068fc4e35e1ccb1230ac394df47b7972bb186"
+    },
+    "ahkam-al-quran": {
+      "role": "protected",
+      "revision": "7413552d3bfec3a2a940a20c8076929b42942eaf",
+      "sha256": "fd6088a4ee018c0cd0e6716dcda8864d8b3fa76282b9eba827234b8ea65b858e"
+    },
+    "akhlaq-hamalat-al-quran": {
+      "passages": 167,
+      "raw_words": 9433,
+      "rows": 125,
+      "words": 4095,
+      "scored": 4007,
+      "role": "calibration",
+      "revision": "7413552d3bfec3a2a940a20c8076929b42942eaf",
+      "sha256": "767d42c2339908c5802bd550347af92f7da0b8805528e719d05e1ebcd76df866"
+    },
+    "kashf-al-asrar": {
+      "passages": 92,
+      "raw_words": 15634,
+      "rows": 75,
+      "words": 4052,
+      "scored": 4050,
+      "role": "calibration",
+      "revision": "d8a3617712e58f884c149fa19067125a92e490b5",
+      "sha256": "ec1b9373d436301508c7ffff9d5bf9bbb6ca69c6e508891e66a1ff54e63e9844"
+    },
+    "al-waraqat": {
+      "role": "excluded",
+      "revision": "7413552d3bfec3a2a940a20c8076929b42942eaf",
+      "sha256": "31aa3db6b9e1dbfd1011f19b548bc00d1e97cee804b26459ff5192602a2f1615"
+    },
+    "nasb-al-raya": {
+      "role": "excluded",
+      "revision": "7413552d3bfec3a2a940a20c8076929b42942eaf",
+      "sha256": "13eca3c9c9e1f0569923becbbdec1ac030f1cdef587e8e800ce13746b6c7ab84"
+    },
+    "nayl-al-awtar": {
+      "role": "excluded",
+      "revision": "7413552d3bfec3a2a940a20c8076929b42942eaf",
+      "sha256": "b647b0138809b6abf8f84fe43e6c726f58d14f34366d2b30ab81cd5546a47ed2"
+    },
+    "al-siyasa-al-shariyya": {
+      "role": "excluded",
+      "revision": "7413552d3bfec3a2a940a20c8076929b42942eaf",
+      "sha256": "7eb69b17e9e72e6d6033bb6506b277605a9ca84949d83e1cad3757677c21e4a2"
+    },
+    "al-muhalla": {
+      "passages": 12920,
+      "raw_words": 824854,
+      "rows": 11707,
+      "words": 408162,
+      "scored": 398870,
+      "role": "training",
+      "revision": "d8a3617712e58f884c149fa19067125a92e490b5",
+      "sha256": "f3138e3f98aeac6d3b5c688022183a52233164f0138eb45461fcdbaecaf94663"
+    },
+    "al-rawd-al-unuf": {
+      "passages": 12963,
+      "raw_words": 523401,
+      "rows": 14306,
+      "words": 419989,
+      "scored": 417064,
+      "role": "training",
+      "revision": "7413552d3bfec3a2a940a20c8076929b42942eaf",
+      "sha256": "d3830c56b7805af047ec1972098deb10b83ebd369ca66f0c9a74ba764d6fee98"
+    },
+    "al-sira-al-nabawiyya": {
+      "passages": 8900,
+      "raw_words": 276988,
+      "rows": 1976,
+      "words": 30696,
+      "scored": 30467,
+      "role": "training",
+      "revision": "d8a3617712e58f884c149fa19067125a92e490b5",
+      "sha256": "018f71454df853b559a16fc28f20fb62cb02d1fda2141c52f312e02c0fa91d7e"
+    },
+    "al-umm": {
+      "passages": 43,
+      "raw_words": 7030,
+      "rows": 134,
+      "words": 5630,
+      "scored": 5624,
+      "role": "training",
+      "revision": "d8a3617712e58f884c149fa19067125a92e490b5",
+      "sha256": "c88f64d5c182e615ace2c2212277fc52998b4d6322361aaff0113698376ad815"
+    }
+  },
+  "calibration": "9e09a0187eeadd974d96516c09812d9bbc37916b848493b7d414ad33f3e95240"
+}

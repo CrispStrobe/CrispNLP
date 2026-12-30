@@ -8,11 +8,8 @@ import tempfile
 import numpy as np
 import torch
 
+from pack_joint import packed, packed_pair
 from train_joint_letters import Joint, examples, features
-
-
-def packed(params, placement, choice, source="p"):
-    return struct.pack("<4sff", {"p": b"CJL1", "t": b"CJT1"}[source], placement, choice)+params
 
 
 def compare(binary, path, net, text, source="p"):
@@ -54,8 +51,17 @@ def main():
         model.write_bytes(raw)
         compare(binary, model, loaded, text)
         model.write_bytes(packed(params.read_bytes(), .25, .5, "t"))
-        compare(binary, model, loaded, text, "t")
-        for bad in (b"BAD!"+raw[4:], raw[:-1], raw+b"x", b"CJL1"+struct.pack("<f", -1)+raw[8:],
+        first, _ = compare(binary, model, loaded, text, "t")
+        second = Joint().eval()
+        second.save(root/"second")
+        extra = (root/"second").read_bytes()
+        model.write_bytes(packed(extra, 1., 1., "t"))
+        other, _ = compare(binary, model, second, text, "t")
+        pair = packed_pair(params.read_bytes(), extra)
+        model.write_bytes(pair)
+        average, _ = compare(binary, model, lambda x: (loaded(x)+second(x))/2, text, "t")
+        np.testing.assert_array_equal(average, (first+other)/2)
+        for bad in (pair[:-1], pair+b"x", pair[:-len(extra)], b"BAD!"+raw[4:], raw[:-1], raw+b"x", b"CJL1"+struct.pack("<f", -1)+raw[8:],
                     b"CJL1"+struct.pack("<f", float("nan"))+raw[8:], raw[:12]+b"BPT1"+raw[16:]):
             model.write_bytes(bad)
             result = subprocess.run([binary, "joint-scores", model], input=b"", capture_output=True)
