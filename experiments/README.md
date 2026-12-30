@@ -759,6 +759,27 @@ echo 'إنما الأعمال بالنيات' | ../../experiments/restore_arabic
 
 The evaluator accepts the independent score cache as an optional final argument. Verify both digests in `compact-patterns.json`. Its `panels` section compares the new file with the GGUF alone, `ranked` compares the full ranker with the GGUF alone and `comparison` compares the new file with the full ranker. In `bench.json`, `published` refers to the full shared-pattern ranker.
 
+### Transfer to two Tashkeela works
+
+This is a private research recipe. Review the [pinned inventory](https://github.com/CrispStrobe/CrispFolio/blob/3ff113de0e25ff1dd6245eaef63c903d19d373f7/tool/arabic_vocalized_index.json) and [source notices](https://huggingface.co/datasets/cstr/crispfolio-sources/tree/d8a3617712e58f884c149fa19067125a92e490b5/licenses/tashkeela-0.3) before reuse. The six files come from Taha Zerrouki and Amar Balla, [Tashkeela v0.3](https://doi.org/10.1016/j.dib.2017.01.011), GPL-2.0-only. The inventory flags commercial training for separate review. Keep texts, intermediate splits and weights out of the public tree.
+
+Start with the screened `standalone-spans` data and the two decoders from [shared patterns](#shared-letter-patterns-for-rare-readings) and [compact scoring](#using-the-mark-network-without-a-count-table). The following commands also fetch the original Ichkil Q8 reference with a pinned digest.
+
+```sh
+cp tuned/model.gguf standalone-spans/sources.json compact-patterns/
+cp reader-tuned/model.gguf adapted-patterns/
+export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+python ../../experiments/transfer_data.py runtime standalone-spans split
+python ../../experiments/train_transfer.py runtime ./crispnlp-tashkeel \
+    standalone-spans split compact-patterns transfer
+python ../../experiments/evaluate_transfer.py runtime ./crispnlp-tashkeel \
+    standalone-spans split compact-patterns adapted-patterns transfer
+python ../../experiments/test_transfer_readers.py runtime ./crispnlp-tashkeel \
+    split independent-patterns reader-tuned transfer/transfer-readers.json
+```
+
+The [transfer study](../validation/sentence/standalone/README.md#transfer-to-two-tashkeela-works) keeps the Q8 model, mark positions and CWM1 strengths fixed. Both arms start from the same compact network. Each epoch uses every new marked position once in the mixed arm and substitutes the same number of randomly drawn old positions in the replay arm. Both receive the same additional old positions, drawn without replacement and disjoint from the substitution set. Use seed 301230, batches of 4,096 positions, AdamW at 0.001 and two epochs. Choose by exact native development words, preferring the earlier epoch on ties. Compare the best of each with the unchanged parent, preferring the parent then replay on ties. Report both arms even if development rejects them. The 259 reports and both new works are evaluation only. In the evaluation JSON, `ranked` denotes the adapted reader's diagnostic shared-pattern scorer. In the separate reader comparison, `full` is the development-selected adapted table and `independent` uses the selected independent shared-pattern scorer. The two jobs must agree on every matched-spelling Ichkil versus adaptation count.
+
 ### Checking confidence before a vowel edit
 
 The optional confidence check considers the two winners from a single beam. One uses the scores before applying the shared mark network, the other uses the complete pattern scores. If they differ, the decoder can reject the edit and return the earlier winner. Both decisions preserve the same bare positions. See the [paired confidence results](../validation/sentence/standalone/README.md#checking-confidence-before-a-vowel-edit).

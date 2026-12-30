@@ -9,6 +9,8 @@ Track each language, period and task separately. For a claim above 95%, require 
 
 ## Native models
 
+- Compare joint placement and vowel choice against the [fixed-position ceiling](validation/sentence/standalone/README.md#frozen-readers) on a fresh reviewed Arabic work. Measure the effect of spelling rules separately for history and prayers. Use the existing Tashkeela samples only for diagnosis. Check whether source-balanced updates preserve accuracy on hadith.
+
 - Test the [frozen Arabic adaptation](validation/sentence/standalone/README.md#arabic-domain-adaptation) against matched Ichkil on an independently reviewed work. Annotate intended bare letters and missing annotations separately. Measure placement and mark choice before selecting an edition policy. Keep both ʿUyūn volumes out of model selection. Test whether a separate placement decision preserves improvements in vowel choice across editions. Compare with the [complete volume results](validation/sentence/standalone/README.md#complete-protected-volumes).
 
 - Evaluate the [fixed costs for internal vowels and endings](validation/sentence/standalone/README.md#smaller-tables-and-separate-edit-costs) on separately reviewed works. Test whether [shared mark patterns](validation/sentence/standalone/README.md#scores-by-training-support) transfer across pointing conventions. Use held-out training works to estimate the reliability of edits on low-frequency readings. Compare that estimate with the [development thresholds](validation/sentence/standalone/README.md#rejected-edits) across works, reporting correct words protected and corrections lost. Keep the 259 reports out of model selection.

@@ -930,3 +930,51 @@ We interpolated the two coefficient sets on the same five development folds, ref
 | Additional 7 reports | 321 | 289 | 288 | 299 | 0.1294 | 0.1301 |
 
 Mean negative log probability over reachable references with multiple candidates improved on three panels. This measure ignores words with no correct candidate and is sensitive to probability changes that leave the winning reading unchanged. On the main reports, the joint model corrected 131 words and lost 140. The net change split into +1 for unsupported Q8 anchors and −10 for supported anchors. The paired 95% change was −0.188 to +0.104 percentage points. Keep the original coefficients for exact decoding. Neither this fit nor the confidence rules used the protected volumes or the al-Ṭūsī control.
+
+## Transfer to two Tashkeela works
+
+The [screening record](transfer/transfer-data.json) uses the [same pinned CrispFolio registry](https://github.com/CrispStrobe/CrispFolio/blob/3ff113de0e25ff1dd6245eaef63c903d19d373f7/tool/arabic_vocalized_index.json) as the prior span split. We used five of the six newer Tashkeela entries plus al-Suhaylī's earlier commentary, keeping the commentary and Ibn Hishām's narrative together in training. Taha Zerrouki and Amar Balla released [Tashkeela v0.3](https://doi.org/10.1016/j.dib.2017.01.011) under GPL-2.0-only. See the [recipe and notices](../../../experiments/README.md#transfer-to-two-tashkeela-works) for research scope and attribution. This repository contains aggregate counts only.
+
+| Work | Role | Passages in source | Chunks used | Scored words |
+|---|---|---:|---:|---:|
+| Ibn Ḥazm, al-Muḥallā | Additional fit | 12,920 | 2,895 | 100,010 |
+| al-Suhaylī, al-Rawḍ al-unuf | Additional fit | 12,963 | 3,459 | 100,036 |
+| Ibn Hishām, al-Sīra al-nabawiyya | Additional fit | 8,900 | 4,601 | 100,011 |
+| al-Shāfiʿī, al-Umm | Additional fit | 43 | 134 | 5,627 |
+| al-Wāqidī, al-Maghāzī | History, evaluation | 3,706 | 111 | 4,030 |
+| ʿAlī Zayn al-ʿĀbidīn, al-Ṣaḥīfa al-Sajjādiyya | Prayers, evaluation | 471 | 110 | 4,018 |
+
+We cut spans sharing eight normalized words with the earlier supervised split, pilot sources, comparison panels or al-Ṭūsī control. We protected both entire evaluation sources before screening the four training works. Each retained chunk has 8–60 words, at least 90% scorable, with no shared normalized eight-word sequence across retained chunks. We sampled at most one chunk per evaluation passage, stopping at 4,000 scored words per work and retaining the last chunk intact. Exact scoring includes every word with recognized labels and at least one mark. Unmarked words still contribute input context.
+
+These samples measure agreement with two unreviewed transcriptions. Even a densely pointed word may lack intended marks. Shorter quotations, paraphrases and overlap with earlier pretraining remain possible. Neither work can establish accuracy on unseen authors generally. Intervals below resample the 221 passages in pairs within work 10,000 times.
+
+### Frozen readers
+
+The [reader comparison](transfer/transfer-readers.json) used the same text and C++ executable throughout. The spelling rule changed the original Ichkil score by −56 words on the history and +51 on the prayers. Comparing only the combined change of −5 would hide the opposite effects.
+
+| Decoder | History / 4,030 | Prayers / 4,018 | Combined / 8,048 |
+|---|---:|---:|---:|
+| Original Ichkil, raw | 2,811 | 3,555 | 6,366 |
+| Adaptation, raw | 2,748 | 3,586 | 6,334 |
+| Original Ichkil, reader spelling | 2,755 | 3,606 | 6,361 |
+| Adaptation, reader spelling | 2,693 | 3,635 | 6,328 |
+| Adaptation with selected full table | 2,696 | 3,650 | 6,346 |
+| Independent Q8 with selected full ranker | 2,529 | 3,383 | 5,912 |
+
+The adapted reader with the selected table corrected 119 of Ichkil's mistakes and introduced 134. Against Ichkil with matched reader spelling, the change was −0.19 percentage points (paired 95% interval −0.80 to +0.40). The adaptation alone lost 33 words with reader spelling and 32 raw. The earlier advantage on ʿUyūn did not carry over to the combined sample.
+
+The full independent ranker corrected 181 and lost 630 against Ichkil with reader spelling, a change of −5.58 points (−6.51 to −4.64). The independent model has its own spelling rules. Of 2,136 errors, 1,728 involved only a wrong choice among nonempty marks, 267 only a placement difference and 141 both. Even perfect choices with this fixed mask could match at most 3,695 history words and 3,945 prayer words, or **7,640/8,048 (94.93%)** together. Exceeding 95% would require at least 7,646 exact words. This ceiling applies only to these transcriptions and this mask.
+
+### Equal training budgets
+
+The [training receipt](transfer/transfer-fit.json) records 955,319 new marked positions. We updated only the compact network, using 1,910,638 positions per epoch in each arm. The first epoch beat the second on development in both arms. The unchanged parent beat both. The [native comparison](transfer/transfer-eval.json) includes the best epoch of each arm for diagnosis.
+
+| Compact model | Dev / 7,282 | Main / 21,601 | History / 4,030 | Prayers / 4,018 | New combined / 8,048 |
+|---|---:|---:|---:|---:|---:|
+| Unchanged | 6,213 | 19,351 | 2,504 | 3,377 | 5,881 |
+| Existing data only | 6,207 | 19,326 | 2,506 | 3,375 | 5,881 |
+| Half new positions | 6,209 | 19,319 | 2,525 | 3,375 | 5,900 |
+
+The mixed model corrected 57 words on the new sample and lost 38 relative to the unchanged compact model (+0.24 points, interval +0.012 to +0.461). Relative to equal-budget replay it also gained 19 (+0.013 to +0.453). All 19 came from history. On the main reports, mixing corrected 72 and lost 104 relative to the unchanged model (−0.15 points, interval −0.263 to −0.038). Its loss of seven relative to replay had an interval spanning zero. These are exploratory intervals without adjustment for multiple comparisons.
+
+The mixed model still trailed the independent full ranker by 12 words and original Ichkil with reader spelling by 461 on the new sample. The independent GGUF alone scored 5,890. The adapted reader with the previously rejected diagnostic pattern scorer scored 6,337. Keep the existing defaults. Compare joint placement and vowel choice on a further reviewed work before drawing conclusions about generalization.

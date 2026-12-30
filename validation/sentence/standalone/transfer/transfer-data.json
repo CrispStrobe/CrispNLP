@@ -1,0 +1,66 @@
+{
+  "registry": "32dd45bfd265eb6ee285597e90bb944e07c74ddf0ea750fab96568d722e9f25c",
+  "seed": 301230,
+  "works": {
+    "al-maghazi": {
+      "passages": 3706,
+      "raw_words": 253416,
+      "rows": 111,
+      "words": 4052,
+      "scored": 4030,
+      "role": "transfer",
+      "revision": "d8a3617712e58f884c149fa19067125a92e490b5",
+      "sha256": "63c8efb53912a99289d55cb8ff00018fcdc74c808ca4b24065a8a27d83b1ae24"
+    },
+    "al-sahifa-al-sajjadiyya": {
+      "passages": 471,
+      "raw_words": 27300,
+      "rows": 110,
+      "words": 4019,
+      "scored": 4018,
+      "role": "transfer",
+      "revision": "d8a3617712e58f884c149fa19067125a92e490b5",
+      "sha256": "8f8e7c76ecf5939cdeef9f1a8ff1629adbc847ae45604f348b94fefcde75273d"
+    },
+    "al-muhalla": {
+      "passages": 12920,
+      "raw_words": 824854,
+      "rows": 2895,
+      "words": 102407,
+      "scored": 100010,
+      "role": "extra",
+      "revision": "d8a3617712e58f884c149fa19067125a92e490b5",
+      "sha256": "f3138e3f98aeac6d3b5c688022183a52233164f0138eb45461fcdbaecaf94663"
+    },
+    "al-rawd-al-unuf": {
+      "passages": 12963,
+      "raw_words": 523401,
+      "rows": 3459,
+      "words": 100752,
+      "scored": 100036,
+      "role": "extra",
+      "revision": "7413552d3bfec3a2a940a20c8076929b42942eaf",
+      "sha256": "d3830c56b7805af047ec1972098deb10b83ebd369ca66f0c9a74ba764d6fee98"
+    },
+    "al-sira-al-nabawiyya": {
+      "passages": 8900,
+      "raw_words": 276988,
+      "rows": 4601,
+      "words": 100554,
+      "scored": 100011,
+      "role": "extra",
+      "revision": "d8a3617712e58f884c149fa19067125a92e490b5",
+      "sha256": "018f71454df853b559a16fc28f20fb62cb02d1fda2141c52f312e02c0fa91d7e"
+    },
+    "al-umm": {
+      "passages": 43,
+      "raw_words": 7030,
+      "rows": 134,
+      "words": 5633,
+      "scored": 5627,
+      "role": "extra",
+      "revision": "d8a3617712e58f884c149fa19067125a92e490b5",
+      "sha256": "c88f64d5c182e615ace2c2212277fc52998b4d6322361aaff0113698376ad815"
+    }
+  }
+}

@@ -1216,6 +1216,87 @@ def check_compact_patterns():
         assert timing["max_peak_kib"] == max(t["peak_kib"] for t in timing["runs"]) > 0
 
 
+def check_transfer():
+    root = "standalone/transfer/"
+    split = load(root+"transfer-data")
+    fit = load(root+"transfer-fit")
+    evaluation = load(root+"transfer-eval")
+    frozen = load(root+"transfer-readers")
+    parent = load("standalone/attention/compact-patterns")
+    reader = load("standalone/adaptation/beam-patterns")
+
+    def digest(name):
+        return hashlib.sha256((ROOT/(root+name+".json")).read_bytes()).hexdigest()
+
+    assert evaluation["fit"] == digest("transfer-fit")
+    assert frozen["split"] == fit["split"] == digest("transfer-data")
+    assert split["registry"] == "32dd45bfd265eb6ee285597e90bb944e07c74ddf0ea750fab96568d722e9f25c"
+    assert split["seed"] == fit["seed"] == 301230
+    assert fit["model"] == frozen["model"] == parent["model"]
+    assert frozen["independent"] == parent["full"] and fit["parent"] == parent["sha256"]
+    assert frozen["reader"] == evaluation["reader"] == reader["model"]
+    assert frozen["ichkil"] == evaluation["ichkil"] == reader["ichkil"]
+    assert frozen["full"] == reader["previous"] and evaluation["ranked"] == reader["sha256"]
+    works = split["works"]
+    test = {k for k, v in works.items() if v["role"] == "transfer"}
+    train = {k for k, v in works.items() if v["role"] == "extra"}
+    assert test == {"al-maghazi", "al-sahifa-al-sajjadiyya"}
+    assert train == {"al-muhalla", "al-rawd-al-unuf", "al-sira-al-nabawiyya", "al-umm"}
+    assert test | train == works.keys()
+    for name, v in works.items():
+        assert 8*v["rows"] <= v["words"] <= min(60*v["rows"], v["raw_words"])
+        assert .90*v["words"] <= v["scored"] <= v["words"]
+        assert len(bytes.fromhex(v["sha256"])) == 32
+        if name in test:
+            assert v["rows"] <= v["passages"] and 4000 <= v["scored"] < 4060
+    assert fit["words"] == sum(works[k]["scored"] for k in train) == 305684
+    assert fit["words"] <= fit["marks"] and fit["per_epoch"] == 2*fit["marks"]
+    assert fit["arms"].keys() == {"replay", "mixed"}
+    options = dict(parent=fit["dev_start"])
+    for arm in ("replay", "mixed"):
+        info = fit["arms"][arm]
+        scores = info["exact"]
+        assert len(scores) == 2 and info["epoch"] == 1+scores.index(max(scores))
+        assert len(bytes.fromhex(info["sha256"])) == 32
+        options[arm] = max(scores)
+    assert fit["selected"] == max(options, key=options.get)
+    panels = evaluation["panels"]
+    assert panels.keys() == {"dev", "reserve", "transfer"}
+    for panel, results in panels.items():
+        metrics, ceiling = {}, {}
+        pairs = {"parent_to_mixed", "parent_to_replay", "replay_to_mixed"}
+        if panel == "transfer":
+            pairs.update(("base_to_parent", "ichkil_to_adapted", "adapted_to_ranked",
+                          "ichkil_to_ranked", "ichkil_to_parent", "ichkil_to_mixed"))
+        assert results.keys() == pairs
+        comparisons = list(results.items())
+        if panel == "transfer":
+            assert frozen["comparisons"]["ichkil_to_adapted"] == results["ichkil_to_adapted"]
+            comparisons.extend(frozen["comparisons"].items())
+        for pair, report in comparisons:
+            check_report_errors(report)
+            names = pair.split("_to_")
+            for name, field in zip(names, ("previous", "standalone"), strict=True):
+                values = {k: v[field] for k, v in report["works"].items()}
+                assert metrics.setdefault(name, values) == values
+                if panel == "dev":
+                    assert report["total"][field]["exact"] == options[name]
+                if panel == "transfer":
+                    assert values.keys() == test
+                    for k, v in values.items():
+                        if name in ("base", "parent", "replay", "mixed", "independent"):
+                            # Changing a vowel's identity cannot repair missing or extra marks.
+                            bound = v["exact"]+report["works"][k]["errors"][field]["choice_only"]
+                            assert ceiling.setdefault(k, bound) == bound
+                        assert v["words"] == works[k]["scored"]
+                        assert report["works"][k]["reports"] == works[k]["rows"]
+                elif name == "parent":
+                    assert values == {k: v["standalone"] for k, v in parent["panels"][panel]["works"].items()}
+        if panel == "transfer":
+            assert {"ichkil_raw", "adapted_raw", "independent", "full"} <= metrics.keys()
+            assert sum(ceiling.values()) == 7640
+
+
 def check_edit_gate():
     root = "standalone/attention/"
     for compact in (False, True):
@@ -1499,6 +1580,7 @@ def check():
     check_beam_context()
     check_beam_patterns()
     check_compact_patterns()
+    check_transfer()
     check_edit_gate()
     check_joint_patterns()
     check_final_alif()
