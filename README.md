@@ -585,3 +585,8 @@ gave the independent model 89.57%. The gain over 89.51% remains uncertain.
 A 2.67 MB ranker reached 89.38%. The [direct comparison with Ichkil](validation/sentence/standalone/README.md#direct-comparison-with-ichkil)
 puts the independent full ranker 433 words behind and the adapted full ranker
 139 words ahead on this panel. Both single-file defaults remain unchanged.
+
+A [neural context scorer](validation/sentence/standalone/README.md#learning-context-for-competing-readings)
+raised the independent result to **89.62%**. Its ten-word gain came entirely
+from *Kāmil* and the paired interval touches zero. The adapted model selected
+zero weight for this scorer.

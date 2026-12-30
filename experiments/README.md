@@ -680,6 +680,41 @@ python ../../experiments/test_beam_reference.py runtime standalone-spans \
     ./crispnlp-tashkeel tuned reader-tuned beam-reference.json
 ```
 
+### Learning context for competing readings
+
+The optional context scorer learns from the screened training split. It uses two unpointed words on either side to distinguish readings with identical mark positions. Run the [edit cost experiment](#pruning-the-word-table-and-tuning-edit-costs) first. Use `tuned` and `reader-tuned` with the matching `model.gguf`, `full.bin` and `penalties.json` in each directory. A single context model serves both rankers. Each selects its own strength.
+
+```sh
+bash ../../experiments/standalone.sh --build-only
+python ../../experiments/test_word_beam.py ./crispnlp-tashkeel
+python ../../experiments/test_beam_context.py ./crispnlp-tashkeel
+export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+python ../../experiments/train_beam_context.py standalone-spans context
+python ../../experiments/evaluate_beam_context.py runtime standalone-spans \
+    ./crispnlp-tashkeel tuned context independent-context
+python ../../experiments/evaluate_beam_context.py runtime standalone-spans \
+    ./crispnlp-tashkeel reader-tuned context adapted-context
+echo 'إنما الأعمال بالنيات' | ../../experiments/restore_arabic.sh \
+    --word-beam independent-context/ranker.bin tuned/model.gguf
+```
+
+Each output directory must be new. An optional final argument to the evaluator supplies the corresponding [score cache](#pruning-the-word-table-and-tuning-edit-costs). The evaluator checks the pinned source and model digests, independently reconstructs training support from strings, compares PyTorch score differences with native scores and decodes each panel in C++. It also compares the decoded output with [original Ichkil](#adapting-ichkil-for-one-file-arabic-inference). Check `evaluation.json` for `selection.strength` before using the file. If development selects zero, the evaluator writes a diagnostic file with weight 0.5 and the previous full ranker remains the selected decoder.
+
+The native `CWB2` file keeps the count and coefficient layout of `CWB1` with the same optional reader header. After the last bucket it appends a little-endian binary64 strength and a `BCX1` model with little-endian binary32 tensors. The tensors in order are 16,384 by 24 input embeddings, a 24 by 96 projection, 24 biases and 8,192 by 24 output embeddings. No extra inference library or model file is required. The counts and weights remain training derivatives subject to the same source terms. See the [context comparison](../validation/sentence/standalone/README.md#learning-context-for-competing-readings).
+
+To reproduce the error audit with a cache from the evaluator, place the matching `model.gguf` and `context.json` alongside `ranker.bin` and `evaluation.json`. The two caches differ. Use `beam-scores RANKER MODEL` with the original normalized input bytes to obtain each panel's binary scores. The cache manifest also needs the digest of the original single-file decoded lines with their final newline. The independent single-file mode uses `--vowel-spelling --final-tanwin --base`. The adapted model uses `--reader-spelling`.
+
+```sh
+cp tuned/model.gguf context/context.json independent-context/
+cp reader-tuned/model.gguf context/context.json adapted-context/
+python ../../experiments/audit_beam_context.py runtime standalone-spans \
+    ./crispnlp-tashkeel independent-context independent-cache independent-audit.json
+python ../../experiments/audit_beam_context.py runtime standalone-spans \
+    ./crispnlp-tashkeel adapted-context adapted-cache adapted-audit.json
+```
+
+The audit checks the frozen model's decoded counts. For each previous error it records only the first obstacle to recovery, including whether any development grid value can produce the correct reading. This is a per-word diagnostic with access to the answer. It never selects a weight on the comparison reports.
+
 ### Single-file Arabic inference
 
 For a compact recurrent GGUF, use the same pinned runtime and build as the larger standalone system. Feed normalized unpointed Arabic reports, one per line. This mode prints one restored line per input and needs no correction tables or Python runtime.

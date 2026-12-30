@@ -67,7 +67,7 @@ def proposals(word, scores, reader=False):
     return beam
 
 
-def prepare(binary, model, panel, rows, counts, cache, reader):
+def prepare(binary, model, panel, rows, counts, cache, reader, dimensions=DIM):
     text = inputs(rows).encode()
     if cache:
         info = json.loads((cache/"beam-cache.json").read_text())
@@ -92,7 +92,7 @@ def prepare(binary, model, panel, rows, counts, cache, reader):
         output = subprocess.check_output([binary, "beam-features", counts, path], input=text)
     groups = iter(output.rstrip().split(b"\n\n"))
     total = sum(len(row) for _, row in rows)
-    x = np.zeros((total, WIDTH, DIM))
+    x = np.zeros((total, WIDTH, dimensions))
     y = np.full(total, -1)
     folds = np.empty(total, dtype=np.int64)
     valid = np.zeros((total, WIDTH), dtype=bool)
@@ -105,7 +105,7 @@ def prepare(binary, model, panel, rows, counts, cache, reader):
             group = next(groups).splitlines()
             for j, (line, (gap, seq)) in enumerate(zip(group, beam, strict=True)):
                 fields = line.split()
-                if len(fields) != DIM+1 or tuple(int(chr(c), 16) for c in fields[0]) != seq:
+                if len(fields) != dimensions+1 or tuple(int(chr(c), 16) for c in fields[0]) != seq:
                     raise ValueError("candidate mismatch")
                 x[n, j] = list(map(float, fields[1:]))
                 if abs(x[n, j, :2].sum()+gap) > 1e-8:

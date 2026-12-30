@@ -1001,6 +1001,87 @@ def check_beam_reference():
                     assert data["reports"] == expected[book]["reports"] == before[book]["reports"]
 
 
+def check_context_audit(folder, data):
+    root = "standalone/"+folder+"/"
+    audit = load(root+"beam-context-audit")
+    beam = load(root+"beam")
+    assert audit["ranker"] == data["sha256"]
+    assert audit["panels"].keys() == data["panels"].keys()
+    absent = {"placement", "spelling", "top_three", "beam_width"}
+    missed = {"unknown_base", "fixed_rival", "wrong_direction", "no_grid_win", "grid_win"}
+    for panel, stats in audit["panels"].items():
+        report = data["panels"][panel]
+        assert stats["works"].keys() == report["works"].keys()
+        assert sum((Counter(w) for w in stats["works"].values()), Counter()) == stats["total"]
+        for book, values in stats["works"].items():
+            counts = Counter(values)
+            assert counts.keys() <= absent | missed | {"correct", "recovered", "lost"}
+            assert all(isinstance(v, int) and v >= 0 for v in values.values())
+            old = report["works"][book]
+            err = old["errors"]["previous"]
+            assert counts["placement"] == err["placement_only"]+err["both_types"]
+            assert counts["correct"] == old["previous"]["exact"]
+            assert sum(counts[k] for k in absent | missed) == old["previous"]["words"]-counts["correct"]
+            assert counts["recovered"] == old["paired"]["corrected"] <= counts["grid_win"]
+            assert counts["lost"] == old["paired"]["lost"]
+        total = Counter(stats["total"])
+        assert total["correct"]+sum(total[k] for k in missed) == beam["coverage"][panel]["reachable"]
+
+
+def check_beam_context():
+    root = "standalone/"
+    train = load(root+"context-training")
+    assert train["seed"] == 301201 and train["scored"] == 2266466
+    assert 0 < train["groups"] <= train["domain"] < train["train"] < train["scored"]
+    assert train["bytes"] == 4+4*(16384*24+24*96+24+8192*24)
+    assert len(bytes.fromhex(train["sha256"])) == 32
+    assert [(h["phase"], h["epoch"]) for h in train["history"]] == [
+        (phase, n+1) for phase, epochs in (("all", 4), ("domain", 2)) for n in range(epochs)]
+    assert 0 < train["frequent"] <= train["dev"] <= 7282
+    assert train["best"] == max(h["exact"] for h in train["history"]) <= train["dev"]
+    benchmark = load(root+"beam-reference")
+    for folder, model in (("attention", "independent"), ("adaptation", "adapted")):
+        prior = load(root+folder+"/penalties")
+        full = prior["variants"]["full"]
+        data = load(root+folder+"/beam-context")
+        check_context_audit(folder, data)
+        assert train["sources"] == prior["sources"] and data["context"] == train["sha256"]
+        assert data["previous"] == full["sha256"] and data["model"] == prior["model"]
+        assert data["ichkil"] == benchmark["ichkil"]
+        assert data["bytes"] == full["bytes"]+8+train["bytes"]
+        assert len(bytes.fromhex(data["sha256"])) == 32
+        sel = data["selection"]
+        grid, folds = sel["grid"], sel["folds"]
+        assert grid == [0, .125, .25, .5, .75, 1, 1.5, 2]
+        assert len(folds) == 5 and all(len(row) == len(grid) and min(row) >= 0 for row in folds)
+        totals = [sum(col) for col in zip(*folds)]
+        costs = full["selection"]
+        i, j = (costs["grid"].index(costs[k]) for k in ("internal", "ending"))
+        assert [f[0] for f in folds] == [f[i][j] for f in costs["folds"]]
+        assert sel["strength"] == grid[totals.index(max(totals))]
+        assert data["tested_strength"] == (sel["strength"] or .5)
+        assert data["panels"].keys() == data["reference"].keys() == data["probe"].keys() == full["panels"].keys()
+        for panel, report in data["panels"].items():
+            ref = data["reference"][panel]
+            old = benchmark["panels"][panel][model+"_vs_ichkil"]
+            probe = data["probe"][panel]
+            assert 0 <= probe["max_error"] < 1e-4
+            assert 0 <= probe["words"] <= probe["alternatives"] <= 11*probe["words"]
+            check_report_errors(report)
+            check_report_errors(ref)
+            assert report["works"].keys() == ref["works"].keys() == old["works"].keys()
+            for book, after in report["works"].items():
+                before = old["works"][book]
+                direct = ref["works"][book]
+                assert after["reports"] == before["reports"] == direct["reports"]
+                assert after["previous"] == before["standalone"]
+                assert direct["previous"] == before["previous"]
+                assert direct["standalone"] == after["standalone"]
+                compatible = [after[k]["exact"]+after["errors"][k]["choice_only"]
+                              for k in ("standalone", "previous")]
+                assert compatible[0] == compatible[1]
+
+
 def check_attention_cpu():
     root = "standalone/attention/"
     repeats = load(root+"cpu")
@@ -1168,6 +1249,7 @@ def check():
     check_beam_penalties()
     check_beam_penalties(reader=True)
     check_beam_reference()
+    check_beam_context()
     check_final_alif()
     check_attention_cpu()
     check_word_context()

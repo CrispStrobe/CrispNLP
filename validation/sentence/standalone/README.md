@@ -771,3 +771,53 @@ A [separate native run](beam-reference.json) rebuilt the executable against [Cri
 The independent model reached **89.57%** against **91.58%** for original Ichkil. Of its 433-word deficit, 398 came from *Kāmil*. The adapted model reached **92.22%**, with 122 of its 139 additional exact words coming from *Kāmil*. On the initial 66 reports the adapted model gained 53 words over Ichkil and the independent model lost 133. The extra seven reports contain only 321 scored words.
 
 The adapted advantage on these familiar reports comes largely from the single-file adaptation. The added ranker contributes five words with an interval spanning zero. The [earlier protected comparison](#complete-protected-volumes) tested only the frozen adaptation and found an uncertain advantage under matched spelling. These results establish neither a general win across editions nor 95% accuracy.
+
+## Learning context for competing readings
+
+We trained a [context model](context-training.json) to distinguish readings with the same unpointed word and the same marked positions. We grouped the [2,266,466 screened words](spans/sources.json) by spelling and mark positions. Each group retained up to eight readings seen at least three times. The 7,560 groups with two or more retained readings supplied 1,429,086 training examples. The network received no Q8 predictions or teacher scores.
+
+Each of the two words to the left and two to the right supplies a full spelling, a two-letter prefix and suffix, and a one-letter suffix. We sum their hashed embeddings per neighbor, concatenate the four vectors and project to 24 values with a hyperbolic tangent. Each candidate gets a vector from the complete spelling and marks, the same pair without the final mark, the mark sequence alone and the final tag. Its dot product with the context vector adjusts the log frequency of that reading during training. Hash collisions can share parameters between unrelated features.
+
+The network trained for four epochs on all eligible examples and two more on the 214,227 from the pilot and related works, restarting from the best first-stage checkpoint. For checkpoint selection we gave it the reference mark positions and limited the task to the 3,529 development words whose reference occurred in a retained group. Choosing the most frequent reading gave 2,299 correct. The four training epochs gave 3,196, 3,173, 3,215 and 3,226. The final two gave 3,229 and 3,215. This restricted task measures disambiguation with known placement. It cannot establish end-to-end accuracy.
+
+The [C++ scorer](../../../experiments/README.md#learning-context-for-competing-readings) uses the network's score difference relative to the original Q8 reading. The prior ranker already includes frequencies. The new term only applies where both readings occur in the full training count table. It leaves unsupported candidates' scores alone and never changes the proposed readings. It uses the original selected edit costs and adds 2,368,620 bytes to the full ranker, including the strength field.
+
+To choose the strength we refitted the original 49 coefficients on four development folds at a time and scored the fifth. We tried 0, 0.125, 0.25, 0.5, 0.75, 1, 1.5 and 2, picking the smallest maximizer. The context checkpoint and edit costs had already seen development labels. These folds support selection only. If zero wins, the evaluator tests 0.5 as a separate diagnostic. Neither protected volume nor the al-Ṭūsī control entered this experiment.
+
+### Context scores and decoded words
+
+For the [independent model](attention/beam-context.json) the development folds gave 6,219, 6,225, 6,223, 6,225, 6,223, 6,210, 6,192 and 6,185 exact words. The tie selected 0.125. For the [adapted reader](adaptation/beam-context.json) the counts were 6,308, 6,308, 6,308, 6,300, 6,287, 6,269, 6,239 and 6,222. The tie selected zero. The adapted diagnostic below uses 0.5. We retain the previous adapted model.
+
+| Model | Development refit / 7,282 | Initial / 6,388 | Main / 21,601 | Additional / 321 |
+|---|---:|---:|---:|---:|
+| Independent, previous full | 6,223 | 5,681 | 19,349 | 286 |
+| Independent, context 0.125 | 6,224 | 5,680 | 19,359 | 286 |
+| Adapted, previous full | 6,313 | 5,867 | 19,921 | 280 |
+| Adapted, diagnostic 0.5 | 6,307 | 5,867 | 19,906 | 280 |
+
+On the 259 reports the independent result rose from 89.57% to **89.62%**. The scorer changed 43 words, correcting 19 and losing nine. Fourteen reports improved, six declined and 239 tied. The paired 95% change from 10,000 resamples within books was 0.000 to +0.093 percentage points. All ten net gains came from *Kāmil*. Internal readings gained six exact words and supplied endings gained four. The adapted diagnostic corrected 67 words and lost 82. Its interval was −0.174 to +0.039 percentage points.
+
+Original Ichkil with reader spelling scored 19,782. Against that reference the independent model corrected 564 words and lost 987, a deficit of 423 words with a paired 95% change of −2.503 to −1.363 percentage points. The two systems use different spelling rules. The independent model needs another 1,162 exact words for 95% on these familiar reports. This result gives little evidence of a benefit on a new work.
+
+On the main inputs, 11,774 independent and 11,216 adapted word positions had at least one supported alternative to the original Q8 reading. These counts include unscored input words. We reconstructed support from the training strings and compared the native score differences against PyTorch. The largest absolute discrepancy across all panels was below 0.000005. Native output matched the complete score replay on every report. Hosted tests also exercised missing neighbors, rare readings, nonfinite weights, malformed model files and compatibility with the earlier format. The context ranker remains optional.
+
+### Limits of the context correction
+
+The [independent audit](attention/beam-context-audit.json) and [adapted audit](adaptation/beam-context-audit.json) start from the previous full rankers on the same 21,601 words. Each missed word appears once, at the first applicable obstacle. A supported reading occurred at least three times in the training table. The Q8 anchor is the spelling-adjusted neural output before ranking.
+
+| Obstacle or opportunity | Independent | Adapted |
+|---|---:|---:|
+| Mark positions differ | 644 | 588 |
+| Spelling freezes a needed edit at matching positions | 0 | 0 |
+| Needed mark falls outside the three choices | 135 | 67 |
+| Reference sequence falls outside the 12 retained readings | 73 | 48 |
+| Reference proposed, Q8 anchor unsupported | 704 | 453 |
+| Reference proposed, another fixed score beats it | 129 | 89 |
+| Learned correction cannot improve the reference relative to the winner | 267 | 230 |
+| Correction favors the reference over the winner, but no grid value selects it | 101 | 58 |
+| At least one grid value selects the reference | 199 | 147 |
+| **Previous full ranker errors** | **2,252** | **1,680** |
+
+The first four rows account for 852 independent references outside the beam. The remaining 1,400 are present. On 704 of these the unsupported anchor switches the entire correction off. On another 129 the correct reading has a fixed score and trails another fixed score, including ties lost by candidate order. The anchor and unsupported alternatives keep fixed scores. Even allowing arbitrary scores for every eligible alternative leaves at most 567 recoverable mistakes. Keeping all earlier correct words gives an upper bound of **19,916/21,601 (92.20%)**. The analogous bound for the adapted ranker is **20,356/21,601 (94.24%)**. Both bounds assume the previous coefficients, spelling and proposals stay fixed.
+
+With this trained network, even choosing a different grid value per word with access to the answer could recover only 199 independent errors. The selected global value recovered 19 and introduced nine. The audit never chose a new weight on these reports. Reaching 95% will require other changes. One candidate is to train a separate scorer for low-frequency readings using shared letter and mark patterns, then test on unseen works before changing the support rule.

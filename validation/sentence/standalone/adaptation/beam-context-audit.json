@@ -1,0 +1,189 @@
+{
+  "ranker": "b1a376c811531ecf5819b2c1be02faec3328d5258f642ab878dd9820675b7d03",
+  "panels": {
+    "dev": {
+      "works": {
+        "al-kafi-vol-1-book-3.csv": {
+          "correct": 6313,
+          "lost": 26,
+          "placement": 613,
+          "unknown_base": 157,
+          "recovered": 20,
+          "top_three": 36,
+          "no_grid_win": 19,
+          "wrong_direction": 56,
+          "beam_width": 15,
+          "grid_win": 38,
+          "fixed_rival": 35
+        }
+      },
+      "total": {
+        "correct": 6313,
+        "lost": 26,
+        "placement": 613,
+        "unknown_base": 157,
+        "recovered": 20,
+        "top_three": 36,
+        "no_grid_win": 19,
+        "wrong_direction": 56,
+        "beam_width": 15,
+        "grid_win": 38,
+        "fixed_rival": 35
+      }
+    },
+    "reserve": {
+      "works": {
+        "ibn-qulawayh/kamil-al-ziyarat/thaqalayn/ar-vocalized": {
+          "correct": 17535,
+          "lost": 69,
+          "wrong_direction": 204,
+          "recovered": 61,
+          "unknown_base": 400,
+          "placement": 201,
+          "beam_width": 37,
+          "top_three": 62,
+          "grid_win": 137,
+          "no_grid_win": 51,
+          "fixed_rival": 82
+        },
+        "al-kulayni/al-kafi-vol-2-book-2/thaqalayn/ar-vocalized": {
+          "correct": 1914,
+          "lost": 12,
+          "placement": 307,
+          "no_grid_win": 5,
+          "recovered": 5,
+          "top_three": 4,
+          "wrong_direction": 20,
+          "unknown_base": 48,
+          "grid_win": 7,
+          "beam_width": 10,
+          "fixed_rival": 7
+        },
+        "al-kulayni/al-kafi-vol-2-book-3/thaqalayn/ar-vocalized": {
+          "grid_win": 1,
+          "recovered": 0,
+          "correct": 174,
+          "lost": 1,
+          "placement": 16,
+          "wrong_direction": 2,
+          "unknown_base": 1,
+          "no_grid_win": 1
+        },
+        "al-kulayni/al-kafi-vol-2-book-4/thaqalayn/ar-vocalized": {
+          "correct": 298,
+          "lost": 0,
+          "placement": 64,
+          "unknown_base": 4,
+          "recovered": 1,
+          "top_three": 1,
+          "grid_win": 2,
+          "beam_width": 1,
+          "wrong_direction": 4,
+          "no_grid_win": 1
+        }
+      },
+      "total": {
+        "correct": 19921,
+        "lost": 82,
+        "wrong_direction": 230,
+        "recovered": 67,
+        "unknown_base": 453,
+        "placement": 588,
+        "beam_width": 48,
+        "top_three": 67,
+        "grid_win": 147,
+        "no_grid_win": 58,
+        "fixed_rival": 89
+      }
+    },
+    "initial": {
+      "works": {
+        "ibn-qulawayh/kamil-al-ziyarat/thaqalayn/ar-vocalized": {
+          "correct": 4831,
+          "lost": 18,
+          "placement": 65,
+          "top_three": 16,
+          "grid_win": 38,
+          "recovered": 20,
+          "no_grid_win": 10,
+          "unknown_base": 120,
+          "fixed_rival": 30,
+          "wrong_direction": 49,
+          "beam_width": 15
+        },
+        "al-kulayni/al-kafi-vol-2-book-2/thaqalayn/ar-vocalized": {
+          "correct": 318,
+          "lost": 1,
+          "placement": 36,
+          "unknown_base": 9,
+          "recovered": 0,
+          "grid_win": 1,
+          "no_grid_win": 1,
+          "beam_width": 1,
+          "wrong_direction": 8,
+          "top_three": 1,
+          "fixed_rival": 1
+        },
+        "al-kulayni/al-kafi-vol-2-book-3/thaqalayn/ar-vocalized": {
+          "correct": 622,
+          "lost": 2,
+          "placement": 46,
+          "fixed_rival": 3,
+          "recovered": 1,
+          "no_grid_win": 2,
+          "unknown_base": 27,
+          "top_three": 6,
+          "grid_win": 6,
+          "wrong_direction": 11,
+          "beam_width": 4
+        },
+        "al-kulayni/al-kafi-vol-2-book-4/thaqalayn/ar-vocalized": {
+          "correct": 96,
+          "lost": 0,
+          "placement": 10,
+          "unknown_base": 1,
+          "recovered": 0,
+          "beam_width": 1,
+          "top_three": 1,
+          "fixed_rival": 1,
+          "grid_win": 1
+        }
+      },
+      "total": {
+        "correct": 5867,
+        "lost": 21,
+        "placement": 157,
+        "top_three": 24,
+        "grid_win": 46,
+        "recovered": 21,
+        "no_grid_win": 13,
+        "unknown_base": 157,
+        "fixed_rival": 35,
+        "wrong_direction": 68,
+        "beam_width": 21
+      }
+    },
+    "fresh": {
+      "works": {
+        "al-kulayni/al-kafi-vol-7-book-7/thaqalayn/ar-vocalized": {
+          "correct": 280,
+          "lost": 2,
+          "placement": 29,
+          "grid_win": 3,
+          "recovered": 2,
+          "unknown_base": 2,
+          "wrong_direction": 7
+        }
+      },
+      "total": {
+        "correct": 280,
+        "lost": 2,
+        "placement": 29,
+        "grid_win": 3,
+        "recovered": 2,
+        "unknown_base": 2,
+        "wrong_direction": 7
+      }
+    }
+  }
+}

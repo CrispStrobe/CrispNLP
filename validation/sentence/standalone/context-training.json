@@ -1,0 +1,45 @@
+{
+  "seed": 301201,
+  "sources": "0202d607ad54cd91180ae1ada90dffbe5411a22732cc42138a11a283c0edc271",
+  "scored": 2266466,
+  "groups": 7560,
+  "train": 1429086,
+  "domain": 214227,
+  "dev": 3529,
+  "frequent": 2299,
+  "history": [
+    {
+      "phase": "all",
+      "epoch": 1,
+      "exact": 3196
+    },
+    {
+      "phase": "all",
+      "epoch": 2,
+      "exact": 3173
+    },
+    {
+      "phase": "all",
+      "epoch": 3,
+      "exact": 3215
+    },
+    {
+      "phase": "all",
+      "epoch": 4,
+      "exact": 3226
+    },
+    {
+      "phase": "domain",
+      "epoch": 1,
+      "exact": 3229
+    },
+    {
+      "phase": "domain",
+      "epoch": 2,
+      "exact": 3215
+    }
+  ],
+  "best": 3229,
+  "sha256": "30aee63378ae43680e3976bc4516968a47a5d44b6eee9519008ee3b8d0903e44",
+  "bytes": 2368612
+}
