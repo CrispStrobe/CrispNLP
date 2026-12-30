@@ -566,6 +566,11 @@ train with Python and run in C++ without Ichkil. Existing defaults remain in eff
 A separate [one-file adaptation of Ichkil](experiments/README.md#adapting-ichkil-for-one-file-arabic-inference)
 reached [92.20% exact words](validation/sentence/standalone/README.md#arabic-domain-adaptation)
 against 91.58% for Ichkil under identical spelling rules on the 259 reports.
-The [two-volume sample](validation/sentence/standalone/README.md#transfer-to-two-protected-volumes)
-showed an uncertain gain from 65.75% to 65.92%. This optional model uses
+On [two complete protected volumes](validation/sentence/standalone/README.md#complete-protected-volumes)
+the matched gain from 65.57% to 65.64% remained uncertain. This optional model uses
 Ichkil-derived weights and runs through the native C++ restorer.
+
+The [wider standalone student](validation/sentence/standalone/README.md#native-student-results)
+trained on 2,266,466 words. It gained 51 exact words on the selection
+panel but lost 63 on the 259 reports. The previous conditional model
+remains the stronger independent option on those reports.

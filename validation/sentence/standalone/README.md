@@ -615,3 +615,50 @@ After freezing the checkpoints and spelling rules, we sampled one eighth of each
 The styled adaptation scored 65.92% against 65.75% for styled Ichkil. Its 143 corrections and 114 losses gave a gain of 0.18 points (paired 95% interval −0.07 to +0.40). The raw gain of 35 words was also uncertain (−0.03 to +0.43 points). Comparing the styled adaptation with raw Ichkil gives +246 words (+1.04 to +2.04 points), largely explained by spelling. The matched comparison does **not** establish a clear transfer gain.
 
 Among the 5,526 styled adaptation errors, 3,575 involved only missing or extra marks, 1,479 only wrong choices on marked letters and 472 both. Editorial differences or missing annotations can affect exact agreement. The counts alone cannot determine which readings are linguistically wrong. We kept both volumes out of checkpoint selection and left defaults unchanged.
+
+### Complete protected volumes
+
+The [complete comparison](adaptation/complete.json) used the same two frozen files, runtime revision and spelling rules. We reran all 954 reports. Every aggregate from the earlier sample reproduced exactly, including its paired intervals. The other 834 reports contributed 129,989 additional scored words. We kept both volumes out of model selection.
+
+| Reports | Words | Raw Ichkil | Raw adaptation | Styled Ichkil | Styled adaptation | Matched change, 95% interval in points |
+|---|---:|---:|---:|---:|---:|---:|
+| Original 120 | 16,217 | 10,445 | 10,480 | 10,662 | 10,691 | +0.179 (−0.071 to +0.401) |
+| Remaining 834 | 129,989 | 83,349 | 83,528 | 85,211 | 85,280 | +0.053 (−0.021 to +0.127) |
+| All 954 | 146,206 | 93,794 | 94,008 | 95,873 | 95,971 | +0.067 (−0.002 to +0.138) |
+
+The raw adaptation improved 64.15% to 64.30% (+214 words, paired interval +0.079 to +0.214 points). The raw gain on the 834 additional reports was 179 words (+0.067 to +0.209 points). Applying the same spelling rules to both systems narrowed the full-volume difference to **65.57% versus 65.64%**. The matched adaptation corrected 1,134 words and lost 1,036. It lost 11 words in volume one and gained 109 in volume two. Across reports, 208 improved, 196 declined and 550 tied.
+
+The gain of 98 words is uncertain under the matched comparison. Errors involving only mark choice fell from 13,052 to 12,767 and mixed errors fell from 4,509 to 4,438. Errors involving only placement rose from 32,772 to 33,030. The report-level intervals describe these two volumes of a single work. They do not measure variation across authors or independently reviewed editions.
+
+## Distilling vowel choices
+
+We started each fit from the [conditional Q8 model](attention/conditional-repeat.json), seed 291235. It has 3,239,951 parameters and uses a 15-label head. The [training code](../../../experiments/README.md#distilling-vowel-choices) used the original F32 Ichkil as a teacher only while building targets. The student retains its own architecture, vocabulary, mark placement probabilities in the training targets and 128-character inference windows. Each model needs one 6,594,592-byte file at inference.
+
+| Training run | Scored words | Shared marked positions | Targets with changed top label | Epochs |
+|---|---:|---:|---:|---:|
+| [Pilot and related](adaptation/domain.json) | 400,941 | 1,217,350 | 30,014 | 4 |
+| [Also seven Hadith API collections](adaptation/wide.json) | 2,266,466 | 6,954,707 | 99,856 | 2 |
+
+The [source inventory](spans/sources.json) and split checks are unchanged. On the shared marked positions the target divided probability among the fourteen vowel labels using Ichkil and any supplied mark. The largest absolute change in the probability of no mark was zero in both sets of targets. The largest error in total probability was below 0.0000005. Training weighted word endings by 1.5. The wider run used fewer epochs but processed more words overall, so this comparison cannot isolate the effect of data volume alone.
+
+We evaluated the trained files under two conditions. The direct result uses the C++ single-file command with vowel spelling and final tanwin. The diagnostic freezes the starting decoder’s rendered mark positions and fills them with the student's highest-scoring nonempty labels. This second calculation uses both networks. Target probabilities alone cannot guarantee identical mark positions after fitting and quantization.
+
+### Native student results
+
+The raw starting checkpoint scored 6,154/7,282. The best trained epochs scored 6,119 for the domain fit (epoch four) and 6,201 for the wider fit (epoch one). A separate [selection sweep](adaptation/blend.json) loaded the Q8 files, dequantized them and scored the original, both endpoints and eight intermediate blends on that same development split. The wider endpoint won with 6,201 exact words. No interpolated file was selected.
+
+The [native comparisons](adaptation/choices.json) use the deployed spelling and final-alif vote. These numbers include the effect of output spelling. The 259 reports have been inspected in earlier experiments.
+
+| Q8 decoder | Development / 7,282 | Initial / 6,388 | Main / 21,601 | Additional / 321 |
+|---|---:|---:|---:|---:|
+| Original conditional | 6,153 | 5,678 | 19,275 | 287 |
+| Domain | 6,122 | 5,644 | 19,109 | 279 |
+| Domain with original positions | 6,142 | 5,649 | 19,100 | 279 |
+| Wider | 6,204 | 5,650 | 19,212 | 284 |
+| Wider with original positions | 6,176 | 5,657 | 19,225 | 284 |
+
+The wider Q8 gained 51 words on development but lost 63 on the main panel (377 corrected, 440 lost, paired 95% interval −0.61 to +0.01 points). Of that deficit, 60 words came from *Kāmil*. Forcing the original positions still left the wider student 50 words behind. Even perfect selection among its two highest nonempty scores per marked letter at these positions could recover at most 20,500 words. The threshold for 95% is 20,521. The three highest scores cover 20,796 words, assuming perfect choices.
+
+In the [direct comparison against Ichkil](adaptation/teacher.json), both files used the same native restorer and reader spelling. This path omits the extra final-alif vote. The wider student scored 6,215 against Ichkil’s 6,172 on development and **19,202 against 19,782** on the main panel. The paired interval for the main difference was −3.21 to −2.09 points. The wider student corrected 458 words and lost 1,038. The original independent checkpoint remains preferable on the main panel.
+
+For both trained students, native F32 export matched all 27,873 decisions on the padded check, with maximum absolute score error below 0.000013. Q8 changed 20 decisions in the domain fit (+2 exact words) and 17 in the wider fit (−2 exact words). This checks the export separately from the unpadded C++ scores above. Both trained files remain private research artifacts.

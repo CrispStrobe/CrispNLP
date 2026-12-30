@@ -1,0 +1,59 @@
+{
+  "source": "8af09ae5d3f155aa1930b39743c8f4dd319341cda6cf31d3a0907775e8e8a6ed",
+  "teacher": "c19e049de757595c867d9ea84f18218c0c20f07452b6fd62f0ca0b93e1c5ec86",
+  "seed": 301201,
+  "sources": "0202d607ad54cd91180ae1ada90dffbe5411a22732cc42138a11a283c0edc271",
+  "parameters": 3239951,
+  "history": [
+    6154,
+    6008,
+    6089,
+    6112,
+    6119
+  ],
+  "roles": [
+    "pilot",
+    "related"
+  ],
+  "words": 400941,
+  "targets": {
+    "eligible": 1217350,
+    "revised": 30014,
+    "max_sum_error": 4.76837158203125e-07,
+    "max_bare_error": 0.0
+  },
+  "selected": 4,
+  "f32": {
+    "bytes": 12947488,
+    "sha256": "6f9d7d6a29ad6bcd5de217af1d580c7b421caaadd9bd3eb7f99c59ccd8005afe"
+  },
+  "q8_0": {
+    "bytes": 6594592,
+    "sha256": "6374e51a692040069400d06b3743c92129f1ec7a093a26206da504033506ff19"
+  },
+  "precision": {
+    "windows": 332,
+    "export": {
+      "max_abs": 1.239776611328125e-05,
+      "mean_abs": 7.080025739014673e-07,
+      "letters": 27873,
+      "changed": 0,
+      "words": 7282,
+      "before": 6049,
+      "after": 6049,
+      "gained": 0,
+      "lost": 0
+    },
+    "quantization": {
+      "max_abs": 0.12863749265670776,
+      "mean_abs": 0.011339310556650162,
+      "letters": 27873,
+      "changed": 20,
+      "words": 7282,
+      "before": 6049,
+      "after": 6051,
+      "gained": 8,
+      "lost": 6
+    }
+  }
+}

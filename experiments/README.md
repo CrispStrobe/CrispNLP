@@ -577,7 +577,10 @@ python ../../experiments/adapt_ichkil.py runtime standalone-spans "$lib" full
 python ../../experiments/test_adapt_ichkil.py runtime standalone-spans ./crispnlp-tashkeel spelling.json
 python ../../experiments/test_adapt_ichkil.py runtime standalone-spans ./crispnlp-tashkeel full-native.json --adapted full
 python ../../experiments/test_adapt_transfer.py runtime ./crispnlp-tashkeel full transfer.json
+python ../../experiments/test_adapt_transfer.py runtime ./crispnlp-tashkeel full complete.json --complete
 ```
+
+The default transfer check samples 120 reports. The optional complete check evaluates all 954, including the same 120. It also reports the other 834 separately. Both modes use the same fixed seed and inventory. The complete run uses four single-threaded native processes and restores report order before scoring.
 
 For inference, provide one normalized unpointed report per line. The C++ wrapper calls the native CrispEmbed restorer using the model’s own window and 16 output labels. This needs just the adapted GGUF and the compiled runtime. The older `--base` decoder expects 15 labels.
 
@@ -594,6 +597,27 @@ prev=conditional-291235/attention-q8_0.gguf
 python ../../experiments/distill_arabic.py runtime standalone-spans "$prev" conditional-291235/attention.json "$lib" student
 python ../../experiments/test_distill_arabic.py runtime standalone-spans ./crispnlp-tashkeel "$prev" student student-native.json
 ```
+
+### Distilling vowel choices
+
+Use the [screened inputs and runtime](#adapting-ichkil-for-one-file-arabic-inference) and the [second conditional model](#choosing-among-nonempty-marks). The two training runs start from the same 15-label Q8. They use Ichkil F32 only during training. Each exported network fits the existing C++ single-file decoder. The [paired measurements](../validation/sentence/standalone/README.md#distilling-vowel-choices) distinguish results produced by this decoder from a diagnostic that needs the older model too.
+
+```sh
+prev=conditional-291235/attention-q8_0.gguf
+meta=conditional-291235/attention.json
+lib=diacritics/libcrispembed-diacritizer.so
+python ../../experiments/distill_choices.py runtime standalone-spans "$prev" "$meta" "$lib" domain
+python ../../experiments/distill_choices.py runtime standalone-spans "$prev" "$meta" "$lib" wide --wide
+python ../../experiments/blend_choices.py runtime standalone-spans "$lib" "$prev" blend domain wide
+set -- domain wide
+if test -f blend/attention-q8_0.gguf; then set -- "$@" blend; fi
+python ../../experiments/test_distill_choices.py runtime standalone-spans ./crispnlp-tashkeel "$prev" choices.json "$@"
+python ../../experiments/test_adapt_ichkil.py runtime standalone-spans ./crispnlp-tashkeel teacher.json --student wide
+```
+
+The domain run uses the pilot and related sources. The wider run adds all seven screened Hadith API collections. At a scored position where both models predict a mark, the trainer retains the student's probability for leaving the letter bare and redistributes the rest over the fourteen marks. It matches marks by their Unicode strings. When the source supplies a mark, its one-hot distribution has 25% weight and Ichkil’s conditional probabilities have 75%. Where the source supplies no mark, the teacher determines all relative mark probabilities. At every other scored position the entire target distribution comes from the starting student. Masked context, padding, spaces and unscored words contribute no loss.
+
+Both runs select the best trained epoch by unpadded development exact words. The separate CPU selection step tests the unchanged checkpoint, both trained files and four intermediate weights toward each trained file. It scores dequantized models before exporting a blend. Ties favor the first model evaluated, beginning with the unchanged one. The selection record in `blend/student.json` identifies the winner. An interior weight produces another GGUF and its own export checks. The student comparison verifies the input inventory and model hashes and runs the actual Q8 files with `--vowel-spelling --final-tanwin --base`. The final command compares the wide student directly with original Ichkil through the common native restorer, with and without identical reader spelling. This path omits the 15-label decoder’s extra final-alif vote.
 
 ### Single-file Arabic inference
 

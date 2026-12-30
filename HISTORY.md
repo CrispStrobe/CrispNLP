@@ -299,3 +299,9 @@ On Colab T4, [two matched comparisons](validation/sentence/standalone/README.md#
 ## 29 December 2026, Arabic domain adaptation
 
 We [adapted Ichkil 0.3.0](validation/sentence/standalone/README.md#arabic-domain-adaptation) on 400,941 screened words. With identical C++ spelling, the classifier gained one word and the full Q8 gained 134 over 19,782/21,601 for Ichkil. The full model also gained 154 words raw. We recovered a stalled model transfer and verified the exported digest before scoring. The [protected sample](validation/sentence/standalone/README.md#transfer-to-two-protected-volumes) gained 29/16,217 with identical spelling and an interval crossing zero. Distillation into the smaller model lost 416/21,601. We preserved all three Q8 files with training metadata and the upstream notice privately. No default changed.
+
+## 30 December 2026, student vowel choices and full-volume transfer
+
+Two [15-label students](validation/sentence/standalone/README.md#distilling-vowel-choices) learned conditional vowel distributions while retaining the starting probability of leaving a letter bare in the targets. Adding seven screened Hadith API collections brought coverage to 2,266,466 words. The wider Q8 gained 51 words on development and lost 63 on the 259 reports. The domain Q8 lost 166 there. Fixing positions and testing intermediate weights did not yield a stronger replacement. Native F32 decisions matched on both export probes. We retained the two Q8 files privately and kept the existing defaults.
+
+A separate [complete comparison](validation/sentence/standalone/README.md#complete-protected-volumes) reproduced every earlier sample aggregate and added 834 reports. On 146,206 words the frozen adaptation gained 214 raw and 98 under matched spelling. The latter interval included zero. Both volumes remained outside model selection.

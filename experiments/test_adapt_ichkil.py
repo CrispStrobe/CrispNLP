@@ -54,17 +54,22 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("runtime", "data", "binary", "target"):
         parser.add_argument(name)
-    parser.add_argument("--adapted", type=Path)
+    model = parser.add_mutually_exclusive_group()
+    model.add_argument("--adapted", type=Path)
+    model.add_argument("--student", type=Path, help="directory with student.json and attention-q8_0.gguf")
     parser.add_argument("--baseline-cache", type=Path)
     args = parser.parse_args()
     sys.path.insert(0, str(Path(args.runtime)/"tools/diacritics/train"))
     check_cli(args.binary)
     source = original(Path("."), "q8_0")
     result = dict(baseline=DIGESTS["q8_0"], panels={})
-    if args.adapted:
-        train = json.loads((args.adapted/"adapted.json").read_text())
+    folder = args.adapted or args.student
+    if folder:
+        metadata, filename = (("student.json", "attention-q8_0.gguf") if args.student else
+                              ("adapted.json", "adapted-q8_0.gguf"))
+        train = json.loads((folder/metadata).read_text())
         verify(Path(args.data)/"sources.json", train["sources"])
-        candidate = args.adapted/"adapted-q8_0.gguf"
+        candidate = folder/filename
         verify(candidate, train["q8_0"]["sha256"])
         result["candidate"] = train["q8_0"]["sha256"]
     for panel in ("initial", "reserve", "dev", "fresh"):
@@ -72,7 +77,7 @@ def main():
         cached = args.baseline_cache/(panel+".base") if args.baseline_cache else None
         before, styled = run(args.binary, source, rows, cached)
         comparisons = {"spelling": (before, styled)}
-        if args.adapted:
+        if folder:
             new, final = run(args.binary, candidate, rows, None)
             comparisons = {"raw": (before, new), "matched": (styled, final), "overall": (before, final)}
         results = {}

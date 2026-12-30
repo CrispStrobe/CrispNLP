@@ -718,6 +718,38 @@ def check_ichkil_adaptation():
         assert data["previous"] == comparisons["raw"]["works"][book]["previous"]
         assert data["standalone"] == comparisons["matched"]["works"][book]["standalone"]
 
+    complete = load(root+"complete")
+    for field in ("population", "baseline", "candidate", "seed"):
+        assert complete[field] == transfer[field]
+    assert complete["sample"] == comparisons
+    for part in ("sample", "remainder", "comparisons"):
+        reports = complete[part]
+        assert reports.keys() == comparisons.keys()
+        for result in reports.values():
+            check_report_errors(result)
+            assert result["works"].keys() == volumes.keys()
+        for book in volumes:
+            raw = reports["raw"]["works"][book]
+            matched = reports["matched"]["works"][book]
+            overall = reports["overall"]["works"][book]
+            assert raw["previous"] == overall["previous"]
+            assert matched["standalone"] == overall["standalone"]
+            assert raw["previous"]["words"] == matched["previous"]["words"]
+    for variant, report in complete["comparisons"].items():
+        sample = complete["sample"][variant]
+        remaining = complete["remainder"][variant]
+        for book, data in report["works"].items():
+            first = sample["works"][book]
+            second = remaining["works"][book]
+            assert data["reports"] == volumes[book]["reports"] == first["reports"]+second["reports"]
+            assert data["previous"]["words"] == volumes[book]["pilot"]["words"]
+            for field in ("previous", "standalone", "paired"):
+                assert Counter(first[field])+Counter(second[field]) == Counter(data[field])
+            for side in ("previous", "standalone"):
+                assert Counter(first["errors"][side])+Counter(second["errors"][side]) == Counter(data["errors"][side])
+        for key in ("better", "worse", "tied"):
+            assert report["reports"][key] == sample["reports"][key]+remaining["reports"][key]
+
     student = load(root+"student")
     test = load(root+"student-native")
     prior = load("standalone/attention/repeat-native")
@@ -737,6 +769,88 @@ def check_ichkil_adaptation():
         for book, data in report["works"].items():
             assert data["reports"] == old[book]["reports"]
             assert data["previous"] == old[book]["standalone"]
+
+
+def check_distilled_choices():
+    root = "standalone/adaptation/"
+    prior = load("standalone/attention/repeat-native")
+    teacher = load(root+"full")["source"]
+    manifest = ROOT/"standalone/spans/sources.json"
+    sources = json.loads(manifest.read_text())
+    experiments = load(root+"choices")
+    blend = load(root+"blend")
+    trials = blend["trials"]
+    grid = [(name, w) for name in ("domain", "wide") for w in (.125, .25, .5, .75, 1.)]
+    assert [(row["name"], row["weight"]) for row in trials] == [("original", 0.)]+grid
+    assert blend["parents"] == {k: load(root+k)["q8_0"]["sha256"] for k in ("domain", "wide")}
+    assert blend["source"] == prior["candidate"] and blend["sources"] == load(root+"domain")["sources"]
+    assert blend["selected"] == max(range(len(trials)), key=lambda i: trials[i]["exact"])
+    assert abs(trials[0]["exact"]-load(root+"domain")["history"][0]) <= 2
+    selected = trials[blend["selected"]]
+    interior = 0 < selected["weight"] < 1
+    assert ("q8_0" in blend) == interior
+    assert set(experiments) == ({"domain", "wide", "blend"} if interior else {"domain", "wide"})
+    for name in ("domain", "wide"):
+        train = load(root+name)
+        roles = {"pilot", "related"}
+        if name == "wide":
+            roles.add("hadith")
+        assert train["roles"] == sorted(roles)
+        assert train["seed"] == 301201 and train["parameters"] == 3239951
+        assert train["sources"] == hashlib.sha256(manifest.read_bytes()).hexdigest()
+        assert train["teacher"] == teacher
+        expected = sum(v["scored"] for k, v in sources.items() if v.get("role", k) in roles)
+        assert train["words"] == expected == (2266466 if name == "wide" else 400941)
+        labels = train["targets"]
+        assert 0 < labels["revised"] <= labels["eligible"]
+        assert 0 <= labels["max_sum_error"] < 1e-5 and labels["max_bare_error"] == 0
+        history = train["history"]
+        assert len(history) == (3 if name == "wide" else 5)
+        assert history[0] == load(root+"domain")["history"][0]
+        assert train["selected"] == max(range(1, len(history)), key=history.__getitem__)
+
+    for name, result in experiments.items():
+        train = load(root+name)
+        assert train["source"] == result["baseline"] == prior["candidate"]
+        assert train["q8_0"]["sha256"] == result["candidate"] != result["baseline"]
+        assert train["q8_0"]["bytes"] == load("standalone/attention/conditional-repeat")["q8_0"]["bytes"]
+        check_export(train["precision"])
+        assert result["panels"].keys() == result["fixed"].keys() == result["ranks"].keys() == prior["panels"].keys()
+        for panel, direct in result["panels"].items():
+            fixed = result["fixed"][panel]
+            original = prior["panels"][panel]["works"]
+            for report in direct, fixed:
+                check_report_errors(report)
+                assert report["works"].keys() == original.keys()
+                for book, data in report["works"].items():
+                    assert data["previous"] == original[book]["standalone"]
+                    assert data["reports"] == original[book]["reports"]
+            ranks = result["ranks"][panel]
+            possible = 0
+            for book, data in fixed["works"].items():
+                a, b = [data[k]["exact"]+data["errors"][k]["choice_only"] for k in ("previous", "standalone")]
+                assert a == b
+                possible += a
+            assert ranks["top1"] == fixed["total"]["standalone"]["exact"]
+            assert ranks["top1"] <= ranks["one_swap"] <= ranks["top2"] <= ranks["top3"] <= possible
+            assert ranks["same_mask"] == possible <= ranks["words"] == direct["total"]["previous"]["words"]
+
+    teacher_test = load(root+"teacher")
+    assert teacher_test["candidate"] == load(root+"wide")["q8_0"]["sha256"]
+    assert teacher_test["baseline"] == load(root+"spelling")["baseline"]
+    assert teacher_test["panels"].keys() == prior["panels"].keys()
+    for panel, results in teacher_test["panels"].items():
+        assert results.keys() == {"raw", "matched", "overall"}
+        previous = prior["panels"][panel]["works"]
+        for report in results.values():
+            check_report_errors(report)
+            assert report["works"].keys() == previous.keys()
+            for book, data in report["works"].items():
+                assert data["reports"] == previous[book]["reports"]
+                assert data["previous"]["words"] == previous[book]["standalone"]["words"]
+        for book, data in results["overall"]["works"].items():
+            assert data["previous"] == results["raw"]["works"][book]["previous"]
+            assert data["standalone"] == results["matched"]["works"][book]["standalone"]
 
 
 def check_attention_cpu():
@@ -900,6 +1014,7 @@ def check():
     check_context_rank()
     check_context_rank("context-guided")
     check_ichkil_adaptation()
+    check_distilled_choices()
     check_final_alif()
     check_attention_cpu()
     check_word_context()
