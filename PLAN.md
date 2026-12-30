@@ -9,7 +9,7 @@ Track each language, period and task separately. For a claim above 95%, require 
 
 ## Native models
 
-- Address the [3,091 independent vowel-choice errors](validation/sentence/standalone/README.md#same-edition-profiles-on-15998-words) with a context model trained on work-balanced, disjoint sources. Compare against both the single expanded network and the larger average at the same calibration budget. Check the effect on prayers and on supplied marks as well as exact words.
+- Test separate internal and final letter weights for the [sequence scorer](validation/sentence/standalone/README.md#how-much-the-context-model-adds). Keep the previous placement policy as a candidate. Count internal words lost, endings recovered and correct positions preserved. Compare full and source-balanced fits at equal word budgets on new calibration works.
 
 - Validate [Arabic joint profiles](validation/sentence/standalone/README.md#fixed-and-same-edition-joint-profiles) on independently proofread editions. Freeze the spelling search before scoring. Measure how gains vary under multiple disjoint calibration samples per work, including no sample. Compare against original and equally calibrated Ichkil. Keep the eight previously scored works for diagnosis.
 

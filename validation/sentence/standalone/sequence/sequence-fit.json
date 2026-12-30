@@ -1,0 +1,65 @@
+{
+  "seed": 311201,
+  "split": "d95f9c7f3b2cf90694dd402e2b54f109784ac8f893ce5ae74894d572a5cb7b4a",
+  "sources": {
+    "pilot": 83215,
+    "related": 317726,
+    "hadith": 1865525,
+    "al-muhalla": 398870,
+    "al-rawd-al-unuf": 417064,
+    "al-sira-al-nabawiyya": 30467,
+    "al-umm": 5624
+  },
+  "letters": 12070847,
+  "parameters": 2156047,
+  "history": [
+    {
+      "words": 8057,
+      "exact": 5005,
+      "placement": 7251
+    },
+    {
+      "words": 8057,
+      "exact": 5095,
+      "placement": 7203
+    },
+    {
+      "words": 8057,
+      "exact": 5102,
+      "placement": 7303
+    },
+    {
+      "words": 8057,
+      "exact": 5108,
+      "placement": 7320
+    },
+    {
+      "words": 8057,
+      "exact": 5268,
+      "placement": 7264
+    },
+    {
+      "words": 8057,
+      "exact": 5277,
+      "placement": 7277
+    },
+    {
+      "words": 8057,
+      "exact": 5280,
+      "placement": 7255
+    },
+    {
+      "words": 8057,
+      "exact": 5242,
+      "placement": 7258
+    },
+    {
+      "words": 8057,
+      "exact": 5266,
+      "placement": 7263
+    }
+  ],
+  "epoch": 7,
+  "sha256": "814dc6b4f729265a79a088e7005e97daafb0db95621c417306ff3d6a9ae3ddc9",
+  "bytes": 8624200
+}

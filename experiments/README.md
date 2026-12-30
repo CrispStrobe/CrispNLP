@@ -888,6 +888,40 @@ bash ../../experiments/restore_arabic.sh --joint-profile pair.profile pair.bin t
 
 The C++ loader accepts a `CJT2` header followed by the same two little-endian float weights as `CJT1` and exactly two complete `JLT1` networks. It takes the arithmetic mean of their 15 logits per letter before computing either adjustment. The file costs 8,573,068 bytes and evaluates both networks on every word. Single-network files still use 4,286,540 bytes. The paired format also works with `fit-joint` for a new edition.
 
+### Training a word-sequence scorer
+
+Use the expanded training split, frozen score cache and paired letter networks from the preceding experiments. Run from the native build directory on a hosted CPU worker with PyTorch and NumPy. See the [word-sequence validation protocol](../validation/sentence/standalone/README.md#word-sequence-context).
+
+```sh
+bash ../../experiments/standalone.sh --build-only
+python ../../experiments/test_sequence.py ./crispnlp-tashkeel
+python ../../experiments/train_sequence.py standalone-spans expanded sequence-full
+python ../../experiments/train_sequence.py standalone-spans expanded sequence-balanced --balanced
+mv sequence-balanced/sequence.bin sequence-balanced/balanced.bin
+mv sequence-balanced/sequence-fit.json sequence-balanced/balanced-fit.json
+python ../../experiments/evaluate_sequence.py runtime ./crispnlp-tashkeel batch \
+    tuned reader-tuned automatic/joint-auto.json comparison/expanded-eval.json \
+    expanded-mixed expanded-specialist sequence-full sequence-balanced sequence-comparison
+```
+
+Both runs use the same screened pool of 3,118,491 supervised words and 12,070,847 letter labels from the original fit split and the expanded Tashkeela training text. Unmarked words can supply context. Full training uses each retained block once per epoch. Balanced training resamples blocks so the expected supervised word count per source is proportional to the square root of that source's count. The balanced receipt records the realized supervised word budget for each epoch. Both runs train for nine epochs and keep the checkpoint with the highest exact-word count on the same 8,057 calibration words.
+
+The evaluator checks the earlier split and cache receipts and verifies the frozen two-network average against the earlier comparison. It chooses the full or balanced checkpoint by exact calibration count, with full first on ties. The C++ probes check the sequence and combined logits against the Python reference. Each decoder fits its own profiles on the shared calibration works and records the frozen average and both new candidates in `sequence-eval.json`. The report records the calibration winner as `selected` and the stronger new candidate as `tested`. The same-edition comparison retains the prior work partitions and scores the held-out portion after fitting on that work's sample.
+
+A `CJS1` file contains two little-endian float adjustment weights and the float32 word-sequence network. The bidirectional LSTM reads blocks of up to 64 words and combines word context with local spelling features to predict 15 logits per letter. A `CJS2` file adds the two `JLT1` letter networks. It averages the `CJS1` logits with the arithmetic mean of the two letter networks before either adjustment, giving the sequence scorer half the weight.
+
+Use the checkpoint selected by calibration in the packaging command. The example uses the full checkpoint path. Both model formats can fit an independent Q8 profile with the C++ CLI using a pointed sample from the target edition. Apply each profile with the scorer that produced it.
+
+```sh
+sequence=sequence-full/sequence.bin
+python ../../experiments/pack_joint.py combined.bin expanded-mixed/joint.bin \
+    expanded-specialist/special.bin --sequence "$sequence"
+./crispnlp-tashkeel fit-joint "$sequence" tuned/model.gguf < sample.txt > sequence.profile
+./crispnlp-tashkeel --joint-profile sequence.profile "$sequence" tuned/model.gguf < reports.txt
+./crispnlp-tashkeel fit-joint combined.bin tuned/model.gguf < sample.txt > combined.profile
+./crispnlp-tashkeel --joint-profile combined.profile combined.bin tuned/model.gguf < reports.txt
+```
+
 ### Checking confidence before a vowel edit
 
 The optional confidence check considers the two winners from a single beam. One uses the scores before applying the shared mark network, the other uses the complete pattern scores. If they differ, the decoder can reject the edit and return the earlier winner. Both decisions preserve the same bare positions. See the [paired confidence results](../validation/sentence/standalone/README.md#checking-confidence-before-a-vowel-edit).

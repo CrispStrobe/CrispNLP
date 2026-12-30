@@ -1588,6 +1588,92 @@ def check_expanded():
             assert local["network"]["works"][book]["standalone"] == local["reference"]["works"][book]["standalone"]
 
 
+def check_sequence():
+    root = "standalone/sequence/"
+    earlier = "standalone/expanded/"
+
+    def digest(path):
+        return hashlib.sha256((ROOT/(path+".json")).read_bytes()).hexdigest()
+
+    previous = load(earlier+"expanded-eval")
+    manifest = load(earlier+"expanded-data")
+    result = load(root+"sequence-eval")
+    assert result["prior"] == digest(earlier+"expanded-eval") and result["grid"] == previous["grid"]
+    counts = Counter({k: v["scored"] for k, v in manifest["works"].items() if v["role"] == "training"})
+    for key, value in load("standalone/spans/sources").items():
+        if "scored" in value:
+            counts[value.get("role", key)] += value["scored"]
+    assert sum(counts.values()) == 3118491
+    fits = {}
+    votes = {}
+    params = (32768*(32+24)+2*320*(128+80+2+160+80+2)+128*(160+1+72)+15*129)
+    for key, file in (("full", "sequence-fit"), ("balanced", "balanced-fit")):
+        fit = fits[key] = load(root+file)
+        assert result["fits"][key] == digest(root+file)
+        assert fit["seed"] == 311201 and fit["split"] == digest(earlier+"expanded-data")
+        assert fit["sources"] == counts and fit["letters"] == 12070847
+        assert fit["parameters"] == params and fit["bytes"] == 12+4*params
+        assert len(bytes.fromhex(fit["sha256"])) == 32
+        assert len(fit["history"]) == 9
+        if key == "balanced":
+            assert fit["sampling_scale"] == 320
+        for epoch in fit["history"]:
+            assert 0 <= epoch["exact"] <= epoch["placement"] <= epoch["words"] == 8057
+            if key == "balanced":
+                assert 0 < epoch["training_words"] < sum(counts.values())
+        exact = [e["exact"] for e in fit["history"]]
+        assert fit["epoch"] == exact.index(max(exact))+1
+        votes[key] = max(exact)
+    assert votes == result["votes"] and result["chosen"] == max(votes, key=votes.get)
+    chosen = fits[result["chosen"]]
+    nets = result["networks"]
+    assert nets.keys() == {"sequence", "combined"}
+    assert nets["sequence"]["sha256"] == chosen["sha256"] and nets["sequence"]["bytes"] == chosen["bytes"]
+    ref = previous["networks"]["average"]
+    assert nets["combined"]["bytes"] == chosen["bytes"]+ref["bytes"]-12
+    for net in nets.values():
+        assert net["probe"].keys() == ref["probe"].keys() and len(bytes.fromhex(net["sha256"])) == 32
+        for panel, probe in net["probe"].items():
+            assert probe["letters"] == ref["probe"][panel]["letters"] and 0 <= probe["max_error"] < .0005
+    grid = [[p, c] for p in result["grid"] for c in result["grid"]]
+    assert result["models"].keys() == previous["models"].keys()
+    for name, run in result["models"].items():
+        old = previous["models"][name]
+        assert old["selected"] == old["tested"] == "average"
+        assert run["profiles"]["network"] == old["profiles"]["average"]
+        scores = {}
+        for key in ("network", "sequence", "combined"):
+            profile = run["profiles"][key]
+            assert profile["labeled"] == 8057 and profile["reports"] == 200
+            votes = profile["votes"]
+            assert len(votes) == 2*len(grid) and 0 <= min(votes) <= max(votes) <= 8057
+            best = votes.index(max(votes))
+            assert profile["strengths"] == grid[best % len(grid)] and profile["raw"] == (best >= len(grid))
+            scores[key] = max(votes)
+        assert run["selected"] == max(scores, key=scores.get)
+        tested = run["tested"]
+        assert tested == max(("sequence", "combined"), key=scores.get)
+        assert run["works"].keys() == old["works"].keys()
+        for book, profiles in run["works"].items():
+            assert profiles["network"] == old["works"][book]["average"]
+            assert profiles[tested]["strengths"] in grid
+            for field in ("reports", "labeled"):
+                assert profiles[tested][field] == profiles["network"][field]
+        for mode, reference in (("fixed", "ichkil"), ("local", "reference")):
+            pairs = run[mode]
+            assert pairs.keys() == ({"sequence", "combined", reference} if mode == "fixed" else {"network", reference})
+            for key, pair in pairs.items():
+                check_report_errors(pair)
+                assert pair["works"].keys() == run["works"].keys()
+                for book, work in pair["works"].items():
+                    prior = old[mode][reference]["works"][book]
+                    assert work["reports"] == prior["reports"]
+                    assert work["previous"] == prior["previous" if key == reference else "standalone"]
+                    if key == reference:
+                        candidate = tested if mode == "fixed" else "network"
+                        assert work["standalone"] == pairs[candidate]["works"][book]["standalone"]
+
+
 def check_edit_gate():
     root = "standalone/attention/"
     for compact in (False, True):
@@ -1877,6 +1963,7 @@ def check():
     check_joint_profiles()
     check_joint_profiles(auto=True)
     check_expanded()
+    check_sequence()
     from summarize_joint_profiles import totals
     assert totals(load("standalone/transfer/joint-auto")) == load("standalone/transfer/joint-totals")
     check_edit_gate()

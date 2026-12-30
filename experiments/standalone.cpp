@@ -287,11 +287,9 @@ void joint_scores(const char *file) {
     for (string line; getline(cin, line);) {
         vector<int32_t> ids;
         auto words = tokenize(line, ids);
-        for (size_t i = 0; i < words.size(); ++i) {
-            auto rows = joint.evaluate(words, i);
+        for (const auto &rows : joint.evaluate(words))
             for (const auto &row : rows)
                 cout.write(reinterpret_cast<const char *>(row.data()), sizeof(float)*classes);
-        }
     }
 }
 
@@ -364,20 +362,19 @@ void beam_restore(const char *table, bool native, const char *source, bool dump 
                 if (ids[j] != 1) cout.write(reinterpret_cast<const char *>(scores[j].data()), sizeof(float)*classes);
             continue;
         }
+        const auto auxiliary = joint_file ? joint.evaluate(words) : vector<vector<Scores>>{};
         size_t t = 0;
         for (size_t i = 0; i < words.size(); ++i) {
             if (i) ++t;
             const auto &word = words[i];
             const size_t start = t;
-            vector<Scores> auxiliary;
-            if (joint_file) auxiliary = joint.evaluate(words, i);
             for (size_t j = 0; j < word.size()/2; ++j, ++t) {
                 auto &row = scores[t];
                 if (!native)
                     require(bool(cache.read(reinterpret_cast<char *>(row.data()), sizeof(float)*classes)),
                             "short score stream");
                 for (float v : row) require(isfinite(v), "invalid mark score");
-                if (joint_file) joint.apply(row, auxiliary[j]);
+                if (joint_file) joint.apply(row, auxiliary[i][j]);
             }
             auto chosen = beam_word(table ? &beam : nullptr, words, i, scores.data()+start,
                                     render_output || decisions ? nullptr : &cout, decisions ? &cout : nullptr, raw);
@@ -429,6 +426,7 @@ void fit_joint(const char *network, const char *table, const char *model, bool s
         vector<int32_t> ids;
         const auto words = tokenize(unpoint(line, labels), ids);
         if (words.empty()) continue;
+        const auto auxiliary = joint.evaluate(words);
         const auto logits = ranker.window ? reader_scores(engine.get(), ids, ranker) : predict(engine.get(), ids);
         size_t pos = 0;
         for (size_t i = 0; i < words.size(); ++i) {
@@ -441,13 +439,12 @@ void fit_joint(const char *network, const char *table, const char *model, bool s
             item.readings.resize(exact.size());
             item.word = words[i];
             item.target.assign(begin, begin+n);
-            const auto auxiliary = joint.evaluate(words, i);
             vector<Scores> scores(n);
             for (size_t k = 0; k < count; ++k) {
                 joint.placement = grid[k/grid.size()];
                 joint.choice = grid[k%grid.size()];
                 copy_n(raw, n, scores.begin());
-                for (size_t j = 0; j < n; ++j) joint.apply(scores[j], auxiliary[j]);
+                for (size_t j = 0; j < n; ++j) joint.apply(scores[j], auxiliary[i][j]);
                 for (size_t idx = k; idx < exact.size(); idx += count) {
                     const auto output = beam_word(beam, words, i, scores.data(), nullptr, nullptr, idx >= count);
                     exact[idx] += output == item.target;

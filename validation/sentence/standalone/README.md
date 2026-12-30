@@ -1125,3 +1125,54 @@ Each column below gives the net change in exact words. The fixed columns include
 The adapted reader won five works and tied one with fixed settings. With equal calibration it won three and lost five. Removing any one work kept the pooled adapted lead positive, ranging from +0.26 to +0.87 points fixed and +0.11 to +0.68 with calibration. The independent model lost to Ichkil on all eight works in both comparisons. Of its 4,210 fixed errors, 3,091 had the correct placement but a wrong mark, 881 had placement errors only and 238 had both. Improving vowel choice is the largest remaining opportunity.
 
 Maximum absolute logit discrepancies against PyTorch were 0.00001336 for the mixture, 0.00001145 for the specialist and 0.00000763 for the average, rounded up. Native averaged logits exactly matched the mean of the two native arrays. Final native output matched separate score replay on all three new fixed profiles per decoder. The five hosted native checks and the export checks passed, including rejection of a mismatched training receipt and an existing destination file. All new weights remain private research artifacts. The default decoder is unchanged.
+
+## Word sequence context
+
+The [earlier independent reader](#expanding-the-tashkeela-training-sample) chose the wrong mark on 3,091 words where all positions were correct. To test whether more context helps, the [sequence scorer](../../../experiments/README.md#training-a-word-sequence-scorer) reads up to 64 words in both directions. Two bidirectional LSTM layers encode each word from its spelling, affixes, length and source category. A separate path encodes each letter and its position. Together they score the bare label and 14 marks. The scorer sees unpointed text only. It adds 2,156,047 parameters (8,624,200 bytes) to the base reader. Including the two earlier letter networks brings that cost to 17,197,256 bytes.
+
+Both training runs used the [same screened pool](expanded/expanded-data.json) of 3,118,491 words and 12,070,847 supervised letters. The seven source groups were the pilot, related material, Hadith API and four separate Tashkeela works. The [full run](sequence/sequence-fit.json) saw all training blocks each epoch. The [balanced run](sequence/balanced-fit.json) sampled blocks so each group's expected word count scaled with the square root of its size. Over nine epochs they processed 28,066,419 and 10,792,400 supervised words respectively, including repeats. The comparison changes both sampling and training budget.
+
+The full scorer won on the two shared calibration works with 5,280/8,057 exact words at epoch seven. The balanced scorer reached 5,224 at epoch nine. These counts measure the raw letter predictions before combining them with Q8 or the adapted reader. The next comparison uses the full checkpoint throughout. The eight works remain an exploratory panel of previously measured, unreviewed passages.
+
+### How much the context model adds
+
+The [native comparison](sequence/sequence-eval.json) tests three options. The previous scorer averages the two letter networks. The sequence scorer uses the new word model alone alongside the base reader. The combined scorer averages these two sets of logits before computing the bare margin and the relative mark scores. Both decoders chose the combined scorer on calibration. The adapted margin there was only three words. The fixed independent profile kept standard spelling and weights of 1 and 1. The adapted profile kept raw spelling and weights of 1 and 0.25.
+
+| Scorer | Independent calibration | Independent fixed | Adapted calibration | Adapted fixed |
+|---|---:|---:|---:|---:|
+| Previous | 6,275 | 15,632 | 6,784 | 16,791 |
+| Sequence | 6,233 | 15,599 | 6,763 | 16,757 |
+| Combined | 6,298 | 15,713 | 6,787 | 16,882 |
+
+Replacing both letter networks with the sequence scorer lost 33 independent and 34 adapted words. Combining them improved both readers. The fixed evaluation includes all 19,842 words. The edition-specific comparison uses 3,844 labels to fit each system on the first fifth of sampled reports per book, then scores the remaining 15,998 words.
+
+| Reader and supervision | Previous | Combined | Net gain | Gain in points (95% interval) | Matched Ichkil |
+|---|---:|---:|---:|---:|---:|
+| Independent, fixed | 78.78% | 79.19% | +81 | +0.41 (+0.12 to +0.70) | 84.07% |
+| Independent, same edition | 82.44% | 83.32% | +141 | +0.88 (+0.56 to +1.21) | 88.05% |
+| Adapted, fixed | 84.62% | 85.08% | +91 | +0.46 (+0.30 to +0.62) | 84.07% |
+| Adapted, same edition | 88.54% | 89.45% | +145 | +0.91 (+0.60 to +1.22) | 88.05% |
+
+Intervals resample reports in pairs within work 10,000 times and do not account for different authors, training seeds or calibration passages. The fixed independent reader corrected 390 words and lost 309. Errors with correct mark positions but incorrect marks fell from 3,091 to 2,981. Pure placement errors rose from 881 to 928. Errors involving both fell from 238 to 220. The number of correct internal readings fell by 12, while errors confined to the ending fell by 93. This leaves 2,446 errors involving only internal letters. The independent model still trails original Ichkil by 969 words with fixed settings and equally calibrated Ichkil by 758.
+
+### Where the advantage over Ichkil holds
+
+The following counts compare independent Q8 with its previous scorer and the adapted reader with Ichkil. A positive value means more exact words for the combined model.
+
+| Work | Fixed independent vs previous | Fixed adapted vs Ichkil | Same-edition independent vs previous | Same-edition adapted vs Ichkil |
+|---|---:|---:|---:|---:|
+| al-Ṭuruq al-ḥukmiyya | −16 | +90 | −3 | +24 |
+| Aḥkām al-Qurʾān | −1 | +47 | +17 | −48 |
+| al-Maghāzī | +49 | −4 | +99 | +221 |
+| al-Ṣaḥīfa al-Sajjādiyya | +15 | +19 | +3 | +34 |
+| al-Waraqāt | +14 | −17 | +25 | −12 |
+| Naṣb al-rāya | +5 | +11 | −10 | 0 |
+| Nayl al-awṭār | +10 | +34 | +9 | −4 |
+| al-Siyāsa al-sharʿiyya | +5 | +20 | +1 | +8 |
+| Total | +81 | +200 | +141 | +223 |
+
+With fixed settings the adapted reader won six works over original Ichkil, correcting 528 words and losing 328 (+1.01 points, interval +0.66 to +1.35). Leaving out one work at a time kept the difference between +0.70 and +1.29 points. The reader also matched 59,956 of 62,775 supplied marks, 22 more than Ichkil.
+
+With equal edition calibration the adapted reader won four works, tied one and lost three (+1.39 points pooled, interval +0.92 to +1.88). On al-Maghāzī it fitted 23 edits from 792 labels, selected both weights at 2 and scored 2,831/3,238 against 2,610 for Ichkil. Across the other seven works combined, the lead was just two words (11,479 versus 11,477 out of 12,760). This panel does not establish a general advantage across editions or 95% accuracy.
+
+The largest absolute logit discrepancies against PyTorch were below 0.000025 for the sequence network and 0.000013 for the combined network. The C++ average exactly matched the mean of the two native arrays. Separate replay reproduced fixed predictions and the same-edition edits. The hosted checks also verified influence in both directions beyond the previous two-word context, the reset at 64 words, short blocks, malformed models and byte-identical combined exports. The new networks remain private research artifacts under the [same source conditions](../../../experiments/README.md#transfer-to-two-tashkeela-works). No default changed.

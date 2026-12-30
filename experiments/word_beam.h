@@ -239,7 +239,126 @@ public:
 
 using MarkPatterns = LetterNetwork<false>;
 
+// Two stacked bidirectional LSTMs over unpointed words. Padding is part of
+// the trained backward context, including the end of the last short block.
+class WordSequence {
+    static constexpr size_t buckets = 32768, hidden = 80, state = 2*hidden, block = 64;
+    using Vec = vector<float>;
+
+    static Vec read(std::istream &in, size_t n) {
+        Vec v(n);
+        read_parameters(in, v);
+        return v;
+    }
+
+    struct Layer {
+        Vec wx, wh, bx, bh;
+
+        void load(std::istream &in, size_t dim) {
+            wx = read(in, 4*hidden*dim);
+            wh = read(in, 4*hidden*hidden);
+            bx = read(in, 4*hidden);
+            bh = read(in, 4*hidden);
+        }
+
+        void run(const Vec &input, Vec &output, size_t dim, bool reverse) const {
+            std::array<float, hidden> h{}, c{};
+            std::array<float, 4*hidden> gates{};
+            const auto sigmoid = [](float x) { return 1.f/(1.f+std::exp(-x)); };
+            const size_t width = input.size()/dim;
+            for (size_t t = 0; t < width; ++t) {
+                const size_t i = reverse ? width-1-t : t;
+                const auto x = input.begin()+i*dim;
+                for (size_t g = 0; g < gates.size(); ++g)
+                    gates[g] = std::inner_product(x, x+dim, wx.begin()+g*dim, bx[g]) +
+                               std::inner_product(h.begin(), h.end(), wh.begin()+g*hidden, bh[g]);
+                for (size_t j = 0; j < hidden; ++j) {
+                    c[j] = sigmoid(gates[hidden+j])*c[j]+sigmoid(gates[j])*std::tanh(gates[2*hidden+j]);
+                    h[j] = sigmoid(gates[3*hidden+j])*std::tanh(c[j]);
+                }
+                std::copy(h.begin(), h.end(), output.begin()+i*state+(reverse ? hidden : 0));
+            }
+        }
+    };
+    Vec lex, chars, context, bias, local, head, intercept;
+    std::array<Layer, 4> layers;
+
+    template<size_t D, size_t N>
+    static void embed(float *x, const Vec &table, size_t start, size_t group,
+                      const std::array<string, N> &keys) {
+        for (size_t k = 0; k < N; ++k) {
+            const auto h = fingerprint(start+k, keys[k]);
+            const size_t offset = ((h ^ (h >> 32)) % buckets)*D;
+            for (size_t j = 0; j < D; ++j) x[k/group*D+j] += table[offset+j];
+        }
+    }
+
+    static void encode(float *x, const Vec &table, const string &word) {
+        const auto suffix = [&](size_t n) { return word.substr(word.size()>n ? word.size()-n : 0); };
+        const auto prefix = word.substr(0, 2);
+        const auto stem = prefix == "و" || prefix == "ف" ? word.substr(2) : word;
+        embed<32, 12>(x, table, 24, 3, {word, stem, word.substr(0, 8),
+                      prefix, word.substr(0, 4), word.substr(0, 6), suffix(2), suffix(4), suffix(6),
+                      std::to_string(word.size()/2), "t", "t"+word.substr(0, 4)});
+    }
+
+    vector<Scores> predict(const string &word, const float *h) const {
+        std::array<float, 128> shared{}, activations{};
+        for (size_t k = 0; k < shared.size(); ++k)
+            shared[k] = std::inner_product(h, h+state, context.begin()+k*state, bias[k]);
+        vector<Scores> output(word.size()/2);
+        const auto padded = "^^"+word+"$$";
+        for (size_t j = 0; j < output.size(); ++j) {
+            const auto pos = std::to_string(j), end = std::to_string(output.size()-1-j);
+            const size_t p = 2+2*j, left = p-(j ? 2 : 1), start = j < 2 ? j : p-4;
+            const size_t right = p+2+(j+1 < output.size() ? 2 : 1);
+            const size_t stop = right+(j+2 < output.size() ? 2 : 1);
+            std::array<float, 72> x{};
+            embed<24, 12>(x.data(), chars, 0, 4, {
+                word+":"+pos, word.substr(0, 4)+":"+pos, word.substr(word.size()>4 ? word.size()-4 : 0)+":"+end,
+                word+":"+end, word.substr(j*2, 2), padded.substr(left, p+2-left), padded.substr(p, right-p),
+                padded.substr(left, right-left), padded.substr(start, p+2-start), padded.substr(p, stop-p), pos, end});
+            for (size_t k = 0; k < activations.size(); ++k)
+                activations[k] = std::max(0.f, shared[k]+std::inner_product(
+                    x.begin(), x.end(), local.begin()+k*x.size(), 0.f));
+            for (size_t k = 0; k < output[j].size(); ++k)
+                output[j][k] = std::inner_product(activations.begin(), activations.end(),
+                                                  head.begin()+k*activations.size(), intercept[k]);
+        }
+        return output;
+    }
+
+public:
+    explicit operator bool() const { return !lex.empty(); }
+
+    void load(std::istream &in) {
+        lex = read(in, buckets*32);
+        chars = read(in, buckets*24);
+        for (size_t i = 0; i < layers.size(); ++i) layers[i].load(in, i < 2 ? 128 : state);
+        context = read(in, 128*state);
+        bias = read(in, 128);
+        local = read(in, 128*72);
+        head = read(in, 15*128);
+        intercept = read(in, 15);
+    }
+
+    vector<vector<Scores>> evaluate(const vector<string> &words) const {
+        vector<vector<Scores>> result(words.size());
+        for (size_t begin = 0; begin < words.size(); begin += block) {
+            const size_t n = std::min(block, words.size()-begin), width = (n+7)/8*8;
+            Vec x(width*128), first(width*state), second(width*state);
+            for (size_t i = 0; i < n; ++i) encode(x.data()+128*i, lex, words[begin+i]);
+            for (size_t d = 0; d < 2; ++d) layers[d].run(x, first, 128, d);
+            for (size_t d = 0; d < 2; ++d) layers[d+2].run(first, second, state, d);
+            for (size_t i = 0; i < n; ++i)
+                result[begin+i] = predict(words[begin+i], second.data()+i*state);
+        }
+        return result;
+    }
+};
+
 struct JointLetters {
+    WordSequence sequence;
     LetterNetwork<true> net, second;
     float placement = 0, choice = 0;
 
@@ -248,33 +367,42 @@ struct JointLetters {
         char magic[4];
         check(bool(in.read(magic, 4)), "missing joint header");
         const string kind(magic, 4);
-        check(kind == "CJT1" || kind == "CJT2" || kind == "CJL1", "invalid joint header");
+        check(kind == "CJT1" || kind == "CJT2" || kind == "CJL1" ||
+              kind == "CJS1" || kind == "CJS2", "invalid joint header");
+        *this = JointLetters{};
         net.convention = kind == "CJL1" ? "p" : "t";
         vector<float> weights(2);
         read_parameters(in, weights);
         for (auto w : weights) check(w >= 0 && w <= 2, "invalid joint weight");
         placement = weights[0];
         choice = weights[1];
-        net.load(in);
-        second = LetterNetwork<true>{};
-        if (kind == "CJT2") {
+        if (kind == "CJS1" || kind == "CJS2") sequence.load(in);
+        if (kind != "CJS1") net.load(in);
+        if (kind == "CJT2" || kind == "CJS2") {
             second.convention = net.convention;
             second.load(in);
         }
         check(in.peek() == EOF, "trailing joint bytes");
     }
 
-    vector<Scores> evaluate(const vector<string> &words, size_t i) const {
-        const Tags blank(words[i].size()/2);
-        auto scores = net.evaluate(words, i, blank);
-        if (second) {
-            // Average logits before finding the best mark or computing the bare margin.
-            const auto other = second.evaluate(words, i, blank);
-            for (size_t j = 0; j < scores.size(); ++j)
-                for (size_t k = 0; k < scores[j].size(); ++k)
-                    scores[j][k] = .5f*scores[j][k] + .5f*other[j][k];
+    static void average(vector<Scores> &scores, const vector<Scores> &other) {
+        for (size_t j = 0; j < scores.size(); ++j)
+            for (size_t k = 0; k < scores[j].size(); ++k)
+                scores[j][k] = .5f*scores[j][k] + .5f*other[j][k];
+    }
+
+    vector<vector<Scores>> evaluate(const vector<string> &words) const {
+        auto result = sequence ? sequence.evaluate(words) : vector<vector<Scores>>(words.size());
+        if (net) {
+            for (size_t i = 0; i < words.size(); ++i) {
+                const Tags blank(words[i].size()/2);
+                auto scores = net.evaluate(words, i, blank);
+                if (second) average(scores, second.evaluate(words, i, blank));
+                if (sequence) average(result[i], scores);
+                else result[i] = std::move(scores);
+            }
         }
-        return scores;
+        return result;
     }
 
     // Fuse the bare margin separately from relative scores among marks.

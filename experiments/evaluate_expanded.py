@@ -87,6 +87,12 @@ def evaluate(runtime, executable, cache, source, independent, adapted, prior, mi
         checks[panel] = dict(letters=len(arrays["average"]), max_error=delta)
     info["networks"]["average"] = dict(sha256=digest(path), bytes=path.stat().st_size, probe=checks)
 
+    evaluate_candidates(binary, independent, adapted, meta, old, networks, info, data, out)
+    (out/"expanded-eval.json").write_text(json.dumps(info, indent=2)+"\n")
+
+
+def evaluate_candidates(binary, independent, adapted, meta, old, networks, info, data, out):
+    """Run the same selection, native verification and work splits for each scorer family."""
     def with_aux(panel, key):
         rows, refs, offsets, arrays = panel
         return rows, refs, offsets, dict(arrays, network=arrays[key])
@@ -157,7 +163,6 @@ def evaluate(runtime, executable, cache, source, independent, adapted, prior, mi
                     lines[key].extend(output)
             for key in ("network", "reference"):
                 result["local"][key] = compare_reports(rows, lines[key], lines[tested])
-    (out/"expanded-eval.json").write_text(json.dumps(info, indent=2)+"\n")
 
 
 if __name__ == "__main__":
