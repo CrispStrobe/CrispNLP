@@ -907,6 +907,100 @@ def check_word_beam(reader=False):
             assert report["total"]["standalone"]["exact"] <= coverage["reachable"]
 
 
+def check_beam_penalties(reader=False):
+    root = "standalone/adaptation/" if reader else "standalone/attention/"
+    prior = load(root+"beam")
+    run = load(root+"penalties")
+    assert run["model"] == prior["model"] and run["sources"] == prior["sources"]
+    assert run["previous"] == prior["files"]["ranker.bin"] and run["cutoff"] == 12
+    variants = run["variants"]
+    assert set(variants) == {"full", "compact"}
+    assert 0 < variants["compact"]["entries"] < variants["full"]["entries"] == prior["entries"]
+    for name, result in variants.items():
+        # Only counts below 12 were removed, all in the seven-byte encoding.
+        assert result["bytes"] == run["previous"]["bytes"]-7*(prior["entries"]-result["entries"])
+        assert len(bytes.fromhex(result["sha256"])) == 32
+        sel = result["selection"]
+        grid, folds = sel["grid"], sel["folds"]
+        assert grid == [0, .25, -.25, .5, -.5, 1, -1, 2, 4]
+        assert len(folds) == 5 and all(len(f) == len(grid) for f in folds)
+        assert all(len(row) == len(grid) and min(row) >= 0 for f in folds for row in f)
+        votes = {(a, b): sum(f[i][j] for f in folds)
+                 for i, a in enumerate(grid) for j, b in enumerate(grid)}
+        assert votes[0, 0] == sel["neutral"]
+        shared = max(grid, key=lambda a: votes[a, a])
+        assert shared == sel["shared"] and votes[shared, shared] == sel["shared_exact"]
+        best = max(votes, key=votes.get)
+        assert best == (sel["internal"], sel["ending"])
+        assert votes[best] == sel["exact"] <= prior["coverage"]["dev"]["reachable"]
+        if name == "full":
+            assert [f[0][0] for f in folds] == [row[-1] for row in prior["selection"]["folds"]]
+        assert prior["panels"].keys() == result["panels"].keys() == result["effect"].keys()
+        for panel, report in result["panels"].items():
+            old = prior["panels"][panel]
+            effect = result["effect"][panel]
+            if name == "full":
+                assert report == effect
+            if best == (0, 0):
+                assert effect["total"]["paired"].get("changed", 0) == 0
+            assert report["total"]["standalone"]["exact"] <= prior["coverage"][panel]["reachable"]
+            for comparison in (report, effect):
+                check_report_errors(comparison)
+                assert comparison["works"].keys() == old["works"].keys()
+                for book, data in comparison["works"].items():
+                    assert data["reports"] == old["works"][book]["reports"]
+                    assert data["standalone"] == report["works"][book]["standalone"]
+                    assert data["previous"]["exact"]+data["errors"]["previous"]["choice_only"] == (
+                        data["standalone"]["exact"]+data["errors"]["standalone"]["choice_only"])
+                    assert report["works"][book]["previous"] == old["works"][book]["standalone"]
+
+    main = variants["full"]["panels"]["reserve"]
+    counts = sum((Counter(w["errors"]["standalone"]) for w in main["works"].values()), Counter())
+    metrics = main["total"]["standalone"]
+    reachable = prior["coverage"]["reserve"]["reachable"]
+    missed = reachable-metrics["exact"]
+    excluded = counts["choice_only"]-missed
+    placement = counts["placement_only"]+counts["both_types"]
+    assert missed+excluded+placement == metrics["words"]-metrics["exact"]
+    assert (missed, excluded, placement) == ((977, 115, 588) if reader else (1400, 208, 644))
+
+    bench = load(root+"beam-speed")
+    reference = load("standalone/choices/compact-speed")
+    for field in ("reports", "words", "letters", "input_sha256"):
+        assert bench[field] == reference[field]
+    for key, size in (("base", 0), ("published", run["previous"]["bytes"]),
+                      ("compact", variants["compact"]["bytes"])):
+        timing = bench[key]
+        assert timing["bytes"] == bench["base"]["bytes"]+size
+        assert len(bytes.fromhex(timing["digest"])) == 32 and len(timing["runs"]) == 3
+        assert timing["median_seconds"] == sorted(t["seconds"] for t in timing["runs"])[1] > 0
+        assert timing["max_peak_kib"] == max(t["peak_kib"] for t in timing["runs"]) > 0
+
+
+def check_beam_reference():
+    test = load("standalone/beam-reference")
+    original = load("standalone/adaptation/full-native")
+    assert test["ichkil"] == original["baseline"]
+    assert test["panels"].keys() == original["panels"].keys()
+    assert set(test["models"]) == {"independent", "adapted"}
+    for name, folder in (("independent", "attention"), ("adapted", "adaptation")):
+        prior = load(f"standalone/{folder}/beam")
+        candidate = load(f"standalone/{folder}/penalties")["variants"]["full"]
+        assert test["models"][name] == dict(model=prior["model"], full=candidate["sha256"])
+        for panel, results in test["panels"].items():
+            baseline = prior["panels"][panel]["works"]
+            reference = original["panels"][panel]["matched"]["works"]
+            expected = candidate["panels"][panel]["works"]
+            for suffix, before in (("ichkil", reference), (name+"_base", baseline)):
+                report = results[name+"_vs_"+suffix]
+                check_report_errors(report)
+                assert report["works"].keys() == expected.keys() == before.keys()
+                for book, data in report["works"].items():
+                    assert data["previous"] == before[book]["previous"]
+                    assert data["standalone"] == expected[book]["standalone"]
+                    assert data["reports"] == expected[book]["reports"] == before[book]["reports"]
+
+
 def check_attention_cpu():
     root = "standalone/attention/"
     repeats = load(root+"cpu")
@@ -1071,6 +1165,9 @@ def check():
     check_distilled_choices()
     check_word_beam()
     check_word_beam(reader=True)
+    check_beam_penalties()
+    check_beam_penalties(reader=True)
+    check_beam_reference()
     check_final_alif()
     check_attention_cpu()
     check_word_context()

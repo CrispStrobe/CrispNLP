@@ -1,0 +1,66 @@
+{
+  "reports": 8,
+  "words": 431,
+  "letters": 1499,
+  "input_sha256": "28f0e0eb970671ed3ea765d92cdedaba95c698e5534133a91f655c44cd9423ce",
+  "base": {
+    "bytes": 6594592,
+    "digest": "acc5b772b82bddc9d37dd94095fc096f9213a0e423f7c835cd562c2004a24118",
+    "runs": [
+      {
+        "seconds": 0.8874,
+        "peak_kib": 25044
+      },
+      {
+        "seconds": 0.9006,
+        "peak_kib": 25092
+      },
+      {
+        "seconds": 0.8995,
+        "peak_kib": 25092
+      }
+    ],
+    "median_seconds": 0.8995,
+    "max_peak_kib": 25092
+  },
+  "published": {
+    "bytes": 19666873,
+    "digest": "c114bc189d5221bff77fdb1a0bb70a74bc075175396e0a7d230d1f3799ab7d77",
+    "runs": [
+      {
+        "seconds": 1.0738,
+        "peak_kib": 32996
+      },
+      {
+        "seconds": 1.069,
+        "peak_kib": 33060
+      },
+      {
+        "seconds": 1.1042,
+        "peak_kib": 32944
+      }
+    ],
+    "median_seconds": 1.0738,
+    "max_peak_kib": 33060
+  },
+  "compact": {
+    "bytes": 9267337,
+    "digest": "82ccc40712c94538df952282521a3992deaf1938612400659321eb4d383fa1eb",
+    "runs": [
+      {
+        "seconds": 0.9467,
+        "peak_kib": 25044
+      },
+      {
+        "seconds": 0.9597,
+        "peak_kib": 25092
+      },
+      {
+        "seconds": 0.9444,
+        "peak_kib": 25092
+      }
+    ],
+    "median_seconds": 0.9467,
+    "max_peak_kib": 25092
+  }
+}

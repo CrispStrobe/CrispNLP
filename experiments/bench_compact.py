@@ -34,6 +34,26 @@ def measure(binary, args, data):
                     digest=hashlib.sha256(b"\n".join(lines)).hexdigest())
 
 
+def benchmark(binary, commands, data):
+    output = dict(reports=len(data.splitlines()), words=len(data.split()), letters=sum(map(len, data.decode().split())),
+                  input_sha256=hashlib.sha256(data).hexdigest())
+    for name, args in commands.items():
+        trial = measure(binary, args, data)
+        output[name] = dict(bytes=sum(x.stat().st_size for x in args if isinstance(x, Path)),
+                            digest=trial["digest"], runs=[])
+    for i in range(3):
+        for name in (list(commands) if i % 2 == 0 else list(reversed(commands))):
+            trial = measure(binary, commands[name], data)
+            if trial.pop("digest") != output[name]["digest"]:
+                raise ValueError("output changed across repeats")
+            output[name]["runs"].append(trial)
+    for name in commands:
+        result = output[name]
+        result["median_seconds"] = statistics.median(x["seconds"] for x in result["runs"])
+        result["max_peak_kib"] = max(x["peak_kib"] for x in result["runs"])
+    return output
+
+
 def main():
     runtime, compact, ranked, binary, target = sys.argv[1:]
     if runtime == "--input":
@@ -52,22 +72,7 @@ def main():
         "ranked": ["--rank", other/"rank.txt", other/"pilot.gguf", other/"readings.txt",
                    other/"words-weights.txt", other/"patterns.bin", other/"network.bin", other/"words.bin"]
     }
-    output = dict(reports=len(data.splitlines()), words=len(data.split()), letters=sum(map(len, data.decode().split())),
-                  input_sha256=hashlib.sha256(data).hexdigest())
-    for name, args in commands.items():
-        trial = measure(binary, args, data)
-        output[name] = dict(bytes=sum(x.stat().st_size for x in args if isinstance(x, Path)),
-                            digest=trial["digest"], runs=[])
-    for i in range(3):
-        for name in (list(commands) if i % 2 == 0 else list(reversed(commands))):
-            trial = measure(binary, commands[name], data)
-            if trial.pop("digest") != output[name]["digest"]:
-                raise ValueError("output changed across repeats")
-            output[name]["runs"].append(trial)
-    for name in commands:
-        result = output[name]
-        result["median_seconds"] = statistics.median(x["seconds"] for x in result["runs"])
-        result["max_peak_kib"] = max(x["peak_kib"] for x in result["runs"])
+    output = benchmark(binary, commands, data)
     Path(target).write_text(json.dumps(output, indent=2)+"\n")
 
 

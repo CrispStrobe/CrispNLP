@@ -651,6 +651,35 @@ echo 'إنما الأعمال بالنيات' | ../../experiments/restore_arabic
 
 The compact file starts with `CWB1`, a 32-bit entry count and 49 binary64 weights. Each of 65,536 buckets starts with its 32-bit size. An entry contains the remaining 48 fingerprint bits and a one-byte count. A count byte of 255 introduces an exact 32-bit count. Fields use little-endian order. A reader ranker prepends `CWR1`, a 16-bit window size, the number of input IDs in one byte, the input IDs and fourteen mark IDs, one byte each.
 
+### Pruning the word table and tuning edit costs
+
+Use the screened split, executable and fitted files from the preceding section. Run on a Linux CPU worker. For the adapted reader, use `reader-beam` and its matching GGUF, then choose a separate output directory. The script reads `beam.json`, `ranker.bin` and `model.gguf` from the same directory.
+
+```sh
+cp "$prev" beam/model.gguf
+export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+python ../../experiments/test_beam_penalties.py
+python ../../experiments/tune_word_beam.py runtime standalone-spans \
+    ./crispnlp-tashkeel beam tuned
+python ../../experiments/bench_word_beam.py standalone-spans \
+    ./crispnlp-tashkeel beam tuned
+echo 'إنما الأعمال بالنيات' | ../../experiments/restore_arabic.sh \
+    --word-beam tuned/compact.bin beam/model.gguf
+```
+
+The two output files, `full.bin` and `compact.bin`, use the existing native format. The smaller file retains counts of at least 12. Both refit the 49 coefficients and apply separate costs per changed internal or final letter. A negative cost favors editing. Only the five development folds select costs. The script checks the previous results and verifies both new files by decoding every report with the executable. The optional `--cache` takes the raw `beam-scores` output per panel as `PANEL.bin` and a `beam-cache.json` manifest. The manifest records SHA-256 digests under `model` and `panels.PANEL.{input,scores,base}`. All digests include the original byte sequence, including any trailing newline.
+
+See the [paired results and Linux timings](../validation/sentence/standalone/README.md#smaller-tables-and-separate-edit-costs). In `penalties.json`, `panels` compares each output with the original ranker. The `effect` field isolates edit costs by comparing the same table with and without the selected costs. Each fold matrix has internal costs in rows and final costs in columns. `bench.json` records three fresh processes per configuration after a warm-up, including model loading. Run the benchmark separately from the training interpreter to keep inherited memory small.
+
+For the direct comparison, place the independent and adapted results in `tuned` and `reader-tuned`. Each needs the matching `model.gguf`, `full.bin` and `penalties.json`. This check fetches the pinned Ichkil Q8 reference, verifies its digest and runs five C++ decoders on each panel. It uses each deployed spelling policy. The adapted model and original Ichkil share reader spelling.
+
+```sh
+cp beam/model.gguf tuned/
+cp reader-beam/model.gguf reader-tuned/
+python ../../experiments/test_beam_reference.py runtime standalone-spans \
+    ./crispnlp-tashkeel tuned reader-tuned beam-reference.json
+```
+
 ### Single-file Arabic inference
 
 For a compact recurrent GGUF, use the same pinned runtime and build as the larger standalone system. Feed normalized unpointed Arabic reports, one per line. This mode prints one restored line per input and needs no correction tables or Python runtime.

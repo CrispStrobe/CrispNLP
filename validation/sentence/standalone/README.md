@@ -700,3 +700,74 @@ The five development folds gave 6,273, 6,281, 6,286, 6,296 and 6,298 exact words
 | Additional 7 reports | 321 | 283 | 281 | 292 | 1 | 3 |
 
 The main result rose from 92.20% to 92.22%. The paired 95% interval for the five-word gain ranged from −0.140 to +0.187 percentage points. The ranker adds 13,072,340 bytes for this model. The evidence gives little reason to pay that cost on the adapted reader. The original Ichkil with matched spelling scored 19,782/21,601 in the [earlier comparison](#separate-model-gains-from-spelling). The interval here measures the added ranker alone. Neither ranking experiment used the two protected volumes or the al-Ṭūsī control.
+
+## Smaller tables and separate edit costs
+
+The [independent model](attention/penalties.json) gained 13 exact words on the 259 reports when the ranker became more conservative about endings. It gained 20 correct supplied endings and lost five exact internal readings. The interval for the whole-word change includes zero. The [adapted reader](adaptation/penalties.json) selected a cost on internal changes instead, with no net gain on that panel.
+
+We fixed two minimum counts before fitting. The original table retains 1,821,635 keys observed at least three times. Keeping only those observed at least 12 times leaves 335,987 keys. Both tables use the same screened training counts and preserve candidate order, spelling and bare positions. We fitted the same 49 coefficients for each table on four of five development folds and counted exact words on the remaining fold. Each report belongs to one fold. Every scored word counts, including those without a reachable reference.
+
+We subtracted a cost for each changed internal letter and a separate cost for changing the last letter. The values in search order were 0, 0.25, −0.25, 0.5, −0.5, 1, −1, 2 and 4. We took the first maximum over all 81 pairs in row order, with the internal cost indexing rows. The shared cost comparison uses the diagonal. After selecting costs we refitted coefficients on all 86 development reports. The following selection counts are out of 7,282 words and include the benefit of searching that grid.
+
+| Model | Minimum count | No cost | Best shared cost | Shared exact | Internal cost | Final cost | Separate exact |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Independent | 3 | 6,215 | 0 | 6,215 | 0 | 1 | 6,219 |
+| Independent | 12 | 6,188 | 0 | 6,188 | 0 | 1 | 6,198 |
+| Adapted | 3 | 6,298 | 0.5 | 6,302 | 1 | 0 | 6,308 |
+| Adapted | 12 | 6,288 | 0.5 | 6,294 | 0.25 | 0.5 | 6,295 |
+
+### Decoded results
+
+Each interval compares the indicated native decoder with the previous full ranker for that model. We resampled whole reports within books 10,000 times. All four selected files reproduced every line of the independent score replay. Neither the 259 reports nor the other comparison panels entered cost selection. The two protected volumes and al-Ṭūsī control remained outside this comparison.
+
+| Model and ranker | Development refit / 7,282 | Initial / 6,388 | Main / 21,601 | Additional / 321 | Main change, 95% interval in percentage points |
+|---|---:|---:|---:|---:|---:|
+| Independent, previous | 6,226 | 5,682 | 19,336 | 286 | Reference |
+| Independent, full | 6,223 | 5,681 | 19,349 | 286 | −0.065 to +0.187 |
+| Independent, smaller | 6,201 | 5,672 | 19,307 | 287 | −0.316 to +0.062 |
+| Adapted, previous | 6,309 | 5,868 | 19,921 | 281 | Reference |
+| Adapted, full | 6,313 | 5,867 | 19,921 | 280 | −0.099 to +0.087 |
+| Adapted, smaller | 6,295 | 5,869 | 19,915 | 284 | −0.157 to +0.099 |
+
+The independent full table corrected 88 words and lost 75. Across the 259 reports, 42 improved, 38 declined and 179 tied. The adapted full table corrected 43 and lost 43. Pruning alone, with refitted weights and zero extra cost, yielded 19,306 independent and 19,901 adapted exact words. Separate costs recovered one and fourteen words respectively. This leaves the smaller adapted ranker one word behind the adapted GGUF alone.
+
+### Linux CPU measurements
+
+The [independent](attention/beam-speed.json) and [adapted](adaptation/beam-speed.json) runs used the same first eight main reports, 431 input words and 1,499 letters. Each configuration ran once to warm the file cache and three times in fresh processes, reversing the order on the second repeat. Times include loading and decoding. The table gives the median wall time and maximum Linux `wait4` peak RSS across the three measured runs. The full-size timing uses the previous ranker, whose file size and scoring operations match the tuned full table. Treat the two workers separately. The process peak can include memory inherited from the launcher, so equal peaks do not prove equal decoder allocations.
+
+| Model | Files | Combined bytes | Seconds | Peak KiB |
+|---|---|---:|---:|---:|
+| Independent | GGUF | 6,594,592 | 0.8995 | 25,092 |
+| Independent | GGUF and previous ranker | 19,666,873 | 1.0738 | 33,060 |
+| Independent | GGUF and smaller ranker | 9,267,337 | 0.9467 | 25,092 |
+| Adapted | GGUF | 7,496,704 | 1.0408 | 38,832 |
+| Adapted | GGUF and previous ranker | 20,569,044 | 1.1859 | 53,528 |
+| Adapted | GGUF and smaller ranker | 10,169,508 | 1.0833 | 41,632 |
+
+The smaller independent ranker saves 10,399,536 bytes, or 79.6% of the auxiliary file. It gives up 29 exact words against the previous ranker. The single-file adapted reader retains the stronger size and accuracy tradeoff on these reports. Both rankers remain optional. See the [reproduction commands](../../../experiments/README.md#pruning-the-word-table-and-tuning-edit-costs).
+
+### Where the remaining errors occur
+
+The independent model's 13-word gain over its previous full ranker splits into +25 on *Kāmil* and −12 across the *al-Kāfī* books. The same cost need not transfer to a new work. The table below counts the remaining misses of the full models on the 259 reports. It combines the recorded candidate coverage with the errors by book. A placement mismatch means that at least one letter differs in whether it carries a mark, even if other letters also have wrong marks. The ranker freezes those positions.
+
+| Model | Wrong choice with reference available | Reference absent, positions agree | Positions differ | Total missed | Net correct words needed for 95% |
+|---|---:|---:|---:|---:|---:|
+| Independent | 1,400 | 208 | 644 | 2,252 | 1,172 |
+| Adapted | 977 | 115 | 588 | 1,680 | 600 |
+
+For the independent model, 20,749 references occur among the candidates and 19,349 were selected. Of the 852 missing references, 494 have placement errors alone and 150 mix placement and mark choice. The remaining 208 match the placement mask but fall outside the proposals. With this fixed inventory the independent ranker must recover at least 1,172 of 1,400 reachable mistakes without losing correct words to clear 95% here. This calculation describes a ceiling on familiar reports. A claim of generalization still requires reviewed works held outside development.
+
+### Direct comparison with Ichkil
+
+A [separate native run](beam-reference.json) rebuilt the executable against [CrispEmbed 544610f](https://github.com/CrispStrobe/CrispEmbed/tree/544610f9f9f9fc82b0494baaa5ace335f9ac445e) and decoded the same normalized inputs with the original [Ichkil Q8](https://huggingface.co/cstr/ichkil-GGUF/tree/e34a516ccb4105939ac611bb1b665117f8563358), both single-file models and both full tables. The adapted model uses Ichkil-derived weights and shares the original reader spelling policy. The independent model uses its own spelling rules, so its comparison with Ichkil measures the deployed systems together with their spelling differences. The following comparisons use the same 21,601 scored words in 259 reports.
+
+| Full table | Reference | Exact versus reference | Corrected | Lost | Reports better / worse / tied | Paired 95% change in percentage points |
+|---|---|---:|---:|---:|---:|---:|
+| Independent | Independent GGUF | 19,349 vs 19,275 | 194 | 120 | 75 / 38 / 146 | +0.165 to +0.514 |
+| Independent | Original Ichkil | 19,349 vs 19,782 | 562 | 995 | 64 / 134 / 61 | −2.544 to −1.409 |
+| Adapted | Adapted GGUF | 19,921 vs 19,916 | 86 | 81 | 44 / 39 / 176 | −0.130 to +0.165 |
+| Adapted | Original Ichkil | 19,921 vs 19,782 | 306 | 167 | 103 / 41 / 115 | +0.427 to +0.880 |
+
+The independent model reached **89.57%** against **91.58%** for original Ichkil. Of its 433-word deficit, 398 came from *Kāmil*. The adapted model reached **92.22%**, with 122 of its 139 additional exact words coming from *Kāmil*. On the initial 66 reports the adapted model gained 53 words over Ichkil and the independent model lost 133. The extra seven reports contain only 321 scored words.
+
+The adapted advantage on these familiar reports comes largely from the single-file adaptation. The added ranker contributes five words with an interval spanning zero. The [earlier protected comparison](#complete-protected-volumes) tested only the frozen adaptation and found an uncertain advantage under matched spelling. These results establish neither a general win across editions nor 95% accuracy.

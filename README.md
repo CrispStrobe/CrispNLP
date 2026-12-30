@@ -580,4 +580,8 @@ improved the independent conditional model from 89.23% to
 [89.51% on the 259 reports](validation/sentence/standalone/README.md#independent-model).
 It adds a 13.1 MB file and requires no teacher. The separate
 [Ichkil-derived model](validation/sentence/standalone/README.md#ranking-the-adapted-reader)
-gained only five words with ranking. Both options leave the single-file defaults unchanged.
+gained only five words with ranking. [Changing the cost of editing endings](validation/sentence/standalone/README.md#smaller-tables-and-separate-edit-costs)
+gave the independent model 89.57%. The gain over 89.51% remains uncertain.
+A 2.67 MB ranker reached 89.38%. The [direct comparison with Ichkil](validation/sentence/standalone/README.md#direct-comparison-with-ichkil)
+puts the independent full ranker 433 words behind and the adapted full ranker
+139 words ahead on this panel. Both single-file defaults remain unchanged.
