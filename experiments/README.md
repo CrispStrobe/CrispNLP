@@ -619,6 +619,38 @@ The domain run uses the pilot and related sources. The wider run adds all seven 
 
 Both runs select the best trained epoch by unpadded development exact words. The separate CPU selection step tests the unchanged checkpoint, both trained files and four intermediate weights toward each trained file. It scores dequantized models before exporting a blend. Ties favor the first model evaluated, beginning with the unchanged one. The selection record in `blend/student.json` identifies the winner. An interior weight produces another GGUF and its own export checks. The student comparison verifies the input inventory and model hashes and runs the actual Q8 files with `--vowel-spelling --final-tanwin --base`. The final command compares the wide student directly with original Ichkil through the common native restorer, with and without identical reader spelling. This path omits the 15-label decoder’s extra final-alif vote.
 
+### Ranking complete readings from three vowel choices
+
+This optional C++ decoder uses the [second conditional Q8 checkpoint](#choosing-among-nonempty-marks). Inference needs the GGUF and one binary file containing context counts and 49 coefficients. It runs in C++ without a teacher or Python. The [paired test](../validation/sentence/standalone/README.md#ranking-complete-readings-from-three-vowel-choices) compares the new decoder to the same file with `--vowel-spelling --final-tanwin`.
+
+From the experiment directory with the screened span split and pinned runtime, run the following commands on a CPU worker. The output directory must be new.
+
+```sh
+bash ../../experiments/standalone.sh --build-only
+python ../../experiments/test_standalone.py ./crispnlp-tashkeel
+python ../../experiments/test_word_beam.py ./crispnlp-tashkeel
+prev=conditional-291235/attention-q8_0.gguf
+python ../../experiments/train_word_beam.py runtime standalone-spans "$prev" \
+    conditional-291235/attention.json ./crispnlp-tashkeel beam
+echo 'إنما الأعمال بالنيات' | ../../experiments/restore_arabic.sh \
+    --word-beam beam/ranker.bin "$prev"
+```
+
+The trainer runs `beam-counts` on the training split, obtains Q8 scores with `beam-scores`, and uses `beam-features` to enumerate readings. It verifies the beam independently, fits coefficients on the 86 development reports, then compares every selected line with the native command. Check the ranker and GGUF digests against `beam/beam.json` before using them together. The ranker is specific to one checkpoint.
+
+Each marked letter contributes up to three nonempty labels. The beam retains up to 12 complete readings by cumulative loss of neural score. It preserves the bare positions and any final tanwin added by the spelling policy. The ranking features measure internal and final score gaps, edit counts and evidence for complete and internal readings. The count table stores 64-bit fingerprints and counts for observations occurring at least three times. It includes whole words, their neighbors, prefixes, suffixes and ending patterns. A fingerprint collision would merge evidence. Treat the table as a training derivative subject to the source terms.
+
+For the [full adaptation of Ichkil](#adapting-ichkil-for-one-file-arabic-inference), use the matching `adapted.json` and select the reader configuration. This records the model's character IDs, output label mapping and window size in the ranker. The training check requires exact agreement with `--reader-spelling` before ranking. Use the same inference command with the new pair of files.
+
+```sh
+python ../../experiments/train_word_beam.py runtime standalone-spans \
+    full/adapted-q8_0.gguf full/adapted.json ./crispnlp-tashkeel reader-beam --reader
+echo 'إنما الأعمال بالنيات' | ../../experiments/restore_arabic.sh \
+    --word-beam reader-beam/ranker.bin full/adapted-q8_0.gguf
+```
+
+The compact file starts with `CWB1`, a 32-bit entry count and 49 binary64 weights. Each of 65,536 buckets starts with its 32-bit size. An entry contains the remaining 48 fingerprint bits and a one-byte count. A count byte of 255 introduces an exact 32-bit count. Fields use little-endian order. A reader ranker prepends `CWR1`, a 16-bit window size, the number of input IDs in one byte, the input IDs and fourteen mark IDs, one byte each.
+
 ### Single-file Arabic inference
 
 For a compact recurrent GGUF, use the same pinned runtime and build as the larger standalone system. Feed normalized unpointed Arabic reports, one per line. This mode prints one restored line per input and needs no correction tables or Python runtime.

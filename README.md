@@ -574,3 +574,10 @@ The [wider standalone student](validation/sentence/standalone/README.md#native-s
 trained on 2,266,466 words. It gained 51 exact words on the selection
 panel but lost 63 on the 259 reports. The previous conditional model
 remains the stronger independent option on those reports.
+
+An optional [C++ whole-word ranker](experiments/README.md#ranking-complete-readings-from-three-vowel-choices)
+improved the independent conditional model from 89.23% to
+[89.51% on the 259 reports](validation/sentence/standalone/README.md#independent-model).
+It adds a 13.1 MB file and requires no teacher. The separate
+[Ichkil-derived model](validation/sentence/standalone/README.md#ranking-the-adapted-reader)
+gained only five words with ranking. Both options leave the single-file defaults unchanged.

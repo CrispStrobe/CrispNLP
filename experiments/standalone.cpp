@@ -7,12 +7,14 @@
 #include "placement.h"
 #include "edition.h"
 #include "context_rank.h"
+#include "word_beam.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstdint>
 #include <fstream>
 #include <iostream>
+#include <limits>
 #include <memory>
 #include <numeric>
 #include <sstream>
@@ -47,7 +49,7 @@ array<string, channels> contexts(const vector<string> &words, size_t i) {
     return {"W"+w, "L"+l+"."+w, "R"+w+"."+r, "T"+l+"."+w+"."+r, "D"+w};
 }
 
-void train(const char *file) {
+void train(const char *file, word_beam::Model *beam = nullptr) {
     ifstream input(file);
     Lexicon lex;
     for (string line; getline(input, line);) {
@@ -65,6 +67,11 @@ void train(const char *file) {
         for (size_t i = 0; i < words.size(); ++i) {
             auto &t = tags[i];
             if (t.find('f') != string::npos || t.find_first_not_of('0') == string::npos) continue;
+            if (beam) {
+                require(t.find_first_not_of(word_beam::digits) == string::npos, "invalid training label");
+                beam->observe(words, i, t, source != "hadith");
+                continue;
+            }
             for (const string &key : contexts(words, i)) {
                 if (key[0] == 'D' && source == "hadith") continue;
                 auto &counts = lex[key];
@@ -77,6 +84,11 @@ void train(const char *file) {
                 }
             }
         }
+    }
+    if (beam) {
+        require(input.eof(), "missing training data");
+        beam->save(cout);
+        return;
     }
     require(input.eof() && !lex.empty(), "missing readings");
     vector<string> keys;
@@ -227,6 +239,102 @@ void vowel_spelling(const string &word, vector<size_t> &chosen, size_t final_vot
     if (!before || before == 8) chosen.back() = 5;
 }
 
+void style_reader_word(const string &word, vector<size_t> &chosen) {
+    const auto n = chosen.size();
+    // Move only an existing fathatan. A shadda stays on its consonant.
+    if (n >= 2 && !chosen.back() && word.compare(word.size()-2, 2, "ا") == 0 &&
+        (chosen[n-2] == 5 || chosen[n-2] == 12)) {
+        chosen[n-2] = chosen[n-2] == 12 ? 8 : 0;
+        chosen.back() = 5;
+    }
+    vowel_spelling(word, chosen, chosen.back());
+}
+
+// The 16-label model stores two bare classes and has a separate character
+// inventory. Its non-overlapping windows end after the last available space
+// when the input contains only normalized words.
+vector<Scores> reader_scores(crispembed_diacritizer *model, const vector<int32_t> &ids,
+                             const word_beam::Model &beam) {
+    require(beam.inputs.size() == alphabet.size()/2+2, "wrong reader alphabet");
+    vector<int32_t> input;
+    for (auto id : ids) input.push_back(beam.inputs.at(id));
+    vector<Scores> output(ids.size());
+    for (size_t start = 0; start < ids.size();) {
+        size_t end = min(start+beam.window, ids.size());
+        if (end < ids.size()) {
+            for (size_t j = end; j > start; --j)
+                if (ids[j-1] == 1) { end = j; break; }
+        }
+        vector<float> raw((end-start)*16);
+        // Reject a smaller output head even on inputs whose IDs fit both vocabularies.
+        raw.back() = numeric_limits<float>::quiet_NaN();
+        require(!crispembed_diacritizer_scores(model, input.data()+start, end-start, raw.data(), raw.size()),
+                "reader scoring failed");
+        require(isfinite(raw.back()), "expected 16 reader labels");
+        for (size_t t = start; t < end; ++t) {
+            const auto *s = raw.data()+16*(t-start);
+            output[t][0] = max(s[0], s[1]);
+            for (size_t k = 1; k < classes; ++k) output[t][k] = s[beam.labels[k-1]];
+        }
+        start = end;
+    }
+    return output;
+}
+
+void beam_restore(const char *table, bool native, const char *source, bool dump = false) {
+    word_beam::Model beam;
+    beam.load(table);
+    ifstream cache;
+    if (!native) {
+        cache.open(source, ios::binary);
+        require(bool(cache), "missing cached scores");
+    }
+    auto engine = native ? open_model(source) : decltype(open_model(source))(nullptr, crispembed_diacritizer_close);
+    for (string line; getline(cin, line);) {
+        vector<int32_t> ids;
+        auto words = tokenize(line, ids);
+        vector<Scores> scores;
+        if (!native) scores.resize(ids.size());
+        else if (beam.window) scores = reader_scores(engine.get(), ids, beam);
+        else scores = predict(engine.get(), ids);
+        if (dump) {
+            for (size_t j = 0; j < ids.size(); ++j)
+                if (ids[j] != 1) cout.write(reinterpret_cast<const char *>(scores[j].data()), sizeof(float)*classes);
+            continue;
+        }
+        size_t t = 0;
+        for (size_t i = 0; i < words.size(); ++i) {
+            if (i) ++t;
+            const auto &word = words[i];
+            const size_t start = t;
+            vector<size_t> tags;
+            for (size_t j = 0; j < word.size()/2; ++j, ++t) {
+                auto &row = scores[t];
+                if (!native)
+                    require(bool(cache.read(reinterpret_cast<char *>(row.data()), sizeof(float)*classes)),
+                            "short score stream");
+                for (float v : row) require(isfinite(v), "invalid mark score");
+                tags.push_back(best_mark(row));
+            }
+            size_t vote = tags.back();
+            if (!vote && tags.size() > 1 && word.compare(word.size()-2, 2, "ا") == 0 &&
+                word.compare(word.size()-4, 2, "و") != 0) {
+                const auto &last = scores[t-1];
+                vote = max_element(last.begin()+1, last.end())-last.begin();
+            }
+            if (beam.window) style_reader_word(word, tags);
+            else vowel_spelling(word, tags, vote);
+            auto chosen = beam.choose(words, i, tags, scores.data()+start, native ? nullptr : &cout);
+            if (native) {
+                if (i) cout << ' ';
+                cout << render(word, chosen, false);
+            }
+        }
+        if (native) cout << '\n';
+    }
+    if (!native) require(cache.peek() == EOF, "trailing scores");
+}
+
 // The normalized corpus can put shadda either before or after a short vowel.
 void canonical_order(string &line) {
     for (size_t j = 0; j+4 <= line.size(); ++j) {
@@ -252,13 +360,7 @@ string reader_spelling(string line) {
         const size_t n = word.size()/2;
         vector<size_t> chosen(tags.begin()+pos, tags.begin()+pos+n);
         pos += n;
-        // Move only an existing fathatan. A shadda stays on its consonant.
-        if (n >= 2 && !chosen.back() && word.compare(word.size()-2, 2, "ا") == 0 &&
-            (chosen[n-2] == 5 || chosen[n-2] == 12)) {
-            chosen[n-2] = chosen[n-2] == 12 ? 8 : 0;
-            chosen.back() = 5;
-        }
-        vowel_spelling(word, chosen, chosen.back());
+        style_reader_word(word, chosen);
         if (!result.empty()) result += ' ';
         result += render(word, chosen, false);
     }
@@ -504,6 +606,27 @@ int main(int argc, char **argv) {
         }
         if (argc == 2 && string(argv[1]) == "normalize-spelling") {
             for (string line; getline(cin, line);) cout << reader_spelling(line) << '\n';
+            return 0;
+        }
+        if (argc > 1 && string(argv[1]) == "--word-beam") {
+            require(argc == 4, "--word-beam RANKER MODEL");
+            beam_restore(argv[2], true, argv[3]);
+            return 0;
+        }
+        if (argc > 1 && string(argv[1]) == "beam-scores") {
+            require(argc == 4, "beam-scores RANKER MODEL");
+            beam_restore(argv[2], true, argv[3], true);
+            return 0;
+        }
+        if (argc > 1 && string(argv[1]) == "beam-counts") {
+            require(argc == 3, "beam-counts TRAIN");
+            word_beam::Model beam;
+            train(argv[2], &beam);
+            return 0;
+        }
+        if (argc > 1 && string(argv[1]) == "beam-features") {
+            require(argc == 4, "beam-features COUNTS SCORES");
+            beam_restore(argv[2], false, argv[3]);
             return 0;
         }
         if (argc > 1 && string(argv[1]) == "--context-rank") {

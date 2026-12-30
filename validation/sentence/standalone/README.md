@@ -662,3 +662,41 @@ The wider Q8 gained 51 words on development but lost 63 on the main panel (377 c
 In the [direct comparison against Ichkil](adaptation/teacher.json), both files used the same native restorer and reader spelling. This path omits the extra final-alif vote. The wider student scored 6,215 against Ichkil’s 6,172 on development and **19,202 against 19,782** on the main panel. The paired interval for the main difference was −3.21 to −2.09 points. The wider student corrected 458 words and lost 1,038. The original independent checkpoint remains preferable on the main panel.
 
 For both trained students, native F32 export matched all 27,873 decisions on the padded check, with maximum absolute score error below 0.000013. Q8 changed 20 decisions in the domain fit (+2 exact words) and 17 in the wider fit (−2 exact words). This checks the export separately from the unpadded C++ scores above. Both trained files remain private research artifacts.
+
+## Ranking complete readings from three vowel choices
+
+We added an optional [C++ whole-word decoder](../../../experiments/README.md#ranking-complete-readings-from-three-vowel-choices) to the independent conditional Q8 checkpoint. The neural network and its spelling rules are unchanged. Where the model supplies a mark, we consider the three highest nonempty scores. We keep the 12 best sequences by cumulative score gap as we extend the word. We freeze bare positions and spelling edits. This lets a word receive a reading absent from the training inventory.
+
+The ranker uses five neural and edit features plus presence and log count for each of 22 contexts. It looks up evidence for internal readings, complete words and endings using the neighboring unpointed words. Training on the [screened 2,266,466 words](spans/sources.json) retained 1,821,635 count entries with at least three observations. The 49 coefficients were fitted on development words with a reachable reference and more than one candidate. We minimized conditional cross-entropy with an L2 penalty toward the neural score alone. All scored words remain in the evaluation denominator.
+
+### Independent model
+
+The [independent ranker](attention/beam.json) used five folds of the 86 development reports assigned by report index modulo five. We tested how far to move from the original scores toward the fitted coefficients. Across the held-out folds, strengths 0, 0.25, 0.5, 0.75 and 1 gave 6,153, 6,176, 6,194, 6,206 and 6,215 exact words. We refitted at full strength on all development reports. The first row below includes this refit.
+
+| Panel | Scored words | Conditional Q8 | Ranked | Reference in beam | Corrected | Lost |
+|---|---:|---:|---:|---:|---:|---:|
+| Development | 7,282 | 6,153 | 6,226 | 6,779 | 129 | 56 |
+| Initial 66 reports | 6,388 | 5,678 | 5,682 | 6,122 | 62 | 58 |
+| Main 259 reports | 21,601 | 19,275 | 19,336 | 20,749 | 262 | 201 |
+| Additional 7 reports | 321 | 287 | 286 | 299 | 1 | 2 |
+
+On the main panel, word accuracy rose from 89.23% to **89.51%**. The paired 95% interval was +0.063 to +0.494 percentage points across 10,000 resamples of reports within books. Of 259 reports, 80 improved, 58 declined and 121 tied. The gain split into 45 words in *Kāmil* and 16 across the *al-Kāfī* books. Internal readings gained 80 exact words, while correct supplied endings fell by 17. The smaller panels gave uncertain results. These are familiar works and the comparison cannot establish performance on unseen editions.
+
+A perfect choice among the proposed readings could recover 20,749 words. That would clear 95% on this panel. The current ranker still needs 1,185 more correct words to reach 20,521. The 852 missing reference readings cannot be recovered by score changes alone.
+
+The hosted test reproduced the original decoder line by line, independently enumerated the candidate labels and score gaps, and checked all final native predictions against score replay. A second hosted fit reproduced every aggregate. Packing the count table and coefficients reduced their combined size from 41,255,648 to 13,072,281 bytes. We verified every key, count and coefficient against the text representation. The independent model also requires its 6,594,592-byte GGUF. The optional ranker adds storage and work at inference, and the original single-file command remains available.
+
+### Ranking the adapted reader
+
+We repeated the fit on the [full adaptation](adaptation/full.json) using a [separate ranker](adaptation/beam.json). The original reader uses 16 output labels, two of which represent no mark. We took the higher bare score and mapped the remaining labels by mark string. For normalized reports we split at the last available space within the reader window. The projected scores with reader spelling reproduced the existing native reader output on every line before ranking. When the spelling policy moved fatḥatan to the final alif, the ranker left that edit alone.
+
+The five development folds gave 6,273, 6,281, 6,286, 6,296 and 6,298 exact words across the same strength grid. Full strength won. The first row uses the final fit on the entire development panel.
+
+| Panel | Scored words | Adapted reader | Ranked | Reference in beam | Corrected | Lost |
+|---|---:|---:|---:|---:|---:|---:|
+| Development | 7,282 | 6,273 | 6,309 | 6,618 | 66 | 30 |
+| Initial 66 reports | 6,388 | 5,866 | 5,868 | 6,186 | 32 | 30 |
+| Main 259 reports | 21,601 | 19,916 | 19,921 | 20,898 | 125 | 120 |
+| Additional 7 reports | 321 | 283 | 281 | 292 | 1 | 3 |
+
+The main result rose from 92.20% to 92.22%. The paired 95% interval for the five-word gain ranged from −0.140 to +0.187 percentage points. The ranker adds 13,072,340 bytes for this model. The evidence gives little reason to pay that cost on the adapted reader. The original Ichkil with matched spelling scored 19,782/21,601 in the [earlier comparison](#separate-model-gains-from-spelling). The interval here measures the added ranker alone. Neither ranking experiment used the two protected volumes or the al-Ṭūsī control.

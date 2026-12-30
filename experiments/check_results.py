@@ -853,6 +853,60 @@ def check_distilled_choices():
             assert data["standalone"] == results["matched"]["works"][book]["standalone"]
 
 
+def check_word_beam(reader=False):
+    if reader:
+        prior = load("standalone/adaptation/full-native")
+        test = load("standalone/adaptation/beam")
+        panels = {p: reports["matched"] for p, reports in prior["panels"].items()}
+        assert test["reader_header"] == 7+2+len("ابتثجحخدذرزسشصضطظعغفقكلمنهوىيءآأؤإئة")+14
+        assert test["entries"] == load("standalone/attention/beam")["entries"]
+    else:
+        prior = load("standalone/attention/repeat-native")
+        panels = prior["panels"]
+        test = load("standalone/attention/beam")
+        assert "reader_header" not in test
+    assert test["sources"] == hashlib.sha256((ROOT/"standalone/spans/sources.json").read_bytes()).hexdigest()
+    assert test["model"] == prior["candidate"]
+    assert set(test["files"]) == {"ranker.bin"}
+    minimum = test.get("reader_header", 0)+400+65536*4+7*test["entries"]
+    excess = test["files"]["ranker.bin"]["bytes"]-minimum
+    assert 0 <= excess <= 4*test["entries"] and excess % 4 == 0
+    for file in test["files"].values():
+        assert file["bytes"] > 0 and len(bytes.fromhex(file["sha256"])) == 32
+    assert 0 < test["entries"] <= 20000000
+    selection = test["selection"]
+    grid, folds = selection["grid"], selection["folds"]
+    assert grid == [0, .25, .5, .75, 1]
+    assert len(folds) == 5 and all(len(row) == len(grid) for row in folds)
+    votes = [sum(col) for col in zip(*folds)]
+    assert votes[0] == test["coverage"]["dev"]["baseline"]
+    assert max(votes) <= test["coverage"]["dev"]["reachable"]
+    assert selection["strength"] == grid[votes.index(max(votes))]
+    assert test["panels"].keys() == test["full"].keys() == test["coverage"].keys() == panels.keys()
+    for panel, selected in test["panels"].items():
+        full = test["full"][panel]
+        if selection["strength"] == 1:
+            assert selected == full
+        if not selection["strength"]:
+            assert not selected["total"]["paired"]["changed"]
+        coverage = test["coverage"][panel]
+        assert coverage["baseline"] == panels[panel]["total"]["standalone"]["exact"]
+        for report in selected, full:
+            check_report_errors(report)
+            previous = panels[panel]["works"]
+            assert report["works"].keys() == previous.keys()
+            compatible = 0
+            for book, data in report["works"].items():
+                assert data["previous"] == previous[book]["standalone"]
+                assert data["reports"] == previous[book]["reports"]
+                before, after = [data[k]["exact"]+data["errors"][k]["choice_only"]
+                                 for k in ("previous", "standalone")]
+                assert before == after
+                compatible += before
+            assert coverage["baseline"] <= coverage["reachable"] <= compatible
+            assert report["total"]["standalone"]["exact"] <= coverage["reachable"]
+
+
 def check_attention_cpu():
     root = "standalone/attention/"
     repeats = load(root+"cpu")
@@ -1015,6 +1069,8 @@ def check():
     check_context_rank("context-guided")
     check_ichkil_adaptation()
     check_distilled_choices()
+    check_word_beam()
+    check_word_beam(reader=True)
     check_final_alif()
     check_attention_cpu()
     check_word_context()
