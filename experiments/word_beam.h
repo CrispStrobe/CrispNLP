@@ -281,6 +281,49 @@ public:
     }
 };
 
+// Compare the strongest reading before and after the shared mark network.
+// The fallback is the exact previous winner, including its lexical context.
+struct EditGate {
+    using Inputs = std::array<double, 12>;
+    bool enabled = false;
+    Inputs weights{};
+
+    struct Option {
+        double parent = 0, trial = 0;
+        double frequency = 0, stem = 0;
+    };
+
+    size_t select(const vector<Candidate> &beam, const std::array<Option, width> &scores,
+                  bool supported, std::ostream *trace) const {
+        size_t parent = 0, trial = 0;
+        for (size_t j = 1; j < beam.size(); ++j) {
+            if (scores[j].parent > scores[parent].parent) parent = j;
+            if (scores[j].trial > scores[trial].trial) trial = j;
+        }
+        Inputs x{};
+        if (parent != trial) {
+            double runner = scores[parent].trial;
+            for (size_t j = 0; j < beam.size(); ++j)
+                if (j != trial) runner = std::max(runner, scores[j].trial);
+            const auto &a = beam[parent], &b = beam[trial];
+            const auto &s = scores[parent], &t = scores[trial];
+            x = {1., std::log1p(t.trial-runner), std::log1p(t.trial-s.trial),
+                 std::log1p(s.parent-t.parent), std::tanh(a.internal-b.internal),
+                 std::tanh(a.ending-b.ending), double(a.tags.back() != b.tags.back()),
+                 double(!trial)-double(!parent), std::tanh((t.frequency-s.frequency)/4),
+                 std::tanh((t.stem-s.stem)/4), double(supported), double(b.changes > 1)};
+        }
+        const double score = std::inner_product(weights.begin(), weights.end(), x.begin(), 0.);
+        const auto chosen = score >= 0 ? trial : parent;
+        if (trace) {
+            *trace << parent << ' ' << trial << ' ' << chosen << ' ' << std::setprecision(17) << score;
+            for (double v : x) *trace << ' ' << v;
+            *trace << '\n';
+        }
+        return chosen;
+    }
+};
+
 class Model {
     // Share the high 16 fingerprint bits across each bucket. Keep the low
     // 48 bits and a count together for binary search. Large counts are exact.
@@ -292,6 +335,7 @@ class Model {
     Features weights{};
     Context context;
     MarkPatterns patterns;
+    EditGate gate;
 
     uint32_t lookup(uint64_t id) const {
         const size_t bucket = id >> 48;
@@ -372,6 +416,17 @@ public:
             }
             check(bool(in.read(magic, 4)), "missing reader counts");
         }
+        gate.enabled = string(magic, 4) == "CWG1";
+        if (gate.enabled) {
+            for (double &v : gate.weights) {
+                const auto bits = get(in, 8);
+                static_assert(sizeof(v) == sizeof(bits), "expected 64-bit double");
+                std::memcpy(&v, &bits, sizeof(v));
+                check(std::isfinite(v) && std::abs(v) <= 100, "invalid confidence parameter");
+            }
+            check(bool(in.read(magic, 4)) &&
+                  (string(magic, 4) == "CWM1" || string(magic, 4) == "CWP1"), "missing mark scorer");
+        }
         patterns.standalone = string(magic, 4) == "CWM1";
         if (patterns.standalone || string(magic, 4) == "CWP1") {
             for (double &v : patterns.strength) {
@@ -442,14 +497,17 @@ public:
     }
 
     Tags choose(const vector<string> &words, size_t i, const Tags &base, const Scores *scores,
-                std::ostream *probe = nullptr) const {
+                std::ostream *probe = nullptr, std::ostream *trace = nullptr) const {
         double best = 0;
-        Tags result = base;
+        size_t winner = 0;
+        std::array<EditGate::Option, width> options;
+        const auto beam = propose(base, scores);
         Features anchor{};
         const auto h = context ? context.hidden(words, i) : Context::Vector{};
         const auto marks = patterns ? patterns.evaluate(words, i, base) : vector<Scores>{};
         double reference = 0;
-        for (const auto &item : propose(base, scores)) {
+        for (size_t k = 0; k < beam.size(); ++k) {
+            const auto &item = beam[k];
             auto row = features(words, i, item, base);
             if (!item.changes) anchor = row;
             double value = 0;
@@ -470,6 +528,7 @@ public:
                 if (probe) *probe << ' ' << delta;
                 value += context.strength*delta;
             }
+            const double parent = value;
             if (patterns) {
                 std::array<double, 2> delta{};
                 for (size_t j = 0; j < base.size(); ++j) {
@@ -480,13 +539,15 @@ public:
                 value += patterns.strength[0]*delta[0]+patterns.strength[1]*delta[1];
             }
             if (probe) *probe << '\n';
+            if (gate.enabled || trace) options[k] = {parent, value, row[5], row[21]};
             if (value > best) {
                 best = value;
-                result = item.tags;
+                winner = k;
             }
         }
         if (probe) *probe << '\n';
-        return result;
+        if (gate.enabled || trace) winner = gate.select(beam, options, anchor[6] != 0, trace);
+        return beam[winner].tags;
     }
 };
 } // namespace word_beam

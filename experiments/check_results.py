@@ -1216,6 +1216,119 @@ def check_compact_patterns():
         assert timing["max_peak_kib"] == max(t["peak_kib"] for t in timing["runs"]) > 0
 
 
+def check_edit_gate():
+    root = "standalone/attention/"
+    for compact in (False, True):
+        previous = load(root+("compact-patterns" if compact else "beam-patterns"))
+        run = load(root+("compact-gate" if compact else "full-gate"))
+        assert run["compact"] == compact and run["model"] == previous["model"]
+        assert run["previous"] == previous["sha256"]
+        assert run["bytes"] == previous["bytes"]+100 and len(bytes.fromhex(run["sha256"])) == 32
+        sel = run["selection"]
+        assert sel["policies"] == ["accept", "margin-0.125", "margin-0.25", "margin-0.5",
+                                   "margin-1.0", "margin-2.0", "logistic-0.4", "logistic-0.5", "logistic-0.6"]
+        assert len(sel["folds"]) == len(sel["training"]) == 5
+        assert all(len(row) == len(sel["policies"]) and min(row) >= 0 for row in sel["folds"])
+        assert min(sel["training"]) > 0 and sel["refit"] > 0
+        assert len(sel["weights"]) == 12 and all(-100 <= v <= 100 for v in sel["weights"])
+        totals = [sum(col) for col in zip(*sel["folds"])]
+        assert sel["selected"] == sel["policies"][totals.index(max(totals))]
+        assert sel["tested"] == ("logistic-0.5" if sel["selected"] == "accept" else sel["selected"])
+        if compact:
+            assert totals[0] == previous["panels"]["dev"]["total"]["standalone"]["exact"]
+        else:
+            selection = previous["selection"]
+            i, j = (selection["grid"].index(v) for v in selection["strengths"])
+            votes = selection["folds"]
+            assert [v[0] for v in sel["folds"]] == [
+                a[i]+b[j] for a, b in zip(votes["unsupported"], votes["supported"])]
+        for field in ("parent", "panels", "groups", "probe"):
+            assert run[field].keys() == previous["panels"].keys()
+        for panel, report in run["panels"].items():
+            old = previous["panels"][panel]
+            parent = run["parent"][panel]
+            check_report_errors(report)
+            check_report_errors(parent)
+            assert report["works"].keys() == parent["works"].keys() == old["works"].keys()
+            for book, data in report["works"].items():
+                baseline = old["works"][book]
+                relative = parent["works"][book]
+                assert data["reports"] == relative["reports"] == baseline["reports"]
+                assert data["previous"] == baseline["standalone"]
+                assert relative["previous"] == baseline["previous"]
+                assert relative["standalone"] == data["standalone"]
+            groups = run["groups"][panel]
+            assert set(groups) == {"unsupported", "supported"}
+            for group in groups.values():
+                c = Counter(group)
+                assert 0 <= c["protected"] <= c["lost"] and 0 <= c["forgone"] <= c["corrected"]
+                assert c["protected"]+c["forgone"] <= c["rejected"] <= c["changes"] <= c["words"]
+            total = sum((Counter(group) for group in groups.values()), Counter())
+            assert total["words"] == old["total"]["previous"]["words"]
+            for key, a, b in (("corrected", "forgone", "protected"), ("lost", "protected", "forgone"),
+                              ("changed", "rejected", "rejected")):
+                n = total["changes" if key == "changed" else key]
+                assert n == old["total"]["paired"].get(key, 0)
+                assert n-total[a] == parent["total"]["paired"].get(key, 0)
+                assert total[b] == report["total"]["paired"].get(key, 0)
+            probe = run["probe"][panel]
+            assert probe["words"] >= total["words"] and probe["edits"] >= total["changes"]
+            assert 0 <= probe["scores"] < 1e-8 and 0 <= probe["features"] < 1e-8
+
+
+def check_joint_patterns():
+    root = "standalone/attention/"
+    previous = load(root+"beam-patterns")
+    run = load(root+"joint-patterns")
+    assert run["model"] == previous["model"] and run["previous"] == previous["sha256"]
+    assert run["ichkil"] == previous["ichkil"] and run["bytes"] == previous["bytes"]
+    assert len(bytes.fromhex(run["sha256"])) == 32
+    sel = run["selection"]
+    assert sel["grid"] == [0, .25, .5, .75, 1]
+    assert len(sel["folds"]) == 5
+    for fold in sel["folds"]:
+        assert len(fold) == len(sel["grid"])
+        assert len({v["words"] for v in fold}) == 1
+        assert all(v["words"] > 0 and v["exact"] >= 0 and 0 <= v["log_loss"] < 1000 for v in fold)
+    default = load(root+"full-gate")["selection"]["folds"]
+    assert [row[0]["exact"] for row in sel["folds"]] == [row[0] for row in default]
+    totals = [sum(v["exact"] for v in fold) for fold in zip(*sel["folds"])]
+    assert sel["selected"] == sel["grid"][totals.index(max(totals))]
+    t = sel["tested"]
+    assert t == (sel["selected"] or 1)
+    for name in ("prior", "joint", "exported"):
+        assert len(sel[name]) == 52 and all(-100 <= v <= 100 for v in sel[name])
+        assert all(0 <= v <= 4 for v in sel[name][-3:])
+    assert sel["prior"][-2:] == previous["tested_strengths"]
+    assert sel["prior"][-3] == load(root+"beam-context")["tested_strength"]
+    for a, b, c in zip(sel["prior"], sel["joint"], sel["exported"]):
+        assert abs((1-t)*a+t*b-c) < 1e-10
+    for key in ("panels", "reference", "likelihood", "groups"):
+        assert run[key].keys() == previous["panels"].keys()
+    for panel, report in run["panels"].items():
+        ref = run["reference"][panel]
+        check_report_errors(report)
+        check_report_errors(ref)
+        groups = run["groups"][panel]
+        assert set(groups) == {"unsupported", "supported"}
+        for k in ("corrected", "lost"):
+            assert sum(v[k] for v in groups.values()) == report["total"]["paired"].get(k, 0)
+        old, new = run["likelihood"][panel]
+        assert 0 < old["words"] == new["words"] <= report["total"]["standalone"]["words"]
+        if panel == "dev":
+            assert old["words"] == sum(fold[0]["words"] for fold in sel["folds"])
+        for metrics, field in ((old, "previous"), (new, "standalone")):
+            assert metrics["exact"] == report["total"][field]["exact"] and 0 <= metrics["log_loss"] < 1000
+        assert report["works"].keys() == ref["works"].keys() == previous["panels"][panel]["works"].keys()
+        for book, data in report["works"].items():
+            before = previous["panels"][panel]["works"][book]
+            direct = ref["works"][book]
+            assert data["previous"] == before["standalone"]
+            assert data["reports"] == before["reports"] == direct["reports"]
+            assert direct["standalone"] == data["standalone"]
+            assert direct["previous"] == previous["reference"][panel]["works"][book]["previous"]
+
+
 def check_attention_cpu():
     root = "standalone/attention/"
     repeats = load(root+"cpu")
@@ -1386,6 +1499,8 @@ def check():
     check_beam_context()
     check_beam_patterns()
     check_compact_patterns()
+    check_edit_gate()
+    check_joint_patterns()
     check_final_alif()
     check_attention_cpu()
     check_word_context()

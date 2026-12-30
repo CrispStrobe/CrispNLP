@@ -598,3 +598,7 @@ same 259 reports. The [compact option](experiments/README.md#using-the-mark-netw
 reached **89.58%** with 9.77 MB. Both improved on the independent Q8 model
 alone. The full system still trails original Ichkil by 392 words. The adapted
 model selected zero weight for the new scorer.
+
+[Confidence checks and joint fitting](validation/sentence/standalone/README.md#checking-confidence-before-a-vowel-edit)
+did not improve exact words on the 259 reports. The full and compact results
+above use the original pattern scores without a confidence threshold.

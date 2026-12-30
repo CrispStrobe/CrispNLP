@@ -759,6 +759,42 @@ echo 'إنما الأعمال بالنيات' | ../../experiments/restore_arabic
 
 The evaluator accepts the independent score cache as an optional final argument. Verify both digests in `compact-patterns.json`. Its `panels` section compares the new file with the GGUF alone, `ranked` compares the full ranker with the GGUF alone and `comparison` compares the new file with the full ranker. In `bench.json`, `published` refers to the full shared-pattern ranker.
 
+### Checking confidence before a vowel edit
+
+The optional confidence check considers the two winners from a single beam. One uses the scores before applying the shared mark network, the other uses the complete pattern scores. If they differ, the decoder can reject the edit and return the earlier winner. Both decisions preserve the same bare positions. See the [paired confidence results](../validation/sentence/standalone/README.md#checking-confidence-before-a-vowel-edit).
+
+Run on a CPU worker after the [shared pattern experiments](#shared-letter-patterns-for-rare-readings). The full input directory needs the matching `model.gguf`, `ranker.bin`, `patterns.json`, `pattern-evaluation.json`, `penalties.json` and `evaluation.json` from the preceding experiments. The compact directory needs `model.gguf`, `compact.bin`, `patterns.json` and `compact-patterns.json`.
+
+```sh
+bash ../../experiments/standalone.sh --build-only
+python ../../experiments/test_edit_gate.py ./crispnlp-tashkeel
+cp shared/patterns.json tuned/penalties.json independent-context/evaluation.json independent-patterns/
+cp shared/patterns.json tuned/model.gguf compact-patterns/
+export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+python ../../experiments/evaluate_edit_gate.py runtime standalone-spans \
+    ./crispnlp-tashkeel independent-patterns full-check
+python ../../experiments/evaluate_edit_gate.py runtime standalone-spans \
+    ./crispnlp-tashkeel compact-patterns compact-check
+```
+
+The optional last argument is the independent score cache. The evaluator writes `gate.json` and `gate.bin` into a new output directory. In `selection`, `selected` is the development winner and `tested` identifies the exported file. If `accept` wins, retain the input ranker. In that case the output file is a diagnostic with a 0.5 logistic cutoff. To reproduce a tested file's output, use `../../experiments/restore_arabic.sh --word-beam full-check/gate.bin independent-patterns/model.gguf` or the matching compact pair. Verify the SHA-256 values under `sha256` and `model` first.
+
+The `CWG1` prefix contains twelve little-endian binary64 coefficients including the intercept adjusted for the threshold. It precedes the existing `CWP1` or `CWM1` file. The decoder accepts nonnegative scores. For verification, `beam-decisions RANKER SCORES` replays cached Q8 scores on the same normalized input. Each output row contains the zero-based earlier, proposed and final reading indices, the decision score and all twelve features. A row with identical winners has zero features. Inference uses only the native executable, its runtime library and the two matching model files.
+
+### Fitting the pattern and context scores together
+
+The [joint fit](../validation/sentence/standalone/README.md#fitting-the-pattern-and-context-scores-together) uses the same full pattern input as the preceding confidence experiment. Include `context.json` from context training alongside the earlier files. It changes the 49 original coefficients, one context strength and two pattern strengths. It preserves the native file layout, candidate set, training counts and both neural networks.
+
+```sh
+cp context/context.json independent-patterns/
+python ../../experiments/refit_beam_patterns.py runtime standalone-spans \
+    ./crispnlp-tashkeel independent-patterns joint-patterns
+echo 'إنما الأعمال بالنيات' | ../../experiments/restore_arabic.sh \
+    --word-beam joint-patterns/ranker.bin independent-patterns/model.gguf
+```
+
+The optional last argument supplies the independent score cache. The evaluator checks the prior coefficients by reconstructing the file byte for byte, then verifies each new decoded line and compares it with original Ichkil. In `refit.json`, `selection.selected` is the development interpolation weight and `selection.tested` is the exported weight. If zero wins, the original ranker remains selected and the evaluator writes the complete joint fit only for diagnosis. Check the GGUF and ranker digests against `model` and `sha256`.
+
 ### Single-file Arabic inference
 
 For a compact recurrent GGUF, use the same pinned runtime and build as the larger standalone system. Feed normalized unpointed Arabic reports, one per line. This mode prints one restored line per input and needs no correction tables or Python runtime.

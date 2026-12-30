@@ -881,3 +881,52 @@ The [Linux CPU benchmark](attention/pattern-speed.json) used the same first eigh
 | Q8 and full ranker | 25,215,861 | 1.0793 | 38,560 |
 
 The compact files save 15,440,901 bytes against the full pair. The two options remain experimental. The smaller panels show mixed results and these comparisons cannot establish performance on unseen editions.
+
+## Checking confidence before a vowel edit
+
+We tested whether a [native confidence check](../../../experiments/README.md#checking-confidence-before-a-vowel-edit) could reduce losses from the shared mark network. We compared the winning readings before and after adding the network's scores to each candidate. The earlier reading comes from the lexical and context ranker for the full model and from the Q8 model with spelling for the compact version. Rejecting a change restores that earlier reading. Neither decoder changes the spelling policy or candidate inventory.
+
+The first rule accepts every proposed edit. Five alternatives require the new winner to beat its nearest rival by at least 0.125, 0.25, 0.5, 1 or 2 score units. Three more use a logistic model with cutoffs of 0.4, 0.5 and 0.6. We selected the first maximum by total exact words on the 86 development reports, keeping reports together in five folds. If accepting every edit wins, we retain that decoder and measure the 0.5 logistic cutoff as a diagnostic only.
+
+We fitted the logistic model only on disagreements where exactly one of the two winners matched the reference. Its score estimates a preference conditional on that choice. It does not estimate the probability that a word is correct. The twelve inputs cover the intercept, the score gaps to the nearest rival and between the two winners under each scoring rule, changes in Q8 internal and ending scores, an ending change, agreement with the Q8 anchor, differences in complete and internal reading frequencies, support for the anchor and a multiple-edit indicator. Frequency and support inputs are zero in the compact decoder. We used the regularized logistic objective with a diagonal penalty of 1 for the intercept and 8 for the other coefficients.
+
+For each held-out development fold the full model refitted its 49 original lexical coefficients on the other four. To train that fold's confidence model we predicted each of the four training folds from coefficients fitted on the remaining three. This excluded the outer fold's labels from both fits. For the final logistic fit we used the predictions on each outer fold. The compact model has no lexical coefficients to refit. Both kept their previously chosen neural checkpoints and edit strengths. Those settings had seen development labels. The folds support model selection, with no comparison-panel labels used to choose a rule.
+
+### Rejected edits
+
+The [full model](attention/full-gate.json) selected the 0.5 logistic cutoff with 6,239 exact words across development folds. Keeping every edit yielded 6,236 and the best simple margin gave 6,238. The final logistic fit had 129 examples. The [compact model](attention/compact-gate.json) selected a margin of 0.125 with 6,215 exact words, two more than keeping every edit. Its logistic fit had 210 examples.
+
+| Selected check | Development refit / 7,282 | Initial / 6,388 | Main / 21,601 | Additional / 321 |
+|---|---:|---:|---:|---:|
+| Full, accept every edit | 6,240 | 5,710 | 19,390 | 289 |
+| Full, logistic 0.5 | 6,248 | 5,695 | 19,371 | 288 |
+| Compact, accept every edit | 6,213 | 5,700 | 19,351 | 285 |
+| Compact, margin 0.125 | 6,215 | 5,704 | 19,348 | 287 |
+
+A protected word was correct before the mark network and wrong after it. A forgone correction was wrong before the network and correct after it. The remaining rejected edits exchange two incorrect readings. We counted all scored words, even where neither reading matched. Support refers to the Q8 anchor appearing at least three times in the training table. We reconstructed this group for the compact analysis from the training strings.
+
+| Main reports | Proposed changes | Rejected | Protected | Forgone | Both wrong | Net exact |
+|---|---:|---:|---:|---:|---:|---:|
+| Full, unsupported | 468 | 143 | 36 | 49 | 58 | −13 |
+| Full, supported | 62 | 16 | 3 | 9 | 4 | −6 |
+| Compact, unsupported | 566 | 47 | 8 | 7 | 32 | +1 |
+| Compact, supported | 178 | 35 | 9 | 13 | 13 | −4 |
+
+The full check lost 19 net words on the 259 reports. The paired 95% interval was −0.171 to 0.000 percentage points over 10,000 resamples within books. The compact check lost three, with an interval of −0.070 to +0.046 points. The full check also lost 15 on the initial reports. Keep both existing decoders without a rejection step. Neither result supports a general confidence threshold across editions.
+
+The native checks replayed the previous winner, proposed winner, final winner, twelve confidence inputs and decision score on every input word. The maximum absolute discrepancy in inputs and scores was below 0.000000000000002. All three reading indices and every final native output line matched the independent calculation. Separate tests exercised ties, rejection, agreement, invalid model parameters and alignment of labels with the disagreements used in logistic fitting.
+
+### Fitting the pattern and context scores together
+
+The [joint fit](attention/joint-patterns.json) used every development word where the correct reading occurred among at least two candidates. This supplied 6,779 training decisions for the final fit, compared with 129 examples for the full model's logistic check. We used the original cross-entropy objective and a squared distance penalty of 16 toward the Q8 scores alone. All 52 coefficients were fitted together, including the 49 original features, context score and both pattern scores. After fitting, we clipped the three neural strengths to the supported interval from zero to four.
+
+We interpolated the two coefficient sets on the same five development folds, refitting both versions of the lexical coefficients inside each fold. We retained the original edit costs and previously selected neural strengths on the original side. Interpolation weights 0, 0.25, 0.5, 0.75 and 1 yielded 6,236, 6,234, 6,229, 6,233 and 6,225 exact words. Zero won. The [exported experiment](../../../experiments/README.md#fitting-the-pattern-and-context-scores-together) uses weight 1 as a diagnostic only. It has the same byte count as the original full ranker, and the native output matched score replay for every line.
+
+| Panel | Scored words | Original exact | Joint exact | Words for log loss | Original log loss | Joint log loss |
+|---|---:|---:|---:|---:|---:|---:|
+| Development refit | 7,282 | 6,240 | 6,234 | 6,779 | 0.2896 | 0.2406 |
+| Initial 66 reports | 6,388 | 5,710 | 5,716 | 6,122 | 0.2505 | 0.2144 |
+| Main 259 reports | 21,601 | 19,390 | 19,381 | 20,749 | 0.2267 | 0.1953 |
+| Additional 7 reports | 321 | 289 | 288 | 299 | 0.1294 | 0.1301 |
+
+Mean negative log probability over reachable references with multiple candidates improved on three panels. This measure ignores words with no correct candidate and is sensitive to probability changes that leave the winning reading unchanged. On the main reports, the joint model corrected 131 words and lost 140. The net change split into +1 for unsupported Q8 anchors and −10 for supported anchors. The paired 95% change was −0.188 to +0.104 percentage points. Keep the original coefficients for exact decoding. Neither this fit nor the confidence rules used the protected volumes or the al-Ṭūsī control.

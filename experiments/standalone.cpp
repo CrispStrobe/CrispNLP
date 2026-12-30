@@ -281,7 +281,7 @@ vector<Scores> reader_scores(crispembed_diacritizer *model, const vector<int32_t
     return output;
 }
 
-void beam_restore(const char *table, bool native, const char *source, bool dump = false) {
+void beam_restore(const char *table, bool native, const char *source, bool dump = false, bool decisions = false) {
     word_beam::Model beam;
     beam.load(table);
     ifstream cache;
@@ -324,7 +324,8 @@ void beam_restore(const char *table, bool native, const char *source, bool dump 
             }
             if (beam.window) style_reader_word(word, tags);
             else vowel_spelling(word, tags, vote);
-            auto chosen = beam.choose(words, i, tags, scores.data()+start, native ? nullptr : &cout);
+            auto chosen = beam.choose(words, i, tags, scores.data()+start,
+                                      native || decisions ? nullptr : &cout, decisions ? &cout : nullptr);
             if (native) {
                 if (i) cout << ' ';
                 cout << render(word, chosen, false);
@@ -622,6 +623,11 @@ int main(int argc, char **argv) {
             require(argc == 3, "beam-counts TRAIN");
             word_beam::Model beam;
             train(argv[2], &beam);
+            return 0;
+        }
+        if (argc > 1 && string(argv[1]) == "beam-decisions") {
+            require(argc == 4, "beam-decisions RANKER SCORES");
+            beam_restore(argv[2], false, argv[3], false, true);
             return 0;
         }
         if (argc > 1 && string(argv[1]) == "beam-features") {

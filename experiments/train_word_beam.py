@@ -143,7 +143,7 @@ def render(rows, readings, indices):
 def fit(x, valid, y, subset):
     keep = subset & (y >= 0) & valid[:, 1]
     features, mask, gold = (torch.from_numpy(a[keep]) for a in (x, valid, y))
-    prior = torch.zeros(DIM, dtype=torch.double)
+    prior = torch.zeros(x.shape[-1], dtype=torch.double)
     prior[:2] = 1.
     params = prior.clone().requires_grad_()
     opt = torch.optim.LBFGS([params], max_iter=80, line_search_fn="strong_wolfe")
