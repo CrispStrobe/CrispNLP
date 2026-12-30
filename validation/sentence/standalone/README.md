@@ -978,3 +978,50 @@ The [training receipt](transfer/transfer-fit.json) records 955,319 new marked po
 The mixed model corrected 57 words on the new sample and lost 38 relative to the unchanged compact model (+0.24 points, interval +0.012 to +0.461). Relative to equal-budget replay it also gained 19 (+0.013 to +0.453). All 19 came from history. On the main reports, mixing corrected 72 and lost 104 relative to the unchanged model (−0.15 points, interval −0.263 to −0.038). Its loss of seven relative to replay had an interval spanning zero. These are exploratory intervals without adjustment for multiple comparisons.
 
 The mixed model still trailed the independent full ranker by 12 words and original Ichkil with reader spelling by 461 on the new sample. The independent GGUF alone scored 5,890. The adapted reader with the previously rejected diagnostic pattern scorer scored 6,337. Keep the existing defaults. Compare joint placement and vowel choice on a further reviewed work before drawing conclusions about generalization.
+
+## Joint letter scores for the independent decoder
+
+The [joint network](transfer/joint-fit.json) learned from all 9,911,724 letters of 2,572,150 scorable training words. These included 1,959,185 bare letters. We used the earlier screened fit plus the four Tashkeela training works, retaining the [two reserved works](#transfer-to-two-tashkeela-works) for evaluation. This reuses the same private research data and [source notices](../../../experiments/README.md#transfer-to-two-tashkeela-works). No evaluation label supplies an input mask or a source cue. The pilot convention is fixed for all inference.
+
+We trained all sources for four epochs, then resumed the strongest checkpoint on pilot and related sources for two epochs. The first of those two gave 5,368/7,282 exact development words on its own. It matched the supplied pattern of bare and marked letters on 6,382 words. The network needs 4,286,528 bytes before the 12-byte mixing header.
+
+The [C++ decoder](../../../experiments/README.md#joint-letter-scores-for-the-independent-decoder) combines the new scores with the conditional Q8 output **before** spelling and candidate generation. Placement can now add or remove a mark. Vowel choice can change which alternatives enter the 12-reading beam. For each of two configurations we tested 36 pairs of strengths on the 86 development reports. Ties favor lower placement weight and then lower choice weight. The [evaluation record](transfer/joint-eval.json) includes the entire grid. Development scores include selection. The remaining panels have been inspected before and measure agreement with the supplied transcriptions.
+
+| Panel | Scored words | Q8 | Q8 with joint scores | Corrected / lost | Paired 95% change in points |
+|---|---:|---:|---:|---:|---:|
+| Development | 7,282 | 6,153 | 6,191 | 108 / 70 | +0.121 to +0.924 |
+| Main 259 reports | 21,601 | 19,275 | 19,322 | 190 / 143 | +0.050 to +0.373 |
+| History and prayers | 8,048 | 5,890 | 5,933 | 109 / 66 | +0.179 to +0.893 |
+| Initial 66 reports | 6,388 | 5,678 | 5,705 | 66 / 39 | +0.117 to +0.703 |
+| Additional 7 reports | 321 | 287 | 288 | 3 / 2 | −0.522 to +1.739 |
+
+The unranked model selected placement 0 and choice 0.5. Raw bare decisions stayed fixed. Changes in the winning vowel still affected the spelling rules. Among scorable letters on the main reports, spelling added five marks and removed six, with seven placement corrections and four losses. Another 625 letters switched between nonempty marks. On the two Tashkeela works the net gains were 27 words on history and 16 on prayers. The 5,933 combined matches (73.72%) exceed the previous full independent ranker's 5,912, but trail Ichkil's 6,361 with reader spelling. The 19,322 main matches (89.45%) trail the smaller compact decoder's 19,351 and full ranker's 19,390.
+
+With the full ranker, zero on both axes retained 6,240 development matches. The diagnostic run at 0.125 on each axis lost 50 development words and ten main words. It gained 19 words on history and prayers, where it corrected 36 placements and lost five. These opposing effects warrant a separate test of source conventions. Keep the existing ranker unchanged.
+
+The largest absolute difference between Python and native auxiliary scores across 170,365 letters was 0.00001145. Both configurations reproduced every decoded output line from independent score mixing followed by native spelling and optional ranking. The hosted checks also covered malformed headers, truncated files, bare letters, short words and context boundaries. Intervals use 10,000 paired report resamples within work. They exclude training variation and have no adjustment for multiple comparisons.
+
+### Matching the Tashkeela source convention
+
+On **6,949 words from two additional authors**, the source-calibrated decoder matched **5,807 (83.57%)**, up from **5,488 (78.98%)** with the independent Q8 alone. The 319-word gain reduced exact-word errors by 21.8%. It closed 319 of the 515 words separating the independent model from Ichkil with reader spelling. Ichkil still led by 196 words, or 2.82 percentage points.
+
+The [source comparison](transfer/joint-source.json) uses the [same network and a different source input](../../../experiments/README.md#matching-the-tashkeela-source-convention). The four extra works remained outside network training. After screening against prior sources and panels, we sampled at most one chunk per passage. Every passage from the two new test works was protected before sampling the calibration works. The al-Jaṣṣāṣ excerpt supplied fewer than 4,000 eligible words. Both test works are excerpts. An author held out of this experiment can still have appeared in earlier pretraining.
+
+| Author and work | Role | Passages | Scored words | Q8 | Pilot settings | Tashkeela settings | Ichkil |
+|---|---|---:|---:|---:|---:|---:|---:|
+| al-Ājurrī, Akhlāq ḥamalat al-Qurʾān | Calibration | 125 | 4,007 | 2,983 | 2,993 | 2,962 | — |
+| al-Bukhārī, Kashf al-asrār | Calibration | 75 | 4,050 | 3,033 | 3,061 | 3,259 | — |
+| Ibn Qayyim, al-Ṭuruq al-ḥukmiyya | New test | 81 | 4,026 | 3,209 | 3,227 | 3,363 | 3,500 |
+| al-Jaṣṣāṣ, Aḥkām al-Qurʾān | New test | 59 | 2,923 | 2,279 | 2,299 | 2,444 | 2,503 |
+
+Both placement and choice selected 1.0, the upper edge of the development grid. On 8,057 calibration words, unchanged Q8 matched 6,016, choice alone matched 6,095, placement alone matched 6,144 and the combination matched 6,221. The combined gain came from one work. On the two new test works, changing only the source category at the earlier strengths gained two words over the pilot settings, from 5,526 to 5,528. Changing the strengths at that source gave another 279.
+
+| Reference on the two new works | Corrected | Lost | Paired 95% change in points |
+|---|---:|---:|---:|
+| Independent Q8 | 471 | 152 | +3.88 to +5.32 |
+| Joint network with pilot settings | 383 | 102 | +3.39 to +4.73 |
+| Ichkil with reader spelling | 461 | 657 | −3.91 to −1.74 |
+
+Relative to the Q8 model, the native decoder added 156 marks and removed 321 on scored words. Of these 477 changes, 421 restored the supplied placement and 56 lost a match. Another 538 letters switched between nonempty marks. Native auxiliary scores differed from Python by at most 0.00001145 across calibration, new test and earlier samples. The native output matched score replay line for line.
+
+On the earlier two samples the same settings gained 140 words over Q8 on history and lost 112 on prayers. Their combined change of +28 had a paired interval of −0.34 to +1.03 points. Calibration for one source does not establish a general pointing convention. Use this profile experimentally. All four source files carry the same Tashkeela attribution and research limits as the [earlier study](#transfer-to-two-tashkeela-works). The intervals sample passages within works and do not estimate uncertainty across authors or editions.

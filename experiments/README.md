@@ -780,6 +780,44 @@ python ../../experiments/test_transfer_readers.py runtime ./crispnlp-tashkeel \
 
 The [transfer study](../validation/sentence/standalone/README.md#transfer-to-two-tashkeela-works) keeps the Q8 model, mark positions and CWM1 strengths fixed. Both arms start from the same compact network. Each epoch uses every new marked position once in the mixed arm and substitutes the same number of randomly drawn old positions in the replay arm. Both receive the same additional old positions, drawn without replacement and disjoint from the substitution set. Use seed 301230, batches of 4,096 positions, AdamW at 0.001 and two epochs. Choose by exact native development words, preferring the earlier epoch on ties. Compare the best of each with the unchanged parent, preferring the parent then replay on ties. Report both arms even if development rejects them. The 259 reports and both new works are evaluation only. In the evaluation JSON, `ranked` denotes the adapted reader's diagnostic shared-pattern scorer. In the separate reader comparison, `full` is the development-selected adapted table and `independent` uses the selected independent shared-pattern scorer. The two jobs must agree on every matched-spelling Ichkil versus adaptation count.
 
+### Joint letter scores for the independent decoder
+
+Use the [screened private research split and source notices](#transfer-to-two-tashkeela-works) above. The same restrictions apply to this experiment. Keep the four training works separate from both reserved works. Use the independent Q8 checkpoint and its selected `independent-patterns/ranker.bin` for the comparison.
+
+```sh
+bash ../../experiments/standalone.sh --build-only
+python ../../experiments/test_joint_letters.py ./crispnlp-tashkeel
+mkdir joint-training
+export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+python ../../experiments/train_joint_letters.py standalone-spans split joint-training
+python ../../experiments/evaluate_joint_letters.py runtime ./crispnlp-tashkeel \
+    standalone-spans split independent-patterns joint-training joint-eval
+echo 'إنما الأعمال بالنيات' | ../../experiments/restore_arabic.sh \
+    --joint-letters joint-eval/plain.bin independent-patterns/model.gguf
+echo 'إنما الأعمال بالنيات' | ../../experiments/restore_arabic.sh \
+    --joint-letters joint-eval/ranked.bin independent-patterns/ranker.bin independent-patterns/model.gguf
+```
+
+The Python trainer uses only the unpointed word, two words on either side and a source category. It includes bare letters of scorable words. It excludes entirely unmarked words and words with unrecognized mark combinations from supervision. The four source categories are pilot, related, Hadith API and Tashkeela. The native decoder uses the pilot category uniformly. The trained network has 32,768 shared embeddings of width 32, seven groups of four hashed inputs, a 96-unit ReLU layer and 15 logits.
+
+The `CJL1` file contains two little-endian float32 strengths for placement and choice followed by the `JLT1` network. All weights are stored as little-endian float32 in embedding, hidden and output order, with biases after their respective matrices. The first strength adds the auxiliary bare score minus the highest auxiliary mark score to the Q8 bare logit, scaled by the strength. The second adds scaled gaps from that highest auxiliary mark to the 14 Q8 mark scores. The decoder shifts those 14 scores together to preserve the original nonempty peak. It then applies spelling and optionally ranks complete readings.
+
+The [native comparison](../validation/sentence/standalone/README.md#joint-letter-scores-for-the-independent-decoder) selects each configuration independently on development. The grid includes zero on both axes. If both selected strengths are zero, the exported file tests 0.125 on each axis for diagnosis. Check `selection.best` and `selection.tested` before using the file. The experimental `joint-scores` and `beam-replay` commands check letter scores and final decisions offline. Normal inference uses only the native executable, library and matching model files.
+
+### Matching the Tashkeela source convention
+
+The source comparison reuses the same network and Q8 model. It changes the category from pilot to Tashkeela and selects the two mixing weights on two more works. The [source study](../validation/sentence/standalone/README.md#matching-the-tashkeela-source-convention) uses the same [screening and private research conditions](#transfer-to-two-tashkeela-works) for all four extra works.
+
+```sh
+mkdir joint-source
+python ../../experiments/test_joint_source.py runtime ./crispnlp-tashkeel \
+    standalone-spans split independent-patterns joint-training joint-eval joint-source
+echo 'إنما الأعمال بالنيات' | ../../experiments/restore_arabic.sh \
+    --joint-letters joint-source/tashkeela.bin independent-patterns/model.gguf
+```
+
+The `CJT1` header requests Tashkeela features. It has the same layout as `CJL1`. The two files use identical network weights. The `source_only` comparison keeps the pilot-model strengths and switches the category. The `pilot` comparison includes recalibration as well. The other comparisons use the unchanged Q8 or original Ichkil with reader spelling. No evaluation work determines which convention the executable uses.
+
 ### Checking confidence before a vowel edit
 
 The optional confidence check considers the two winners from a single beam. One uses the scores before applying the shared mark network, the other uses the complete pattern scores. If they differ, the decoder can reject the edit and return the earlier winner. Both decisions preserve the same bare positions. See the [paired confidence results](../validation/sentence/standalone/README.md#checking-confidence-before-a-vowel-edit).

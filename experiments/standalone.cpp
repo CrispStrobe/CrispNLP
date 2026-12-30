@@ -281,9 +281,30 @@ vector<Scores> reader_scores(crispembed_diacritizer *model, const vector<int32_t
     return output;
 }
 
-void beam_restore(const char *table, bool native, const char *source, bool dump = false, bool decisions = false) {
+void joint_scores(const char *file) {
+    word_beam::JointLetters joint;
+    joint.load(file);
+    for (string line; getline(cin, line);) {
+        vector<int32_t> ids;
+        auto words = tokenize(line, ids);
+        for (size_t i = 0; i < words.size(); ++i) {
+            auto rows = joint.net.evaluate(words, i, word_beam::Tags(words[i].size()/2));
+            for (const auto &row : rows)
+                cout.write(reinterpret_cast<const char *>(row.data()), sizeof(float)*classes);
+        }
+    }
+}
+
+void beam_restore(const char *table, bool native, const char *source, bool dump = false,
+                  bool decisions = false, const char *joint_file = nullptr, bool replay = false) {
     word_beam::Model beam;
-    beam.load(table);
+    if (table) beam.load(table);
+    word_beam::JointLetters joint;
+    if (joint_file) {
+        require(!beam.window, "joint letters require the independent decoder");
+        joint.load(joint_file);
+    }
+    const bool render_output = native || replay;
     ifstream cache;
     if (!native) {
         cache.open(source, ios::binary);
@@ -308,12 +329,15 @@ void beam_restore(const char *table, bool native, const char *source, bool dump 
             const auto &word = words[i];
             const size_t start = t;
             vector<size_t> tags;
+            vector<Scores> auxiliary;
+            if (joint_file) auxiliary = joint.net.evaluate(words, i, word_beam::Tags(word.size()/2));
             for (size_t j = 0; j < word.size()/2; ++j, ++t) {
                 auto &row = scores[t];
                 if (!native)
                     require(bool(cache.read(reinterpret_cast<char *>(row.data()), sizeof(float)*classes)),
                             "short score stream");
                 for (float v : row) require(isfinite(v), "invalid mark score");
+                if (joint_file) joint.apply(row, auxiliary[j]);
                 tags.push_back(best_mark(row));
             }
             size_t vote = tags.back();
@@ -324,14 +348,15 @@ void beam_restore(const char *table, bool native, const char *source, bool dump 
             }
             if (beam.window) style_reader_word(word, tags);
             else vowel_spelling(word, tags, vote);
-            auto chosen = beam.choose(words, i, tags, scores.data()+start,
-                                      native || decisions ? nullptr : &cout, decisions ? &cout : nullptr);
-            if (native) {
+            auto chosen = table ? beam.choose(words, i, tags, scores.data()+start,
+                                              render_output || decisions ? nullptr : &cout,
+                                              decisions ? &cout : nullptr) : tags;
+            if (render_output) {
                 if (i) cout << ' ';
                 cout << render(word, chosen, false);
             }
         }
-        if (native) cout << '\n';
+        if (render_output) cout << '\n';
     }
     if (!native) require(cache.peek() == EOF, "trailing scores");
 }
@@ -607,6 +632,21 @@ int main(int argc, char **argv) {
         }
         if (argc == 2 && string(argv[1]) == "normalize-spelling") {
             for (string line; getline(cin, line);) cout << reader_spelling(line) << '\n';
+            return 0;
+        }
+        if (argc > 1 && string(argv[1]) == "--joint-letters") {
+            require(argc == 4 || argc == 5, "--joint-letters JOINT [RANKER] MODEL");
+            beam_restore(argc == 5 ? argv[3] : nullptr, true, argv[argc-1], false, false, argv[2]);
+            return 0;
+        }
+        if (argc > 1 && string(argv[1]) == "joint-scores") {
+            require(argc == 3, "joint-scores JOINT");
+            joint_scores(argv[2]);
+            return 0;
+        }
+        if (argc > 1 && string(argv[1]) == "beam-replay") {
+            require(argc == 3 || argc == 4, "beam-replay [RANKER] SCORES");
+            beam_restore(argc == 4 ? argv[2] : nullptr, false, argv[argc-1], false, false, nullptr, true);
             return 0;
         }
         if (argc > 1 && string(argv[1]) == "--word-beam") {

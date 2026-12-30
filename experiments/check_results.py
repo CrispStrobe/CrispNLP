@@ -1297,6 +1297,112 @@ def check_transfer():
             assert sum(ceiling.values()) == 7640
 
 
+def check_joint_letters():
+    root = "standalone/"
+    fit = load(root+"transfer/joint-fit")
+    run = load(root+"transfer/joint-eval")
+    plain = load(root+"attention/compact-patterns")
+    ranked = load(root+"attention/beam-patterns")
+    transfer = load(root+"transfer/transfer-eval")["panels"]["transfer"]
+    readers = load(root+"transfer/transfer-readers")["comparisons"]
+    assert run["model"] == plain["model"] and run["full"] == ranked["sha256"]
+    assert fit["sha256"] == run["network"] and len(bytes.fromhex(fit["sha256"])) == 32
+    assert fit["split"] == load(root+"transfer/transfer-fit")["split"]
+    assert fit["sources"] == load(root+"pattern-training")["sources"]
+    assert fit["seed"] == 301231 and fit["words"] == 2266466+305684
+    assert 0 < fit["related"] < fit["letters"] and 0 < fit["bare"] < fit["letters"]
+    assert fit["bytes"] == 4*(1+32768*32+7*32*96+96+15*96+15)
+    assert fit["dev"] == 7282 and fit["best"] == max(t["exact"] for t in fit["history"])
+    assert [(t["phase"], t["epoch"]) for t in fit["history"]] == [
+        (phase, i+1) for phase, n in (("all", 4), ("domain", 2)) for i in range(n)]
+    assert all(0 <= t["exact"] <= t["mask"] <= fit["dev"] for t in fit["history"])
+    grid = run["grid"]
+    assert grid == [0, .0625, .125, .25, .5, 1]
+    assert run["selection"].keys() == {"plain", "ranked"}
+    assert run["panels"].keys() == run["probe"].keys() == {*ranked["panels"], "transfer"}
+    pairs = [[p, c] for p in grid for c in grid]
+    for name, result in run["selection"].items():
+        votes = result["exact"]
+        assert len(votes) == len(pairs) and 0 <= min(votes) <= max(votes) <= fit["dev"]
+        assert result["best"] == pairs[votes.index(max(votes))]
+        assert result["tested"] == (result["best"] if any(result["best"]) else [.125, .125])
+        assert result["bytes"] == fit["bytes"]+12 and len(bytes.fromhex(result["sha256"])) == 32
+        dev = run["panels"]["dev"][name]["total"]
+        assert votes[0] == dev["previous"]["exact"]
+        assert votes[pairs.index(result["tested"])] == dev["standalone"]["exact"]
+    for panel, results in run["panels"].items():
+        probe = run["probe"][panel]
+        assert 0 <= probe["max_error"] < .0002 and probe["letters"] > 0
+        assert results.keys() == run["selection"].keys()
+        if panel == "transfer":
+            references = (transfer["base_to_parent"], readers["ichkil_to_independent"])
+        else:
+            references = (plain["panels"][panel], ranked["panels"][panel])
+        for (name, field), reference in zip((("plain", "previous"), ("ranked", "standalone")), references):
+            report = results[name]
+            check_report_errors(report)
+            assert report["works"].keys() == reference["works"].keys()
+            for work, row in report["works"].items():
+                assert row["previous"] == reference["works"][work][field]
+                assert row["reports"] == reference["works"][work]["reports"]
+            e = report["edits"]
+            assert min(e.values()) >= 0
+            assert e["added"]+e["removed"] == e["fixed"]+e["lost"]
+            assert report["total"]["paired"].get("changed", 0) <= e["fixed"]+e["lost"]+e["switched"] <= probe["letters"]
+
+
+def check_joint_source():
+    root = "standalone/transfer/"
+    source = load(root+"joint-source")
+    previous = load(root+"joint-eval")
+    assert source["previous"] == hashlib.sha256((ROOT/(root+"joint-eval.json")).read_bytes()).hexdigest()
+    assert source["ichkil"] == load(root+"transfer-readers")["ichkil"]
+    assert source["grid"] == previous["grid"]
+    grid = source["grid"]
+    pairs = [[p, c] for p in grid for c in grid]
+    votes = source["votes"]
+    assert len(votes) == len(pairs) and source["best"] == pairs[votes.index(max(votes))]
+    assert len(bytes.fromhex(source["sha256"])) == 32
+    panels = source["panels"]
+    assert panels.keys() == {"calibration", "unseen", "transfer"}
+    required = {"calibration": {"akhlaq-hamalat-al-quran", "kashf-al-asrar"},
+                "unseen": {"al-turuq-al-hukmiyya", "ahkam-al-quran"}}
+    assert source["sources"].keys() == required["calibration"] | required["unseen"]
+    for panel, results in panels.items():
+        assert 0 <= results["max_error"] < .0002 and results["letters"] > 0
+        base = results["base"]
+        changed = results["edits"]
+        assert changed["fixed"]+changed["lost"] == changed["added"]+changed["removed"]
+        assert changed["switched"]+changed["added"]+changed["removed"] <= results["letters"]
+        if panel == "calibration":
+            assert votes[0] == base["total"]["previous"]["exact"]
+            assert max(votes) == base["total"]["standalone"]["exact"]
+            assert "ichkil" not in results
+        if panel in required:
+            assert base["works"].keys() == required[panel]
+        else:
+            assert base["works"].keys() == previous["panels"]["transfer"]["plain"]["works"].keys()
+        for key in ["base", "pilot", "source_only"]+([] if panel == "calibration" else ["ichkil"]):
+            check_report_errors(results[key])
+            assert results[key]["works"].keys() == base["works"].keys()
+        for book, record in base["works"].items():
+            pilot = results["pilot"]["works"][book]
+            assert pilot["standalone"] == record["standalone"]
+            assert pilot["previous"] == results["source_only"]["works"][book]["previous"]
+            if panel != "calibration":
+                assert results["ichkil"]["works"][book]["standalone"] == record["standalone"]
+            if panel in required:
+                work = source["sources"][book]
+                assert work["role"] == panel and work["passages"] >= work["rows"] == record["reports"]
+                assert 100 <= work["scored"] == record["standalone"]["words"] < 4060
+                assert .9*work["words"] <= work["scored"] <= work["words"]
+            else:
+                prior = previous["panels"]["transfer"]["plain"]["works"][book]
+                assert prior["standalone"] == pilot["previous"] and prior["previous"] == record["previous"]
+                ref = load(root+"transfer-readers")["comparisons"]["ichkil_to_independent"]["works"][book]
+                assert results["ichkil"]["works"][book]["previous"] == ref["previous"]
+
+
 def check_edit_gate():
     root = "standalone/attention/"
     for compact in (False, True):
@@ -1581,6 +1687,8 @@ def check():
     check_beam_patterns()
     check_compact_patterns()
     check_transfer()
+    check_joint_letters()
+    check_joint_source()
     check_edit_gate()
     check_joint_patterns()
     check_final_alif()

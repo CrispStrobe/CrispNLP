@@ -130,14 +130,16 @@ inline void read_parameters(std::istream &in, vector<float> &data) {
     }
 }
 
-// Predict each nonempty mark once per position, then compare complete readings.
-// Neither training nor inference sees the identities of the surrounding marks.
-class MarkPatterns {
-    static constexpr size_t buckets = 32768, dim = 24, hidden = 64;
-    static constexpr size_t matrix = buckets*dim, bias = matrix+5*dim*hidden;
-    static constexpr size_t head = bias+hidden, intercept = head+14*hidden;
+// The original scorer conditions on the rendered mask. The joint scorer
+// sees only spelling, a source convention and four unpointed neighbors.
+template<bool Joint>
+class LetterNetwork {
+    static constexpr size_t buckets = 32768, dim = Joint ? 32 : 24, hidden = Joint ? 96 : 64;
+    static constexpr size_t groups = Joint ? 7 : 5, outputs = Joint ? 15 : 14;
+    static constexpr size_t matrix = buckets*dim, bias = matrix+groups*dim*hidden;
+    static constexpr size_t head = bias+hidden, intercept = head+outputs*hidden;
     vector<float> data;
-    using Input = std::array<float, 5*dim>;
+    using Input = std::array<float, groups*dim>;
 
     void add(Input &x, size_t group, size_t channel, const string &key) const {
         const auto h = fingerprint(channel, key);
@@ -161,13 +163,14 @@ class MarkPatterns {
             h[j] = std::max(0.f, v);
         }
         Scores out{};
-        for (size_t j = 0; j < 14; ++j) {
-            out[1+j] = std::inner_product(h.begin(), h.end(), data.begin()+head+j*hidden, data[intercept+j]);
+        for (size_t j = 0; j < outputs; ++j) {
+            out[15-outputs+j] = std::inner_product(h.begin(), h.end(), data.begin()+head+j*hidden, data[intercept+j]);
         }
         return out;
     }
 
 public:
+    string convention = "p";
     bool standalone = false;
     // Without a table use separate costs for internal and final letters.
     // With a table distinguish absent and present Q8 readings instead.
@@ -176,8 +179,8 @@ public:
 
     void load(std::istream &in) {
         char magic[4];
-        check(bool(in.read(magic, 4)) && string(magic, 4) == "BPT1", "invalid pattern network");
-        data.resize(intercept+14);
+        check(bool(in.read(magic, 4)) && string(magic, 4) == (Joint ? "JLT1" : "BPT1"), "invalid pattern network");
+        data.resize(intercept+outputs);
         read_parameters(in, data);
     }
 
@@ -185,19 +188,35 @@ public:
         const string &w = words[i];
         const string padded = "^^"+w+"$$";
         string mask;
-        for (auto tag : base) mask.push_back(tag ? '1' : '0');
+        if constexpr (!Joint) for (auto tag : base) mask.push_back(tag ? '1' : '0');
         Input shared{};
-        neighbor(shared, 3, i ? words[i-1] : "^");
-        neighbor(shared, 4, i+1 < words.size() ? words[i+1] : "$");
+        if constexpr (Joint) {
+            const string left = i >= 2 ? words[i-2] : "^";
+            const string right = i+2 < words.size() ? words[i+2] : "$";
+            add(shared, 6, 20, left);
+            add(shared, 6, 21, left.substr(left.size()>4 ? left.size()-4 : 0));
+            add(shared, 6, 22, right);
+            add(shared, 6, 23, right.substr(0, 4));
+        }
+        neighbor(shared, Joint ? 4 : 3, i ? words[i-1] : "^");
+        neighbor(shared, Joint ? 5 : 4, i+1 < words.size() ? words[i+1] : "$");
         vector<Scores> output(base.size());
         for (size_t j = 0; j < base.size(); ++j) {
-            if (!base[j]) continue;
+            if (!Joint && !base[j]) continue;
             const auto pos = std::to_string(j), end = std::to_string(base.size()-1-j);
             Input x = shared;
             add(x, 0, 0, w+":"+pos);
             add(x, 0, 1, w.substr(0, 4)+":"+pos);
             add(x, 0, 2, w.substr(w.size()>4 ? w.size()-4 : 0)+":"+end);
-            add(x, 0, 3, mask+":"+pos);
+            if constexpr (Joint) {
+                // The exported model fixes a convention across the entire input.
+                const string ch = w.substr(2*j, 2);
+                add(x, 0, 3, w+":"+end);
+                add(x, 3, 16, convention);
+                add(x, 3, 17, convention+ch);
+                add(x, 3, 18, convention+ch+end);
+                add(x, 3, 19, convention+w.substr(0, 4)+pos);
+            } else add(x, 0, 3, mask+":"+pos);
             const size_t p = 2+2*j;
             // Each Arabic letter occupies two UTF-8 bytes, each boundary marker one.
             const size_t left = p-(j ? 2 : 1);
@@ -215,6 +234,42 @@ public:
             output[j] = predict(x);
         }
         return output;
+    }
+};
+
+using MarkPatterns = LetterNetwork<false>;
+
+struct JointLetters {
+    LetterNetwork<true> net;
+    float placement = 0, choice = 0;
+
+    void load(const char *file) {
+        std::ifstream in(file, std::ios::binary);
+        char magic[4];
+        check(bool(in.read(magic, 4)), "missing joint header");
+        if (string(magic, 4) == "CJT1") net.convention = "t";
+        else check(string(magic, 4) == "CJL1", "invalid joint header");
+        vector<float> weights(2);
+        read_parameters(in, weights);
+        for (auto w : weights) check(w >= 0 && w <= 2, "invalid joint weight");
+        placement = weights[0];
+        choice = weights[1];
+        net.load(in);
+        check(in.peek() == EOF, "trailing joint bytes");
+    }
+
+    // Fuse the bare margin separately from relative scores among marks.
+    // Retain the winning nonempty logit so choice alone cannot change placement.
+    void apply(Scores &s, const Scores &other) const {
+        const float peak = *std::max_element(s.begin()+1, s.end());
+        const float aux = *std::max_element(other.begin()+1, other.end());
+        if (placement) s[0] += placement*(other[0]-aux);
+        if (choice) {
+            for (size_t j = 1; j < s.size(); ++j) s[j] += choice*(other[j]-aux);
+            const float top = *std::max_element(s.begin()+1, s.end());
+            for (size_t j = 1; j < s.size(); ++j) s[j] = peak+(s[j]-top);
+        }
+        for (float v : s) check(std::isfinite(v), "invalid joint score");
     }
 };
 
