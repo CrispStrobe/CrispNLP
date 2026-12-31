@@ -4,7 +4,7 @@
 
 The independent experiments start with the [CrispTashkeel Q8 pilot](https://huggingface.co/cstr/CrispTashkeel-GGUF/tree/78e7ed684af9add2dd2b4f2e60e8e5fd0ca88d77) or train a new reader from scratch. They use no Ichkil weights or outputs for training or prediction. The adapted experiments start with [Ichkil](https://huggingface.co/cstr/ichkil-GGUF). We compare both families against original Ichkil. Exact-word agreement requires **the complete reference word**, including endings and absence of marks at bare positions on scored words.
 
-For the latest eight-work comparisons see [reader calibration](#calibrating-the-reader-scores), [word context](#word-sequence-context), [separate ending weights](#separate-word-ending-weights) and [the new independent GRU](#source-conditioned-gru). For results on entire books see [the two protected volumes](#complete-protected-volumes). The panels have different annotation conventions and word distributions.
+For the latest eight-work comparisons see [repeated words](#evidence-from-repeated-words), [reader calibration](#calibrating-the-reader-scores), [word context](#word-sequence-context), [separate ending weights](#separate-word-ending-weights) and [the new independent GRU](#source-conditioned-gru). For results on entire books see [the two protected volumes](#complete-protected-volumes). The panels have different annotation conventions and word distributions.
 
 ## More training evidence
 
@@ -1293,3 +1293,60 @@ How much did the first fifth of reports matter? For each book we took three succ
 | All 294 | 11,553 | 7,273 (87.74%) | 7,409 (89.38%) | 7,584 (91.49%) | +2.11 (+1.43 to +2.84) |
 
 The [sample comparison](sequence/samples.json) reused the full offset model and the same Ichkil spelling and repeated-edit policy. The three individual samples produced seven adapted wins apiece, with one loss each on al-Ṣaḥīfa. Excluding al-Maghāzī, the adapted leads fell to 30, 76 and 68 words. With all three samples the lead outside al-Maghāzī was 44 words. Pooling improved all systems but increased the independent deficit to 136 words. The repeated test suffix and shared training runs mean these are dependent comparisons. They measure sensitivity to the annotated passages within known editions. They cannot establish 95% correctness or predict performance on new works.
+
+## Evidence from repeated words
+
+Can a second occurrence resolve an ambiguous reading? The [C++ decoder](../../../experiments/README.md#using-other-occurrences-of-a-word) consults four sources for an exact unpointed spelling. It counts readings in the training data, counts them beside a matching left or right neighbor, sums the reader’s own probabilities in other reports from the book, and optionally counts marks in the pointed calibration sample. It excludes the current report in full. Only the relative scores of nonempty marks can change before spelling, ranking and edition edits. Only profiles that use votes from other reports buffer the document.
+
+The [training table](votes/table.json) uses the same 3,118,491 screened words as the GRU. It retains 68,954 spellings and 285,504 directional pairs in 10,691,238 bytes. We selected separate strengths for internal letters and endings on **two calibration works only**. Starting from zero we tried each source in order, first internally and then on endings. Each step kept the smallest strength tied for the most exact words. The [search and paired counts](votes/votes.json) include a training-only control that zeros the last two sources without refitting.
+
+For fixed transfer we reused the [weights-only profiles](#calibrating-the-reader-scores) and all 8,057 shared calibration labels for selection. For same-edition use we simulated adaptation on those two works, fitting offsets and edits on the first fifth of reports from each and selecting strengths on the rest. We then fitted those offsets and edits separately for each test work. The eight familiar works use the same 3,844 labels as before. Ichkil receives the same sample for its own spelling and repeated edits.
+
+| Reader and supervision | Previous | Training counts only | Selected votes | Corrected / lost | Change in points (95% interval) | Matched Ichkil |
+|---|---:|---:|---:|---:|---:|---:|
+| Independent, fixed / 19,842 | 15,888 | 15,920 | **15,915 (80.21%)** | 121 / 94 | +0.136 (+0.005 to +0.267) | 16,682 (84.07%) |
+| Independent, same edition / 15,998 | 13,815 | 13,845 | **13,856 (86.61%)** | 195 / 154 | +0.256 (+0.018 to +0.499) | 14,087 (88.05%) |
+| Adapted, fixed / 19,842 | 16,950 | 16,939 | 16,950 (85.42%) | 72 / 72 | 0.000 (−0.114 to +0.113) | 16,682 (84.07%) |
+| Adapted, same edition / 15,998 | 14,423 | 14,402 | 14,409 (90.07%) | 29 / 43 | −0.088 (−0.200 to +0.019) | 14,087 (88.05%) |
+
+The independent reader gained on six works in each setting. Training counts alone supplied most of the benefit. Votes from unpointed reports cost five matches relative to that control with fixed settings. With same-edition calibration both readers assigned those votes zero weight, so they can process a report at a time. Pointed sample votes supplied 11 further independent matches. Vowel-choice-only errors fell from 1,738 to 1,705. Ichkil still led by 231 words, winning seven works. The adapted reader lost 17 on al-Maghāzī and gained three across the remainder. We keep its previous calibration as the stronger overall comparison.
+
+Intervals use 10,000 paired report resamples within works and compare selected votes with the previous reader. They describe the measured reports only. Shared document predictions make reports dependent and the eight works have informed repeated experiments. Small differences near zero deserve caution.
+
+### Where the independent reader still trails
+
+On the same-edition test, the independent reader made 151 fewer placement-only errors than Ichkil but 356 more vowel-choice-only errors and 26 more involving both. Classifying the same errors by letter position gives a second view of that 231-word gap.
+
+| Error location | Independent with votes | Matched Ichkil | Excess errors |
+|---|---:|---:|---:|
+| Internal letters only | 1,100 | 957 | +143 |
+| Ending only | 795 | 783 | +12 |
+| Both | 247 | 171 | +76 |
+
+The ending-only difference hides 92 fewer errors on al-Maghāzī and 104 more across the other seven works. Even correcting **every** ending-only error would bring the independent result to 14,651/15,998 (91.58%). Exceeding 95% on this set would require 1,343 net corrections, at least 548 involving internal letters. A fresh reviewed evaluation would still be needed to claim that level of accuracy.
+
+### A separate work by Ibn Qayyim
+
+The [CrispFolio excerpt from Iʿlām al-muwaqqiʿīn](https://huggingface.co/datasets/cstr/crispfolio-sources/blob/7413552d3bfec3a2a940a20c8076929b42942eaf/authors/ibn-qayyim/works/ilam-al-muwaqqiin/tashkeela/ar-vocalized.csv) comes from Taha Zerrouki and Amar Balla’s [Tashkeela v0.3](https://doi.org/10.1016/j.dib.2017.01.011), GPL-2.0-only. The [screen](votes/ilam.json) found 56 normalized keys shared with earlier training or evaluation data. We excluded matching reports and shared eight-word sequences. We took at most one passage of 8–60 words per source row with at least 90% scoreable words. Of 4,638 source words across 29 rows, 1,411 scored in 28 passages. We kept this work out of strength selection and the eight-work totals.
+
+| Iʿlām setting | Independent before → after | Adapted before → after | Matched Ichkil |
+|---|---:|---:|---:|
+| Fixed / 1,411 | 1,160 → 1,164 (82.49%) | 1,238 → 1,250 (88.59%) | 1,213 (85.97%) |
+| Same edition / 1,141 | 972 → 977 (85.63%) | 1,009 → 1,011 (88.61%) | 970 (85.01%) |
+
+The first five passages supplied 270 labels for same-edition calibration. On the other 23, the independent reader led Ichkil by seven words, with a paired interval of −2.39 to +3.52 points. The adapted reader led by 37 words fixed and 41 after calibration. Its paired intervals against Ichkil were +0.35 to +4.63 and +1.60 to +5.55 points. The two rows score different words. This is a new work by the author of al-Ṭuruq, with no independent review of its pointing. Short formulas can recur and prior exposure in upstream training is unknown.
+
+Zero strengths reproduced every previous decoded report. The C++ scores and a separate NumPy calculation agreed exactly at float32 precision across the nine works. Raw mark placement stayed unchanged. Spelling, ranking and edition edits can still affect final placement. Live GGUF inference matched cached decoding for every scored passage of Iʿlām in both modes and both reader families. The table and research weights remain private.
+
+### Do the gains survive a change of sample?
+
+We kept the selected strengths and repeated the [three-block comparison](#changing-the-calibration-sample). Each row measures the same 8,289 words in 213 reports. The [paired results](votes/vote-samples.json) compare each reader with its own offset fit on the same labels.
+
+| Labeled block | Independent before → after | Adapted before → after | Matched Ichkil |
+|---|---:|---:|---:|
+| First | 7,197 → 7,221 (+24) | 7,482 → 7,483 (+1) | 7,309 |
+| Second | 7,227 → 7,217 (−10) | 7,502 → 7,499 (−3) | 7,302 |
+| Third | 7,230 → 7,212 (−18) | 7,516 → 7,505 (−11) | 7,285 |
+| All three | 7,273 → 7,292 (+19) | 7,584 → 7,580 (−4) | 7,409 |
+
+All eight paired 95% intervals for the change include zero. The independent reader improved on Aḥkām al-Qurʾān with every sample but lost matches on al-Maghāzī every time. The larger same-edition gain above depends on which reports supply the labels and which we score. The decoder remains optional.

@@ -9,6 +9,8 @@
 #include "context_rank.h"
 #include "word_beam.h"
 #include "score_calibration.h"
+#include "reading_support.h"
+#include "reading_votes.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -530,10 +532,117 @@ void fit_joint(const char *network, const char *table, const char *model, bool s
     trainer.finish().write(cout);
 }
 
+void support_scores(const char *file) {
+    reading_support::Table table;
+    table.load(file);
+    for (string line; getline(cin, line);) {
+        vector<int32_t> ids;
+        auto words = tokenize(line, ids);
+        for (size_t i = 0; i < words.size(); ++i) {
+            vector<Scores> lexical, neighbor;
+            table.evidence(words, i, lexical, neighbor);
+            for (size_t j = 0; j < lexical.size(); ++j) {
+                cout.write(reinterpret_cast<const char *>(lexical[j].data()), sizeof(float)*classes);
+                cout.write(reinterpret_cast<const char *>(neighbor[j].data()), sizeof(float)*classes);
+            }
+        }
+    }
+}
+
+struct VoteInput {
+    const char *profile, *support;
+    bool dump;
+};
+
+struct VoteDecoder {
+    reading_votes::Policy policy;
+    reading_support::Table table;
+    ifstream cache;
+    bool dump, cached, evidence;
+    vector<reading_votes::Report> reports;
+
+    VoteDecoder(const VoteInput &input, bool replay)
+        : dump(input.dump), cached(replay), evidence(string(input.support) != "-") {
+        ifstream file(input.profile);
+        string line;
+        require(bool(getline(file, line)), "missing vote profile");
+        istringstream header(line);
+        policy.header(header);
+        while (getline(file, line)) {
+            canonical_order(line);
+            vector<size_t> tags;
+            vector<int32_t> ids;
+            auto words = tokenize(unpoint(line, tags), ids);
+            size_t pos = 0;
+            for (const auto &w : words) {
+                policy.observe(w, tags, pos);
+                pos += w.size()/2;
+            }
+        }
+        require(file.eof(), "unreadable vote profile");
+        require(evidence || !(policy.active(0) || policy.active(1)), "missing training support");
+        if (evidence) {
+            if (cached) {
+                cache.open(input.support, ios::binary);
+                require(bool(cache), "missing support cache");
+            } else table.load(input.support);
+        }
+    }
+
+    void output(reading_votes::Report &report, const word_beam::Model *beam,
+                const edition::Profile &edits, bool raw) {
+        reading_votes::Memory own;
+        if (policy.active(2)) policy.collect(own, report);
+        for (size_t i = 0; i < report.words.size(); ++i) {
+            const string &word = report.words[i];
+            auto &scores = report.scores[i];
+            vector<Scores> lexical, neighbor;
+            if (evidence && cached) {
+                lexical.resize(scores.size());
+                neighbor.resize(scores.size());
+                for (size_t j = 0; j < scores.size(); ++j) {
+                    for (auto *row : {&lexical[j], &neighbor[j]}) {
+                        require(bool(cache.read(reinterpret_cast<char *>(row->data()), sizeof(float)*classes)),
+                                "short support cache");
+                        for (float v : *row) require(isfinite(v) && v >= 0, "invalid support count");
+                    }
+                }
+            } else if (evidence) table.evidence(report.words, i, lexical, neighbor);
+            policy.adjust(word, scores, own, lexical, neighbor);
+            if (dump) {
+                for (const auto &s : scores)
+                    cout.write(reinterpret_cast<const char *>(s.data()), sizeof(float)*classes);
+            } else {
+                auto tags = beam_word(beam, report.words, i, scores.data(), nullptr, nullptr, raw);
+                edits.apply(word, tags);
+                if (i) cout << ' ';
+                cout << render(word, tags, false);
+            }
+        }
+        if (!dump) cout << '\n';
+    }
+
+    void accept(reading_votes::Report &&report, const word_beam::Model *beam,
+                const edition::Profile &edits, bool raw) {
+        if (policy.active(2)) {
+            policy.collect(policy.document, report);
+            reports.push_back(std::move(report));
+        } else {
+            output(report, beam, edits, raw);
+        }
+    }
+
+    void finish(const word_beam::Model *beam, const edition::Profile &edits, bool raw) {
+        for (auto &report : reports) output(report, beam, edits, raw);
+        if (evidence && cached) require(cache.peek() == EOF, "trailing support data");
+    }
+};
+
 // Fit from a pointed sample or restore an unpointed stream. The cached mode
 // consumes the same three arrays, interleaved by letter with spaces omitted.
 void stack_reader(bool fit, bool offsets, bool choice_only, const char *profile, const char *network, const char *table,
-                  const char *base_file, const char *gru_file, const char *cached) {
+                  const char *base_file, const char *gru_file, const char *cached,
+                  const VoteInput *votes = nullptr) {
     word_beam::Model ranker;
     if (table) {
         ranker.load(table);
@@ -563,6 +672,8 @@ void stack_reader(bool fit, bool offsets, bool choice_only, const char *profile,
     };
     vector<Sample> samples;
     vector<calibration::Example> train;
+    unique_ptr<VoteDecoder> decoder;
+    if (votes) decoder = make_unique<VoteDecoder>(*votes, cached != nullptr);
     for (string line; getline(cin, line);) {
         vector<size_t> labels;
         if (fit) {
@@ -571,6 +682,7 @@ void stack_reader(bool fit, bool offsets, bool choice_only, const char *profile,
         }
         vector<int32_t> ids;
         Sample sample;
+        reading_votes::Report report;
         auto &words = sample.words;
         words = tokenize(line, ids);
         vector<Scores> first, second;
@@ -602,7 +714,8 @@ void stack_reader(bool fit, bool offsets, bool choice_only, const char *profile,
                 if (scored) train.push_back(row);
                 if (!fit) scores.push_back(model.predict(row));
             }
-            if (!fit) {
+            if (votes) report.scores.push_back(std::move(scores));
+            else if (!fit) {
                 auto tags = beam_word(beam, words, i, scores.data(), nullptr, nullptr, model.raw);
                 edits.apply(word, tags);
                 if (i) cout << ' ';
@@ -610,9 +723,13 @@ void stack_reader(bool fit, bool offsets, bool choice_only, const char *profile,
             }
         }
         if (fit && !sample.targets.empty()) samples.push_back(std::move(sample));
-        if (!fit) cout << '\n';
+        if (votes) {
+            report.words = std::move(words);
+            decoder->accept(std::move(report), beam, edits, model.raw);
+        } else if (!fit) cout << '\n';
     }
     if (cached) require(cache.peek() == EOF, "trailing calibration cache");
+    if (decoder) decoder->finish(beam, edits, model.raw);
     if (!fit) return;
     if (choice_only) {
         model.fit(train, beam != nullptr, false);
@@ -898,6 +1015,28 @@ int main(int argc, char **argv) {
     try {
         if (argc > 1) {
             const string command = argv[1];
+            if (command == "train-support") {
+                require(argc >= 3, "train-support TRAIN [...]");
+                reading_support::Table table;
+                table.train(vector<string>(argv+2, argv+argc), cout);
+                return 0;
+            }
+            if (command == "support-scores") {
+                require(argc == 3, "support-scores TABLE");
+                support_scores(argv[2]);
+                return 0;
+            }
+            if (command == "--votes" || command == "vote-replay" || command == "vote-scores") {
+                const bool live = command == "--votes";
+                const int minimum = live ? 8 : 6;
+                require(argc == minimum || argc == minimum+1, "--votes VOTES SUPPORT PROFILE JOINT [RANKER] BASE GRU");
+                const VoteInput votes{argv[2], argv[3], command == "vote-scores"};
+                const char *table = argc == minimum ? nullptr : argv[live ? 6 : 5];
+                stack_reader(false, false, false, argv[4], live ? argv[5] : nullptr, table,
+                             live ? argv[argc-2] : nullptr, live ? argv[argc-1] : nullptr,
+                             live ? nullptr : argv[argc-1], &votes);
+                return 0;
+            }
             const bool fit = command == "fit-stack" || command == "fit-stack-scales" ||
                              command == "fit-stack-choice";
             if (fit || command == "--stack") {

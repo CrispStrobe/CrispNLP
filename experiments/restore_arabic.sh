@@ -4,6 +4,10 @@ set -euo pipefail
 binary=${CRISPNLP_TASHKEEL:-./crispnlp-tashkeel}
 if [[ ${1:-} == --reader-spelling && $# == 2 ]]; then
     exec "$binary" --reader-spelling "$2"
+elif [[ ${1:-} == --votes && ( $# == 7 || $# == 8 ) ]]; then
+    exec "$binary" "$@"
+elif [[ ${1:-} == train-support && $# -ge 2 ]]; then
+    exec "$binary" "$@"
 elif [[ ( ${1:-} == fit-stack || ${1:-} == fit-stack-scales || ${1:-} == fit-stack-choice ) && ( $# == 4 || $# == 5 ) ]]; then
     exec "$binary" "$@"
 elif [[ ${1:-} == --stack && ( $# == 5 || $# == 6 ) ]]; then
@@ -55,6 +59,8 @@ if [[ $# != 1 || ! -d $1 ]]; then
     echo "   or: restore_arabic.sh [--explicit-la] [--vowel-spelling [--final-tanwin]] --base MODEL" >&2
     echo "   or: restore_arabic.sh --reader-spelling MODEL" >&2
     echo "   or: restore_arabic.sh fit-joint|fit-joint-split JOINT [RANKER] MODEL" >&2
+    echo "   or: restore_arabic.sh train-support TRAIN [...]" >&2
+    echo "   or: restore_arabic.sh --votes VOTES SUPPORT PROFILE JOINT [RANKER] BASE GRU" >&2
     echo "   or: restore_arabic.sh fit-stack|fit-stack-scales|fit-stack-choice JOINT [RANKER] BASE GRU" >&2
     echo "   or: restore_arabic.sh --stack PROFILE JOINT [RANKER] BASE GRU" >&2
     echo "   or: restore_arabic.sh fit-joint-pair JOINT MODEL SECOND" >&2

@@ -1917,6 +1917,106 @@ def check_calibration_samples():
                 assert report["standalone"]["words"] == trial["works"][book]["words"]
 
 
+def check_reading_votes():
+    folder = "standalone/"
+    extra = load(folder+"votes/ilam")
+    table = load(folder+"votes/table")
+    result = load(folder+"votes/votes")
+    old = load(folder+"sequence/calibration")
+    pair = load(folder+"sequence/pair-cache")
+    meta = load(folder+"transfer/joint-cache")
+    for field, path in (("prior", "sequence/calibration"), ("table", "votes/table"), ("extra", "votes/ilam")):
+        assert result[field] == hashlib.sha256((ROOT/(folder+path+".json")).read_bytes()).hexdigest()
+    assert extra["split"] == load(folder+"sequence/gru-fit")["split"]
+    assert extra["cache"] == pair["cache"]
+    assert extra["registry"] == load(folder+"expanded/expanded-data")["registry"]
+    assert extra["models"] == dict(ichkil=meta["ichkil"], gru=pair["model"], network=pair["context"],
+                                    independent=meta["independent"]["model"], adapted=meta["adapted"]["model"])
+    assert extra["scores"].keys() == extra["models"].keys()
+    assert extra["files"].keys() == set(meta["panels"]) | {"fit", "dev", "initial", "reserve", "fresh", "training"}
+    for key, panel in meta["panels"].items():
+        assert extra["files"][key] == panel["labels"]
+    for field in [extra["source"], extra["labels"], table["sha256"], *extra["files"].values(), *extra["scores"].values()]:
+        assert len(bytes.fromhex(field)) == 32
+    assert extra["screen"] == dict(passages=29, raw_words=4638, rows=28, words=1415, scored=1411)
+    assert extra["letters"] == 6001 and extra["matched_keys"] == 56
+    assert min(table["bytes"], table["word"], table["pair"]) > 0
+    grid = result["grid"]
+    assert grid == [0, .125, .25, .5, 1, 2]
+    book = "ilam-al-muwaqqiin"
+    assert result["models"].keys() == old["models"].keys()
+    for name, modes in result["models"].items():
+        assert modes.keys() == {"fixed", "local"}
+        baseline = old["models"][name]
+        for mode, trial in modes.items():
+            local = mode == "local"
+            variant = "full" if local else "scales"
+            assert 0 < trial["tuning"] <= 8057
+            assert trial["tuning"] == result["models"]["independent"][mode]["tuning"]
+            if not local:
+                assert trial["tuning"] == 8057
+            count = trial["start"]
+            weights = [0]*8
+            order = [i for i in range(8) if local or i%4 != 3]
+            for j, step in zip(order, trial["search"], strict=True):
+                votes = step["votes"]
+                assert step["index"] == j and len(votes) == len(grid) and votes[0] == count
+                assert 0 <= min(votes) <= max(votes) <= trial["tuning"]
+                count = max(votes)
+                weights[j] = grid[votes.index(count)]
+            assert count == trial["selected"] and weights == trial["weights"]
+            assert trial["works"].keys() == set(baseline["works"]) | {book}
+            for key, stats in trial["works"].items():
+                assert 0 <= stats["changed"] <= stats["letters"]
+                assert 0 <= stats["mean_error"] <= stats["max_error"] <= .0001
+                for field in ("profile", "stack"):
+                    assert len(bytes.fromhex(stats[field])) == 32
+                if key == book and local:
+                    assert stats["reports"] == 5
+                else:
+                    ref = baseline["works"][key] if local else baseline["profile"]
+                    assert stats["stack"] == ref[variant]["sha256"]
+                    assert stats["reports"] == ref["reports"] and stats["labeled"] == ref["labeled"]
+            for group in ("eight", "extra"):
+                comparisons = trial[group]
+                assert comparisons.keys() == {"before", "ichkil", "training"}
+                for tag, pair_result in comparisons.items():
+                    check_report_errors(pair_result)
+                    assert pair_result["works"].keys() == ({book} if group == "extra" else set(baseline["works"]))
+                    for key, item in pair_result["works"].items():
+                        assert item["standalone"] == comparisons["before"]["works"][key]["standalone"]
+                        if group == "extra":
+                            assert item["reports"] == (23 if local else 28)
+                            assert item["previous"]["words"] == 1411-(trial["works"][key]["labeled"] if local else 0)
+                            if tag == "ichkil":
+                                assert item["previous"] == result["models"]["independent"][mode][group][tag]["works"][key]["previous"]
+                        else:
+                            earlier = baseline[mode]["ichkil_to_"+variant]["works"][key]
+                            assert item["reports"] == earlier["reports"]
+                            if tag in ("before", "ichkil"):
+                                assert item["previous"] == earlier["previous" if tag == "ichkil" else "standalone"]
+
+    prior_samples = load(folder+"sequence/samples")
+    samples = load(folder+"votes/vote-samples")
+    for field, path in (("prior", "sequence/samples"), ("votes", "votes/votes")):
+        assert samples[field] == hashlib.sha256((ROOT/(folder+path+".json")).read_bytes()).hexdigest()
+    assert samples["changes"].keys() == prior_samples["samples"].keys()
+    for block, comparisons in samples["changes"].items():
+        assert comparisons.keys() == result["models"].keys()
+        for name, pairings in comparisons.items():
+            previous = prior_samples["samples"][block][name]
+            assert pairings.keys() == {name, "ichkil"}
+            for tag, data in pairings.items():
+                check_report_errors(data)
+                assert data["works"].keys() == previous["works"].keys()
+                for key, row in data["works"].items():
+                    ref = previous["works"][key]
+                    assert row["reports"] == ref["reports"]
+                    assert row["previous"] == ref["previous" if tag == "ichkil" else "standalone"]
+                    assert row["standalone"] == pairings[name]["works"][key]["standalone"]
+                    assert row["errors"]["standalone"] == pairings[name]["works"][key]["errors"]["standalone"]
+
+
 def check_edit_gate():
     root = "standalone/attention/"
     for compact in (False, True):
@@ -2211,6 +2311,7 @@ def check():
     check_source_gru()
     check_calibration()
     check_calibration_samples()
+    check_reading_votes()
     from summarize_joint_profiles import totals
     assert totals(load("standalone/transfer/joint-auto")) == load("standalone/transfer/joint-totals")
     check_edit_gate()

@@ -560,10 +560,19 @@ Every mark, bare position and ending on a scored word must agree with the editio
 | [Two independent Q8s with context](validation/sentence/standalone/README.md#source-conditioned-gru) | 80.05% | 84.89% |
 | Independent pair with learned weights | 80.07% | 85.62% |
 | Independent pair with letter offsets | 79.07% | 86.35% |
+| [Independent pair with repeated words](validation/sentence/standalone/README.md#evidence-from-repeated-words) | 80.21% | 86.61% |
 | Original Ichkil Q8 | 84.07% | 88.05% |
 | [Adapted Ichkil with separate ending weights](validation/sentence/standalone/README.md#separate-word-ending-weights) | 85.15% | 89.55% |
 | Adapted reader with learned weights | 85.42% | 89.20% |
 | Adapted reader with letter offsets | 83.31% | 90.16% |
+
+The [optional C++ decoder](experiments/README.md#using-other-occurrences-of-a-word)
+uses repeated spellings and neighboring words. It added 27 fixed and 41
+same-edition matches to the independent reader, which still trails Ichkil
+by 767 and 231 words. It tied the fixed adapted reader and lost 14
+same-edition matches. On a [separate excerpt from Iʿlām](validation/sentence/standalone/README.md#a-separate-work-by-ibn-qayyim),
+the adapted reader with this decoder scored 88.59% against Ichkil’s 85.97%
+across 1,411 words with fixed settings. The edition lacks independent review.
 
 The [C++ calibration commands](experiments/README.md#calibrating-the-reader-scores)
 combine a base reader, an independent GRU and the context scorer.

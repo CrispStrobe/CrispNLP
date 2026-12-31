@@ -20,7 +20,7 @@ from transfer_data import eligible
 SAMPLES = ("first", "second", "third", "pooled")
 
 
-def run(runtime, executable, source, cache, adapted, out):
+def run(runtime, executable, source, cache, adapted, out, votes=None, support=None):
     sys.path.insert(0, str(runtime/"tools/diacritics/train"))
     binary = str(executable.resolve())
     metadata = json.loads((source/"joint-cache.json").read_text())
@@ -30,6 +30,11 @@ def run(runtime, executable, source, cache, adapted, out):
     panels = read_scores(source, cache, metadata, manifest)
     info = dict(cache=digest(cache/"pair-cache.json"), works={}, samples={})
     out.mkdir(exist_ok=True, parents=True)
+    if votes:
+        settings = json.loads((votes/"votes.json").read_text())
+        verify(votes/"table.json", settings["table"])
+        verify(support, json.loads((votes/"table.json").read_text())["sha256"])
+        info.update(votes=digest(votes/"votes.json"), changes={})
 
     def test(book, sample, suffix):
         summary = dict(reports=len(sample[0]), labeled=sum(eligible(row) for _, row in sample[0]))
@@ -38,6 +43,10 @@ def run(runtime, executable, source, cache, adapted, out):
         with tempfile.TemporaryDirectory() as work:
             folder = Path(work)
             train, test, profile = (folder/f for f in ("train", "test", "profile"))
+            if votes:
+                counts = folder/"counts"
+                counts.write_bytes(subprocess.check_output([binary, "support-scores", support],
+                                                            input=inputs(suffix[0]).encode()))
             for name in ("independent", "adapted"):
                 args = [adapted/"full.bin"] if name == "adapted" else []
                 triples(sample, name).tofile(train)
@@ -47,6 +56,14 @@ def run(runtime, executable, source, cache, adapted, out):
                 summary[name] = digest(profile)
                 lines[name] = subprocess.check_output([binary, "stack-replay", profile, *args, test],
                                                       input=inputs(suffix[0]), text=True).splitlines()
+                if votes:
+                    weights = settings["models"][name]["local"]["weights"]
+                    config = folder/"config"
+                    config.write_text("crisp-votes-1 "+" ".join(map(str, weights))+"\n"+
+                                      unicodedata.normalize("NFC", pointed(sample[0])))
+                    lines[name+"_votes"] = subprocess.check_output(
+                        [binary, "vote-replay", config, counts, profile, *args, test],
+                        input=inputs(suffix[0]), text=True).splitlines()
         return book, summary, suffix[0], lines
 
     with ThreadPoolExecutor(max_workers=3) as pool:
@@ -78,8 +95,18 @@ def run(runtime, executable, source, cache, adapted, out):
                     lines[name].extend(result)
             info["samples"][label] = {name: compare_reports(rows, lines["ichkil"], lines[name])
                                       for name in ("independent", "adapted")}
+            if votes:
+                info["changes"][label] = {
+                    name: {key: compare_reports(rows, lines[key], lines[name+"_votes"])
+                           for key in ("ichkil", name)}
+                    for name in ("independent", "adapted")}
             print(label, len(rows), flush=True)
-    (out/"samples.json").write_text(json.dumps(info, indent=2)+"\n")
+    if votes:
+        old = json.loads((votes/"samples.json").read_text())
+        if any(info.pop(k) != old[k] for k in ("cache", "works", "samples")):
+            raise ValueError("calibration sample baselines differ")
+        info["prior"] = digest(votes/"samples.json")
+    (out/("vote-samples.json" if votes else "samples.json")).write_text(json.dumps(info, indent=2)+"\n")
 
 
 if __name__ == "__main__":

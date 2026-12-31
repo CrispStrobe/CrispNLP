@@ -1021,6 +1021,62 @@ python ../../experiments/calibration_samples.py runtime ./crispnlp-tashkeel batc
 
 The cache binds native GRU and context logits to the earlier score cache. Replay interleaves three arrays of 15 little-endian float32 scores per letter, skipping spaces. The evaluator strips lexical edits from the fixed profiles. It compares all decoded outputs with a separate NumPy calculation followed by native spelling, optional ranking and independent edit replay. It also checks live GGUF fitting on two shared reports and live inference on the first report of each test partition.
 
+### Using other occurrences of a word
+
+The optional C++ vote decoder adjusts the choice among nonempty marks after [reader calibration](#calibrating-the-reader-scores). It can use training counts, other reports from the same document, and a disjoint pointed sample. It preserves the bare-versus-marked margin before spelling, ranking and edition edits. Normal `--stack` decoding is unchanged.
+
+Run from the experiment build directory. Use the same [screened training spans and Tashkeela terms](#training-on-the-expanded-tashkeela-sample) as the GRU experiment. Each training line starts with a source name, followed by whitespace-separated `word:hex` pairs. An unscored word can supply context for its neighbors. The native trainer skips its labels. The table keeps spellings with two or more scored occurrences and directional word pairs with three or more.
+
+```sh
+tool=../../experiments/restore_arabic.sh
+bash "$tool" train-support standalone-spans/fit.txt expanded/training.txt > support.txt
+python ../../experiments/test_reading_votes.py ./crispnlp-tashkeel
+```
+
+A vote file starts with `crisp-votes-1` and eight strengths between zero and four. The first four apply to internal letters. The second four apply to the final letter, including one-letter words. In each group the order is exact spelling, adjacent pair, other reports, pointed sample. A dash in place of the table is valid when the four training strengths are zero. Optional lines after the header contain normalized pointed reports. Keep that file private. The following illustrates a document-only run with internal strength 0.5. Use the [measured settings](../validation/sentence/standalone/votes/votes.json) for the corresponding reader and calibration protocol when reproducing the comparison.
+
+```sh
+printf '%s\n' 'crisp-votes-1 0 0 0.5 0 0 0 0 0' > votes.txt
+bash "$tool" --votes votes.txt - independent.profile sequence-comparison/combined.bin \
+    tuned/model.gguf trained-gru/gru-q8_0.gguf < reports.txt
+```
+
+For the adapted reader use its profile and insert `reader-tuned/full.bin` before `reader-tuned/model.gguf` in place of `tuned/model.gguf`. Supply one document per process and one report per line. The decoder buffers the document only if either strength for other reports is positive. Both selected same-edition profiles process one report at a time. It sums the original label probabilities for exact spellings in **other reports only**, excluding every occurrence in the current report. No modified predictions enter those sums. For count `c` and total nonempty support `n`, each channel adds its strength times `log(1 + c / (0.5 + 0.02 n))` to a mark's score. It then restores the previous highest nonempty score. A one-report document has no peer evidence.
+
+To export a measured profile, select the reader (`independent` or `adapted`) and mode (`fixed` or `local`). For `local`, append only the disjoint pointed reports used to fit that same stack profile. For `fixed`, use `fit-stack-scales` on the shared calibration reports and remove the lexical edits as shown below. Use `support.txt` as the second argument to `--votes` when reproducing these settings.
+
+```sh
+python3 - ../../validation/sentence/standalone/votes/votes.json independent fixed > votes.txt <<'PYTHON'
+import json, sys
+from pathlib import Path
+path, reader, mode = sys.argv[1:]
+weights = json.loads(Path(path).read_text())["models"][reader][mode]["weights"]
+print("crisp-votes-1", *weights)
+PYTHON
+bash "$tool" fit-stack-scales sequence-comparison/combined.bin tuned/model.gguf \
+    trained-gru/gru-q8_0.gguf < shared-pointed.txt > shared.profile
+awk '/^crisp-edition-1 / {print "crisp-edition-1 0 0"; exit} {print}' shared.profile > fixed.profile
+bash "$tool" --votes votes.txt support.txt fixed.profile sequence-comparison/combined.bin \
+    tuned/model.gguf trained-gru/gru-q8_0.gguf < reports.txt
+```
+
+To regenerate the [held-out excerpt and paired comparison](../validation/sentence/standalone/README.md#evidence-from-repeated-words), use the two reader directories and caches from the preceding study. The evaluation takes a directory containing `independent/model.gguf`, `adapted/model.gguf`, `adapted/full.bin`, `combined.bin` and `gru-q8_0.gguf`. Populate it with the original files. The script verifies their hashes.
+
+```sh
+reports=../../validation/sentence/standalone
+python ../../experiments/reserve_ilam.py runtime ./crispnlp-tashkeel standalone-spans \
+    expanded batch sequence-comparison trained-gru tuned reader-tuned ilam
+mkdir -p reference
+cp "$reports"/sequence/{calibration,samples}.json "$reports"/votes/{table,votes}.json reference/
+python ../../experiments/evaluate_reading_votes.py runtime ./crispnlp-tashkeel batch \
+    pair-cache ilam support.txt models reference votes
+cmp votes/votes.json reference/votes.json
+python ../../experiments/calibration_samples.py runtime ./crispnlp-tashkeel batch pair-cache \
+    reader-tuned votes reference support.txt
+```
+
+The cache and score probes are research tools. Store raw panels, fitted profiles and training tables separately from public aggregate reports.
+
 ### Checking confidence before a vowel edit
 
 The optional confidence check considers the two winners from a single beam. One uses the scores before applying the shared mark network, the other uses the complete pattern scores. If they differ, the decoder can reject the edit and return the earlier winner. Both decisions preserve the same bare positions. See the [paired confidence results](../validation/sentence/standalone/README.md#checking-confidence-before-a-vowel-edit).
