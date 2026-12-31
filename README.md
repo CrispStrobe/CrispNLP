@@ -557,32 +557,40 @@ Every mark, bare position and ending on a scored word must agree with the editio
 
 | System | Fixed settings, 19,842 words | Same-edition calibration, 15,998 words |
 |---|---:|---:|
+| Independent GRU alone | 77.12% | 77.35% |
+| [GRU with fitted embeddings](validation/sentence/standalone/README.md#fitting-the-gru-to-an-edition) | 78.17% | 81.92% |
+| [Single GRU with C++ calibration](validation/sentence/standalone/README.md#calibrating-one-gguf-in-c) | — | 84.01% |
+| Single GRU with fitted embeddings and refitted profile | — | 84.85% |
 | [Two independent Q8s with context](validation/sentence/standalone/README.md#source-conditioned-gru) | 80.05% | 84.89% |
 | Independent pair with learned weights | 80.07% | 85.62% |
 | Independent pair with letter offsets | 79.07% | 86.35% |
 | [Independent pair with repeated words](validation/sentence/standalone/README.md#evidence-from-repeated-words) | 80.21% | 86.61% |
+| Independent pair with fitted embeddings and frozen profile | 79.26% | 86.90% |
 | Original Ichkil Q8 | 84.07% | 88.05% |
 | [Adapted Ichkil with separate ending weights](validation/sentence/standalone/README.md#separate-word-ending-weights) | 85.15% | 89.55% |
 | Adapted reader with learned weights | 85.42% | 89.20% |
 | Adapted reader with letter offsets | 83.31% | 90.16% |
+| Adapted reader with fitted embeddings and frozen profile | 84.64% | 90.45% |
 
-The [optional C++ decoder](experiments/README.md#using-other-occurrences-of-a-word)
-uses repeated spellings and neighboring words. It added 27 fixed and 41
-same-edition matches to the independent reader, which still trails Ichkil
-by 767 and 231 words. It tied the fixed adapted reader and lost 14
-same-edition matches. On a [separate excerpt from Iʿlām](validation/sentence/standalone/README.md#a-separate-work-by-ibn-qayyim),
-the adapted reader with this decoder scored 88.59% against Ichkil’s 85.97%
-across 1,411 words with fixed settings. The edition lacks independent review.
+For one model, [`fit-solo` and `--solo`](experiments/README.md#calibrating-one-gguf-in-c)
+fit and apply a small profile entirely in C++. That gained 1,065 exact
+words across eight wins on the original GRU. Updating its embeddings
+offline and refitting the profile gained another 135. The dashes indicate
+settings tested only with a sample from the target edition.
 
-The [C++ calibration commands](experiments/README.md#calibrating-the-reader-scores)
-combine a base reader, an independent GRU and the context scorer.
-On new editions the adapted weights-only fit beat Ichkil by 268 words
-across seven wins and one loss. Transferring letter offsets hurt both
-readers. With 3,844 labels from the target editions, those offsets
-improved the independent pair on every work, leaving a gap of 272 words
-to equally calibrated Ichkil. Of the adapted lead of 336, one work supplied
-288. See [the paired comparison and sample sensitivity](validation/sentence/standalone/README.md#calibrating-the-reader-scores).
-These are repeated development experiments on unreviewed sources.
+The [edition experiment](experiments/README.md#fitting-the-gru-to-a-pointed-sample)
+improved the single GRU by 731 exact words with same-edition labels, winning
+all eight works. The unmodified single GRU uses no labels. With one shared
+fit the single model gained 207 words, but both combinations regressed.
+The frozen profiles use the previous weights and edits from the corresponding
+test, with only the GRU replaced.
+
+With 3,844 labels from the eight editions, the independent pair gained 46
+matches over its [repeated-word baseline](validation/sentence/standalone/README.md#evidence-from-repeated-words)
+and still trailed Ichkil by 185. The adapted reader includes Ichkil-derived
+weights. It gained 47 matches over the earlier calibration, beating matched
+Ichkil by 383 words. Of that lead, 314 came from al-Maghāzī. The editions
+lack independent review. See the [refitted profiles and separate excerpt](validation/sentence/standalone/README.md#fitting-the-gru-to-an-edition).
 
 ### Earlier Arabic reports and protected volumes
 

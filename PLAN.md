@@ -9,6 +9,8 @@ Track each language, period and task separately. For a claim above 95%, require 
 
 ## Native models
 
+- Compare [native single-reader calibration](validation/sentence/standalone/README.md#calibrating-one-gguf-in-c) with embedding adaptation on disjoint sample blocks and reviewed editions. Hold out the same reports for every method. Check whether an out-of-sample profile fit reduces lost matches on Aḥkām al-Qurʾān and whether embedding changes preserve placement across editions. Track the 512-word gap to matched Ichkil and the size of each per-edition file.
+
 - Distill the [independent Q8 pair](validation/sentence/standalone/README.md#source-conditioned-gru) into one reader using training works alone. Preserve the previous placement decision as a candidate. Compare exact words and the 2,836 remaining mark-choice errors against the frozen pair, then measure size and runtime on the same inputs.
 
 - Compare the full and source-balanced [sequence scorers](validation/sentence/standalone/README.md#how-much-the-context-model-adds) at equal training budgets. Reserve new calibration works and test whether the small [ending gains](validation/sentence/standalone/README.md#separate-word-ending-weights) survive changes in edition. Report internal readings lost and supplied endings recovered.

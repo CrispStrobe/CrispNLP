@@ -4,7 +4,7 @@
 
 The independent experiments start with the [CrispTashkeel Q8 pilot](https://huggingface.co/cstr/CrispTashkeel-GGUF/tree/78e7ed684af9add2dd2b4f2e60e8e5fd0ca88d77) or train a new reader from scratch. They use no Ichkil weights or outputs for training or prediction. The adapted experiments start with [Ichkil](https://huggingface.co/cstr/ichkil-GGUF). We compare both families against original Ichkil. Exact-word agreement requires **the complete reference word**, including endings and absence of marks at bare positions on scored words.
 
-For the latest eight-work comparisons see [repeated words](#evidence-from-repeated-words), [reader calibration](#calibrating-the-reader-scores), [word context](#word-sequence-context), [separate ending weights](#separate-word-ending-weights) and [the new independent GRU](#source-conditioned-gru). For results on entire books see [the two protected volumes](#complete-protected-volumes). The panels have different annotation conventions and word distributions.
+For the latest eight-work comparisons see [edition embeddings](#fitting-the-gru-to-an-edition), [repeated words](#evidence-from-repeated-words), [reader calibration](#calibrating-the-reader-scores), [word context](#word-sequence-context), [separate ending weights](#separate-word-ending-weights) and [the new independent GRU](#source-conditioned-gru). For results on entire books see [the two protected volumes](#complete-protected-volumes). The panels have different annotation conventions and word distributions.
 
 ## More training evidence
 
@@ -1350,3 +1350,64 @@ We kept the selected strengths and repeated the [three-block comparison](#changi
 | All three | 7,273 → 7,292 (+19) | 7,584 → 7,580 (−4) | 7,409 |
 
 All eight paired 95% intervals for the change include zero. The independent reader improved on Aḥkām al-Qurʾān with every sample but lost matches on al-Maghāzī every time. The larger same-edition gain above depends on which reports supply the labels and which we score. The decoder remains optional.
+
+## Fitting the GRU to an edition
+
+Can the independent network improve on its own? We kept the recurrent layers, attention blocks and output classifier frozen. The [offline fitter](../../../experiments/README.md#fitting-the-gru-to-a-pointed-sample) can adjust the 384 values for the target source and the 38-by-384 character lookup table. It folds the new source vector into the character table before export. The same C++ code runs the new file without an extra inference pass.
+
+Each [fit](embeddings/embeddings.json) starts from the same independent checkpoint. It takes 12 Adam steps on shuffled batches of at most 32 windows. The loss is cross-entropy over scored letters plus 0.75 times cross-entropy restricted to nonempty marks at marked internal positions. Two squared-distance penalties anchor the source and character weights to their starting values. Training uses the native 128-character window boundaries and midpoint ownership with right padding on short windows. The Q8 reader runs unpadded.
+
+For fixed transfer the two calibration works supply 8,057 labeled words. The embedding optimizer visits 384 of 581 windows under its fixed step budget. The stack fitter uses the full sample. For same-edition use we reserve the first fifth of reports in each work and score only the rest, preserving the earlier partitions. Each fit uses its own sample only. The original Ichkil comparator gets the same labels for spelling and repeated edits.
+
+The [paired comparisons](embeddings/edition-eval.json) measure three uses of the same export.
+
+- **Single GRU** runs just the Q8 model and the usual spelling rules. The starting GRU has no edition-specific corrections.
+- **Independent pair** keeps the previous [repeated-word settings](#evidence-from-repeated-words).
+- **Adapted reader** keeps the Ichkil-derived base and ranker. It uses the stronger earlier [calibration without votes](#calibrating-the-reader-scores).
+
+For both combinations, “frozen” substitutes the new GRU while keeping the earlier calibration profile. “Refit” recalculates that profile from the same labeled reports using the new GRU scores. The votes and context model stay unchanged.
+
+| Eight works | Original | New embeddings, frozen profile | New embeddings, refitted profile |
+|---|---:|---:|---:|
+| Single GRU, fixed / 19,842 | 15,303 (77.12%) | 15,510 (78.17%) | — |
+| Independent pair, fixed | 15,915 (80.21%) | 15,727 (79.26%) | 15,894 (80.10%) |
+| Adapted reader, fixed | 16,950 (85.42%) | 16,794 (84.64%) | 16,792 (84.63%) |
+| Single GRU, same edition / 15,998 | 12,375 (77.35%) | 13,106 (81.92%) | — |
+| Independent pair, same edition | 13,856 (86.61%) | **13,902 (86.90%)** | 13,895 (86.85%) |
+| Adapted reader, same edition | 14,423 (90.16%) | **14,470 (90.45%)** | 14,452 (90.34%) |
+
+**The single Q8 improved on all eight works with same-edition labels.** It corrected 996 words and lost 265. The gain of 731 words was 4.57 points, with a paired 95% interval of +3.92 to +5.24. Errors confined to internal letters fell by 399, ending-only errors by 199 and errors involving both by 133. The fixed version gained 207 words overall but lost 458 on al-Maghāzī. It reduced choice-only errors by 299 while adding 152 placement-only errors.
+
+**The combinations benefited only with same-edition labels.** Freezing the profile improved the independent pair by 46 words (+0.08 to +0.50 points) and the adapted reader by 47 (+0.17 to +0.42). The independent reader trailed equally calibrated Ichkil by 185 words and lost seven works. The adapted reader beat it by 383 words (+1.92 to +2.88 points), including 314 on al-Maghāzī. Across the other seven works the lead was 69. The fixed embedding update cost the combinations 188 and 156 words. Refitting recovered most of the independent loss but still left both fixed results below the previous controls.
+
+| Separate Iʿlām excerpt | Original | New embeddings, frozen profile | New embeddings, refitted profile |
+|---|---:|---:|---:|
+| Single GRU, fixed / 1,411 | 1,047 | 1,104 | — |
+| Independent pair, fixed | 1,164 | 1,135 | 1,145 |
+| Adapted reader, fixed | 1,238 | 1,219 | 1,222 |
+| Single GRU, same edition / 1,141 | 852 | 901 | — |
+| Independent pair, same edition | 977 | 979 | 977 |
+| Adapted reader, same edition | 1,009 | 1,010 | 1,009 |
+
+On [Iʿlām](#a-separate-work-by-ibn-qayyim), Ichkil scored 1,213 fixed and 970 after seeing the same 270 labels. The single model gained 57 fixed and 49 locally. With frozen local profiles the two combinations gained just two words and one word. These are exploratory tests on the same nine unreviewed sources. The paired intervals use 10,000 resamples of reports within work. They do not measure variation across new editions, training samples or authors.
+
+For each of ten fits we compared PyTorch scores with both native exports on the original 1,024 probe positions. F32 had maximum absolute error 0.00001574 and changed no top labels. Q8 reached 0.3236 and changed 63 decisions across the ten probes. All reported word comparisons use Q8. Separate score and edit replay agreed with native decoding, and live GGUF inference matched cached output on the Iʿlām excerpt.
+
+The [storage check](embeddings/edition-pack.json) reconstructed the shared and Iʿlām Q8s byte for byte from the original 7,665,056-byte model and a 58,472-byte file per fit. Each file contains a format marker, three digests and 38 × 384 float32 values. Inference still loads the full GGUF. The research checkpoints, per-edition files and pointed samples remain private.
+
+### Calibrating one GGUF in C++
+
+How much of the gain requires changing the weights? The new [native commands](../../../experiments/README.md#calibrating-one-gguf-in-c) fit letter offsets, spelling and repeated edits directly from one model. They require neither a second GGUF nor a context network. The original profiles use 30,472–37,305 bytes across the nine works. Refitted profiles use 30,619–37,499 bytes.
+
+| Single-reader setting | Eight works / 15,998 | Iʿlām / 1,141 |
+|---|---:|---:|
+| Original Q8 without labels | 12,375 (77.35%) | 852 (74.67%) |
+| New embeddings alone | 13,106 (81.92%) | 901 (78.97%) |
+| Original Q8 with native profile | 13,440 (84.01%) | 952 (83.44%) |
+| New embeddings with original profile | 13,485 (84.29%) | 928 (81.33%) |
+| New embeddings with refitted profile | **13,575 (84.85%)** | **954 (83.61%)** |
+| Equally calibrated Ichkil | 14,087 (88.05%) | 970 (85.01%) |
+
+The [paired comparisons](embeddings/solo.json) use the same scored suffixes and the same 3,844 and 270 labels as above. Fitting just the C++ profile gained 1,065 matches on the original Q8, improving all eight works (+6.01 to +7.30 points). Updating the embeddings and refitting added 135 matches over that profile (+0.52 to +1.18 points). The change helped six works, tied one and cost five matches on Aḥkām al-Qurʾān. The resulting single model trailed matched Ichkil by 512 words. On Iʿlām the additional gain was only two words (−0.73 to +1.15 points). Reusing the original profile with updated weights lost 24 words there.
+
+On Iʿlām the live wrapper reproduced both profiles byte for byte and matched all three cached output streams. Independent score and edit replay matched every work. The native reader rejected mismatched profile types, wrong cache lengths and nonfinite scores. Keep the optional calibration profiles private.

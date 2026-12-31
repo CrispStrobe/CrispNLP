@@ -1077,6 +1077,62 @@ python ../../experiments/calibration_samples.py runtime ./crispnlp-tashkeel batc
 
 The cache and score probes are research tools. Store raw panels, fitted profiles and training tables separately from public aggregate reports.
 
+### Fitting the GRU to a pointed sample
+
+The [edition experiment](../validation/sentence/standalone/README.md#fitting-the-gru-to-an-edition) adapts the independent Q8 reader without changing its architecture. It requires the private `gru.pt`, `gru-probe.npz` and `gru-fit.json` from [GRU training](#training-a-source-conditioned-gru). Use the same pinned runtime and training terms. The fitter runs offline in PyTorch on CPU. The normal C++ reader loads the resulting GGUF.
+
+Use one normalized, space-separated report per line. Keep sample and evaluation reports disjoint. Only words with at least one mark and no invalid labels contribute to the loss. All letters in such words count, including bare positions. Use complete pointing conventions where possible. A missing mark on a partially pointed word is treated as intentional.
+
+```sh
+tool=../../experiments/restore_arabic.sh
+python ../../experiments/fit_gru_edition.py runtime trained-gru sample.txt edition --pointed
+bash "$tool" --vowel-spelling --final-tanwin --base edition/gru-q8_0.gguf < reports.txt
+```
+
+Omit `--pointed` to read screened `source<TAB>word:hex …` reports. Use a fresh output directory and keep it private. To test a frozen profile, replace only the GRU file in the existing [stack](#calibrating-the-reader-scores) or [vote command](#using-other-occurrences-of-a-word). To refit the profile, repeat its calibration with the edition GGUF and the same sample. Avoid fitting on the scored suffix.
+
+For storage across many editions, retain one original Q8 and one compact file per edition. The offline packer verifies that only the source digest and character lookup table changed. Restore produces a complete Q8 for the C++ CLI. It checks both the base and result hashes. Output paths must be unused.
+
+```sh
+pack=../../experiments/gru_edition_pack.py
+python "$pack" pack trained-gru/gru-q8_0.gguf edition/gru-q8_0.gguf edition.cegru
+python "$pack" restore trained-gru/gru-q8_0.gguf edition.cegru rebuilt.gguf
+cmp edition/gru-q8_0.gguf rebuilt.gguf
+```
+
+To reproduce the comparisons, start with the inputs and model directory from [repeated words](#using-other-occurrences-of-a-word). The models directory also needs the same training support table. The evaluation uses native Q8 predictions, including the calibration reports used to refit a stack. Keep the score caches, exports and raw text private.
+
+```sh
+reports=../../validation/sentence/standalone
+cp "$reports"/sequence/gru-fit.json "$reports"/votes/ilam.json reference/
+cp support.txt models/
+python ../../experiments/cache_gru_edition.py runtime ./crispnlp-tashkeel \
+    diacritics/libcrispembed-diacritizer.so batch ilam trained-gru reference embedding
+python ../../experiments/test_gru_edition.py runtime trained-gru embedding edition-pack.json
+python ../../experiments/evaluate_gru_edition.py runtime ./crispnlp-tashkeel \
+    batch pair-cache ilam embedding models reference edition-results
+```
+
+### Calibrating one GGUF in C++
+
+The [single-reader comparison](../validation/sentence/standalone/README.md#calibrating-one-gguf-in-c) uses a 15-label independent GRU alone. The following path requires only the native executable, one compatible GGUF and a disjoint pointed sample. It uses no Python during profile fitting or inference. Use one normalized Arabic report per line. Protect the profile because the edit table can contain words from the sample.
+
+```sh
+tool=../../experiments/restore_arabic.sh
+model=trained-gru/gru-q8_0.gguf
+bash "$tool" fit-solo "$model" < sample.txt > original.solo
+bash "$tool" --solo original.solo "$model" < reports.txt
+```
+
+For the frozen-profile experiment, keep `original.solo` and substitute the edition-specific Q8 in the second command only. For the refitted comparison, use the new Q8 in both commands. The offline embedding update above is optional. Every inference call opens just one GGUF.
+
+The fitter uses the same offsets, spelling selection and repeated edits as `fit-stack`. It copies the one score vector into the two reader slots, whose initial weights are 0.5 each, and zeroes the context scores. Each report passes through the model once. The `crisp-solo-1` header prevents mixing these profiles with three-input profiles. Cached checks use `fit-solo-cache` and `solo-replay` with 15 little-endian float32 scores per letter, omitting spaces.
+
+```sh
+python ../../experiments/evaluate_solo.py runtime ./crispnlp-tashkeel batch pair-cache \
+    ilam embedding trained-gru edition-results/edition-eval.json edition-results
+```
+
 ### Checking confidence before a vowel edit
 
 The optional confidence check considers the two winners from a single beam. One uses the scores before applying the shared mark network, the other uses the complete pattern scores. If they differ, the decoder can reject the edit and return the earlier winner. Both decisions preserve the same bare positions. See the [paired confidence results](../validation/sentence/standalone/README.md#checking-confidence-before-a-vowel-edit).

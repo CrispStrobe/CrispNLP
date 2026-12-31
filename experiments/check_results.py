@@ -2017,6 +2017,108 @@ def check_reading_votes():
                     assert row["errors"]["standalone"] == pairings[name]["works"][key]["errors"]["standalone"]
 
 
+def check_gru_edition():
+    root = "standalone/"
+    fit = load(root+"embeddings/embeddings")
+    result = load(root+"embeddings/edition-eval")
+    package = load(root+"embeddings/edition-pack")
+    previous = load(root+"votes/votes")
+    original = load(root+"sequence/gru-eval")
+    trained = load(root+"sequence/gru-fit")
+
+    def sha(file):
+        return hashlib.sha256((ROOT/(root+file+".json")).read_bytes()).hexdigest()
+
+    assert fit["fit"] == sha("sequence/gru-fit") and fit["cache"] == sha("transfer/joint-cache")
+    assert len(bytes.fromhex(fit["checkpoint"])) == 32
+    assert fit["extra"] == previous["extra"] == sha("votes/ilam")
+    assert result["prior"] == sha("votes/votes")
+    assert result["embeddings"] == package["embeddings"] == sha("embeddings/embeddings")
+    assert package["base"] == trained["q8_0"]["sha256"]
+    book = "ilam-al-muwaqqiin"
+    assert package["editions"].keys() == {"fixed", book}
+    for key, data in package["editions"].items():
+        assert data["model"] == fit["editions"][key]["model"]
+        assert data["bytes"] == 104 + 384*4*38
+    books = set(previous["models"]["independent"]["local"]["works"])
+    assert fit["editions"].keys() == books | {"fixed"}
+    for key, data in fit["editions"].items():
+        fixed = key == "fixed"
+        prior = previous["models"]["independent"]["fixed" if fixed else "local"]["works"][book if fixed else key]
+        assert data["words"] == prior["labeled"] and data["reports"] == prior["reports"]
+        assert data["dimension"] == 384 and data["steps"] == len(data["loss"]) == 12
+        assert data["seed"] == 311247 and all(0 < x < 100 for x in data["loss"])
+        assert data["letters"] >= data["words"] and 0 < data["windows"] <= data["letters"]
+        assert 0 < data["source_norm"] < 100 and 0 < data["letter_norm"] < 100
+        assert 0 < data["changed_rows"] <= 38
+        assert data["scores"].keys() == (books | {"calibration"} if fixed else {key})
+        assert data["bytes"] == trained["q8_0"]["bytes"] and data["model"] != package["base"]
+        for value in (data["model"], *data["scores"].values()):
+            assert len(bytes.fromhex(value)) == 32
+        for kind in ("f32", "q8"):
+            probe = data[kind]
+            assert probe["letters"] == 1024 and 0 <= probe["changed"] <= 1024
+            assert 0 <= probe["mean_abs"] <= probe["max_abs"] < (.002 if kind == "f32" else 2)
+    assert result["modes"].keys() == {"fixed", "local"}
+    names = {"independent", "adapted"}
+    for mode, trial in result["modes"].items():
+        assert trial["profiles"].keys() == books
+        for key, values in trial["profiles"].items():
+            assert values.keys() == names
+            for name, pair in values.items():
+                assert pair["frozen"] == previous["models"][name][mode]["works"][key]["stack"]
+                assert len(bytes.fromhex(pair["refit"])) == 32
+        for group in ("eight", "extra"):
+            variants = trial[group]
+            assert variants.keys() == {"single_after"} | {n+"_"+v for n in names for v in ("frozen", "refit")}
+            for label, comparisons in variants.items():
+                name = label.split("_")[0]
+                earlier = previous["models"]["adapted" if name == "adapted" else "independent"][mode][group]
+                assert comparisons.keys() == {"ichkil", "before"}
+                for tag, pair in comparisons.items():
+                    check_report_errors(pair)
+                    assert pair["works"].keys() == ({book} if group == "extra" else books-{book})
+                    for key, item in pair["works"].items():
+                        old = earlier["ichkil"]["works"][key]
+                        assert item["reports"] == old["reports"]
+                        assert item["standalone"] == comparisons["before"]["works"][key]["standalone"]
+                        assert item["errors"]["standalone"] == comparisons["before"]["works"][key]["errors"]["standalone"]
+                        if tag == "ichkil":
+                            assert item["previous"] == old["previous"]
+                        elif name == "independent":
+                            assert item["previous"] == old["standalone"]
+                        elif name == "adapted":
+                            assert item["previous"] == earlier["before"]["works"][key]["previous"]
+                        elif group == "eight" and mode == "fixed":
+                            assert item["previous"] == original["fixed"]["base_to_single"]["works"][key]["standalone"]
+
+    solo = load(root+"embeddings/solo")
+    assert solo["prior"] == sha("embeddings/edition-eval")
+    assert solo["cache"] == sha("sequence/pair-cache")
+    assert solo["profiles"].keys() == books
+    for profiles in solo["profiles"].values():
+        assert profiles.keys() == {"original", "refit"}
+        for entry in profiles.values():
+            assert 0 < entry["bytes"] < trained["q8_0"]["bytes"]
+            assert len(bytes.fromhex(entry["sha256"])) == 32
+    for group in ("eight", "extra"):
+        old = result["modes"]["local"][group]["single_after"]
+        assert solo[group].keys() == {"original", "frozen", "refit"}
+        for variant, pairs in solo[group].items():
+            assert pairs.keys() == ({"base", "ichkil"} if variant == "original" else {"original", "tuned", "ichkil"})
+            for tag, pair in pairs.items():
+                check_report_errors(pair)
+                assert pair["works"].keys() == old["ichkil"]["works"].keys()
+                for key, row in pair["works"].items():
+                    assert row["reports"] == old["ichkil"]["works"][key]["reports"]
+                    assert row["standalone"] == pairs["ichkil"]["works"][key]["standalone"]
+                    initial = dict(base=old["before"]["works"][key]["previous"],
+                                   tuned=old["before"]["works"][key]["standalone"],
+                                   ichkil=old["ichkil"]["works"][key]["previous"],
+                                   original=solo[group]["original"]["ichkil"]["works"][key]["standalone"])
+                    assert row["previous"] == initial[tag]
+
+
 def check_edit_gate():
     root = "standalone/attention/"
     for compact in (False, True):
@@ -2312,6 +2414,7 @@ def check():
     check_calibration()
     check_calibration_samples()
     check_reading_votes()
+    check_gru_edition()
     from summarize_joint_profiles import totals
     assert totals(load("standalone/transfer/joint-auto")) == load("standalone/transfer/joint-totals")
     check_edit_gate()

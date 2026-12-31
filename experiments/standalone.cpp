@@ -642,7 +642,7 @@ struct VoteDecoder {
 // consumes the same three arrays, interleaved by letter with spaces omitted.
 void stack_reader(bool fit, bool offsets, bool choice_only, const char *profile, const char *network, const char *table,
                   const char *base_file, const char *gru_file, const char *cached,
-                  const VoteInput *votes = nullptr) {
+                  const VoteInput *votes = nullptr, bool solo = false) {
     word_beam::Model ranker;
     if (table) {
         ranker.load(table);
@@ -655,7 +655,12 @@ void stack_reader(bool fit, bool offsets, bool choice_only, const char *profile,
     edition::Profile edits;
     if (!fit) {
         ifstream file(profile);
+        if (solo) {
+            string header;
+            require(bool(getline(file, header)) && header == "crisp-solo-1", "expected single-reader profile");
+        }
         model.read(file, beam != nullptr);
+        require(!solo || !model.choice_only, "unexpected placement profile");
         edits.read(file);
         require(!edits.placed, "unexpected placement model");
     }
@@ -689,8 +694,10 @@ void stack_reader(bool fit, bool offsets, bool choice_only, const char *profile,
         vector<vector<Scores>> context;
         if (!cached) {
             first = beam ? reader_scores(engine.get(), ids, ranker) : predict(engine.get(), ids);
-            second = predict(gru.get(), ids);
-            context = joint.evaluate(words);
+            if (!solo) {
+                second = predict(gru.get(), ids);
+                context = joint.evaluate(words);
+            }
         }
         size_t pos = 0;
         for (size_t i = 0; i < words.size(); ++i) {
@@ -702,7 +709,16 @@ void stack_reader(bool fit, bool offsets, bool choice_only, const char *profile,
             for (size_t j = 0; j < n; ++j, ++pos) {
                 calibration::Triple input;
                 const size_t t = pos+i;
-                if (cached) {
+                if (solo) {
+                    // Duplicate the scores, not the inference. The two half-weight priors
+                    // now give unit weight to the only reader. Context stays zero.
+                    if (cached)
+                        require(bool(cache.read(reinterpret_cast<char *>(input[0].data()), sizeof(float)*classes)),
+                                "short single-reader cache");
+                    else input[0] = first[t];
+                    input[1] = input[0];
+                    input[2].fill(0.f);
+                } else if (cached) {
                     for (auto &row : input)
                         require(bool(cache.read(reinterpret_cast<char *>(row.data()), sizeof(float)*classes)),
                                 "short calibration cache");
@@ -758,6 +774,7 @@ void stack_reader(bool fit, bool offsets, bool choice_only, const char *profile,
     model.raw = evaluate(true, nullptr) > evaluate(false, nullptr);
     edition::Trainer trainer;
     evaluate(model.raw, &trainer);
+    if (solo) cout << "crisp-solo-1\n";
     model.write(cout, beam != nullptr);
     trainer.finish().write(cout);
 }
@@ -1015,6 +1032,16 @@ int main(int argc, char **argv) {
     try {
         if (argc > 1) {
             const string command = argv[1];
+            if (command == "fit-solo" || command == "--solo" ||
+                command == "fit-solo-cache" || command == "solo-replay") {
+                const bool fit = command == "fit-solo" || command == "fit-solo-cache";
+                const bool cached = command == "fit-solo-cache" || command == "solo-replay";
+                require(argc == (fit ? 3 : 4), "[fit-solo | --solo PROFILE] MODEL");
+                stack_reader(fit, true, false, fit ? nullptr : argv[2], nullptr, nullptr,
+                             cached ? nullptr : argv[argc-1], nullptr, cached ? argv[argc-1] : nullptr,
+                             nullptr, true);
+                return 0;
+            }
             if (command == "train-support") {
                 require(argc >= 3, "train-support TRAIN [...]");
                 reading_support::Table table;
