@@ -1799,6 +1799,124 @@ def check_source_gru():
                     assert seen.setdefault((book, key), work[field]) == work[field]
 
 
+def check_calibration():
+    root = "standalone/sequence/"
+    result = load(root+"calibration")
+    cache = load(root+"pair-cache")
+    gru = load(root+"gru-eval")
+    endings = load(root+"endings")
+    sequence = load(root+"sequence-eval")
+    for field, name in (("cache", "pair-cache"), ("previous", "gru-eval"), ("endings", "endings")):
+        assert result[field] == hashlib.sha256((ROOT/(root+name+".json")).read_bytes()).hexdigest()
+    assert cache["cache"] == gru["cache"] == endings["cache"]
+    assert cache["model"] == load(root+"gru-fit")["q8_0"]["sha256"]
+    assert cache["context"] == sequence["networks"]["combined"]["sha256"]
+    assert cache["panels"].keys() == load("standalone/transfer/joint-cache")["panels"].keys()
+    for panel in cache["panels"].values():
+        assert panel.keys() == {"gru", "context"}
+        assert all(len(value) == 64 and len(bytes.fromhex(value)) == 32 for value in panel.values())
+
+    adapted = endings["models"]["adapted"]
+    priors = {
+        "independent": (gru, gru["pair_profile"], gru["pair_works"], "previous_to_pair", "ichkil_to_pair"),
+        "adapted": (adapted, adapted["profile"], adapted["works"], "original", "ichkil"),
+    }
+    assert result["models"].keys() == priors.keys()
+    for name, model in result["models"].items():
+        previous, shared, works, earlier_key, ichkil_key = priors[name]
+        assert model.keys() == {"profile", "works", "fixed", "local"}
+        assert model["works"].keys() == works.keys()
+        for book, split in [(None, model["profile"]), *model["works"].items()]:
+            before = shared if book is None else works[book]
+            assert split.keys() == {"labeled", "reports", "scales", "full", "choice"}
+            for field in ("labeled", "reports"):
+                assert type(split[field]) is int and split[field] == before[field]
+            assert split["choice"]["weights"] == split["full"]["weights"]
+            for kind in ("scales", "full", "choice"):
+                profile = split[kind]
+                fields = {"sha256", "bytes", "raw", "edits", "weights"}
+                assert profile.keys() == (fields | {"votes"} if book is None else fields)
+                digest = profile["sha256"]
+                assert len(digest) == 64 and len(bytes.fromhex(digest)) == 32
+                assert type(profile["bytes"]) is int and profile["bytes"] > 0
+                assert type(profile["raw"]) is bool
+                assert type(profile["edits"]) is int and 0 <= profile["edits"] <= 100000
+                weights = profile["weights"]
+                assert len(weights) == 2
+                for group in weights:
+                    assert len(group) == 2
+                    for readers in group:
+                        assert len(readers) == 3 and all(0 <= weight <= 3 for weight in readers)
+                if book is None:
+                    assert profile["edits"] == 0
+                    votes = profile["votes"]
+                    assert len(votes) == 2
+                    assert all(type(vote) is int and 0 <= vote <= split["labeled"] for vote in votes)
+                    assert profile["raw"] == (votes[1] > votes[0])
+
+        for mode in ("fixed", "local"):
+            comparisons = model[mode]
+            assert comparisons.keys() == {"earlier_to_scales", "earlier_to_full", "scales_to_full",
+                                          "ichkil_to_scales", "ichkil_to_full", "earlier_to_choice",
+                                          "ichkil_to_choice", "scales_to_choice", "full_to_choice"}
+            earlier = previous[mode][earlier_key]["works"]
+            ichkil = previous[mode][ichkil_key]["works"]
+            seen = {}
+            for case, pair in comparisons.items():
+                check_report_errors(pair)
+                assert pair["works"].keys() == works.keys() == earlier.keys() == ichkil.keys()
+                source, target = case.split("_to_")
+                for book, work in pair["works"].items():
+                    assert work["reports"] == earlier[book]["reports"] == ichkil[book]["reports"]
+                    before, after = work["previous"], work["standalone"]
+                    counts = work["paired"]
+                    assert 0 <= counts["corrected"] <= min(after["exact"], before["words"]-before["exact"])
+                    assert 0 <= counts["lost"] <= min(before["exact"], after["words"]-after["exact"])
+                    if source == "earlier":
+                        assert before == earlier[book]["standalone"]
+                    elif source == "ichkil":
+                        assert before == ichkil[book]["previous"]
+                    for key, field in ((source, "previous"), (target, "standalone")):
+                        score = work[field], work["errors"][field]
+                        assert seen.setdefault((book, key), score) == score
+
+
+def check_calibration_samples():
+    root = "standalone/sequence/"
+    prior = load(root+"calibration")
+    trial = load(root+"samples")
+    assert trial["cache"] == prior["cache"]
+    assert trial["works"].keys() == prior["models"]["independent"]["works"].keys()
+    samples = ("first", "second", "third", "pooled")
+    assert set(trial["samples"]) == set(samples)
+    for book, data in trial["works"].items():
+        blocks = data["samples"]
+        assert set(blocks) == set(samples)
+        size = data["reports"]//5
+        assert size > 0 and data["scored"] == data["reports"]-3*size
+        assert all(blocks[k]["reports"] == size for k in samples[:3])
+        for field in ("reports", "labeled"):
+            assert sum(blocks[k][field] for k in samples[:3]) == blocks["pooled"][field]
+        for name, result in prior["models"].items():
+            baseline = result["fixed"]["earlier_to_full"]["works"][book]
+            assert baseline["reports"] == data["reports"]
+            assert baseline["previous"]["words"] == data["words"]+blocks["pooled"]["labeled"]
+            first = result["works"][book]
+            assert first["full"]["sha256"] == blocks["first"][name]
+            assert first["labeled"] == blocks["first"]["labeled"]
+            for block in blocks.values():
+                assert block["labeled"] > 0 and len(bytes.fromhex(block[name])) == 32
+    for models in trial["samples"].values():
+        assert models.keys() == prior["models"].keys()
+        for result in models.values():
+            check_report_errors(result)
+            assert result["works"].keys() == trial["works"].keys()
+            for book, report in result["works"].items():
+                assert report["previous"] == models["independent"]["works"][book]["previous"]
+                assert report["reports"] == trial["works"][book]["scored"]
+                assert report["standalone"]["words"] == trial["works"][book]["words"]
+
+
 def check_edit_gate():
     root = "standalone/attention/"
     for compact in (False, True):
@@ -2091,6 +2209,8 @@ def check():
     check_sequence()
     check_endings()
     check_source_gru()
+    check_calibration()
+    check_calibration_samples()
     from summarize_joint_profiles import totals
     assert totals(load("standalone/transfer/joint-auto")) == load("standalone/transfer/joint-totals")
     check_edit_gate()

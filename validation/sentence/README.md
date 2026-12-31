@@ -4,7 +4,7 @@
 
 ## Arabic vocalization
 
-For the [public Q8 pilot](https://huggingface.co/cstr/CrispTashkeel-GGUF) and [original Ichkil](https://huggingface.co/cstr/ichkil-GGUF), see the paired comparison below. The newer [independent readers](standalone/README.md#source-conditioned-gru) train on up to 3,118,491 screened words without Ichkil weights or teacher outputs. The [adapted reader](standalone/README.md#separate-word-ending-weights) starts from Ichkil. These research systems use separate files and C++ decoding. The eight-work evaluation reports fixed settings and same-edition calibration separately.
+For the [public Q8 pilot](https://huggingface.co/cstr/CrispTashkeel-GGUF) and [original Ichkil](https://huggingface.co/cstr/ichkil-GGUF), see the paired comparison below. The newer [independent readers](standalone/README.md#source-conditioned-gru) train on up to 3,118,491 screened words without Ichkil weights or teacher outputs. The [adapted reader](standalone/README.md#separate-word-ending-weights) starts from Ichkil. These research systems use separate files and C++ decoding. The [eight-work calibration study](standalone/README.md#calibrating-the-reader-scores) reports fixed settings and same-edition calibration separately, with three disjoint samples on a common test suffix.
 
 ### Published checkpoints
 

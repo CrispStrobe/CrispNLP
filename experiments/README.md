@@ -979,6 +979,48 @@ bash "$tool" --joint-pair pair.profile "$joint" "$first" "$second" < reports.txt
 
 As with single-reader profiles, the edition rules can contain words from the labeled sample. The fixed comparison strips those rules after fitting on shared calibration text. The same-edition comparison retains rules learned from the first fifth of reports per work.
 
+### Calibrating the reader scores
+
+Use this optional C++ path to learn how much to trust each model on an edition. The three arrays, in order, come from the earlier base reader, the source-conditioned GRU and the combined context scorer. Use normalized, whitespace-separated Arabic, one report per line. The sample must contain pointed words. Keep the sample disjoint from the reports you score. Start from the files in [the GRU experiment](#training-a-source-conditioned-gru).
+
+```sh
+tool=../../experiments/restore_arabic.sh
+joint=sequence-comparison/combined.bin
+gru=trained-gru/gru-q8_0.gguf
+bash "$tool" fit-stack "$joint" tuned/model.gguf "$gru" < sample.txt > independent.profile
+bash "$tool" --stack independent.profile "$joint" tuned/model.gguf "$gru" < reports.txt
+```
+
+For the adapted reader, pass its ranker before its base GGUF in both commands. This path requires Ichkil-derived weights. The independent path above uses no Ichkil weights or outputs.
+
+```sh
+bash "$tool" fit-stack "$joint" reader-tuned/full.bin reader-tuned/model.gguf "$gru" \
+    < sample.txt > adapted.profile
+bash "$tool" --stack adapted.profile "$joint" reader-tuned/full.bin reader-tuned/model.gguf "$gru" \
+    < reports.txt
+```
+
+Use `fit-stack-scales` for the control with twelve learned weights and zero letter offsets. All three fitters subtract each network's highest nonempty score and clip the residuals to [−16, 16]. They learn a separate nonnegative weight for each reader, bare versus nonempty label, and final versus internal letter. A one-letter word uses final weights. The full model also learns a 15-label offset for word boundary position and each of the preceding, current and following letters. A zero neighbor denotes a word boundary. No reference marks enter inference.
+
+The fitter minimizes summed cross-entropy over scored letters with quadratic penalties on weight changes and offsets. It uses 64 deterministic full-batch Adam updates. It chooses raw or styled spelling by exact sample words and fits the existing repeated-edit table. A saved `crisp-stack-1` profile records reader layout, spelling, 1,872 coefficients and the edition table. Use it with the same files in the same order. Keep profiles private because the table can contain sample words.
+
+Use `fit-stack-choice` to preserve the raw bare-versus-marked decision of `fit-stack-scales`. It fits both models and stores the twelve scale-only coefficients after the letter offsets in a `crisp-stack-choice-1` profile. The decoder subtracts the best nonempty score in each fit. It takes the bare margin from the scale-only fit and the relative mark scores from the full fit. Spelling, ranking and edition edits can still change the final output. All three profiles load through `--stack`.
+
+To reproduce the [comparison](../validation/sentence/standalone/README.md#calibrating-the-reader-scores) from the experiment build directory, run the following on a hosted CPU worker. The data and checkpoint paths match the previous GRU recipe. Only aggregate reports and hashes belong in version control.
+
+```sh
+python ../../experiments/test_calibration.py ./crispnlp-tashkeel
+python ../../experiments/cache_reader_pair.py ./crispnlp-tashkeel batch sequence-comparison \
+    trained-gru pair-cache
+python ../../experiments/evaluate_calibration.py runtime ./crispnlp-tashkeel batch pair-cache \
+    sequence-comparison trained-gru tuned reader-tuned \
+    ../../validation/sentence/standalone/sequence calibrated
+python ../../experiments/calibration_samples.py runtime ./crispnlp-tashkeel batch pair-cache \
+    reader-tuned sensitivity
+```
+
+The cache binds native GRU and context logits to the earlier score cache. Replay interleaves three arrays of 15 little-endian float32 scores per letter, skipping spaces. The evaluator strips lexical edits from the fixed profiles. It compares all decoded outputs with a separate NumPy calculation followed by native spelling, optional ranking and independent edit replay. It also checks live GGUF fitting on two shared reports and live inference on the first report of each test partition.
+
 ### Checking confidence before a vowel edit
 
 The optional confidence check considers the two winners from a single beam. One uses the scores before applying the shared mark network, the other uses the complete pattern scores. If they differ, the decoder can reject the edit and return the earlier winner. Both decisions preserve the same bare positions. See the [paired confidence results](../validation/sentence/standalone/README.md#checking-confidence-before-a-vowel-edit).

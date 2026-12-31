@@ -8,6 +8,7 @@
 #include "edition.h"
 #include "context_rank.h"
 #include "word_beam.h"
+#include "score_calibration.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -529,6 +530,121 @@ void fit_joint(const char *network, const char *table, const char *model, bool s
     trainer.finish().write(cout);
 }
 
+// Fit from a pointed sample or restore an unpointed stream. The cached mode
+// consumes the same three arrays, interleaved by letter with spaces omitted.
+void stack_reader(bool fit, bool offsets, bool choice_only, const char *profile, const char *network, const char *table,
+                  const char *base_file, const char *gru_file, const char *cached) {
+    word_beam::Model ranker;
+    if (table) {
+        ranker.load(table);
+        require(ranker.window, "expected adapted reader ranker");
+    }
+    const auto *beam = table ? &ranker : nullptr;
+    word_beam::JointLetters joint;
+    if (network) joint.load(network);
+    calibration::Model model;
+    edition::Profile edits;
+    if (!fit) {
+        ifstream file(profile);
+        model.read(file, beam != nullptr);
+        edits.read(file);
+        require(!edits.placed, "unexpected placement model");
+    }
+    ifstream cache;
+    if (cached) {
+        cache.open(cached, ios::binary);
+        require(bool(cache), "missing calibration cache");
+    }
+    auto engine = base_file ? open_model(base_file) : decltype(open_model(base_file))(nullptr, crispembed_diacritizer_close);
+    auto gru = gru_file ? open_model(gru_file) : decltype(open_model(gru_file))(nullptr, crispembed_diacritizer_close);
+    struct Sample {
+        vector<string> words;
+        vector<pair<size_t, size_t>> targets;
+    };
+    vector<Sample> samples;
+    vector<calibration::Example> train;
+    for (string line; getline(cin, line);) {
+        vector<size_t> labels;
+        if (fit) {
+            canonical_order(line);
+            line = unpoint(line, labels);
+        }
+        vector<int32_t> ids;
+        Sample sample;
+        auto &words = sample.words;
+        words = tokenize(line, ids);
+        vector<Scores> first, second;
+        vector<vector<Scores>> context;
+        if (!cached) {
+            first = beam ? reader_scores(engine.get(), ids, ranker) : predict(engine.get(), ids);
+            second = predict(gru.get(), ids);
+            context = joint.evaluate(words);
+        }
+        size_t pos = 0;
+        for (size_t i = 0; i < words.size(); ++i) {
+            const string &word = words[i];
+            const size_t n = word.size()/2;
+            const bool scored = fit && any_of(labels.begin()+pos, labels.begin()+pos+n, [](size_t v) { return v != 0; });
+            if (scored) sample.targets.emplace_back(i, train.size());
+            vector<Scores> scores;
+            for (size_t j = 0; j < n; ++j, ++pos) {
+                calibration::Triple input;
+                const size_t t = pos+i;
+                if (cached) {
+                    for (auto &row : input)
+                        require(bool(cache.read(reinterpret_cast<char *>(row.data()), sizeof(float)*classes)),
+                                "short calibration cache");
+                } else {
+                    input = {first[t], second[t], context[i][j]};
+                }
+                calibration::Example row(input, j ? ids[t-1] : 0, ids[t], j+1 < n ? ids[t+1] : 0,
+                                         fit ? labels.at(pos) : 0);
+                if (scored) train.push_back(row);
+                if (!fit) scores.push_back(model.predict(row));
+            }
+            if (!fit) {
+                auto tags = beam_word(beam, words, i, scores.data(), nullptr, nullptr, model.raw);
+                edits.apply(word, tags);
+                if (i) cout << ' ';
+                cout << render(word, tags, false);
+            }
+        }
+        if (fit && !sample.targets.empty()) samples.push_back(std::move(sample));
+        if (!fit) cout << '\n';
+    }
+    if (cached) require(cache.peek() == EOF, "trailing calibration cache");
+    if (!fit) return;
+    if (choice_only) {
+        model.fit(train, beam != nullptr, false);
+        model.placement = model.weights;
+        model.choice_only = true;
+    }
+    model.fit(train, beam != nullptr, offsets);
+    auto evaluate = [&](bool raw, edition::Trainer *trainer) {
+        size_t correct = 0;
+        for (const auto &sample : samples) {
+            for (auto [i, offset] : sample.targets) {
+                const auto &word = sample.words[i];
+                vector<Scores> scores(word.size()/2);
+                vector<size_t> ref(scores.size());
+                for (size_t j = 0; j < scores.size(); ++j) {
+                    scores[j] = model.predict(train[offset+j]);
+                    ref[j] = train[offset+j].gold;
+                }
+                auto tags = beam_word(beam, sample.words, i, scores.data(), nullptr, nullptr, raw);
+                correct += tags == ref;
+                if (trainer) trainer->add(word, tags, tags, ref);
+            }
+        }
+        return correct;
+    };
+    model.raw = evaluate(true, nullptr) > evaluate(false, nullptr);
+    edition::Trainer trainer;
+    evaluate(model.raw, &trainer);
+    model.write(cout, beam != nullptr);
+    trainer.finish().write(cout);
+}
+
 // Use the runtime's own inventory and windowing, including for adapted 16-label GRU models.
 string reader_spelling(string line) {
     canonical_order(line);
@@ -780,6 +896,29 @@ void process(crispembed_diacritizer *model, const Lexicon &lex, const Weights &w
 
 int main(int argc, char **argv) {
     try {
+        if (argc > 1) {
+            const string command = argv[1];
+            const bool fit = command == "fit-stack" || command == "fit-stack-scales" ||
+                             command == "fit-stack-choice";
+            if (fit || command == "--stack") {
+                const int start = fit ? 2 : 3;
+                require(argc == start+3 || argc == start+4, "[fit-stack | --stack PROFILE] JOINT [RANKER] BASE GRU");
+                stack_reader(fit, command != "fit-stack-scales", command == "fit-stack-choice",
+                             fit ? nullptr : argv[2], argv[start],
+                             argc == start+4 ? argv[start+1] : nullptr, argv[argc-2], argv[argc-1], nullptr);
+                return 0;
+            }
+            const bool cached_fit = command == "fit-stack-cache" || command == "fit-stack-scales-cache" ||
+                             command == "fit-stack-choice-cache";
+            if (cached_fit || command == "stack-replay") {
+                const int start = cached_fit ? 2 : 3;
+                require(argc == start+1 || argc == start+2, "[fit-stack-cache | stack-replay PROFILE] [RANKER] SCORES");
+                stack_reader(cached_fit, command != "fit-stack-scales-cache", command == "fit-stack-choice-cache",
+                             cached_fit ? nullptr : argv[2],
+                             nullptr, argc == start+2 ? argv[start] : nullptr, nullptr, nullptr, argv[argc-1]);
+                return 0;
+            }
+        }
         if (argc > 1 && (string(argv[1]) == "--reader-spelling" || string(argv[1]) == "compare-spelling")) {
             require(argc == 3, "--reader-spelling MODEL");
             native_reader(argv[2], string(argv[1]) == "compare-spelling");

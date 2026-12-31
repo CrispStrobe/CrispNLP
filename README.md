@@ -557,17 +557,23 @@ Every mark, bare position and ending on a scored word must agree with the editio
 
 | System | Fixed settings, 19,842 words | Same-edition calibration, 15,998 words |
 |---|---:|---:|
-| Independent Q8 with context | 79.19% | 83.32% |
 | [Two independent Q8s with context](validation/sentence/standalone/README.md#source-conditioned-gru) | 80.05% | 84.89% |
+| Independent pair with learned weights | 80.07% | 85.62% |
+| Independent pair with letter offsets | 79.07% | 86.35% |
 | Original Ichkil Q8 | 84.07% | 88.05% |
 | [Adapted Ichkil with separate ending weights](validation/sentence/standalone/README.md#separate-word-ending-weights) | 85.15% | 89.55% |
+| Adapted reader with learned weights | 85.42% | 89.20% |
+| Adapted reader with letter offsets | 83.31% | 90.16% |
 
-The [two-reader C++ decoder](experiments/README.md#training-a-source-conditioned-gru)
-improved fixed independent results on every work. It still trailed Ichkil by
-799 words. The adapted model beat Ichkil on six works with fixed settings.
-When each system received the same 3,844 labels, the adapted lead of 240
-included 243 extra matches on one work. These are development comparisons
-on unreviewed sources.
+The [C++ calibration commands](experiments/README.md#calibrating-the-reader-scores)
+combine a base reader, an independent GRU and the context scorer.
+On new editions the adapted weights-only fit beat Ichkil by 268 words
+across seven wins and one loss. Transferring letter offsets hurt both
+readers. With 3,844 labels from the target editions, those offsets
+improved the independent pair on every work, leaving a gap of 272 words
+to equally calibrated Ichkil. Of the adapted lead of 336, one work supplied
+288. See [the paired comparison and sample sensitivity](validation/sentence/standalone/README.md#calibrating-the-reader-scores).
+These are repeated development experiments on unreviewed sources.
 
 ### Earlier Arabic reports and protected volumes
 

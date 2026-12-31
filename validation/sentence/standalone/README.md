@@ -4,7 +4,7 @@
 
 The independent experiments start with the [CrispTashkeel Q8 pilot](https://huggingface.co/cstr/CrispTashkeel-GGUF/tree/78e7ed684af9add2dd2b4f2e60e8e5fd0ca88d77) or train a new reader from scratch. They use no Ichkil weights or outputs for training or prediction. The adapted experiments start with [Ichkil](https://huggingface.co/cstr/ichkil-GGUF). We compare both families against original Ichkil. Exact-word agreement requires **the complete reference word**, including endings and absence of marks at bare positions on scored words.
 
-For the latest eight-work comparisons see [word context](#word-sequence-context), [separate ending weights](#separate-word-ending-weights) and [the new independent GRU](#source-conditioned-gru). For results on entire books see [the two protected volumes](#complete-protected-volumes). The panels have different annotation conventions and word distributions.
+For the latest eight-work comparisons see [reader calibration](#calibrating-the-reader-scores), [word context](#word-sequence-context), [separate ending weights](#separate-word-ending-weights) and [the new independent GRU](#source-conditioned-gru). For results on entire books see [the two protected volumes](#complete-protected-volumes). The panels have different annotation conventions and word distributions.
 
 ## More training evidence
 
@@ -1232,3 +1232,64 @@ With fixed settings the pair corrected 548 words and lost 378 (+0.86 points, pai
 ### Checking the GRU export
 
 On 1,024 probe positions the largest absolute difference from PyTorch logits was 0.00002385 for native F32 and 0.27153 for Q8, rounded up. F32 matched all winning classes and Q8 changed six. On 34,151 real calibration letters the F32 to Q8 difference averaged 0.01150 and peaked at 0.39770. Quantization changed 25 winning labels and reduced raw exact matches from 5,714 to 5,712. Standard spelling recovered a net seven. Independent replay of the averaged arrays reproduced the C++ profile search on the shared sample and decoded output on the evaluation works. Pairing a model with itself reproduced its single-model output in a separate wrapper check. Both fits and probes are private research artifacts under the [same source conditions](../../../experiments/README.md#transfer-to-two-tashkeela-works).
+
+## Calibrating the reader scores
+
+The independent GRU gained 864 words over the earlier Q8 on al-Maghāzī and lost 615 on al-Ṣaḥīfa. Should those two readers always get equal weight? We [fitted three C++ profiles](../../../experiments/README.md#calibrating-the-reader-scores) to the earlier base reader, the GRU and the combined context scorer. The adapted experiment replaces the earlier base with the Ichkil-derived reader and uses its ranker. It therefore adds GRU inference to the previous adapted system. Only the independent experiment is free of Ichkil weights.
+
+- **Weights only** learns how much to trust each network for placement and vowel choice, separately for internal letters and endings.
+- **Letter offsets** adds corrections for word boundaries and the previous, current and next letters.
+- **Choice only** uses the first fit for the bare margin and the second for the relative scores of nonempty marks. We added this comparison after inspecting the placement errors below.
+
+The [paired results](sequence/calibration.json) include all three fits. Fixed profiles use 8,057 words from the same two calibration works as before. They transfer no lexical edits. The same-edition profiles use the first 98 reports in total across eight works, with 3,844 labels, and retain the repeated-edit rules. Each column scores identical words, including bare positions and endings. These are exploratory development comparisons. The earlier reader in each group is the previous two-Q8 pair or the adapted reader with separate ending weights.
+
+| Reader and fit | Shared calibration / 8,057 | Fixed / 19,842 | Same edition / 15,998 |
+|---|---:|---:|---:|
+| Independent, earlier | 6,377 | 15,883 (80.05%) | 13,580 (84.89%) |
+| Independent, weights only | 6,379 | 15,888 (80.07%) | 13,698 (85.62%) |
+| Independent, letter offsets | 6,597 | 15,690 (79.07%) | **13,815 (86.35%)** |
+| Independent, choice only | 6,494 | 15,835 (79.81%) | 13,643 (85.28%) |
+| Ichkil with matched supervision | — | 16,682 (84.07%) | 14,087 (88.05%) |
+| Adapted, earlier | 6,796 | 16,895 (85.15%) | 14,327 (89.55%) |
+| Adapted, weights only | 6,802 | **16,950 (85.42%)** | 14,270 (89.20%) |
+| Adapted, letter offsets | 6,981 | 16,531 (83.31%) | **14,423 (90.16%)** |
+| Adapted, choice only | 6,867 | 16,884 (85.09%) | 14,337 (89.62%) |
+
+### Which changes transferred
+
+The two shared calibration works favored letter offsets in both groups. Transferring them to the eight other works lost 193 independent and 364 adapted words relative to the earlier profiles. Independent errors involving only mark choice fell from 2,836 to 2,660 but errors involving only placement rose from 927 to 1,262. For the adapted reader those counts went from 2,041 to 1,924 and from 785 to 1,247 respectively. Holding the raw placement decision fixed recovered 145 independent and 353 adapted words over transferring all offsets. It still trailed weights alone by 53 and 66 words.
+
+The fixed weights-only fit corrected 302 independent words and lost 297 (+0.03 points, paired 95% report interval −0.25 to +0.30). This leaves the independent reader 794 words behind Ichkil. The adapted fit corrected 173 and lost 118 (+0.28 points, +0.11 to +0.46). It beat Ichkil by 268 words (+1.35 points, +0.99 to +1.71) with seven wins and a loss of 19 on al-Waraqāt. These intervals resample paired reports within works, leaving the calibration sample and the set of works fixed.
+
+### Same-edition improvements
+
+With examples from each target edition, the independent offset model corrected 587 words and lost 352 (+1.47 points, +1.03 to +1.93). Placement-only errors fell from 518 to 326. Wrong marks at the right positions still accounted for 1,738 of the remaining 2,183 errors. The adapted offset model corrected 412 words and lost 316 (+0.60 points, +0.21 to +1.01). Its lead over equally calibrated Ichkil was 336 words (+2.10 points, +1.62 to +2.60).
+
+| Work | Independent gain over previous | Independent vs Ichkil | Adapted gain over previous | Adapted vs Ichkil |
+|---|---:|---:|---:|---:|
+| al-Ṭuruq al-ḥukmiyya | +50 | −123 | +2 | +35 |
+| Aḥkām al-Qurʾān | +41 | −87 | +58 | +10 |
+| al-Maghāzī | +59 | +266 | +45 | +288 |
+| al-Ṣaḥīfa al-Sajjādiyya | +19 | −179 | −77 | −43 |
+| al-Waraqāt | +19 | −71 | +31 | +19 |
+| Naṣb al-rāya | +12 | −10 | +1 | +1 |
+| Nayl al-awṭār | +27 | −49 | +15 | +14 |
+| al-Siyāsa al-sharʿiyya | +8 | −19 | +21 | +12 |
+| Total | +235 | −272 | +96 | +336 |
+
+The independent fit gained exact words on every work over its predecessor but still trailed Ichkil on seven works. Al-Maghāzī supplied 288 of the adapted lead of 336, leaving 48 extra matches on the other seven works combined. This limited spread matters when choosing a reader for a new edition.
+
+The [cache inventory](sequence/pair-cache.json) binds the two new score arrays to their GGUF and context hashes and to the earlier input cache. The test reconstructed every earlier baseline count per work, checked every decoded report against separate coefficient and edit replay, and compared live GGUF inference on the first report of each test partition. Two shared calibration reports also gave byte-identical profiles with live and cached inputs. The choice-only check preserved every raw placement decision of the weights-only model before spelling, ranking and edition edits. The [training terms](../../../experiments/README.md#transfer-to-two-tashkeela-works) still apply. The model files and sample profiles remain private.
+
+### Changing the calibration sample
+
+How much did the first fifth of reports matter? For each book we took three successive disjoint blocks of the same size, each containing the floor of one fifth of that book’s reports. We fitted one profile per block and a fourth using all three. Every row below scores **the same 8,289 words in 213 remaining reports**. Every system received the same labeled reports within a row. This is a smaller comparison than the 15,998-word test above.
+
+| Calibration reports | Labeled words | Independent with offsets | Ichkil with matched supervision | Adapted with offsets | Adapted lead in points (95% interval) |
+|---|---:|---:|---:|---:|---:|
+| First 98 | 3,844 | 7,197 (86.83%) | 7,309 (88.18%) | 7,482 (90.26%) | +2.09 (+1.41 to +2.78) |
+| Second 98 | 3,956 | 7,227 (87.19%) | 7,302 (88.09%) | 7,502 (90.51%) | +2.41 (+1.70 to +3.15) |
+| Third 98 | 3,753 | 7,230 (87.22%) | 7,285 (87.89%) | 7,516 (90.67%) | +2.79 (+2.05 to +3.55) |
+| All 294 | 11,553 | 7,273 (87.74%) | 7,409 (89.38%) | 7,584 (91.49%) | +2.11 (+1.43 to +2.84) |
+
+The [sample comparison](sequence/samples.json) reused the full offset model and the same Ichkil spelling and repeated-edit policy. The three individual samples produced seven adapted wins apiece, with one loss each on al-Ṣaḥīfa. Excluding al-Maghāzī, the adapted leads fell to 30, 76 and 68 words. With all three samples the lead outside al-Maghāzī was 44 words. Pooling improved all systems but increased the independent deficit to 136 words. The repeated test suffix and shared training runs mean these are dependent comparisons. They measure sensitivity to the annotated passages within known editions. They cannot establish 95% correctness or predict performance on new works.
