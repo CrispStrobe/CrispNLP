@@ -1674,6 +1674,131 @@ def check_sequence():
                         assert work["standalone"] == pairs[candidate]["works"][book]["standalone"]
 
 
+def check_endings():
+    root = "standalone/"
+    prior = load(root+"sequence/sequence-eval")
+    run = load(root+"sequence/endings")
+    for field, path in (("prior", "sequence/sequence-eval"), ("cache", "transfer/joint-cache")):
+        assert run[field] == hashlib.sha256((ROOT/(root+path+".json")).read_bytes()).hexdigest()
+    assert run["grid"] == prior["grid"] and run["endings"] == run["grid"]+[3., 4.]
+    assert run["models"].keys() == prior["models"].keys()
+    pairs = [[p, c] for p in run["grid"] for c in run["grid"]]
+    endings = [[p, c] for p in run["endings"] for c in run["endings"]]
+    for name, result in run["models"].items():
+        old = prior["models"][name]
+        fitted = result["profile"]
+        pooled = old["profiles"]["combined"]
+        assert result["works"].keys() == old["works"].keys()
+        for book, split in [(None, fitted), *result["works"].items()]:
+            before = pooled if book is None else old["works"][book]["combined"]
+            for field in ("reports", "labeled", "raw"):
+                assert split[field] == before[field]
+            assert split["inner"] in pairs and split["final"] in endings
+            assert len(bytes.fromhex(split["sha256"])) == 32 and split["bytes"] > 0
+            assert split["edits"] >= 0
+        assert len(bytes.fromhex(fitted["fixed_sha256"])) == 32
+        score = max(pooled["votes"])
+        for stage, choices, field in (("ending_votes", endings, "final"), ("inner_votes", pairs, "inner")):
+            votes = fitted[stage]
+            assert len(votes) == len(choices) and 0 <= min(votes) <= max(votes) <= fitted["labeled"]
+            incumbent = pooled["strengths"]
+            assert votes[choices.index(incumbent)] == score
+            want = choices[votes.index(max(votes))] if max(votes) > score else incumbent
+            assert fitted[field] == want
+            score = max(votes)
+        for mode, reference in (("fixed", "ichkil"), ("local", "reference")):
+            comparisons = result[mode]
+            assert comparisons.keys() == {"original", "ichkil"}
+            for key, pair in comparisons.items():
+                check_report_errors(pair)
+                assert pair["works"].keys() == result["works"].keys()
+                for book, data in pair["works"].items():
+                    baseline = old[mode][reference]["works"][book]
+                    assert data["reports"] == baseline["reports"]
+                    assert data["previous"] == baseline["previous" if key == "ichkil" else "standalone"]
+                    assert data["standalone"] == comparisons["original"]["works"][book]["standalone"]
+
+
+def check_source_gru():
+    root = "standalone/"
+    fit = load(root+"sequence/gru-fit")
+    result = load(root+"sequence/gru-eval")
+    previous = load(root+"sequence/sequence-eval")
+    for key, file in (("fit", "sequence/gru-fit"), ("prior", "sequence/sequence-eval"),
+                      ("cache", "transfer/joint-cache")):
+        assert result[key] == hashlib.sha256((ROOT/(root+file+".json")).read_bytes()).hexdigest()
+    assert fit["split"] == load(root+"sequence/sequence-fit")["split"]
+    assert fit["sources"] == [83215, 317726, 1865525, 852025]
+    assert fit["seed"] == 301236 and fit["parameters"] == 5273487
+    initial = load(root+"sequence/gru-initial")
+    assert len(initial["history"]) == 10 and fit["history"][:10] == initial["history"]
+    assert fit["specialization"]["words"] == fit["sources"][-1]
+    assert fit["specialization"]["initial"] == hashlib.sha256(
+        (ROOT/(root+"sequence/gru-initial.json")).read_bytes()).hexdigest()
+    first = [e["exact"] for e in initial["history"]]
+    assert fit["specialization"]["selected"] == initial["selected"] == first.index(max(first))+1
+    assert len(fit["history"]) == 14 and len(bytes.fromhex(fit["probe"])) == 32
+    scores = []
+    for epoch in fit["history"]:
+        assert 0 <= epoch["exact"] <= epoch["words"] == 8057
+        assert 0 <= epoch["placement_wrong"] <= epoch["letters_wrong"]
+        scores.append(epoch["exact"])
+    assert fit["selected"] == scores.index(max(scores))+1
+    assert 0 < fit["q8_0"]["bytes"] < fit["f32"]["bytes"]
+    for fmt in ("f32", "q8_0"):
+        assert len(bytes.fromhex(fit[fmt]["sha256"])) == 32
+        assert result["probe"][fmt]["letters"] == 1024
+        assert 0 <= result["raw_exact"][fmt] <= 8057
+    for probe in (*result["probe"].values(), result["quantization"]):
+        assert 0 <= probe["mean_abs"] <= probe["max_abs"]
+        assert 0 <= probe["changed"] <= probe["letters"]
+    assert result["probe"]["f32"]["max_abs"] < .002
+    assert result["quantization"]["letters"] == previous["networks"]["combined"]["probe"]["calibration"]["letters"]
+    grid = [[p, c] for p in previous["grid"] for c in previous["grid"]]
+    for key in ("pair_profile", "profile"):
+        fixed = result[key]
+        assert fixed["labeled"] == 8057 and fixed["reports"] == 200
+        votes = fixed["votes"]
+        assert len(votes) == 2*len(grid) and 0 <= min(votes) <= max(votes) <= 8057
+        best = votes.index(max(votes))
+        assert fixed["strengths"] == grid[best % len(grid)] and fixed["raw"] == (best >= len(grid))
+    votes = result["profile"]["votes"]
+    if fit["selected"] <= 10:
+        for key in ("probe", "f32", "q8_0"):
+            assert fit[key] == initial[key]
+    assert result["raw_exact"]["f32"] == max(scores)
+    assert votes[len(grid)] == result["raw_exact"]["q8_0"]
+    assert result["single_raw"] == (votes[len(grid)] > votes[0])
+    base = load(root+"transfer/joint-auto")["models"]["independent"]["frozen"]
+    singles = {book: v["previous"] for panel in base.values() for book, v in panel["base"]["works"].items()}
+    prior = previous["models"]["independent"]
+    for works in (result["works"], result["pair_works"]):
+        assert works.keys() == prior["works"].keys()
+        for book, local in works.items():
+            assert local["strengths"] in grid and len(bytes.fromhex(local["sha256"])) == 32
+            for field in ("labeled", "reports"):
+                assert local[field] == prior["works"][book]["combined"][field]
+    for mode, reference in (("fixed", "ichkil"), ("local", "reference")):
+        cases = {"previous_to_joint", "ichkil_to_joint", "previous_to_pair", "ichkil_to_pair", "joint_to_pair"}
+        if mode == "fixed":
+            cases.update(("base_to_single", "previous_to_single", "ichkil_to_single", "single_to_joint"))
+        assert result[mode].keys() == cases
+        seen = {}
+        for case, pair in result[mode].items():
+            check_report_errors(pair)
+            assert pair["works"].keys() == result["works"].keys()
+            a, b = case.split("_to_")
+            for book, work in pair["works"].items():
+                before = prior[mode][reference]["works"][book]
+                assert work["reports"] == before["reports"]
+                if a == "base":
+                    assert work["previous"] == singles[book]
+                elif a in ("previous", "ichkil"):
+                    assert work["previous"] == before["previous" if a == "ichkil" else "standalone"]
+                for key, field in ((a, "previous"), (b, "standalone")):
+                    assert seen.setdefault((book, key), work[field]) == work[field]
+
+
 def check_edit_gate():
     root = "standalone/attention/"
     for compact in (False, True):
@@ -1964,6 +2089,8 @@ def check():
     check_joint_profiles(auto=True)
     check_expanded()
     check_sequence()
+    check_endings()
+    check_source_gru()
     from summarize_joint_profiles import totals
     assert totals(load("standalone/transfer/joint-auto")) == load("standalone/transfer/joint-totals")
     check_edit_gate()

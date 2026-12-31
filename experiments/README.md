@@ -922,6 +922,63 @@ python ../../experiments/pack_joint.py combined.bin expanded-mixed/joint.bin \
 ./crispnlp-tashkeel --joint-profile combined.profile combined.bin tuned/model.gguf < reports.txt
 ```
 
+### Fitting word endings separately
+
+The optional `fit-joint-split` command starts with the original 72-way spelling and weight search. It holds spelling fixed and adjusts placement and vowel choice on the final letter, keeping the earlier weights for internal letters. It then fits the internal pair with the selected ending pair fixed. Each step decodes the complete word through the same spelling and ranker path. Only an increase in exact calibration words changes the previous setting. The two passes form a coordinate search, with no claim of a global optimum.
+
+Use the same combined model, ranker if applicable and base GGUF for fitting and inference. For independent Q8, run
+
+```sh
+tool=../../experiments/restore_arabic.sh
+bash "$tool" fit-joint-split combined.bin tuned/model.gguf < sample.txt > split.profile
+bash "$tool" --joint-profile split.profile combined.bin tuned/model.gguf < reports.txt
+```
+
+For the adapted reader, insert `reader-tuned/full.bin` between `combined.bin` and `reader-tuned/model.gguf` in both commands. The split header stores `crisp-joint-split-1` or `crisp-joint-split-raw-1`, source category, layout, internal placement and choice weights, then final placement and choice weights. Only the final pair applies to one-letter words. Internal weights use the original grid, and the final grid adds 3 and 4. The edition table follows unchanged and may contain private sample text. Earlier profiles still use the same pair throughout the word.
+
+To reproduce the [paired comparison](../validation/sentence/standalone/README.md#separate-word-ending-weights), use the outputs from the sequence study above.
+
+```sh
+python ../../experiments/evaluate_endings.py runtime ./crispnlp-tashkeel batch \
+    tuned reader-tuned sequence-comparison endings
+```
+
+The evaluator replays all 64 ending and 36 internal settings on the two shared calibration works, strips the lexical edits from the fixed profiles and checks final output against the native decoder. It also refits both methods on the same initial reports for each book and requires the original profiles to reproduce their stored hashes.
+
+### Training a source-conditioned GRU
+
+This experiment trains an independent base reader from scratch. Use the same runtime checkout, screened spans and expanded data as the sequence study. The [source conditions](#transfer-to-two-tashkeela-works) apply to all checkpoints. Run the two training steps on a CUDA worker with PyTorch, NumPy and the pinned runtime's GGUF export dependencies.
+
+```sh
+python ../../experiments/train_source_gru.py runtime standalone-spans expanded initial-gru
+python ../../experiments/train_source_gru.py runtime standalone-spans expanded trained-gru \
+    --specialize initial-gru
+```
+
+The first ten epochs use one learned vector per source group and train on whole words packed into blocks of at most 128 characters. The loss gives the last letter 1.35 times the weight of an internal letter. The second run restores the best checkpoint, verifies its calibration counts and trains for four more epochs on the Tashkeela training works. It uses the exact unpadded inference windows and counts only the center-owned letters of each overlap. Both stages select the earliest highest exact-word count on the same two calibration works. The export adds the Tashkeela vector to each input embedding. Native inference uses the existing GRU and attention implementation with no source input.
+
+On a hosted CPU worker, use the same score cache, previous Q8 and combined network as in the word sequence comparison.
+
+```sh
+python ../../experiments/evaluate_source_gru.py runtime ./crispnlp-tashkeel \
+    diacritics/libcrispembed-diacritizer.so batch tuned sequence-comparison trained-gru gru-comparison
+```
+
+The evaluator verifies the exports with a deterministic PyTorch probe, then compares native F32 and Q8 logits and raw outputs on the real calibration reports. It tests the new Q8 alone with spelling selected on those reports, then fits the combined scorer with the original 72-way search. It checks equivalent profile formats, rejects malformed profiles and replays the decoded output. The [results](../validation/sentence/standalone/README.md#source-conditioned-gru) compare the same eight works against the previous independent readers and Ichkil. Keep the weights, sample profiles and probe private.
+
+To measure complementary errors, the same evaluator also averages the two independent Q8 logit arrays before adding the context adjustments. Both GGUFs must use the pilot's alphabet, class order and window layout. This option doubles the number of base readers and needs no Ichkil weights. The paired profile uses layout 3. Other layouts are rejected.
+
+```sh
+tool=../../experiments/restore_arabic.sh
+joint=sequence-comparison/combined.bin
+first=trained-gru/gru-q8_0.gguf
+second=tuned/model.gguf
+bash "$tool" fit-joint-pair "$joint" "$first" "$second" < sample.txt > pair.profile
+bash "$tool" --joint-pair pair.profile "$joint" "$first" "$second" < reports.txt
+```
+
+As with single-reader profiles, the edition rules can contain words from the labeled sample. The fixed comparison strips those rules after fitting on shared calibration text. The same-edition comparison retains rules learned from the first fifth of reports per work.
+
 ### Checking confidence before a vowel edit
 
 The optional confidence check considers the two winners from a single beam. One uses the scores before applying the shared mark network, the other uses the complete pattern scores. If they differ, the decoder can reject the edit and return the earlier winner. Both decisions preserve the same bare positions. See the [paired confidence results](../validation/sentence/standalone/README.md#checking-confidence-before-a-vowel-edit).

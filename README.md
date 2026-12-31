@@ -546,8 +546,32 @@ independent of neural document analysis and returns multiple lexical readings.
 [New CrispFolio inputs and measured effects](validation/sentence/README.md)
 cover all five languages. The [training recipe](experiments/README.md)
 includes a second inflection dictionary, training-only lemma correction,
-a paired Arabic comparison and standalone C++ GGUF decoders. The
-[standalone Arabic model](validation/sentence/standalone/README.md)
+a paired Arabic comparison and standalone C++ GGUF decoders.
+
+### Arabic vowel restoration on eight classical works
+
+The public [Crisp Tashkeel pilot](https://huggingface.co/cstr/CrispTashkeel-GGUF)
+and [Ichkil Q8](https://huggingface.co/cstr/ichkil-GGUF) can run offline.
+The CrispNLP results below require additional research weights.
+Every mark, bare position and ending on a scored word must agree with the edition.
+
+| System | Fixed settings, 19,842 words | Same-edition calibration, 15,998 words |
+|---|---:|---:|
+| Independent Q8 with context | 79.19% | 83.32% |
+| [Two independent Q8s with context](validation/sentence/standalone/README.md#source-conditioned-gru) | 80.05% | 84.89% |
+| Original Ichkil Q8 | 84.07% | 88.05% |
+| [Adapted Ichkil with separate ending weights](validation/sentence/standalone/README.md#separate-word-ending-weights) | 85.15% | 89.55% |
+
+The [two-reader C++ decoder](experiments/README.md#training-a-source-conditioned-gru)
+improved fixed independent results on every work. It still trailed Ichkil by
+799 words. The adapted model beat Ichkil on six works with fixed settings.
+When each system received the same 3,844 labels, the adapted lead of 240
+included 243 extra matches on one work. These are development comparisons
+on unreviewed sources.
+
+### Earlier Arabic reports and protected volumes
+
+The [standalone Arabic model](validation/sentence/standalone/README.md)
 can run a [compact pair of Q8 models](experiments/README.md#compact-arabic-model).
 The pilot chooses which letters need marks and the second model revises
 vowel choices. The pair reached [88.35% exact words](validation/sentence/standalone/README.md#compact-two-pass-model)

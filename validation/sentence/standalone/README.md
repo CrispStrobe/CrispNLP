@@ -2,7 +2,9 @@
 
 [Reproduce the experiments](../../../experiments/README.md#standalone-arabic-restoration) · [Earlier comparison](../README.md#arabic-vocalization)
 
-The standalone system uses [CrispTashkeel Q8](https://huggingface.co/cstr/CrispTashkeel-GGUF/tree/78e7ed684af9add2dd2b4f2e60e8e5fd0ca88d77) and a learned context correction. Neither training nor inference calls Ichkil. Its numbers come from the earlier paired reports. All percentages here require **the complete reference word**, including endings and absence of marks at bare positions on scored words.
+The independent experiments start with the [CrispTashkeel Q8 pilot](https://huggingface.co/cstr/CrispTashkeel-GGUF/tree/78e7ed684af9add2dd2b4f2e60e8e5fd0ca88d77) or train a new reader from scratch. They use no Ichkil weights or outputs for training or prediction. The adapted experiments start with [Ichkil](https://huggingface.co/cstr/ichkil-GGUF). We compare both families against original Ichkil. Exact-word agreement requires **the complete reference word**, including endings and absence of marks at bare positions on scored words.
+
+For the latest eight-work comparisons see [word context](#word-sequence-context), [separate ending weights](#separate-word-ending-weights) and [the new independent GRU](#source-conditioned-gru). For results on entire books see [the two protected volumes](#complete-protected-volumes). The panels have different annotation conventions and word distributions.
 
 ## More training evidence
 
@@ -1176,3 +1178,57 @@ With fixed settings the adapted reader won six works over original Ichkil, corre
 With equal edition calibration the adapted reader won four works, tied one and lost three (+1.39 points pooled, interval +0.92 to +1.88). On al-Maghāzī it fitted 23 edits from 792 labels, selected both weights at 2 and scored 2,831/3,238 against 2,610 for Ichkil. Across the other seven works combined, the lead was just two words (11,479 versus 11,477 out of 12,760). This panel does not establish a general advantage across editions or 95% accuracy.
 
 The largest absolute logit discrepancies against PyTorch were below 0.000025 for the sequence network and 0.000013 for the combined network. The C++ average exactly matched the mean of the two native arrays. Separate replay reproduced fixed predictions and the same-edition edits. The hosted checks also verified influence in both directions beyond the previous two-word context, the reset at 64 words, short blocks, malformed models and byte-identical combined exports. The new networks remain private research artifacts under the [same source conditions](../../../experiments/README.md#transfer-to-two-tashkeela-works). No default changed.
+
+## Separate word ending weights
+
+Does the context model deserve more weight on the last letter? The [split fitter](../../../experiments/README.md#fitting-word-endings-separately) starts from the combined scorer above. It fixes spelling, fits the two ending weights and then revisits the two internal weights. Each step retains the previous choice on a tie. The [paired results](sequence/endings.json) reuse the eight development works, with the same calibration labels and exact-word metric.
+
+| Reader and supervision | Earlier exact | Split exact | Corrected / lost | Change in points (95% interval) | Matched Ichkil |
+|---|---:|---:|---:|---:|---:|
+| Independent, fixed | 15,713 | 15,713 (79.19%) | 0 / 0 | 0 | 16,682 (84.07%) |
+| Independent, same edition | 13,329 | 13,326 (83.30%) | 127 / 130 | −0.02 (−0.23 to +0.19) | 14,087 (88.05%) |
+| Adapted, fixed | 16,882 | 16,895 (85.15%) | 77 / 64 | +0.07 (−0.05 to +0.18) | 16,682 (84.07%) |
+| Adapted, same edition | 14,310 | 14,327 (89.55%) | 97 / 80 | +0.11 (−0.08 to +0.29) | 14,087 (88.05%) |
+
+On the 8,057 shared calibration words the independent model kept both weights at 1 throughout and matched 6,298 words. On individual editions it recovered 16 supplied endings but lost five internal readings overall. The adapted model kept raw spelling and placement weight 1. Doubling the choice weight from 0.25 to 0.5 on endings raised its calibration count from 6,787 to 6,796. In fixed evaluation it recovered 16 supplied endings and lost one internal reading. All intervals for the change in exact words include zero.
+
+The fixed adapted model led original Ichkil by 213/19,842 words across six wins and two losses (+1.07 points, paired report interval +0.71 to +1.44). With 3,844 labels for each system, the adapted lead was 240/15,998 (+1.50 points, +1.01 to +2.01). Al-Maghāzī accounted for 243 extra matches, leaving a deficit of three across the other seven works. This concentration limits what the pooled result says about new editions. The option remains experimental. Hosted native checks covered both profile formats, rejection of malformed inputs, replay of the selection grid and final decoded text.
+
+## Source-conditioned GRU
+
+Can a larger independent base reader close the remaining gap? We trained [a new model](../../../experiments/README.md#training-a-source-conditioned-gru) with 5,273,487 parameters from scratch. Three bidirectional GRU layers feed two attention blocks and a 15-way mark classifier. Four source groups account for 83,215 pilot words, 317,726 related words, 1,865,525 hadith words and 852,025 Tashkeela words. No evaluation work appears in this split. The model learns a vector for each group. Export folds the Tashkeela vector into the character embeddings.
+
+The [mixed training run](sequence/gru-initial.json) selected epoch eight with 5,714/8,057 raw exact calibration words. A [second phase](sequence/gru-fit.json) used only the Tashkeela training works and the same unpadded window boundaries as native inference. Across four epochs it matched 5,380, 5,449, 5,425 and 5,465 words. We kept epoch eight. The SHA-256 digests of both GGUF exports and the probe remained unchanged. The F32 file is 21,092,768 bytes and Q8 is 7,665,056 bytes.
+
+### Comparing one and two independent readers
+
+The [native evaluation](sequence/gru-eval.json) tests the new Q8, the earlier independent Q8 and their equal average. The pair averages logits before applying the same combined word and letter context scorer as above. Each system selects spelling and context weights on the two shared calibration works. The pair selected standard spelling and 0.125 for both placement and mark choice. The GRU with context chose 2 and 0.125. The fixed profiles use no words from the target editions. The same-edition profiles refit on the first fifth of reports per work and include learned edits. We did not refit the two bare Q8 baselines.
+
+| Reader | Calibration / 8,057 | Fixed / 19,842 | Same edition / 15,998 |
+|---|---:|---:|---:|
+| Previous Q8 alone | 6,016 | 15,058 (75.89%) | — |
+| New GRU Q8 alone | 5,719 | 15,303 (77.12%) | — |
+| Previous Q8 with context | 6,298 | 15,713 (79.19%) | 13,329 (83.32%) |
+| New GRU Q8 with context | 5,830 | 15,356 (77.39%) | 12,961 (81.02%) |
+| Both independent Q8s with context | 6,377 | **15,883 (80.05%)** | **13,580 (84.89%)** |
+| Original Ichkil, with matched supervision | — | 16,682 (84.07%) | 14,087 (88.05%) |
+
+The new Q8 alone improved by 245 words over the earlier Q8 alone. The direction varied sharply by work, from +864 on al-Maghāzī to −615 on al-Ṣaḥīfa. Replacing the earlier Q8 under the context scorer lost 357 fixed words and 368 with edition calibration. Averaging the two readers instead improved on the previous reader with context on every work under fixed settings.
+
+| Work | Fixed gain over previous with context | Same-edition gain | Fixed gap to Ichkil | Same-edition gap to Ichkil |
+|---|---:|---:|---:|---:|
+| al-Ṭuruq al-ḥukmiyya | +47 | +40 | −157 | −173 |
+| Aḥkām al-Qurʾān | +6 | +23 | −131 | −128 |
+| al-Maghāzī | +24 | +173 | −64 | +207 |
+| al-Ṣaḥīfa al-Sajjādiyya | +62 | −25 | −223 | −198 |
+| al-Waraqāt | +13 | −13 | −72 | −90 |
+| Naṣb al-rāya | +3 | +19 | −22 | −22 |
+| Nayl al-awṭār | +9 | +20 | −93 | −76 |
+| al-Siyāsa al-sharʿiyya | +6 | +14 | −37 | −27 |
+| Total | +170 | +251 | −799 | −507 |
+
+With fixed settings the pair corrected 548 words and lost 378 (+0.86 points, paired 95% report interval +0.53 to +1.19). Omitting any one work kept the gain between +0.68 and +0.97 points. Errors with the right mark positions but the wrong marks fell from 2,981 to 2,836. Placement-only errors fell by one to 927 and mixed errors fell from 220 to 196. With same-edition calibration the pair corrected 574 and lost 323 (+1.57 points, +1.16 to +1.97). Six works improved, with 173 of 251 extra matches on al-Maghāzī. The two Q8s still trail Ichkil on these unreviewed development works overall. The cost includes a second base inference pass and 7,665,056 extra bytes. No default or distributed weights changed.
+
+### Checking the GRU export
+
+On 1,024 probe positions the largest absolute difference from PyTorch logits was 0.00002385 for native F32 and 0.27153 for Q8, rounded up. F32 matched all winning classes and Q8 changed six. On 34,151 real calibration letters the F32 to Q8 difference averaged 0.01150 and peaked at 0.39770. Quantization changed 25 winning labels and reduced raw exact matches from 5,714 to 5,712. Standard spelling recovered a net seven. Independent replay of the averaged arrays reproduced the C++ profile search on the shared sample and decoded output on the evaluation works. Pairing a model with itself reproduced its single-model output in a separate wrapper check. Both fits and probes are private research artifacts under the [same source conditions](../../../experiments/README.md#transfer-to-two-tashkeela-works).

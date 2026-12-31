@@ -315,40 +315,77 @@ vector<size_t> beam_word(const word_beam::Model *beam, const vector<string> &wor
     return beam ? beam->choose(words, i, tags, scores, probe, trace) : tags;
 }
 
+// Independent readers share the same alphabet, mark classes and window ownership.
+vector<Scores> base_scores(crispembed_diacritizer *model, crispembed_diacritizer *second,
+                           const vector<int32_t> &ids) {
+    auto first = predict(model, ids);
+    if (second) {
+        const auto other = predict(second, ids);
+        for (size_t i = 0; i < first.size(); ++i)
+            for (size_t j = 0; j < classes; ++j)
+                first[i][j] = (first[i][j] + other[i][j]) * .5f;
+    }
+    return first;
+}
+
 int joint_layout(const word_beam::Model *beam) {
     return !beam ? 0 : (beam->window ? 2 : 1);
 }
 
-bool load_joint_profile(const char *file, const word_beam::Model *beam, word_beam::JointLetters &joint,
-                        edition::Profile &profile) {
-    ifstream in(file);
-    string magic, convention;
-    int layout;
-    require(bool(in >> magic >> convention >> layout >> joint.placement >> joint.choice) &&
-            (magic == "crisp-joint-1" || magic == "crisp-joint-raw-1") &&
-            convention == joint.net.convention && layout == joint_layout(beam) &&
-            joint.placement >= 0 && joint.placement <= 2 && joint.choice >= 0 && joint.choice <= 2,
-            "incompatible joint profile");
-    profile.read(in);
-    require(!profile.placed, "unexpected placement model");
-    return magic == "crisp-joint-raw-1";
-}
+struct JointPolicy {
+    using Weights = array<float, 2>;
+    Weights inner{}, final{};
+    bool raw = false;
+
+    void apply(Scores &s, const Scores &other, bool ending) const {
+        const auto &weights = ending ? final : inner;
+        word_beam::JointLetters::apply(s, other, weights[0], weights[1]);
+    }
+
+    void load(const char *file, int expected_layout, const word_beam::JointLetters &joint,
+              edition::Profile &profile) {
+        ifstream in(file);
+        string magic, convention;
+        int layout;
+        require(bool(in >> magic >> convention >> layout >> inner[0] >> inner[1]) &&
+                convention == joint.net.convention && layout == expected_layout &&
+                inner[0] >= 0 && inner[0] <= 2 && inner[1] >= 0 && inner[1] <= 2,
+                "incompatible joint profile");
+        if (magic == "crisp-joint-split-1" || magic == "crisp-joint-split-raw-1") {
+            require(bool(in >> final[0] >> final[1]) && final[0] >= 0 && final[0] <= 4 &&
+                    final[1] >= 0 && final[1] <= 4, "invalid ending weights");
+            raw = magic == "crisp-joint-split-raw-1";
+        } else {
+            require(magic == "crisp-joint-1" || magic == "crisp-joint-raw-1", "unknown joint profile");
+            final = inner;
+            raw = magic == "crisp-joint-raw-1";
+        }
+        profile.read(in);
+        require(!profile.placed, "unexpected placement model");
+    }
+};
 
 void beam_restore(const char *table, bool native, const char *source, bool dump = false,
                   bool decisions = false, const char *joint_file = nullptr, bool replay = false,
-                  const char *profile_file = nullptr, bool raw = false) {
+                  const char *profile_file = nullptr, bool raw = false, const char *second = nullptr) {
     word_beam::Model beam;
     if (table) beam.load(table);
     word_beam::JointLetters joint;
     if (joint_file) joint.load(joint_file);
     edition::Profile profile;
-    if (profile_file) raw = load_joint_profile(profile_file, table ? &beam : nullptr, joint, profile);
+    JointPolicy policy;
+    policy.inner = policy.final = {joint.placement, joint.choice};
+    if (profile_file) {
+        policy.load(profile_file, second ? 3 : joint_layout(table ? &beam : nullptr), joint, profile);
+        raw = policy.raw;
+    }
     const bool render_output = native || replay;
     ifstream cache;
     if (!native) {
         cache.open(source, ios::binary);
         require(bool(cache), "missing cached scores");
     }
+    auto extra = second ? open_model(second) : decltype(open_model(second))(nullptr, crispembed_diacritizer_close);
     auto engine = native ? open_model(source) : decltype(open_model(source))(nullptr, crispembed_diacritizer_close);
     for (string line; getline(cin, line);) {
         vector<int32_t> ids;
@@ -356,7 +393,7 @@ void beam_restore(const char *table, bool native, const char *source, bool dump 
         vector<Scores> scores;
         if (!native) scores.resize(ids.size());
         else if (beam.window) scores = reader_scores(engine.get(), ids, beam);
-        else scores = predict(engine.get(), ids);
+        else scores = base_scores(engine.get(), extra.get(), ids);
         if (dump) {
             for (size_t j = 0; j < ids.size(); ++j)
                 if (ids[j] != 1) cout.write(reinterpret_cast<const char *>(scores[j].data()), sizeof(float)*classes);
@@ -374,7 +411,7 @@ void beam_restore(const char *table, bool native, const char *source, bool dump 
                     require(bool(cache.read(reinterpret_cast<char *>(row.data()), sizeof(float)*classes)),
                             "short score stream");
                 for (float v : row) require(isfinite(v), "invalid mark score");
-                if (joint_file) joint.apply(row, auxiliary[i][j]);
+                if (joint_file) policy.apply(row, auxiliary[i][j], j+1 == word.size()/2);
             }
             auto chosen = beam_word(table ? &beam : nullptr, words, i, scores.data()+start,
                                     render_output || decisions ? nullptr : &cout, decisions ? &cout : nullptr, raw);
@@ -402,68 +439,93 @@ void canonical_order(string &line) {
     }
 }
 
-// Fit only from pointed calibration reports. All strengths see identical
-// scores, spelling rules and candidate generation. Break ties toward zero.
-void fit_joint(const char *network, const char *table, const char *model, bool styled_only) {
+// Decode full words after mixing logits. Stem and ending decisions can
+// interact through spelling and the word ranker, even on one-letter words.
+void fit_joint(const char *network, const char *table, const char *model, bool styled_only, bool split,
+               const char *second = nullptr) {
     word_beam::Model ranker;
     if (table) ranker.load(table);
     const auto *beam = table ? &ranker : nullptr;
     word_beam::JointLetters joint;
     joint.load(network);
     auto engine = open_model(model);
-    constexpr array<float, 6> grid{0, .125f, .25f, .5f, 1, 2};
-    constexpr size_t count = grid.size()*grid.size();
+    auto extra = second ? open_model(second) : decltype(open_model(second))(nullptr, crispembed_diacritizer_close);
     struct Sample {
-        string word;
-        vector<size_t> target;
-        vector<string> readings;
+        vector<string> words;
+        vector<vector<Scores>> auxiliary;
+        vector<Scores> logits;
+        vector<size_t> labels;
+        vector<pair<size_t, size_t>> targets; // word index and offset into the unspaced labels
     };
     vector<Sample> samples;
-    vector<size_t> exact(styled_only ? count : count*2);
     for (string line; getline(cin, line);) {
         canonical_order(line);
-        vector<size_t> labels;
+        Sample sample;
         vector<int32_t> ids;
-        const auto words = tokenize(unpoint(line, labels), ids);
-        if (words.empty()) continue;
-        const auto auxiliary = joint.evaluate(words);
-        const auto logits = ranker.window ? reader_scores(engine.get(), ids, ranker) : predict(engine.get(), ids);
+        sample.words = tokenize(unpoint(line, sample.labels), ids);
         size_t pos = 0;
-        for (size_t i = 0; i < words.size(); ++i) {
-            const auto n = words[i].size()/2;
-            auto begin = labels.begin()+pos;
+        for (size_t i = 0; i < sample.words.size(); ++i) {
+            const size_t n = sample.words[i].size()/2;
+            auto begin = sample.labels.begin()+pos;
+            if (any_of(begin, begin+n, [](size_t tag) { return tag != 0; }))
+                sample.targets.emplace_back(i, pos);
             pos += n;
-            if (none_of(begin, begin+n, [](size_t tag) { return tag != 0; })) continue;
-            const auto raw = logits.begin()+(pos-n+i);
-            auto &item = samples.emplace_back();
-            item.readings.resize(exact.size());
-            item.word = words[i];
-            item.target.assign(begin, begin+n);
-            vector<Scores> scores(n);
-            for (size_t k = 0; k < count; ++k) {
-                joint.placement = grid[k/grid.size()];
-                joint.choice = grid[k%grid.size()];
-                copy_n(raw, n, scores.begin());
-                for (size_t j = 0; j < n; ++j) joint.apply(scores[j], auxiliary[i][j]);
-                for (size_t idx = k; idx < exact.size(); idx += count) {
-                    const auto output = beam_word(beam, words, i, scores.data(), nullptr, nullptr, idx >= count);
-                    exact[idx] += output == item.target;
-                    item.readings[idx] = edition::encode(output);
-                }
-            }
         }
+        if (sample.targets.empty()) continue;
+        sample.auxiliary = joint.evaluate(sample.words);
+        sample.logits = ranker.window ? reader_scores(engine.get(), ids, ranker) : base_scores(engine.get(), extra.get(), ids);
+        samples.push_back(std::move(sample));
     }
     require(!samples.empty(), "joint calibration needs pointed words");
-    const size_t best = max_element(exact.begin(), exact.end())-exact.begin();
-    edition::Trainer trainer;
-    for (const auto &item : samples) {
-        vector<size_t> tags;
-        for (char c : item.readings[best])
-            tags.push_back(find(edition::alphabet, edition::alphabet+classes, c)-edition::alphabet);
-        trainer.add(item.word, tags, tags, item.target);
+
+    auto evaluate = [&](const JointPolicy &policy, edition::Trainer *trainer) {
+        size_t correct = 0;
+        vector<Scores> scores;
+        for (const auto &sample : samples) {
+            for (auto [i, offset] : sample.targets) {
+                const auto &word = sample.words[i];
+                const size_t n = word.size()/2;
+                const auto begin = sample.logits.begin()+offset+i;
+                scores.assign(begin, begin+n);
+                for (size_t j = 0; j < n; ++j)
+                    policy.apply(scores[j], sample.auxiliary[i][j], j+1 == n);
+                const auto tags = beam_word(beam, sample.words, i, scores.data(), nullptr, nullptr, policy.raw);
+                auto gold = sample.labels.begin()+offset;
+                correct += equal(tags.begin(), tags.end(), gold, gold+n);
+                if (trainer) trainer->add(word, tags, tags, vector<size_t>(gold, gold+n));
+            }
+        }
+        return correct;
+    };
+
+    // Start with the original 72-way search. Each subsequent pass retains
+    // the incumbent on ties, so a split must improve exact calibration words.
+    constexpr array<float, 6> grid{0, .125f, .25f, .5f, 1, 2};
+    constexpr array<float, 8> endings{0, .125f, .25f, .5f, 1, 2, 3, 4};
+    JointPolicy best{};
+    size_t hits = 0;
+    auto consider = [&](const JointPolicy &policy) {
+        const auto score = evaluate(policy, nullptr);
+        if (score > hits) {
+            best = policy;
+            hits = score;
+        }
+    };
+    for (bool raw : {false, true}) {
+        if (raw && styled_only) continue;
+        for (float p : grid) for (float c : grid) consider({{p,c}, {p,c}, raw});
     }
-    cout << (best >= count ? "crisp-joint-raw-1 " : "crisp-joint-1 ") << joint.net.convention << ' ' << joint_layout(beam) << ' '
-         << grid[(best%count)/grid.size()] << ' ' << grid[best%grid.size()] << '\n';
+    if (split) {
+        for (float p : endings) for (float c : endings) consider({best.inner, {p,c}, best.raw});
+        for (float p : grid) for (float c : grid) consider({{p,c}, best.final, best.raw});
+    }
+    edition::Trainer trainer;
+    evaluate(best, &trainer);
+    cout << (split ? (best.raw ? "crisp-joint-split-raw-1 " : "crisp-joint-split-1 ")
+                   : (best.raw ? "crisp-joint-raw-1 " : "crisp-joint-1 "))
+         << joint.net.convention << ' ' << (second ? 3 : joint_layout(beam)) << ' ' << best.inner[0] << ' ' << best.inner[1];
+    if (split) cout << ' ' << best.final[0] << ' ' << best.final[1];
+    cout << '\n';
     trainer.finish().write(cout);
 }
 
@@ -727,9 +789,21 @@ int main(int argc, char **argv) {
             for (string line; getline(cin, line);) cout << reader_spelling(line) << '\n';
             return 0;
         }
-        if (argc > 1 && (string(argv[1]) == "fit-joint" || string(argv[1]) == "fit-joint-styled")) {
+        if (argc > 1 && string(argv[1]) == "fit-joint-pair") {
+            require(argc == 5, "fit-joint-pair JOINT MODEL SECOND");
+            fit_joint(argv[2], nullptr, argv[3], false, false, argv[4]);
+            return 0;
+        }
+        if (argc > 1 && string(argv[1]) == "--joint-pair") {
+            require(argc == 6, "--joint-pair PROFILE JOINT MODEL SECOND");
+            beam_restore(nullptr, true, argv[4], false, false, argv[3], false, argv[2], false, argv[5]);
+            return 0;
+        }
+        if (argc > 1 && (string(argv[1]) == "fit-joint" || string(argv[1]) == "fit-joint-styled" ||
+                         string(argv[1]) == "fit-joint-split")) {
             require(argc == 4 || argc == 5, "fit-joint JOINT [RANKER] MODEL");
-            fit_joint(argv[2], argc == 5 ? argv[3] : nullptr, argv[argc-1], string(argv[1]) == "fit-joint-styled");
+            fit_joint(argv[2], argc == 5 ? argv[3] : nullptr, argv[argc-1],
+                      string(argv[1]) == "fit-joint-styled", string(argv[1]) == "fit-joint-split");
             return 0;
         }
         if (argc > 1 && string(argv[1]) == "--joint-profile") {

@@ -9,7 +9,9 @@ Track each language, period and task separately. For a claim above 95%, require 
 
 ## Native models
 
-- Test separate internal and final letter weights for the [sequence scorer](validation/sentence/standalone/README.md#how-much-the-context-model-adds). Keep the previous placement policy as a candidate. Count internal words lost, endings recovered and correct positions preserved. Compare full and source-balanced fits at equal word budgets on new calibration works.
+- Distill the [independent Q8 pair](validation/sentence/standalone/README.md#source-conditioned-gru) into one reader using training works alone. Preserve the previous placement decision as a candidate. Compare exact words and the 2,836 remaining mark-choice errors against the frozen pair, then measure size and runtime on the same inputs.
+
+- Compare the full and source-balanced [sequence scorers](validation/sentence/standalone/README.md#how-much-the-context-model-adds) at equal training budgets. Reserve new calibration works and test whether the small [ending gains](validation/sentence/standalone/README.md#separate-word-ending-weights) survive changes in edition. Report internal readings lost and supplied endings recovered.
 
 - Validate [Arabic joint profiles](validation/sentence/standalone/README.md#fixed-and-same-edition-joint-profiles) on independently proofread editions. Freeze the spelling search before scoring. Measure how gains vary under multiple disjoint calibration samples per work, including no sample. Compare against original and equally calibrated Ichkil. Keep the eight previously scored works for diagnosis.
 

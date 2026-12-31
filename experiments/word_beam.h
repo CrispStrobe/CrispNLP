@@ -407,7 +407,7 @@ struct JointLetters {
 
     // Fuse the bare margin separately from relative scores among marks.
     // Retain the winning nonempty logit so choice alone cannot change placement.
-    void apply(Scores &s, const Scores &other) const {
+    static void apply(Scores &s, const Scores &other, float placement, float choice) {
         const float peak = *std::max_element(s.begin()+1, s.end());
         const float aux = *std::max_element(other.begin()+1, other.end());
         if (placement) s[0] += placement*(other[0]-aux);

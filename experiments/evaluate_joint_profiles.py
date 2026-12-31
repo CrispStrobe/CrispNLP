@@ -79,29 +79,33 @@ def edited_reference(calibration, refs, test_refs):
     return lines, dict(raw=not selected, scores=scores, edits=len(edits))
 
 
-def fit(binary, path, args, rows, auto):
+def fit(binary, path, args, rows, auto, paired=False):
     sample = unicodedata.normalize("NFC", pointed(rows))
-    profile = subprocess.check_output([binary, "fit-joint" if auto else "fit-joint-styled", *args], input=sample, text=True)
+    command = "fit-joint-pair" if paired else ("fit-joint" if auto else "fit-joint-styled")
+    profile = subprocess.check_output([binary, command, *args], input=sample, text=True)
     path.write_text(profile)
     first, second, *rules = profile.splitlines()
     magic, category, layout, p, c = first.split()
     pair = float(p), float(c)
     if magic not in ("crisp-joint-1", "crisp-joint-raw-1") or (
-            category, layout) != ("t", "2" if len(args) == 3 else "0"):
+            category, layout) != ("t", "3" if paired else ("2" if len(args) == 3 else "0")):
         raise ValueError("wrong profile layout")
     if second != f"crisp-edition-1 0 {len(rules)}" or not all(v in GRID for v in pair):
         raise ValueError("invalid calibration")
     return pair, dict(line.split() for line in rules), magic == "crisp-joint-raw-1"
 
 
-def measure(binary, directory, network, name, profiles, subset, calibration, report_path, auto):
+def measure(binary, directory, network, name, profiles, subset, calibration, report_path, auto, second=None):
     from arabic import words
     ranker = [directory/"full.bin"] if name == "adapted" else []
     args = [network, *ranker, directory/"model.gguf"]
+    if second is not None:
+        assert not ranker and auto
+        args.append(second)
     rows, raw_refs, offsets, arrays = subset
     base, aux = arrays[name], arrays["network"]
     labels = sum(eligible(row) for _, row in calibration)
-    pair, edits, raw_mode = fit(binary, report_path, args, calibration, auto)
+    pair, edits, raw_mode = fit(binary, report_path, args, calibration, auto, second is not None)
     text = inputs(rows)
 
     def decode(*params):
@@ -116,7 +120,7 @@ def measure(binary, directory, network, name, profiles, subset, calibration, rep
 
         baseline = replay((0., 0.))
         mixed = replay(pair, raw_mode)
-        actual = decode("--joint-profile", report_path, *args)
+        actual = decode("--joint-pair" if second is not None else "--joint-profile", report_path, *args)
         for before, after in zip(mixed, actual, strict=True):
             for (w, tags), (v, got) in zip(words(before), words(after), strict=True):
                 if v != w or digits(got) != apply(w, tags, edits):
