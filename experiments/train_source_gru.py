@@ -43,7 +43,7 @@ class SourceGRU(nn.Module):
         y = self.head_norm(self.ff.down(F.gelu(self.ff.up(h))))
         return self.head.marks(F.dropout(y, .12, self.training))
 
-    def export(self, target, weights, dtype):
+    def export(self, target, weights, dtype, *, probe=False):
         from arabic import IDS, LABELS, LETTERS, convert
         writer = convert.Writer(str(target), dtype)
         writer.header(name="CrispNLP Arabic source-conditioned GRU experiment", author="CrispStrobe",
@@ -52,7 +52,11 @@ class SourceGRU(nn.Module):
                       "rnn.merge": "concat"}, residual=True, window=128, overlap=64, unknown_id=0,
                       attention_layers=len(self.attn), attention_heads=HEADS)
         writer.characters(IDS | {"ٱ": IDS["ا"]}, set(range(0x64b, 0x653)) | {0x670, 0x640})
-        writer.heads([("marks", LABELS, LETTERS + "ٱ")])
+        heads = [("marks", LABELS, LETTERS + "ٱ")]
+        if probe:
+            # Training only. Expose the normalized input of the real mark classifier.
+            heads.append(("hidden", [""]*(WIDTH//2), LETTERS))
+        writer.heads(heads)
         state = self.state_dict()
         writer.tensor("embed.weight", (state["embed.weight"]+state["source.weight"][TARGET]).numpy())
         for layer in range(LAYERS):
@@ -64,6 +68,9 @@ class SourceGRU(nn.Module):
         for key, v in state.items():
             if not key.startswith(("embed.", "source.", "rnn.")):
                 writer.tensor(key, v.numpy(), matrix=key.startswith(("attn.", "ff.")) and v.ndim == 2)
+        if probe:
+            writer.tensor("head.hidden.weight", np.eye(WIDTH//2, dtype=np.float32))
+            writer.tensor("head.hidden.bias", np.zeros(WIDTH//2, dtype=np.float32))
         writer.close()
 
 

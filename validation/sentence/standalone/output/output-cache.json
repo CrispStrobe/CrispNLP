@@ -1,0 +1,43 @@
+{
+  "pair": "91882201ed09bc3361819424eae597488eca6da5ca959cfe4272d88daa58027d",
+  "extra": "6aa83edee061188f0f2370680f12a7f970895862c6854be85c2329f1e5b7b370",
+  "fit": "2143126f7285e38add406bde0e6e54842decc3f873f8d4774266e9f5585edcc7",
+  "model": "b7eb305e4c3d18511680c91fb4804b566473edcefd28ef8eccbff6bdb00e4ca4",
+  "panels": {
+    "calibration": {
+      "sha256": "e03bb29ad9afc883c7c6771a24c1f5bc0a2c3ae59aeba87482e5e756d47b66c3",
+      "letters": 34151,
+      "maximum": 9.5367431640625e-06,
+      "mean": 6.055062726773031e-07,
+      "changed": 0
+    },
+    "unseen": {
+      "sha256": "e3614add8107e4fc95fb84f96bac36cee4c766e2555081b6dfdc51ece1a8db1f",
+      "letters": 28951,
+      "maximum": 1.049041748046875e-05,
+      "mean": 5.998197138978867e-07,
+      "changed": 0
+    },
+    "transfer": {
+      "sha256": "ba80d1617aa7f774185a4e2bd387774b73821f4ef7449104cabba9923614ca65",
+      "letters": 30663,
+      "maximum": 9.5367431640625e-06,
+      "mean": 6.107417220846401e-07,
+      "changed": 0
+    },
+    "additional": {
+      "sha256": "7716ef69d45b65b1346d2470a41bcc3546c39c812b487dc2504211ba26c27d29",
+      "letters": 20183,
+      "maximum": 9.5367431640625e-06,
+      "mean": 6.038530386831553e-07,
+      "changed": 0
+    },
+    "extra": {
+      "sha256": "79c2e31c9a243714e0e61d5d969acee9ddc11c788261622758d60e5c7851ebe9",
+      "letters": 6001,
+      "maximum": 1.049041748046875e-05,
+      "mean": 6.107268859523174e-07,
+      "changed": 0
+    }
+  }
+}

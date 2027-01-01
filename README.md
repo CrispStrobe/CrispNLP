@@ -559,6 +559,7 @@ Every mark, bare position and ending on a scored word must agree with the editio
 |---|---:|---:|
 | Independent GRU alone | 77.12% | 77.35% |
 | [GRU with fitted embeddings](validation/sentence/standalone/README.md#fitting-the-gru-to-an-edition) | 78.17% | 81.92% |
+| [GRU with fitted output alone](validation/sentence/standalone/README.md#fitting-the-output-layer) | — | 83.66% |
 | [Single GRU with C++ calibration](validation/sentence/standalone/README.md#calibrating-one-gguf-in-c) | — | 84.01% |
 | Single GRU with fitted embeddings and refitted profile | — | 84.85% |
 | [Two independent Q8s with context](validation/sentence/standalone/README.md#source-conditioned-gru) | 80.05% | 84.89% |
@@ -571,6 +572,15 @@ Every mark, bare position and ending on a scored word must agree with the editio
 | Adapted reader with learned weights | 85.42% | 89.20% |
 | Adapted reader with letter offsets | 83.31% | 90.16% |
 | Adapted reader with fitted embeddings and frozen profile | 84.64% | 90.45% |
+| [Adapted reader with fitted output and cross-fitted profile](validation/sentence/standalone/README.md#which-profile-to-use) | — | 90.47% |
+
+With 3,844 labels, fitting the GRU output layer gained 1,009 exact words
+across eight wins without a separate profile. Reusing the original profile
+after that change cost 516 matches against the original profiled reader.
+For a single model with a profile, fitted embeddings still scored highest.
+The new Ichkil-derived combination gained just four words over the earlier
+embedding result. Of its 387-word lead over matched Ichkil, 313 came from
+one work, al-Maghāzī. The editions lack independent review.
 
 For one model, [`fit-solo` and `--solo`](experiments/README.md#calibrating-one-gguf-in-c)
 fit and apply a small profile entirely in C++. That gained 1,065 exact
@@ -585,12 +595,9 @@ fit the single model gained 207 words, but both combinations regressed.
 The frozen profiles use the previous weights and edits from the corresponding
 test, with only the GRU replaced.
 
-With 3,844 labels from the eight editions, the independent pair gained 46
+With fitted embeddings and a frozen profile, the independent pair gained 46
 matches over its [repeated-word baseline](validation/sentence/standalone/README.md#evidence-from-repeated-words)
-and still trailed Ichkil by 185. The adapted reader includes Ichkil-derived
-weights. It gained 47 matches over the earlier calibration, beating matched
-Ichkil by 383 words. Of that lead, 314 came from al-Maghāzī. The editions
-lack independent review. See the [refitted profiles and separate excerpt](validation/sentence/standalone/README.md#fitting-the-gru-to-an-edition).
+and still trailed Ichkil by 185. See the [refitted profiles and separate excerpt](validation/sentence/standalone/README.md#fitting-the-gru-to-an-edition).
 
 ### Earlier Arabic reports and protected volumes
 

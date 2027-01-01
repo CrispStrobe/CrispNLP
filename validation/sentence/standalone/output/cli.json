@@ -1,0 +1,56 @@
+{
+  "al-turuq-al-hukmiyya": {
+    "profile": "b05540da3bbac076152194011d3e9111c210841c07baf5a74ea912ac76bb4d04",
+    "correction": "4760ebb34aa9c6e266301f1278623b07e44397eef724e54c284a3951ad328196",
+    "exact": 2989,
+    "words": 3207
+  },
+  "ahkam-al-quran": {
+    "profile": "7949bf346eb127e844fb7fbc274506b8968f22126ea3b343ad8fe231c1d13640",
+    "correction": "b585a7a46a9a94b492ade542e44975efe3122612337b79bc622ad7dadb227cfd",
+    "exact": 2153,
+    "words": 2341
+  },
+  "al-maghazi": {
+    "profile": "b45748da09037cd9412d941765ff5f8b4bce9d80c7dc95adadd18eeee467ee06",
+    "correction": "437a8a125f114dce1b5177d430e3f8528195ee764cf3a7c56977a09eb2c12f3e",
+    "exact": 2923,
+    "words": 3238
+  },
+  "al-sahifa-al-sajjadiyya": {
+    "profile": "027b07190e4d3de1a1b942ed83ac989ca98039c98bc158a00921f4aeccf85674",
+    "correction": "c302dbcb02eaf95ab8bcd2a55d4f733db0000850800730e4830933682a7b100c",
+    "exact": 2971,
+    "words": 3324
+  },
+  "al-waraqat": {
+    "profile": "5e8ad70ee3f0e37277507c10e52c69e99e0cb22c813cc045ce701b407bfb92d9",
+    "correction": "e6c494e583576b6171d6a39ef9c672a0a132b213db3a05367a73aa017bb8d411",
+    "exact": 701,
+    "words": 927
+  },
+  "nasb-al-raya": {
+    "profile": "429ee5cfb2fee53253180f936594324777415720c027ac94a9c4c8f6635acce9",
+    "correction": "ef5e8a7620546dbe55d5a22e475aa537860c3c42f59df180136f12bacab08953",
+    "exact": 807,
+    "words": 879
+  },
+  "nayl-al-awtar": {
+    "profile": "b249b6ded96e448195c18c469a6a95431bac1755b752a99990bc0b2cebe944b7",
+    "correction": "6e6dc524f2283b7764cc53c959e582097af8d2f52820b176185391e3f4f74fe2",
+    "exact": 1363,
+    "words": 1449
+  },
+  "al-siyasa-al-shariyya": {
+    "profile": "bcd9ddc9f6f64a658313dc2728bee531fb80ac94af717a8be5bf9c25f5aa9b60",
+    "correction": "bb479ae82188588f712f874bd6091ea2f7cb8dfdfed16943e96018463af73ffb",
+    "exact": 567,
+    "words": 633
+  },
+  "ilam-al-muwaqqiin": {
+    "profile": "107bce2d3e966c627ca49023ed513614b67c52255d490ad72f02ca929df02016",
+    "correction": "2c06871dc14067f696bf6939105f145638868d18d6ec55799bd7ff7e5e55a21b",
+    "exact": 1012,
+    "words": 1141
+  }
+}

@@ -2119,6 +2119,138 @@ def check_gru_edition():
                     assert row["previous"] == initial[tag]
 
 
+def check_output_fit():
+    root = "standalone/"
+    cache = load(root+"output/output-cache")
+    result = load(root+"output/output-eval")
+    solo = load(root+"embeddings/solo")
+    stacks = load(root+"embeddings/edition-eval")["modes"]["local"]
+    groups = load(root+"sequence/samples")
+    trained = load(root+"sequence/gru-fit")
+
+    def sha(path):
+        return hashlib.sha256((ROOT/(root+path+".json")).read_bytes()).hexdigest()
+
+    assert cache["fit"] == sha("sequence/gru-fit") and cache["model"] == trained["q8_0"]["sha256"]
+    assert cache["pair"] == sha("sequence/pair-cache") and cache["extra"] == sha("votes/ilam")
+    assert result["cache"] == sha("output/output-cache") and result["votes"] == sha("votes/votes")
+    assert cache["panels"].keys() == {"calibration", "unseen", "transfer", "additional", "extra"}
+    assert sum(p["letters"] for p in cache["panels"].values()) == 119949
+    for data in cache["panels"].values():
+        assert 0 <= data["mean"] <= data["maximum"] < .001 and data["changed"] == 0
+        assert len(bytes.fromhex(data["sha256"])) == 32
+    assert result["grid"] == [1024, 256, 64, 16, 4]
+    selection = result["selection"]
+    assert selection.keys() == {"akhlaq-hamalat-al-quran", "kashf-al-asrar"}
+    assert sum(s["words"] for s in selection.values()) == 6231
+    assert sum(s["labels"] for s in selection.values()) == 1826
+    for s in selection.values():
+        assert len(s["counts"]) == len(result["grid"])
+        assert all(0 <= n <= s["words"] for n in [s["original"], *s["counts"]])
+    totals = [sum(col) for col in zip(*(s["counts"] for s in selection.values()), strict=True)]
+    assert result["penalty"] == result["grid"][totals.index(max(totals))]
+    book = "ilam-al-muwaqqiin"
+    assert result["main"].keys() == {"eight", "extra"}
+    assert result["samples"].keys() == groups["samples"].keys()
+    for block, trial in {**result["main"], **result["samples"]}.items():
+        main = block in result["main"]
+        books = {book} if block == "extra" else set(groups["works"])
+        assert trial["works"].keys() == books
+        for key, info in trial["works"].items():
+            assert info["bytes"] == 4+15*193*4 and len(bytes.fromhex(info["correction"])) == 32
+            if key == book:
+                assert info["reports"] == 5 and info["labels"] == 270
+            else:
+                sample = groups["works"][key]["samples"]["first" if main else block]
+                assert info["reports"] == sample["reports"] and info["labels"] == sample["labeled"]
+            if main:
+                assert info["size"] == trained["q8_0"]["bytes"] and info["model"] != cache["model"]
+                assert len(bytes.fromhex(info["model"])) == 32
+                assert 0 <= info["mean"] <= info["maximum"] < .001 and info["changed"] >= 0
+            elif block == "first":
+                assert info["correction"] == result["main"]["eight"]["works"][key]["correction"]
+        pairs = trial["pairs"]
+        assert pairs.keys() == {"output", "frozen", "refit"} | ({"independent_after", "adapted_after"} if main else set())
+        for variant, tests in pairs.items():
+            assert tests.keys() == {"before", "ichkil"}
+            for tag, pair in tests.items():
+                check_report_errors(pair)
+                assert pair["works"].keys() == books
+                for key, row in pair["works"].items():
+                    assert row["standalone"] == tests["before"]["works"][key]["standalone"]
+                    assert row["errors"]["standalone"] == tests["before"]["works"][key]["errors"]["standalone"]
+                    if main:
+                        control = solo[block]["original"]["ichkil"]["works"][key]
+                        if tag == "ichkil":
+                            ref = control["previous"]
+                        elif variant == "output":
+                            ref = solo[block]["original"]["base"]["works"][key]["previous"]
+                        elif variant.endswith("_after"):
+                            combo = variant.replace("_after", "_frozen")
+                            ref = stacks[block][combo]["before"]["works"][key]["previous"]
+                        else:
+                            ref = control["standalone"]
+                        assert row["reports"] == control["reports"] and row["previous"] == ref
+                    else:
+                        control = groups["samples"][block]["independent"]["works"][key]
+                        assert row["reports"] == control["reports"] and row["previous"]["words"] == control["previous"]["words"]
+                        if tag == "ichkil":
+                            assert row["previous"] == control["previous"]
+                        if variant == "refit" and tag == "before":
+                            assert row["previous"] == pairs["frozen"]["before"]["works"][key]["previous"]
+                        if variant == "output" and tag == "before":
+                            assert row["previous"] == result["samples"]["first"]["pairs"]["output"]["before"]["works"][key]["previous"]
+
+    cross = load(root+"output/crossfit")
+    assert cross["prior"] == sha("output/output-eval")
+    for section in ("main", "samples"):
+        assert cross[section].keys() == result[section].keys()
+        for block, trial in cross[section].items():
+            baseline = result[section][block]
+            assert trial["works"].keys() == baseline["works"].keys()
+            names = {"solo", "independent", "adapted"} if section == "main" else {"solo"}
+            assert trial["pairs"].keys() == names
+            for key, record in trial["works"].items():
+                prior = baseline["works"][key]
+                assert record["profiles"].keys() == names
+                for profile in record["profiles"].values():
+                    assert len(bytes.fromhex(profile["sha256"])) == 32 and 0 < profile["bytes"] < 100000
+                if section == "main":
+                    assert 0 <= record["maximum"] < .001
+                elif block == "first":
+                    assert record["folds"] == cross["main"]["eight"]["works"][key]["folds"]
+                folds = record["folds"]
+                assert len(folds) == min(3, prior["reports"])
+                for i, fold in enumerate(folds):
+                    assert fold["held"] == list(range(i, prior["reports"], len(folds)))
+                    assert len(bytes.fromhex(fold["correction"])) == 32
+                    assert fold["train_words"] + fold["validation_words"] == prior["labels"]
+                    assert min(fold["train_words"], fold["validation_words"]) > 0
+                assert sum(f["validation_words"] for f in folds) == prior["labels"]
+            for name, pairs in trial["pairs"].items():
+                assert pairs.keys() == {"ichkil", "before"}
+                earlier = baseline["pairs"]["refit" if name == "solo" else name+"_after"]
+                for tag, pair in pairs.items():
+                    check_report_errors(pair)
+                    assert pair["works"].keys() == trial["works"].keys()
+                    for key, row in pair["works"].items():
+                        ref = earlier[tag]["works"][key]
+                        assert row["reports"] == ref["reports"] and row["previous"] == ref["previous"]
+                        assert row["standalone"] == pairs["before"]["works"][key]["standalone"]
+                        assert row["errors"]["standalone"] == pairs["before"]["works"][key]["errors"]["standalone"]
+
+    live = load(root+"output/cli")
+    expected = {}
+    for group, trial in cross["main"].items():
+        for key, record in trial["works"].items():
+            assert key not in expected
+            score = trial["pairs"]["adapted"]["before"]["works"][key]["standalone"]
+            expected[key] = dict(profile=record["profiles"]["adapted"]["sha256"],
+                                 correction=result["main"][group]["works"][key]["correction"],
+                                 exact=score["exact"], words=score["words"])
+    assert live == expected
+
+
 def check_edit_gate():
     root = "standalone/attention/"
     for compact in (False, True):
@@ -2415,6 +2547,7 @@ def check():
     check_calibration_samples()
     check_reading_votes()
     check_gru_edition()
+    check_output_fit()
     from summarize_joint_profiles import totals
     assert totals(load("standalone/transfer/joint-auto")) == load("standalone/transfer/joint-totals")
     check_edit_gate()

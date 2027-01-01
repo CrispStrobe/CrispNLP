@@ -9,6 +9,7 @@
 #include "context_rank.h"
 #include "word_beam.h"
 #include "score_calibration.h"
+#include "output_fit.h"
 #include "reading_support.h"
 #include "reading_votes.h"
 #include <algorithm>
@@ -142,18 +143,20 @@ Lexicon load(const char *path) {
 }
 
 // Match the pilot's 128-token windows, stride 64 and midpoint ownership.
-vector<Scores> predict(crispembed_diacritizer *model, const vector<int32_t> &ids) {
-    vector<Scores> output(ids.size());
+template<size_t labels = classes>
+vector<array<float, labels>> predict(crispembed_diacritizer *model, const vector<int32_t> &ids) {
+    require(crispembed_diacritizer_label_count(model) == labels, "unexpected classifier size");
+    vector<array<float, labels>> output(ids.size());
     size_t begin = 0, done = 0;
     while (done < ids.size()) {
         size_t n = min(size_t(128), ids.size()-begin);
-        vector<float> raw(n*classes);
+        vector<float> raw(n*labels);
         require(!crispembed_diacritizer_scores(model, ids.data()+begin, n, raw.data(), raw.size()), "pilot failed");
         bool last = begin+n == ids.size();
         size_t next = last ? ids.size() : min(begin+64, ids.size()-128);
         size_t end = last ? next : (next+begin+n)/2;
         for (; done < end; ++done)
-            copy_n(raw.data()+(done-begin)*classes, classes, output[done].begin());
+            copy_n(raw.data()+(done-begin)*labels, labels, output[done].begin());
         begin = next;
     }
     return output;
@@ -638,6 +641,44 @@ struct VoteDecoder {
     }
 };
 
+void fit_output(const char *arg, const char *path, bool cached) {
+    istringstream parameter(arg);
+    double penalty;
+    require(bool(parameter >> penalty) && parameter.eof(), "expected one numeric penalty");
+    ifstream cache;
+    if (cached) {
+        cache.open(path, ios::binary);
+        require(bool(cache), "missing output cache");
+    }
+    auto engine = cached ? decltype(open_model(path))(nullptr, crispembed_diacritizer_close) : open_model(path);
+    vector<output_fit::Example> train;
+    for (string line; getline(cin, line);) {
+        canonical_order(line);
+        vector<size_t> tags;
+        vector<int32_t> ids;
+        auto words = tokenize(unpoint(line, tags), ids);
+        vector<output_fit::Row> rows;
+        if (!cached) rows = predict<classes+output_fit::hidden>(engine.get(), ids);
+        size_t pos = 0;
+        for (size_t i = 0; i < words.size(); ++i) {
+            const size_t end = pos+words[i].size()/2;
+            require(end <= tags.size(), "invalid output labels");
+            const bool scored = any_of(tags.begin()+pos, tags.begin()+end, [](size_t v) { return v != 0; });
+            for (; pos < end; ++pos) {
+                output_fit::Row row;
+                if (cached)
+                    require(bool(cache.read(reinterpret_cast<char *>(row.data()), row.size()*sizeof(float))),
+                            "short output cache");
+                else row = rows.at(pos+i);
+                for (float v : row) require(isfinite(v) && abs(v) < 1e5f, "invalid projection value");
+                if (scored) train.push_back({row, tags[pos]});
+            }
+        }
+    }
+    if (cached) require(cache.peek() == EOF, "trailing output cache");
+    output_fit::write(cout, output_fit::fit(train, penalty));
+}
+
 // Fit from a pointed sample or restore an unpointed stream. The cached mode
 // consumes the same three arrays, interleaved by letter with spaces omitted.
 void stack_reader(bool fit, bool offsets, bool choice_only, const char *profile, const char *network, const char *table,
@@ -1032,6 +1073,24 @@ int main(int argc, char **argv) {
     try {
         if (argc > 1) {
             const string command = argv[1];
+            if (command == "fit-output" || command == "fit-output-cache") {
+                require(argc == 4, "fit-output PENALTY TRAINING_MODEL");
+                fit_output(argv[2], argv[3], command == "fit-output-cache");
+                return 0;
+            }
+            if (command == "probe-output") {
+                require(argc == 3, "probe-output TRAINING_MODEL");
+                auto engine = open_model(argv[2]);
+                for (string line; getline(cin, line);) {
+                    vector<int32_t> ids;
+                    tokenize(line, ids);
+                    auto rows = predict<classes+192>(engine.get(), ids);
+                    for (size_t t = 0; t < ids.size(); ++t)
+                        if (ids[t] != 1)
+                            cout.write(reinterpret_cast<const char *>(rows[t].data()), sizeof(float)*rows[t].size());
+                }
+                return 0;
+            }
             if (command == "fit-solo" || command == "--solo" ||
                 command == "fit-solo-cache" || command == "solo-replay") {
                 const bool fit = command == "fit-solo" || command == "fit-solo-cache";

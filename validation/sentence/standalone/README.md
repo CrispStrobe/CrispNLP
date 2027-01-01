@@ -4,7 +4,7 @@
 
 The independent experiments start with the [CrispTashkeel Q8 pilot](https://huggingface.co/cstr/CrispTashkeel-GGUF/tree/78e7ed684af9add2dd2b4f2e60e8e5fd0ca88d77) or train a new reader from scratch. They use no Ichkil weights or outputs for training or prediction. The adapted experiments start with [Ichkil](https://huggingface.co/cstr/ichkil-GGUF). We compare both families against original Ichkil. Exact-word agreement requires **the complete reference word**, including endings and absence of marks at bare positions on scored words.
 
-For the latest eight-work comparisons see [edition embeddings](#fitting-the-gru-to-an-edition), [repeated words](#evidence-from-repeated-words), [reader calibration](#calibrating-the-reader-scores), [word context](#word-sequence-context), [separate ending weights](#separate-word-ending-weights) and [the new independent GRU](#source-conditioned-gru). For results on entire books see [the two protected volumes](#complete-protected-volumes). The panels have different annotation conventions and word distributions.
+For the latest eight-work comparisons see [output fitting](#fitting-the-output-layer), [edition embeddings](#fitting-the-gru-to-an-edition), [repeated words](#evidence-from-repeated-words), [reader calibration](#calibrating-the-reader-scores), [word context](#word-sequence-context), [separate ending weights](#separate-word-ending-weights) and [the new independent GRU](#source-conditioned-gru). For results on entire books see [the two protected volumes](#complete-protected-volumes). The panels have different annotation conventions and word distributions.
 
 ## More training evidence
 
@@ -1411,3 +1411,62 @@ How much of the gain requires changing the weights? The new [native commands](..
 The [paired comparisons](embeddings/solo.json) use the same scored suffixes and the same 3,844 and 270 labels as above. Fitting just the C++ profile gained 1,065 matches on the original Q8, improving all eight works (+6.01 to +7.30 points). Updating the embeddings and refitting added 135 matches over that profile (+0.52 to +1.18 points). The change helped six works, tied one and cost five matches on Aḥkām al-Qurʾān. The resulting single model trailed matched Ichkil by 512 words. On Iʿlām the additional gain was only two words (−0.73 to +1.15 points). Reusing the original profile with updated weights lost 24 words there.
 
 On Iʿlām the live wrapper reproduced both profiles byte for byte and matched all three cached output streams. Independent score and edit replay matched every work. The native reader rejected mismatched profile types, wrong cache lengths and nonfinite scores. Keep the optional calibration profiles private.
+
+## Fitting the output layer
+
+The independent GRU chooses a mark from 15 labels using 192 values at each letter. Can those values help a particular edition without changing the recurrent layers? We [fitted the last layer in C++](../../../experiments/README.md#fitting-the-output-layer) and folded the changes into the original Q8. This produces a single 7,665,056-byte model. The correction takes 11,584 bytes to store separately and requires the original training files for export.
+
+The [training probe](output/output-cache.json) reproduced the original logits exactly across 119,949 letter positions. Reconstructing the logits independently from the hidden values gave a maximum absolute error of 0.0000105 and changed no top labels. The deployed layout has only the 15 mark outputs. For the nine main comparisons, the folded GGUF predictions agreed with the separately calculated corrections at every top label, with maximum score difference below 0.000008. The live wrapper reproduced the cached correction on Iʿlām.
+
+### Selecting the penalty
+
+The [penalty search and comparisons](output/output-eval.json) use a separate sample from each edition. We selected the regularization penalty on the two original calibration works alone, using the first fifth of reports in each for fitting and the remaining reports for scoring. The denominator is 6,231 words after 1,826 labels. The strongest penalty wins a tie.
+
+| Work | Original | 1,024 | 256 | 64 | 16 | 4 |
+|---|---:|---:|---:|---:|---:|---:|
+| Akhlāq ḥamalat al-Qurʾān | 2,101 | 2,220 | 2,281 | 2,343 | 2,386 | 2,406 |
+| Kashf al-asrār | 2,348 | 2,520 | 2,575 | 2,596 | 2,628 | 2,663 |
+| Total | 4,449 | 4,740 | 4,856 | 4,939 | 5,014 | 5,069 |
+
+Both works preferred 4, the weakest penalty tested. This is a grid boundary. These two works do not establish an optimum for a new edition.
+
+### One model without a profile
+
+We then kept the penalty fixed and adapted the GRU separately to each work. On the [earlier same-edition partitions](#calibrating-one-gguf-in-c), the new Q8 alone corrected 1,486 words and lost 477, improving **every work**. It gained 1,009 matches over the original Q8, from 12,375 to 13,384 of 15,998 (77.35% to **83.66%**). The paired 95% interval was +5.54 to +7.08 points. Placement-only errors fell by 453, choice-only errors by 456 and errors involving both by 100. Compared with [embedding adaptation alone](#fitting-the-gru-to-an-edition), the new model gained 278 words. The previous single GGUF plus a refitted profile still scored 13,575 (84.85%).
+
+On the separate Iʿlām excerpt the same method gained 76 matches over the original GRU, from 852 to 928 of 1,141 words (74.67% to 81.33%). This also improves on the embedding update alone by 27. The same 270 labels were available to all fitted variants.
+
+### Which profile to use
+
+The old standalone profile learns from the original reader’s errors. Applying it unchanged to the updated Q8 cost 516 words against the old profiled reader. Refitting on the same passages used to train the output layer recovered 507. We then tried [cross-fitting](output/crossfit.json). Reports are assigned to three groups in rotation. For each group we train an output correction on the other groups and use it to predict that group. We fit the calibration profile on these predictions, then train the deployed correction using the full sample. The score for each evaluation word still uses only one pass through the GRU.
+
+| Reader | Original GRU | New GRU with original profile | New GRU with refitted profile | New GRU with cross-fitted profile |
+|---|---:|---:|---:|---:|
+| Single, eight works | 13,440 | 12,924 | 13,431 | 13,367 |
+| Independent pair with repeated words, eight works | 13,856 | 13,824 | — | 13,839 |
+| Ichkil-derived combination, eight works | 14,423 | 14,456 | — | 14,474 |
+| Single, Iʿlām | 952 | 881 | 936 | 927 |
+| Independent pair with repeated words, Iʿlām | 977 | 975 | — | 980 |
+| Ichkil-derived combination, Iʿlām | 1,009 | 1,014 | — | 1,012 |
+
+The denominators are 15,998 and 1,141 words respectively. The original column uses the original profile. Dashes mark untested combinations. Cross-fitting cost the single model 73 matches and the independent pair 17 against their original profiled scores on the eight works. The strongest single model with a profile still uses fitted embeddings (84.85%). The strongest independent pair also uses fitted embeddings (86.90%).
+
+The Ichkil-derived combination gained 51 matches over the original profiled combination (+0.15 to +0.49 percentage points in a paired 95% report interval). Its **90.47%** is just four words above the earlier embedding result. Against equally calibrated Ichkil (14,087 matches), the gain was 387 words (+1.94 to +2.91 points). Of these, 313 came from al-Maghāzī, leaving 74 across the other seven works. On Iʿlām cross-fitting improved the original combination by three words and trailed the frozen profile by two. The comparison with equally calibrated Ichkil there was 1,012 to 970. No new fixed-setting test was run.
+
+### Sensitivity to the calibration passages
+
+We kept the same 8,289-word suffix and varied which earlier reports supplied labels. The pooled column uses all three blocks. These additional comparisons use the original Q8 hidden values, float32 projection in NumPy and native decoding. The main comparisons above use freshly exported Q8s.
+
+| Exact matches | First | Second | Third | Pooled |
+|---|---:|---:|---:|---:|
+| Original GRU alone | 6,429 | 6,429 | 6,429 | 6,429 |
+| Fitted output alone | 6,980 | 7,016 | 7,013 | 7,085 |
+| Original GRU and profile | 6,998 | 6,993 | 6,946 | 7,082 |
+| Fitted output and original profile | 6,749 | 6,759 | 6,754 | 6,866 |
+| Fitted output and refitted profile | 6,995 | 7,035 | 7,017 | 7,110 |
+| Fitted output and cross-fitted profile | 6,956 | 7,005 | 6,981 | 7,078 |
+| Equally calibrated Ichkil | 7,309 | 7,302 | 7,285 | 7,409 |
+
+Reusing the single-reader profile after changing the output layer hurt in every block. Cross-fitting changed the original profiled result by −42, +12, +35 and −4 words. All four report intervals included zero. These are repeated development comparisons on unreviewed sources. They cannot establish accuracy on new editions.
+
+The [command-line reproduction](output/cli.json) started from pointed samples and the private original checkpoint. On all nine works the [live test](../../../experiments/test_crossfit_cli.py) reproduced each output correction and adapted profile byte for byte. It exported a fresh GGUF for each work and matched the cached exact-word counts and denominators through the native `--stack` wrapper.

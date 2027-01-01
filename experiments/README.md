@@ -1133,6 +1133,65 @@ python ../../experiments/evaluate_solo.py runtime ./crispnlp-tashkeel batch pair
     ilam embedding trained-gru edition-results/edition-eval.json edition-results
 ```
 
+### Fitting the output layer in C++
+
+The [output-layer experiment](../validation/sentence/standalone/README.md#fitting-the-output-layer) starts from the independent source-conditioned GRU. It needs the **private training checkpoint** that produced the Q8. Its correction is specific to that checkpoint. The public pilot and the Ichkil-derived GGUF are different models.
+
+Prepare a training-only GGUF once with the pinned export tools. It has a second output containing a 192-dimensional identity projection after the final normalization. The ordinary reader checks for 15 scores and rejects this training file. Use the same normalized pointed sample format as `fit-solo`. Keep the sample disjoint from the reports you score.
+
+```sh
+tool=../../experiments/restore_arabic.sh
+reports=../../validation/sentence/standalone
+penalty=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["penalty"])' "$reports/output/output-eval.json")
+python ../../experiments/output_model.py runtime trained-gru training-only.gguf --probe
+bash "$tool" fit-output "$penalty" training-only.gguf < sample.txt > output.bin
+python ../../experiments/output_model.py runtime trained-gru updated.gguf --apply output.bin
+bash "$tool" --vowel-spelling --final-tanwin --base updated.gguf < reports.txt
+```
+
+The C++ fitter learns a correction to the 15 × 192 mark weights and 15 biases. It minimizes summed cross-entropy over scored letters plus half the penalty times the sum of squared corrections. It uses up to 36 L-BFGS iterations with six stored steps and backtracking. It skips words without any marks and includes bare positions in partially pointed words. The 11,584-byte file holds `COH1` and 15 rows of 193 float32 values on the little-endian hosts tested. It contains no checkpoint identifier. Keep its source record and do not mix checkpoints. The exporter folds the result into the original GRU and excludes the training projection. Use new file names for each export.
+
+To combine the update with the native [single-reader profile](#calibrating-one-gguf-in-c), use `fit-solo` on either the original Q8 (frozen) or the new Q8 (refitted) with the same sample. Run `--solo` on the updated Q8 in both cases. Inference still uses one GGUF.
+
+To reproduce the comparisons, use the same build directory, models, reference files and private inputs as [the embedding experiment](#fitting-the-gru-to-a-pointed-sample). The hidden-state cache is training data and must stay private.
+
+```sh
+python ../../experiments/test_output.py ./crispnlp-tashkeel
+python ../../experiments/cache_output.py runtime ./crispnlp-tashkeel batch pair-cache \
+    ilam trained-gru hidden
+python ../../experiments/evaluate_output.py runtime ./crispnlp-tashkeel batch pair-cache \
+    ilam hidden trained-gru models reference output-results
+```
+
+For cross-fitting, pass the same training-only file, sample and penalty to the following commands. Use a new directory. The script calls the C++ fitter once per excluded group and again on the whole sample. It uses only held-out predictions for `fit-solo-cache`. It saves a correction, a profile and the split record. Serving needs just the updated GGUF and the profile.
+
+```sh
+python ../../experiments/crossfit_output.py runtime ./crispnlp-tashkeel training-only.gguf \
+    sample.txt "$penalty" cross
+python ../../experiments/output_model.py runtime trained-gru cross.gguf --apply cross/output.bin
+bash "$tool" --solo cross/edition.solo cross.gguf < reports.txt
+cp output-results/output-eval.json reference/
+python ../../experiments/evaluate_crossfit.py runtime ./crispnlp-tashkeel batch pair-cache \
+    ilam hidden trained-gru models reference output-results
+```
+
+To reproduce the Ichkil-derived combination, supply the matching first reader, context network and word ranker when fitting and again when decoding. This uses `fit-stack-cache` to fit a separate profile from the three streams of scores. Omit the ranker in both commands for an unranked first reader. Use a fresh directory for each edition.
+
+```sh
+python ../../experiments/crossfit_output.py runtime ./crispnlp-tashkeel training-only.gguf \
+    sample.txt "$penalty" stacked --base adapted/model.gguf \
+    --context results/combined.bin --ranker adapted/full.bin
+python ../../experiments/output_model.py runtime trained-gru stacked.gguf --apply stacked/output.bin
+bash "$tool" --stack stacked/edition.profile results/combined.bin adapted/full.bin \
+    adapted/model.gguf stacked.gguf < reports.txt
+```
+
+The [live CLI test](test_crossfit_cli.py) expects a build directory containing the experiment scripts, `runtime/`, the trained checkpoint in `run/`, the three panel text files in `batch/`, `ilam/ilam.txt` and the model paths above. It rebuilds each profile from pointed text, checks both fitted file hashes and compares the live exact-word totals with the saved evaluation. Run it on a hosted CPU worker with the private inputs.
+
+```sh
+python test_crossfit_cli.py "$reports/output" cli.json
+```
+
 ### Checking confidence before a vowel edit
 
 The optional confidence check considers the two winners from a single beam. One uses the scores before applying the shared mark network, the other uses the complete pattern scores. If they differ, the decoder can reject the edit and return the earlier winner. Both decisions preserve the same bare positions. See the [paired confidence results](../validation/sentence/standalone/README.md#checking-confidence-before-a-vowel-edit).

@@ -4,6 +4,8 @@ set -euo pipefail
 binary=${CRISPNLP_TASHKEEL:-./crispnlp-tashkeel}
 if [[ ${1:-} == --reader-spelling && $# == 2 ]]; then
     exec "$binary" --reader-spelling "$2"
+elif [[ ${1:-} == fit-output && $# == 3 ]]; then
+    exec "$binary" "$@"
 elif [[ ( ${1:-} == fit-solo && $# == 2 ) || ( ${1:-} == --solo && $# == 3 ) ]]; then
     exec "$binary" "$@"
 elif [[ ${1:-} == --votes && ( $# == 7 || $# == 8 ) ]]; then
@@ -61,6 +63,7 @@ if [[ $# != 1 || ! -d $1 ]]; then
     echo "   or: restore_arabic.sh [--explicit-la] [--vowel-spelling [--final-tanwin]] --base MODEL" >&2
     echo "   or: restore_arabic.sh --reader-spelling MODEL" >&2
     echo "   or: restore_arabic.sh fit-joint|fit-joint-split JOINT [RANKER] MODEL" >&2
+    echo "   or: restore_arabic.sh fit-output PENALTY TRAINING_MODEL" >&2
     echo "   or: restore_arabic.sh fit-solo MODEL" >&2
     echo "   or: restore_arabic.sh --solo PROFILE MODEL" >&2
     echo "   or: restore_arabic.sh train-support TRAIN [...]" >&2
