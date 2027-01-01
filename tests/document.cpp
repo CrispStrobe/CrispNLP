@@ -19,6 +19,12 @@ template <class F> void rejects(F f) {
 int main(int argc, char ** argv) {
     check(argc == 2);
     {
+        Config cfg;
+        cfg.runtime.language = "fa";
+        cfg.resolve_names = true;
+        rejects([&] { Analyzer wrong_language(cfg); });
+    }
+    {
         Document doc;
         doc.native.text = "📜 وكتب";
         auto & token = doc.native.tokens.emplace_back();

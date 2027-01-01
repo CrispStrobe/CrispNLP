@@ -21,6 +21,50 @@ string quote(const string & s) {
 string present(const string & s) {
     return s.empty() ? "_" : s;
 }
+bool literal_components(const Token & t) {
+    const auto & parts = t.segments;
+    bool literal = parts.size() > 1 && parts.size() == t.segment_pos.size();
+    size_t used = 0;
+    for (size_t j = 0; literal && j < parts.size(); ++j) {
+        const auto & part = parts[j];
+        literal = !part.empty() && !t.segment_pos[j].empty() &&
+                  (static_cast<unsigned char>(part.front()) & 0xc0) != 0x80 &&
+                  t.text.compare(used, part.size(), part) == 0;
+        used += part.size();
+    }
+    return literal && used == t.text.size();
+}
+
+// Only native predictions on the exact written span qualify. External rules
+// and multi-token mentions cannot change a POS reading.
+using Mentions = map<size_t, size_t>;
+Mentions name_spans(const Doc & doc, bool enabled) {
+    Mentions result;
+    if (enabled)
+        for (const auto & e : doc.entities)
+            if (e.label == "PER" || e.label == "LOC") result.emplace(e.start, e.end);
+    return result;
+}
+
+// Return the position of the sole unknown component, or npos to abstain.
+// With an unusable segmentation both outputs fall back to the written token.
+size_t resolved_name(const Token & t, bool literal, const Mentions & mentions) {
+    if (t.pos != "X") return string::npos;
+    const auto it = mentions.find(t.start);
+    if (it == mentions.end() || it->second != t.end) return string::npos;
+    size_t index = 0;
+    if (literal) {
+        if (count(t.segment_pos.begin(), t.segment_pos.end(), "X") != 1) return string::npos;
+        index = find(t.segment_pos.begin(), t.segment_pos.end(), "X") - t.segment_pos.begin();
+    }
+    const auto letters = py_str::from_utf8(arabic_unpointed(literal ? t.segments[index] : t.text));
+    if (letters.size() < 2 || !all_of(letters.begin(), letters.end(), [](char32_t c) {
+            return (c >= 0x621 && c <= 0x63a) || (c >= 0x641 && c <= 0x64a);
+        }))
+        return string::npos;
+    return index;
+}
+
 struct Trie {
     map<string, Trie> next;
     string label;
@@ -43,9 +87,12 @@ struct Analyzer::Impl {
     unique_ptr<LemmaModel> lemma;
     Trie ruler;
     unique_ptr<EntityModel> sequence;
+    bool resolve_names = false;
     const bool extensions = !core_env::explicitly_off("CRISPNLP_EXTENSIONS");
     explicit Impl(const Config & cfg) : lang(cfg.runtime.language), pipeline(cfg.runtime), morph(lang) {
+        if (cfg.resolve_names && lang != "ar") throw invalid_argument("name resolution requires Arabic");
         if (!extensions) return;
+        resolve_names = cfg.resolve_names;
         if (!cfg.pos_model.empty() && !core_env::explicitly_off("CRISPNLP_POS")) {
             auto input = open_file(cfg.pos_model);
             string header;
@@ -139,6 +186,7 @@ struct Analyzer::Impl {
     void enrich(Document & out) const {
         auto & doc = out.native;
         auto & tokens = doc.tokens;
+        const auto mentions = name_spans(doc, resolve_names);
         vector<string> forms;
         for (auto & t : tokens) forms.push_back(key(t.text, lang));
         out.children.resize(tokens.size());
@@ -149,9 +197,12 @@ struct Analyzer::Impl {
                              right = i + 1 == s.end ? "" : tokens[i + 1].text;
                 string predicted;
                 if (tagger && t.pos != "PUNCT" && t.pos != "SYM") predicted = tagger->tag(lang, t.text, left, right);
+                if (predicted.empty() && t.pos == "X" && !mentions.empty() &&
+                    resolved_name(t, literal_components(t), mentions) != string::npos)
+                    predicted = "PROPN";
                 auto & pos = predicted.empty() ? t.pos : predicted;
                 auto r = morph.predict(t.text, pos, i == s.begin ? "^" : out.upos(i - 1), left, right);
-                if (tagger) r.upos = pos;
+                if (tagger || !predicted.empty()) r.upos = pos;
                 r.candidates = inflections.lookup(forms[i]);
                 if (lemma && t.lemma.empty()) {
                     if (lang == "grc" && r.candidates.empty())
@@ -284,33 +335,16 @@ vector<Component> Document::components(ComponentMode mode) const {
     const bool articles = enabled(ComponentMode::ArabicArticles);
     const bool names = enabled(ComponentMode::ArabicNames);
     const bool nominals = enabled(ComponentMode::ArabicNominalAdverbs);
-    // Entity scores refer to the written token. Never project a multiword mention
-    // or an optional external ruler's label onto its individual components.
-    map<size_t, size_t> mentions;
-    if (names) {
-        for (const auto & e : native.entities)
-            if (e.label == "PER" || e.label == "LOC") mentions.emplace(e.start, e.end);
-    }
+    const auto mentions = name_spans(native, names);
     for (size_t i = 0; i < native.tokens.size(); ++i) {
         const auto & t = native.tokens[i];
         if (t.start > t.end || t.end > native.text.size() || native.text.compare(t.start, t.end - t.start, t.text))
             throw invalid_argument("native token does not match the source");
         const auto & parts = t.segments;
-        bool literal = parts.size() > 1 && parts.size() == t.segment_pos.size();
-        size_t used = 0;
-        for (size_t j = 0; literal && j < parts.size(); ++j) {
-            const auto & part = parts[j];
-            literal = !part.empty() && !t.segment_pos[j].empty() &&
-                      (static_cast<unsigned char>(part.front()) & 0xc0) != 0x80 &&
-                      t.text.compare(used, part.size(), part) == 0;
-            used += part.size();
-        }
-        literal = literal && used == t.text.size();
+        const bool literal = literal_components(t);
         size_t cursor = t.start;
         const size_t pieces = literal ? parts.size() : 1;
-        const auto mention = mentions.find(t.start);
-        const bool name = t.pos == "X" && mention != mentions.end() && mention->second == t.end &&
-                          (!literal || count(t.segment_pos.begin(), t.segment_pos.end(), "X") == 1);
+        const auto name = names ? resolved_name(t, literal, mentions) : string::npos;
         for (size_t j = 0; j < pieces; ++j) {
             const auto & text = literal ? parts[j] : t.text;
             const auto & tag = literal ? t.segment_pos[j] : t.pos;
@@ -321,15 +355,8 @@ vector<Component> Document::components(ComponentMode mode) const {
                 cut = article_bytes(text, tag, after_li);
             }
             if (cut) result.push_back({i, cursor, cursor + cut, text.substr(0, cut), "DET"});
-            bool promote = false;
-            if (name && tag == "X") {
-                const auto letters = py_str::from_utf8(arabic_unpointed(text));
-                promote = letters.size() >= 2 && all_of(letters.begin(), letters.end(), [](char32_t c) {
-                    return (c >= 0x621 && c <= 0x63a) || (c >= 0x641 && c <= 0x64a);
-                });
-            }
             const bool nominal = nominals && tag == "ADP" && nominal_adverb(text);
-            result.push_back({i, cursor + cut, end, text.substr(cut), promote ? "PROPN" : nominal ? "NOUN" : tag});
+            result.push_back({i, cursor + cut, end, text.substr(cut), j == name ? "PROPN" : nominal ? "NOUN" : tag});
             cursor = end;
         }
     }

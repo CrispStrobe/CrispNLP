@@ -62,3 +62,9 @@ The [four reference comparisons](validation/nominals/README.md) keep every byte 
 ## Arabic name calibration, 1 January 2027
 
 The [screened validation comparison](validation/name-context/README.md) tested extending name resolution to NOUN and ADJ. None of the contextual groups qualified. Repeated spelling evidence produced 13 supported examples in 12,500 validation words, too few for the planned decision. The existing X-only option and the default output stay unchanged.
+
+## Arabic names in JSON and CoNLL-U, 1 January 2027
+
+With the general Arabic Q8, `--resolve-names` can now supply a written PROPN reading before morphology and noun chunking. The default stays off. The [paired evaluation](validation/surface-names/README.md) measured exact written span and POS F1. PUD rose from 62.23% to 65.89% and IAHLT rose from 64.77% to 66.98%. All 66 IAHLT corrections came from one article. PADT fell from 94.75% to 92.25% because its reference often keeps X.
+
+The hosted CPU build passed 14 contract tests and matched native JSON in all five languages. Across 1,821 sentences, the checker verified native JSON equality, the corresponding component changes and CoNLL-U output against JSON readings. The [blank Arabic press packet](validation/press/README.md) remains separate from this evaluation.

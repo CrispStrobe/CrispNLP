@@ -69,6 +69,7 @@ struct Config {
     std::string word_model;
     bool word_backoff = false;
     std::string case_model; // Optional case correction on expanded Arabic words.
+    bool resolve_names = false; // Arabic surface readings only. Component views have their own flags.
 };
 
 class Analyzer {

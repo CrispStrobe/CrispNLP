@@ -486,6 +486,7 @@ segments, syntax and model weights unchanged. See the [paired evaluation](valida
 For a tagset that marks proper names with `PROPN`, try
 
 ```sh
+build/crispnlp analyze ar --model inputs/ar.gguf --format conllu --resolve-names 'سافر محمد من دمشق إلى بغداد.'
 build/crispnlp analyze ar --model inputs/ar.gguf --format components --resolve-names 'سافر محمد من دمشق إلى بغداد.'
 ```
 
@@ -495,6 +496,16 @@ boundaries and requires no extra model. It ignores external entity rules
 and keeps prepositions unchanged. A detected mention can still contain
 a common noun. Leave the option off for sources that use `X` for names,
 including much of Arabic PADT.
+
+For one tag per written token use `--format conllu` or `--format json`.
+In C++, set `cfg.resolve_names = true` before constructing the analyzer
+and read `doc.upos(i)`. In JSON use `readings[i].upos` when present,
+falling back to `native.tokens[i].pos`. A tag from `--pos-model` takes
+precedence. Joint retagging can revise the reading later. Setting
+`CRISPNLP_EXTENSIONS=0` disables the written reading override.
+The [written token evaluation](validation/surface-names/README.md)
+shows a gain on PUD and a loss on PADT. For independent annotation,
+[restore the blank CrispFolio review files](validation/press/README.md).
 
 In C++, pass `crispnlp::ComponentMode::ArabicNames` to `doc.components()`.
 Use `ArabicArticlesAndNames` for the combination of `--split-articles`

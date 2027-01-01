@@ -321,11 +321,17 @@ int main(int argc, char ** argv) {
                 throw invalid_argument("unknown format");
             if (cfg.joint_retag && cfg.joint_model.empty())
                 throw invalid_argument("--joint-retag requires --joint-model");
-            if (view != ComponentMode::Native && (lang != "ar" || format != "components")) {
-                const auto flag = (view | ComponentMode::ArabicNames) == view ? "--resolve-names"
-                                : (view | ComponentMode::ArabicArticles) == view ? "--split-articles"
-                                : "--nominal-adverbs";
-                throw invalid_argument(string(flag) + " requires Arabic and --format components");
+            const auto enabled = [view](ComponentMode flag) { return (view | flag) == view; };
+            if (lang != "ar" || format != "components") {
+                if (enabled(ComponentMode::ArabicArticles))
+                    throw invalid_argument("--split-articles requires Arabic and --format components");
+                if (enabled(ComponentMode::ArabicNominalAdverbs))
+                    throw invalid_argument("--nominal-adverbs requires Arabic and --format components");
+                if (enabled(ComponentMode::ArabicNames)) {
+                    if (lang != "ar" || (format != "json" && format != "conllu"))
+                        throw invalid_argument("--resolve-names requires Arabic and json, conllu or components");
+                    cfg.resolve_names = true;
+                }
             }
             if (provided && lines) throw invalid_argument("--lines reads stdin only");
             Analyzer analyzer(cfg);

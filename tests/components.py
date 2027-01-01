@@ -42,6 +42,21 @@ def check(lang, sample):
             pieces = [p for p in split if p["token"] == i]
             assert "".join(p["text"] for p in pieces) == token["text"]
             assert all(source[p["start_byte"]:p["end_byte"]].decode() == p["text"] for p in pieces)
+        news = "سافر محمد من دمشق إلى بغداد. زار أحمد باريس ولندن ونيويورك وواشنطن."
+        base = json.loads(subprocess.check_output([*args, "json", news]))
+        doc = json.loads(subprocess.check_output([*args, "json", "--resolve-names", news]))
+        assert doc["native"] == base["native"] and doc["entities"] == base["entities"]
+        tokens = doc["native"]["tokens"]
+        tags = [r.get("upos", t["pos"]) for t, r in zip(tokens, doc["readings"], strict=True)]
+        changed = {i for i, t in enumerate(tokens) if tags[i] != t["pos"]}
+        assert changed and all(tokens[i]["pos"] == "X" and tags[i] == "PROPN" for i in changed)
+        chunks = doc["noun_chunks"]
+        assert all(any(c["begin"] <= i < c["end"] for c in chunks) for i in changed)
+        rows = subprocess.check_output([*args, "conllu", "--resolve-names", news]).decode().splitlines()
+        assert [line.split("\t")[3] for line in rows if line and not line.startswith("#")] == tags
+        for flag in ("--split-articles", "--nominal-adverbs"):
+            bad = subprocess.run([*args, "json", "--resolve-names", flag, news], capture_output=True)
+            assert bad.returncode and (flag + " requires").encode() in bad.stderr
         invalid = [*args, "native", "--split-articles", sample]
     else:
         invalid = [*args, "components", "--split-articles", sample]
