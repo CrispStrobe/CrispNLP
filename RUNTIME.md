@@ -34,3 +34,7 @@ The Arabic offsets and tags also matched the independent span export from `eval-
 ## Optional Arabic article boundaries, 1 January 2027
 
 The [article evaluation](validation/articles/README.md) compares two outputs of the same Arabic general Q8 on the same input windows. Both native baselines match their archived counts exactly. The additional `DET` spans are computed in CrispNLP after native inference. The default CLI retains the original segmentation. The hosted build passed all 14 contract tests, all five native JSON comparisons and the component checks, including invalid option combinations and byte offsets on pointed Arabic.
+
+## Optional Arabic name resolution, 1 January 2027
+
+The [name comparison](validation/names/README.md) uses the person and place labels already emitted by the general Q8. The option helps PUD and WikiNews and reduces exact agreement with PADT. The native view remains the default. The hosted CPU run passed all 14 contract tests, preserved byte-identical native JSON on all five language samples and reproduced the four archived POS baselines. All 9,829 IAHLT validation and test records entered the separate mention check.

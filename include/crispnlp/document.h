@@ -20,7 +20,7 @@ struct AnalyzedWord {
     std::string form, upos, lemma, feats;
 };
 
-enum class ComponentMode { Native, ArabicArticles };
+enum class ComponentMode { Native, ArabicArticles, ArabicNames, ArabicArticlesAndNames };
 
 struct Component {
     size_t token, start_byte, end_byte; // zero-based parent and half-open UTF-8 byte range
@@ -36,7 +36,8 @@ struct Document {
     std::vector<std::vector<AnalyzedWord>> words;
     // Native uses literal components when fully tagged, otherwise the written token.
     // For Arabic input only, ArabicArticles can separate a written DET from a nominal.
-    // The remaining component keeps its native tag. Both views use original UTF-8 bytes.
+    // ArabicNames projects one unknown component to PROPN using native PER or LOC evidence.
+    // ArabicArticlesAndNames enables both rules. All views use original UTF-8 bytes.
     std::vector<Component> components(ComponentMode mode = ComponentMode::Native) const;
     std::string components_json(ComponentMode mode = ComponentMode::Native) const;
     std::string expanded_conllu() const;

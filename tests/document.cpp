@@ -46,6 +46,43 @@ int main(int argc, char ** argv) {
     {
         Document doc;
         auto & token = doc.native.tokens.emplace_back();
+        doc.native.text = token.text = "وَمُحَمَّد";
+        token.end = token.text.size();
+        token.pos = "X";
+        token.segments = {"وَ", "مُحَمَّد"};
+        token.segment_pos = {"CCONJ", "X"};
+        auto tag = [&] { return doc.components(ComponentMode::ArabicNames).back().upos; };
+        doc.entities.push_back({0, 1, "PER"});
+        check(tag() == "X");
+        doc.native.entities.push_back({0, token.end, "PER"});
+        check(tag() == "PROPN" && doc.components().back().upos == "X");
+        auto parts = doc.components(ComponentMode::ArabicArticlesAndNames);
+        check(parts.size() == 2 && parts[0].upos == "CCONJ" && parts[1].upos == "PROPN");
+        check(parts[1].start_byte == parts[0].end_byte && parts[1].text == token.segments[1]);
+        auto & entity = doc.native.entities.front();
+        entity.label = "ORG";
+        check(tag() == "X");
+        entity.label = "LOC";
+        check(tag() == "PROPN");
+        token.segment_pos[0] = "X";
+        check(tag() == "X");
+        token.segments.clear();
+        token.segment_pos.clear();
+        for (auto form : {"زيد", "ز", "زيد3", "XYZ"}) {
+            doc.native.text = token.text = form;
+            entity.end = token.end = token.text.size();
+            check(tag() == (token.text == "زيد" ? "PROPN" : "X"));
+            entity.end++;
+            check(tag() == "X");
+        }
+        token.pos = "ADP";
+        doc.native.text = token.text = "على";
+        entity.end = token.end = token.text.size();
+        check(tag() == "ADP");
+    }
+    {
+        Document doc;
+        auto & token = doc.native.tokens.emplace_back();
         token.pos = "NOUN";
         auto project = [&](const string & text) {
             doc.native.text = token.text = text;

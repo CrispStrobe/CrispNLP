@@ -1,0 +1,413 @@
+{
+  "scorer": "8f35322aa10fb378205013f159f712d8b80d66a51a3529e8ab182b16c14fb70c",
+  "model": "3414ccf4096f33f4ea9bc0c35de0274734c7c9c2e1d7bc9341bb28493582babd",
+  "wikinews": {
+    "reference": "49e91338219d395ec2cd538fe21c071f45239079fdf15eae18d8aa3b5a7d429b",
+    "baseline": {
+      "words": 16480,
+      "split_words": 7036,
+      "predicted_split_words": 6182,
+      "gold_components": 24393,
+      "predicted_components": 23249,
+      "boundary_hits": 21650,
+      "tag_hits": 18688,
+      "words_with_correct_boundaries": 15096,
+      "words_with_correct_tags": 12136,
+      "boundary_f1": 0.9088619285504387,
+      "span_and_tag_f1": 0.7845178623903278
+    },
+    "resolved": {
+      "words": 16480,
+      "split_words": 7036,
+      "predicted_split_words": 6182,
+      "gold_components": 24393,
+      "predicted_components": 23249,
+      "boundary_hits": 21650,
+      "tag_hits": 19302,
+      "words_with_correct_boundaries": 15096,
+      "words_with_correct_tags": 12750,
+      "boundary_f1": 0.9088619285504387,
+      "span_and_tag_f1": 0.8102934385626128
+    },
+    "changes": {
+      "proposed": 703,
+      "ADP_on_noun": 498,
+      "ADP_on_noun_named": 0,
+      "ADP_on_noun_changed": 0,
+      "X_on_noun": 995,
+      "X_on_noun_named": 614,
+      "X_on_noun_changed": 614
+    },
+    "paired": {
+      "boundaries": {
+        "both_correct": 15096,
+        "both_wrong": 1384
+      },
+      "tagged": {
+        "both_correct": 12136,
+        "both_wrong": 3730,
+        "fixed": 614
+      },
+      "first_tag_errors": [
+        {
+          "reference": "NOUN",
+          "upos": "ADP",
+          "words": 498
+        },
+        {
+          "reference": "NOUN",
+          "upos": "X",
+          "words": 381
+        },
+        {
+          "reference": "PART",
+          "upos": "SCONJ",
+          "words": 356
+        },
+        {
+          "reference": "NOUN",
+          "upos": "ADJ",
+          "words": 225
+        },
+        {
+          "reference": "PART",
+          "upos": "DET",
+          "words": 217
+        },
+        {
+          "reference": "PRON",
+          "upos": "DET",
+          "words": 137
+        },
+        {
+          "reference": "PART",
+          "upos": "CCONJ",
+          "words": 104
+        },
+        {
+          "reference": "ADJ",
+          "upos": "NOUN",
+          "words": 97
+        },
+        {
+          "reference": "PART",
+          "upos": "AUX",
+          "words": 65
+        },
+        {
+          "reference": "V",
+          "upos": "NOUN",
+          "words": 38
+        },
+        {
+          "reference": "NOUN",
+          "upos": "VERB",
+          "words": 33
+        },
+        {
+          "reference": "V",
+          "upos": "X",
+          "words": 23
+        },
+        {
+          "reference": "NOUN",
+          "upos": "ADV",
+          "words": 22
+        },
+        {
+          "reference": "NOUN",
+          "upos": "NUM",
+          "words": 21
+        },
+        {
+          "reference": "PREP",
+          "upos": "CCONJ",
+          "words": 20
+        },
+        {
+          "reference": "ADJ",
+          "upos": "NUM",
+          "words": 14
+        },
+        {
+          "reference": "PART",
+          "upos": "NOUN",
+          "words": 13
+        },
+        {
+          "reference": "NOUN",
+          "upos": "CCONJ",
+          "words": 13
+        },
+        {
+          "reference": "PRON",
+          "upos": "X",
+          "words": 10
+        },
+        {
+          "reference": "NUM",
+          "upos": "ADJ",
+          "words": 9
+        },
+        {
+          "reference": "ADJ",
+          "upos": "X",
+          "words": 7
+        },
+        {
+          "reference": "DET",
+          "upos": "PART",
+          "words": 5
+        },
+        {
+          "reference": "PART",
+          "upos": "ADP",
+          "words": 5
+        },
+        {
+          "reference": "PART",
+          "upos": "X",
+          "words": 4
+        },
+        {
+          "reference": "V",
+          "upos": "PROPN",
+          "words": 3
+        },
+        {
+          "reference": "V",
+          "upos": "CCONJ",
+          "words": 3
+        },
+        {
+          "reference": "V",
+          "upos": "ADJ",
+          "words": 3
+        },
+        {
+          "reference": "V",
+          "upos": "ADP",
+          "words": 3
+        },
+        {
+          "reference": "PREP",
+          "upos": "ADV",
+          "words": 2
+        },
+        {
+          "reference": "ADJ",
+          "upos": "PROPN",
+          "words": 2
+        },
+        {
+          "reference": "ADV",
+          "upos": "PART",
+          "words": 2
+        },
+        {
+          "reference": "NUM",
+          "upos": "NOUN",
+          "words": 2
+        },
+        {
+          "reference": "NOUN",
+          "upos": "PART",
+          "words": 1
+        },
+        {
+          "reference": "ADV",
+          "upos": "CCONJ",
+          "words": 1
+        },
+        {
+          "reference": "NOUN",
+          "upos": "SCONJ",
+          "words": 1
+        },
+        {
+          "reference": "ADJ",
+          "upos": "VERB",
+          "words": 1
+        },
+        {
+          "reference": "NOUN",
+          "upos": "PUNCT",
+          "words": 1
+        },
+        {
+          "reference": "NOUN",
+          "upos": "DET",
+          "words": 1
+        },
+        {
+          "reference": "ADV",
+          "upos": "X",
+          "words": 1
+        },
+        {
+          "reference": "PART",
+          "upos": "ADV",
+          "words": 1
+        },
+        {
+          "reference": "PREP",
+          "upos": "DET",
+          "words": 1
+        }
+      ]
+    }
+  },
+  "noorghateh": {
+    "reference": "16b696705414824b230225d51b48b1e36fbbe7fcc9b7843150e65a3e41a5cadd",
+    "baseline": {
+      "scored_words": 261,
+      "gold_split_words": 145,
+      "gold_components": 435,
+      "predicted_split_words": 128,
+      "predicted_components": 411,
+      "whole_boundary_correct": 233,
+      "whole_coarse_correct": 207,
+      "component_boundaries_correct": 380,
+      "component_coarse_correct": 354,
+      "component_boundary_f1": 0.8983451536643026,
+      "component_coarse_f1": 0.8368794326241135
+    },
+    "resolved": {
+      "scored_words": 261,
+      "gold_split_words": 145,
+      "gold_components": 435,
+      "predicted_split_words": 128,
+      "predicted_components": 411,
+      "whole_boundary_correct": 233,
+      "whole_coarse_correct": 208,
+      "component_boundaries_correct": 380,
+      "component_coarse_correct": 355,
+      "component_boundary_f1": 0.8983451536643026,
+      "component_coarse_f1": 0.8392434988179669
+    },
+    "changes": {
+      "proposed": 1
+    },
+    "paired": {
+      "boundaries": {
+        "both_correct": 233,
+        "both_wrong": 28
+      },
+      "tagged": {
+        "both_correct": 207,
+        "both_wrong": 53,
+        "fixed": 1
+      },
+      "first_tag_errors": [
+        {
+          "reference": "nominal",
+          "upos": "X",
+          "words": 9
+        },
+        {
+          "reference": "nominal",
+          "upos": "VERB",
+          "words": 4
+        },
+        {
+          "reference": "nominal",
+          "upos": "DET",
+          "words": 4
+        },
+        {
+          "reference": "verbal",
+          "upos": "NOUN",
+          "words": 4
+        },
+        {
+          "reference": "nominal",
+          "upos": "ADP",
+          "words": 4
+        }
+      ]
+    }
+  },
+  "ar_pud": {
+    "reference": {
+      "ar_pud-ud-test.conllu": "git-blob:075361d5425ea0d43ff6b4f5459a306e26df6fbf"
+    },
+    "baseline": {
+      "gold": 20747,
+      "predicted": 20210,
+      "correct": 15209,
+      "boundaries": 19125,
+      "ignored": 0,
+      "boundary_f1": 0.9339062919647435,
+      "joint_f1": 0.7426813487315965
+    },
+    "resolved": {
+      "gold": 20747,
+      "predicted": 20210,
+      "correct": 15924,
+      "boundaries": 19125,
+      "ignored": 0,
+      "boundary_f1": 0.9339062919647435,
+      "joint_f1": 0.7775960153331543
+    },
+    "changes": {
+      "proposed": 780
+    }
+  },
+  "padt": {
+    "reference": {
+      "ar_padt-ud-test.conllu": "d038b211a99d7a7ec54f4b13d55f54fc466ccabe9f6a09264288daefae7d6402"
+    },
+    "baseline": {
+      "gold": 26775,
+      "predicted": 26603,
+      "correct": 24767,
+      "boundaries": 25766,
+      "ignored": 934,
+      "boundary_f1": 0.9654164637116415,
+      "joint_f1": 0.9279853123009479
+    },
+    "resolved": {
+      "gold": 26775,
+      "predicted": 26603,
+      "correct": 24196,
+      "boundaries": 25766,
+      "ignored": 934,
+      "boundary_f1": 0.9654164637116415,
+      "joint_f1": 0.9065907302634044
+    },
+    "changes": {
+      "proposed": 645
+    }
+  },
+  "val": {
+    "records": 4914,
+    "sha256": "fde6df7118c13d50cb147bb0552ae509a5894e40556dd5cfb2f0c2f9b144e2b0",
+    "windows": 4914,
+    "X": 24268,
+    "X_inside": 9442,
+    "X_named": 9776,
+    "X_named_inside": 8708,
+    "proposed": 9684,
+    "proposed_inside": 8663,
+    "ADP": 28328,
+    "ADP_inside": 247,
+    "ADP_named": 310,
+    "ADP_named_inside": 199
+  },
+  "test": {
+    "records": 4915,
+    "sha256": "88a9a636c966acd48ee575d20383526fc0d51611f8e329f2e078efd1895deeaf",
+    "windowed_records": 1,
+    "windows": 4916,
+    "X": 24177,
+    "X_inside": 9643,
+    "X_named": 10024,
+    "X_named_inside": 8906,
+    "proposed": 9933,
+    "proposed_inside": 8863,
+    "ADP": 28082,
+    "ADP_inside": 235,
+    "ADP_named": 288,
+    "ADP_named_inside": 189
+  }
+}

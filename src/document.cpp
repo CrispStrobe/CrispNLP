@@ -268,6 +268,15 @@ static size_t article_bytes(const string & text, const string & tag, bool after_
 vector<Component> Document::components(ComponentMode mode) const {
     vector<Component> result;
     result.reserve(native.tokens.size());
+    const bool articles = mode == ComponentMode::ArabicArticles || mode == ComponentMode::ArabicArticlesAndNames;
+    const bool names = mode == ComponentMode::ArabicNames || mode == ComponentMode::ArabicArticlesAndNames;
+    // Entity scores refer to the written token. Never project a multiword mention
+    // or an optional external ruler's label onto its individual components.
+    map<size_t, size_t> mentions;
+    if (names) {
+        for (const auto & e : native.entities)
+            if (e.label == "PER" || e.label == "LOC") mentions.emplace(e.start, e.end);
+    }
     for (size_t i = 0; i < native.tokens.size(); ++i) {
         const auto & t = native.tokens[i];
         if (t.start > t.end || t.end > native.text.size() || native.text.compare(t.start, t.end - t.start, t.text))
@@ -285,17 +294,27 @@ vector<Component> Document::components(ComponentMode mode) const {
         literal = literal && used == t.text.size();
         size_t cursor = t.start;
         const size_t pieces = literal ? parts.size() : 1;
+        const auto mention = mentions.find(t.start);
+        const bool name = t.pos == "X" && mention != mentions.end() && mention->second == t.end &&
+                          (!literal || count(t.segment_pos.begin(), t.segment_pos.end(), "X") == 1);
         for (size_t j = 0; j < pieces; ++j) {
             const auto & text = literal ? parts[j] : t.text;
             const auto & tag = literal ? t.segment_pos[j] : t.pos;
             const auto end = cursor + text.size();
             size_t cut = 0;
-            if (mode == ComponentMode::ArabicArticles) {
+            if (articles) {
                 const bool after_li = j && t.segment_pos[j - 1] == "ADP" && arabic_unpointed(parts[j - 1]) == "ل";
                 cut = article_bytes(text, tag, after_li);
             }
             if (cut) result.push_back({i, cursor, cursor + cut, text.substr(0, cut), "DET"});
-            result.push_back({i, cursor + cut, end, text.substr(cut), tag});
+            bool promote = false;
+            if (name && tag == "X") {
+                const auto letters = py_str::from_utf8(arabic_unpointed(text));
+                promote = letters.size() >= 2 && all_of(letters.begin(), letters.end(), [](char32_t c) {
+                    return (c >= 0x621 && c <= 0x63a) || (c >= 0x641 && c <= 0x64a);
+                });
+            }
+            result.push_back({i, cursor + cut, end, text.substr(cut), promote ? "PROPN" : tag});
             cursor = end;
         }
     }

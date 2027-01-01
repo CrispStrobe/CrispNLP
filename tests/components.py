@@ -47,6 +47,9 @@ def check(lang, sample):
         invalid = [*args, "components", "--split-articles", sample]
     result = subprocess.run(invalid, capture_output=True)
     assert result.returncode and b"--split-articles requires" in result.stderr
+    result = subprocess.run(["--resolve-names" if x == "--split-articles" else x for x in invalid],
+                            capture_output=True)
+    assert result.returncode and b"--resolve-names requires" in result.stderr
     print(lang, len(native["tokens"]), "tokens,", len(parts), "components")
 
 

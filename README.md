@@ -465,6 +465,26 @@ This optional rule relies on the native tag. A name or an ambiguous initial
 The flag only applies to Arabic component output and leaves the native
 segments, syntax and model weights unchanged. See the [paired evaluation](validation/articles/README.md).
 
+#### Resolve unknown Arabic names
+
+For a tagset that marks proper names with `PROPN`, try
+
+```sh
+build/crispnlp analyze ar --model inputs/ar.gguf --format components --resolve-names 'سافر محمد من دمشق إلى بغداد.'
+```
+
+This optional view can change `X` to `PROPN` when the same model identifies
+a person or place at the exact written token span. It preserves component
+boundaries and requires no extra model. It ignores external entity rules
+and keeps prepositions unchanged. A detected mention can still contain
+a common noun. Leave the option off for sources that use `X` for names,
+including much of Arabic PADT.
+
+In C++, pass `crispnlp::ComponentMode::ArabicNames` to `doc.components()`.
+Use `ArabicArticlesAndNames` for the combination of `--split-articles`
+and `--resolve-names`. The [paired results](validation/names/README.md)
+show how the choice of tagset affects the scores.
+
 ### Embed in a C++ application
 
 Add this checkout with CMake `add_subdirectory` and link to target
