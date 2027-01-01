@@ -58,3 +58,7 @@ python3 scripts/check_long_components.py inputs/iahlt_ner_test.jsonl
 ## Optional nominal adverbs, 1 January 2027
 
 The [four reference comparisons](validation/nominals/README.md) keep every byte range fixed. The nominal view matches the WikiNews convention for most of the previously observed ADP to NOUN disagreements. It loses agreement on both Arabic UD treebanks. Native output remains the default. The hosted CPU run passed all 14 contract tests, all five native JSON comparisons and the long component checks with the three Arabic options combined.
+
+## Arabic name calibration, 1 January 2027
+
+The [screened validation comparison](validation/name-context/README.md) tested extending name resolution to NOUN and ADJ. None of the contextual groups qualified. Repeated spelling evidence produced 13 supported examples in 12,500 validation words, too few for the planned decision. The existing X-only option and the default output stay unchanged.
