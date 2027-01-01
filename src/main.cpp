@@ -15,7 +15,7 @@ int main(int argc, char ** argv) {
                    "[--word-backoff | --case-model FILE]]]\n"
                    "    [--entities TSV] [--entity-model FILE] [--threads N] [--diacritizer GGUF] [--manifest FILE "
                    "--sha256 HASH]\n"
-                   "    [--format json|native|conllu|expanded] [--lines] [--] [TEXT]\n"
+                   "    [--format json|native|components|conllu|expanded] [--split-articles] [--resolve-names] [--nominal-adverbs] [--lines] [--] [TEXT]\n"
                    "crispnlp train-case ar FIT.conllu > MODEL\n"
                    "crispnlp train-words LANG FIT.conllu > MODEL\n"
                    "crispnlp export-words LANG GGUF CLITICS INPUT.conllu\n"
@@ -249,6 +249,7 @@ int main(int argc, char ** argv) {
             o.language = lang;
             string format = "json", text;
             bool lines = false, provided = false;
+            auto view = ComponentMode::Native;
             for (int i = 3; i < argc; ++i) {
                 string arg = argv[i];
                 auto value = [&]() -> string {
@@ -297,6 +298,12 @@ int main(int argc, char ** argv) {
                     o.sha256 = value();
                 else if (arg == "--format")
                     format = value();
+                else if (arg == "--resolve-names")
+                    view = view | ComponentMode::ArabicNames;
+                else if (arg == "--nominal-adverbs")
+                    view = view | ComponentMode::ArabicNominalAdverbs;
+                else if (arg == "--split-articles")
+                    view = view | ComponentMode::ArabicArticles;
                 else if (arg == "--lines")
                     lines = true;
                 else if (arg == "--threads") {
@@ -309,13 +316,30 @@ int main(int argc, char ** argv) {
                 } else
                     throw invalid_argument("unexpected argument " + arg);
             }
-            if (format != "native" && format != "json" && format != "conllu" && format != "expanded")
+            if (format != "native" && format != "json" && format != "components" &&
+                format != "conllu" && format != "expanded")
                 throw invalid_argument("unknown format");
             if (cfg.joint_retag && cfg.joint_model.empty())
                 throw invalid_argument("--joint-retag requires --joint-model");
+            const auto enabled = [view](ComponentMode flag) { return (view | flag) == view; };
+            if (lang != "ar" || format != "components") {
+                if (enabled(ComponentMode::ArabicArticles))
+                    throw invalid_argument("--split-articles requires Arabic and --format components");
+                if (enabled(ComponentMode::ArabicNominalAdverbs))
+                    throw invalid_argument("--nominal-adverbs requires Arabic and --format components");
+                if (enabled(ComponentMode::ArabicNames)) {
+                    if (lang != "ar" || (format != "json" && format != "conllu"))
+                        throw invalid_argument("--resolve-names requires Arabic and json, conllu or components");
+                    cfg.resolve_names = true;
+                }
+            }
             if (provided && lines) throw invalid_argument("--lines reads stdin only");
             Analyzer analyzer(cfg);
             auto emit = [&]() {
+                if (format == "components") {
+                    cout << analyzer.components_json(text, view) << '\n';
+                    return;
+                }
                 auto doc = analyzer.process(text);
                 if (format == "expanded")
                     cout << doc.expanded_conllu();
