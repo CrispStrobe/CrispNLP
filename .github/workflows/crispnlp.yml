@@ -19,6 +19,7 @@ jobs:
           python3 experiments/test_fallback.py build/crispnlp
       - run: scripts/fetch.sh models && scripts/parity.sh
       - run: python3 tests/components.py
+      - run: python3 tests/fallback.py
       - run: scripts/fetch.sh training && scripts/train.sh
       - run: scripts/split.sh
       - run: scripts/fetch.sh ner && scripts/ner.sh

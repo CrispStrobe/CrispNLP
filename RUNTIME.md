@@ -68,3 +68,16 @@ The [screened validation comparison](validation/name-context/README.md) tested e
 With the general Arabic Q8, `--resolve-names` can now supply a written PROPN reading before morphology and noun chunking. The default stays off. The [paired evaluation](validation/surface-names/README.md) measured exact written span and POS F1. PUD rose from 62.23% to 65.89% and IAHLT rose from 64.77% to 66.98%. All 66 IAHLT corrections came from one article. PADT fell from 94.75% to 92.25% because its reference often keeps X.
 
 The hosted CPU build passed 14 contract tests and matched native JSON in all five languages. Across 1,821 sentences, the checker verified native JSON equality, the corresponding component changes and CoNLL-U output against JSON readings. The [blank Arabic press packet](validation/press/README.md) remains separate from this evaluation.
+
+## CrispFolio fallback with Arabic names, 1 January 2027
+
+The [integrated C++ source](https://github.com/CrispStrobe/CrispNLP/tree/0c506d664112dc050e4b170ac82aaecea4e6a020) keeps the primary dictionary lookup first. A missing entry can use the fallback independently of the Arabic name reading. The [integration test](tests/fallback.py) constructs temporary FOLIO1 packs, checks rejection of a fallback alone, and verifies primary priority, the candidate lists and native JSON with the reading on and off.
+
+After building and downloading the models, run `python3 tests/fallback.py`. The hosted CPU run passed with six resolved names, all 14 contract tests, the component CLI tests and native JSON parity in all five languages. Repeating the [written POS evaluation](validation/surface-names/README.md) with the combined runtime produced the same counts, per-article changes, labels and scores. The only difference in the JSON file was the runtime source hash.
+
+Use the same evaluation inputs and Python environment to verify the combined build at the revision above.
+
+```sh
+python3 scripts/check_surface_names.py combined.json
+printf '%s  combined.json\n' 09641b516978119bac0e9264301ee0b76f9d8cdf457623ef9071bc41228bb2c4 | sha256sum -c -
+```
