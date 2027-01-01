@@ -503,8 +503,16 @@ and read `doc.upos(i)`. In JSON use `readings[i].upos` when present,
 falling back to `native.tokens[i].pos`. A tag from `--pos-model` takes
 precedence. Joint retagging can revise the reading later. Setting
 `CRISPNLP_EXTENSIONS=0` disables the written reading override.
-The [written token evaluation](validation/surface-names/README.md)
-shows a gain on PUD and a loss on PADT. For independent annotation,
+
+| Reference convention | CLI options | Exact span and POS F1 |
+| --- | --- | ---: |
+| PUD with attached clitics scored separately | `--format components --resolve-names` | 77.76% |
+| IAHLT morphology with written words | `--format conllu --resolve-names` | 66.98% |
+| PADT with written words and X for many names | `--format conllu` | 94.75% |
+
+The [same-reference comparison](validation/surface-names/README.md#which-word-boundaries-match-the-reference)
+shows why splitting helps PUD and hurts PADT. All IAHLT corrections
+came from a single article. For independent annotation,
 [restore the blank CrispFolio review files](validation/press/README.md).
 
 In C++, pass `crispnlp::ComponentMode::ArabicNames` to `doc.components()`.
