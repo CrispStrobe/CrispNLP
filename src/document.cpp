@@ -1,4 +1,5 @@
 #include "internal.h"
+#include "arabic.h"
 #include "clitics.h"
 #include "words.h"
 #include "context.h"
@@ -245,7 +246,26 @@ const string & Document::upos(size_t i) const {
     const auto & tag = readings.at(i).upos;
     return tag.empty() ? native.tokens.at(i).pos : tag;
 }
-vector<Component> Document::components() const {
+// This projection never inserts an unwritten alef. Count offsets in the original
+// text, including any marks and elongation strokes attached to the article.
+static size_t article_bytes(const string & text, const string & tag, bool after_li) {
+    if (tag != "NOUN" && tag != "ADJ" && tag != "PROPN" && tag != "NUM") return 0;
+    const auto bare = arabic_unpointed(text);
+    if (bare == "الله" || bare == "اللهم" || bare == "الذي" || bare == "التي" || bare == "الذين") return 0;
+    const auto prefix = bare.rfind("ال", 0) == 0 ? 2u : after_li && bare.rfind("ل", 0) == 0 ? 1u : 0u;
+    if (!prefix) return 0;
+    const auto chars = py_str::from_utf8(text);
+    size_t count = 0, cut = 0;
+    for (size_t i = 0; i < chars.size(); ++i) {
+        const auto c = chars[i];
+        if (core_unicode::category(c) == core_unicode::CAT_M || c == 0x640) continue;
+        if (!((c >= 0x621 && c <= 0x63a) || (c >= 0x641 && c <= 0x64a) || c == 0x671)) return 0;
+        if (count++ == prefix) cut = i;
+    }
+    return count >= prefix + 2 ? py_str::to_utf8(chars.substr(0, cut)).size() : 0;
+}
+
+vector<Component> Document::components(ComponentMode mode) const {
     vector<Component> result;
     result.reserve(native.tokens.size());
     for (size_t i = 0; i < native.tokens.size(); ++i) {
@@ -262,25 +282,31 @@ vector<Component> Document::components() const {
                       t.text.compare(used, part.size(), part) == 0;
             used += part.size();
         }
-        if (!literal || used != t.text.size()) {
-            result.push_back({i, t.start, t.end, t.text, t.pos});
-            continue;
-        }
+        literal = literal && used == t.text.size();
         size_t cursor = t.start;
-        for (size_t j = 0; j < parts.size(); ++j) {
-            const auto end = cursor + parts[j].size();
-            result.push_back({i, cursor, end, parts[j], t.segment_pos[j]});
+        const size_t pieces = literal ? parts.size() : 1;
+        for (size_t j = 0; j < pieces; ++j) {
+            const auto & text = literal ? parts[j] : t.text;
+            const auto & tag = literal ? t.segment_pos[j] : t.pos;
+            const auto end = cursor + text.size();
+            size_t cut = 0;
+            if (mode == ComponentMode::ArabicArticles) {
+                const bool after_li = j && t.segment_pos[j - 1] == "ADP" && arabic_unpointed(parts[j - 1]) == "ل";
+                cut = article_bytes(text, tag, after_li);
+            }
+            if (cut) result.push_back({i, cursor, cursor + cut, text.substr(0, cut), "DET"});
+            result.push_back({i, cursor + cut, end, text.substr(cut), tag});
             cursor = end;
         }
     }
     return result;
 }
 
-string Document::components_json() const {
+string Document::components_json(ComponentMode mode) const {
     ostringstream out;
     out << '[';
     bool first = true;
-    for (const auto & c : components()) {
+    for (const auto & c : components(mode)) {
         if (!first) out << ',';
         first = false;
         out << "{\"token\":" << c.token << ",\"start_byte\":" << c.start_byte << ",\"end_byte\":" << c.end_byte

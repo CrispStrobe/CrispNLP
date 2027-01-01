@@ -30,3 +30,7 @@ A hosted Linux CPU build against [the pinned runtime](https://github.com/CrispSt
 | Latin | 6 | 6 |
 
 The Arabic offsets and tags also matched the independent span export from `eval-crisp-ar --component-spans`. This checks the API contract on a shared fixture. For POS accuracy and boundary F1 see the [treebank comparison](https://github.com/CrispStrobe/CrispEmbed/blob/5bee95b197fecd00488804545d30c8d353e16768/docs/validation/nlp/arabic-joint-review/README.md).
+
+## Optional Arabic article boundaries, 1 January 2027
+
+The [article evaluation](validation/articles/README.md) compares two outputs of the same Arabic general Q8 on the same input windows. Both native baselines match their archived counts exactly. The additional `DET` spans are computed in CrispNLP after native inference. The default CLI retains the original segmentation. The hosted build passed all 14 contract tests, all five native JSON comparisons and the component checks, including invalid option combinations and byte offsets on pointed Arabic.

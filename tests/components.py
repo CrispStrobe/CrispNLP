@@ -36,6 +36,17 @@ def check(lang, sample):
         raw = subprocess.check_output([evaluator, model, lang, "--component-spans"], input=(sample+"\n").encode())
         spans = [f'{p["start_byte"]}:{p["end_byte"]}:{p["upos"]}' for p in parts]
         assert len(parts) > len(native["tokens"]) and spans == raw.decode().split()
+        split = json.loads(subprocess.check_output([*args, "components", "--split-articles", sample]))
+        assert any(p["text"] == "ال" and p["upos"] == "DET" for p in split)
+        for i, token in enumerate(native["tokens"]):
+            pieces = [p for p in split if p["token"] == i]
+            assert "".join(p["text"] for p in pieces) == token["text"]
+            assert all(source[p["start_byte"]:p["end_byte"]].decode() == p["text"] for p in pieces)
+        invalid = [*args, "native", "--split-articles", sample]
+    else:
+        invalid = [*args, "components", "--split-articles", sample]
+    result = subprocess.run(invalid, capture_output=True)
+    assert result.returncode and b"--split-articles requires" in result.stderr
     print(lang, len(native["tokens"]), "tokens,", len(parts), "components")
 
 

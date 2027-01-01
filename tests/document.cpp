@@ -43,6 +43,33 @@ int main(int argc, char ** argv) {
         token.end--;
         rejects([&] { doc.components(); });
     }
+    {
+        Document doc;
+        auto & token = doc.native.tokens.emplace_back();
+        token.pos = "NOUN";
+        auto project = [&](const string & text) {
+            doc.native.text = token.text = text;
+            token.end = text.size();
+            return doc.components(ComponentMode::ArabicArticles);
+        };
+        auto parts = project("ٱلْكِتَابُ");
+        check(doc.components().size() == 1 && parts.size() == 2);
+        check(parts[0].text == "ٱلْ" && parts[0].upos == "DET" && parts[1].upos == "NOUN");
+        check(parts[0].end_byte == parts[1].start_byte && parts[1].text == "كِتَابُ");
+        check(project("الـشَّمْس").at(0).text == "الـ");
+        for (auto form : {"ال", "الْب", "الله", "الَّذِي", "الabc", "ألف", "ال٢٣"})
+            check(project(form).size() == 1);
+        token.pos = "VERB";
+        check(project("التحق").size() == 1);
+        token.segments = {"لِ", "لْبَيْتِ"};
+        token.segment_pos = {"ADP", "NOUN"};
+        parts = project("لِلْبَيْتِ");
+        check(parts.size() == 3 && parts[1].text == "لْ" && parts[1].upos == "DET");
+        check(parts[2].text == "بَيْتِ" && parts[2].end_byte == token.end);
+        check(doc.components().size() == 2);
+        token.segments = {"لِ", "الْبَيْتِ"};
+        check(project("لِلْبَيْتِ").size() == 1);
+    }
     for (auto & row : map<string, string>{ { "la", "Marcus Tullius Cicero" },
                                            { "he", "תל אביב" },
                                            { "ar", "ابن سينا" },

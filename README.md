@@ -446,6 +446,25 @@ in order. All other tokens retain one record with the native surface tag.
 Optional retagging and expanded word models do not change these native
 records. Dependency heads still refer to the written tokens.
 
+#### Separate Arabic definite articles
+
+For a tokenizer that treats the written article as a determiner, use
+
+```sh
+build/crispnlp analyze ar --model inputs/ar.gguf --format components --split-articles '📜 وكتب محمد بالقلم. فقرأ عمر الكتاب؟'
+```
+
+The C++ equivalent is `doc.components(crispnlp::ComponentMode::ArabicArticles)`.
+For example, the noun `الكتاب` becomes `ال` (`DET`) and `كتاب` (`NOUN`).
+The extra component keeps the original parent. Its byte range includes
+any vowel marks on the article. After a separately tagged preposition
+`ل`, the rule can expose the contracted article as a single written `ل`.
+
+This optional rule relies on the native tag. A name or an ambiguous initial
+`ل` can trigger a false split. Keep the default for Arabic UD conventions.
+The flag only applies to Arabic component output and leaves the native
+segments, syntax and model weights unchanged. See the [paired evaluation](validation/articles/README.md).
+
 ### Embed in a C++ application
 
 Add this checkout with CMake `add_subdirectory` and link to target

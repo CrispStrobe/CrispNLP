@@ -15,7 +15,7 @@ int main(int argc, char ** argv) {
                    "[--word-backoff | --case-model FILE]]]\n"
                    "    [--entities TSV] [--entity-model FILE] [--threads N] [--diacritizer GGUF] [--manifest FILE "
                    "--sha256 HASH]\n"
-                   "    [--format json|native|components|conllu|expanded] [--lines] [--] [TEXT]\n"
+                   "    [--format json|native|components|conllu|expanded] [--split-articles] [--lines] [--] [TEXT]\n"
                    "crispnlp train-case ar FIT.conllu > MODEL\n"
                    "crispnlp train-words LANG FIT.conllu > MODEL\n"
                    "crispnlp export-words LANG GGUF CLITICS INPUT.conllu\n"
@@ -248,7 +248,7 @@ int main(int argc, char ** argv) {
             auto & o = cfg.runtime;
             o.language = lang;
             string format = "json", text;
-            bool lines = false, provided = false;
+            bool lines = false, provided = false, articles = false;
             for (int i = 3; i < argc; ++i) {
                 string arg = argv[i];
                 auto value = [&]() -> string {
@@ -297,6 +297,8 @@ int main(int argc, char ** argv) {
                     o.sha256 = value();
                 else if (arg == "--format")
                     format = value();
+                else if (arg == "--split-articles")
+                    articles = true;
                 else if (arg == "--lines")
                     lines = true;
                 else if (arg == "--threads") {
@@ -314,12 +316,15 @@ int main(int argc, char ** argv) {
                 throw invalid_argument("unknown format");
             if (cfg.joint_retag && cfg.joint_model.empty())
                 throw invalid_argument("--joint-retag requires --joint-model");
+            if (articles && (lang != "ar" || format != "components"))
+                throw invalid_argument("--split-articles requires Arabic and --format components");
             if (provided && lines) throw invalid_argument("--lines reads stdin only");
             Analyzer analyzer(cfg);
             auto emit = [&]() {
                 auto doc = analyzer.process(text);
                 if (format == "components")
-                    cout << doc.components_json() << '\n';
+                    cout << doc.components_json(articles ? ComponentMode::ArabicArticles : ComponentMode::Native)
+                         << '\n';
                 else if (format == "expanded")
                     cout << doc.expanded_conllu();
                 else if (format == "conllu")
