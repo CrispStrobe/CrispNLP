@@ -38,3 +38,19 @@ The [article evaluation](validation/articles/README.md) compares two outputs of 
 ## Optional Arabic name resolution, 1 January 2027
 
 The [name comparison](validation/names/README.md) uses the person and place labels already emitted by the general Q8. The option helps PUD and WikiNews and reduces exact agreement with PADT. The native view remains the default. The hosted CPU run passed all 14 contract tests, preserved byte-identical native JSON on all five language samples and reproduced the four archived POS baselines. All 9,829 IAHLT validation and test records entered the separate mention check.
+
+## Long component input, 1 January 2027
+
+The native 512-token sentence limit rejected one record in the [Arabic IAHLT test split](validation/names/README.md#evaluation-design). The first comparison processed it manually in two windows. The C++ component view now performs this recovery automatically while retaining document-relative offsets. Full dependency output retains the original sentence limit.
+
+A hosted CPU build passed all 14 contract tests and the five native JSON comparisons. The [CLI tests](tests/components.py) rebuilt the complete token sequence after one cut in Latin, Greek, Hebrew and Persian and two in Arabic. The next line matched standalone analysis. An overlong Arabic word still triggered the original error.
+
+The [IAHLT regression check](scripts/check_long_components.py) confirmed the native failure on the 570-token record. The recovered output matched the independently processed windows in every field, including parent indices and byte ranges. Both the native tag view and the name view returned 607 components. Enabling both name resolution and article splitting returned 635. These checks measure recovery and alignment. The context available to each prediction ends at a window boundary.
+
+After the README build and model download, run the following from the repository root with Python 3.10+.
+
+```sh
+python3 tests/components.py
+curl -fsSL --retry 4 https://huggingface.co/datasets/HebArabNlpProject/arabic-iahlt-NER/resolve/f3b43f40dcef6ea30c46aee455ede12f8333601a/iahlt_ner_test.jsonl -o inputs/iahlt_ner_test.jsonl
+python3 scripts/check_long_components.py inputs/iahlt_ner_test.jsonl
+```

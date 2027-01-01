@@ -321,11 +321,50 @@ vector<Component> Document::components(ComponentMode mode) const {
     return result;
 }
 
-string Document::components_json(ComponentMode mode) const {
+vector<Component> Analyzer::components(const string & text, ComponentMode mode) {
+    // Match the native context limit. Retry only a genuine oversized sentence.
+    // Normal documents keep a single pass through the tokenizer and model.
+    constexpr size_t limit = 512, window = 480;
+    try {
+        return process(text).components(mode);
+    } catch (const length_error &) {
+        const auto source = tokenize(text, impl->lang);
+        vector<size_t> cuts;
+        for (auto sentence : source.sentences) {
+            if (sentence.end - sentence.begin <= limit) continue;
+            for (size_t i = sentence.begin + window; i < sentence.end; i += window) cuts.push_back(i);
+        }
+        if (cuts.empty()) throw;
+        cuts.push_back(source.tokens.size());
+        vector<Component> result;
+        size_t first = 0, offset = 0;
+        for (const auto last : cuts) {
+            const size_t end = last == source.tokens.size() ? text.size() : source.tokens[last].start;
+            const auto part = process(text.substr(offset, end - offset));
+            if (part.native.tokens.size() != last - first) throw runtime_error("window changed token count");
+            for (size_t i = first; i < last; ++i) {
+                const auto & token = part.native.tokens[i - first];
+                if (offset + token.start != source.tokens[i].start || offset + token.end != source.tokens[i].end)
+                    throw runtime_error("window changed token boundaries");
+            }
+            for (auto & component : part.components(mode)) {
+                component.token += first;
+                component.start_byte += offset;
+                component.end_byte += offset;
+                result.push_back(std::move(component));
+            }
+            first = last;
+            offset = end;
+        }
+        return result;
+    }
+}
+
+static string encode_components(const vector<Component> & pieces) {
     ostringstream out;
     out << '[';
     bool first = true;
-    for (const auto & c : components(mode)) {
+    for (const auto & c : pieces) {
         if (!first) out << ',';
         first = false;
         out << "{\"token\":" << c.token << ",\"start_byte\":" << c.start_byte << ",\"end_byte\":" << c.end_byte
@@ -333,6 +372,14 @@ string Document::components_json(ComponentMode mode) const {
     }
     out << ']';
     return out.str();
+}
+
+string Document::components_json(ComponentMode mode) const {
+    return encode_components(components(mode));
+}
+
+string Analyzer::components_json(const string & text, ComponentMode mode) {
+    return encode_components(components(text, mode));
 }
 
 string Document::json() const {

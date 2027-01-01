@@ -67,6 +67,9 @@ public:
     explicit Analyzer(const Config &);
     ~Analyzer();
     Document process(const std::string & text);
+    // Component-only analysis can window overlong sentences without inventing syntax.
+    std::vector<Component> components(const std::string & text, ComponentMode mode = ComponentMode::Native);
+    std::string components_json(const std::string & text, ComponentMode mode = ComponentMode::Native);
 };
 
 void train_case(const std::string & language, std::istream & input, std::ostream & output);

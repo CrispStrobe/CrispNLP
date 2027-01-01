@@ -35,7 +35,7 @@ The [WikiNews and NoorGhateh comparisons](../articles/README.md) use `--split-ar
 * [UD Arabic PADT](https://github.com/UniversalDependencies/UD_Arabic-PADT/tree/30c8a6fc7f16adee5b2986632d3786b56aef2e6c) by the Prague Arabic Dependency Treebank authors and UD Arabic PADT contributors, CC BY-NC-SA 3.0, test split only.
 * [UD Arabic PUD](https://github.com/UniversalDependencies/UD_Arabic-PUD/tree/c606299bc9eb8baa6c61c8dd3efc9a0fbf73aa87) by [Uszkoreit et al.](https://github.com/CrispStrobe/CrispEmbed/blob/08a5bf2d41664a0e26011eaa4ff0c1a7dbe673d6/tools/nlp/transfer_sources.json), CC BY-SA 3.0, test split only.
 
-The first two runs completed validation but hit the native 512-token sentence limit on IAHLT test. A Python estimate of sentence length missed the overflow. The final check uses the C++ tokenizer without a model on records longer than 512 characters. For any sentence above 512 tokens, it cuts at native token boundaries every 480 tokens. It adds the original UTF-8 byte offset back to each prediction before checking the same annotations. This can reduce context near a cut. The CLI sentence limit stays unchanged.
+The first two runs completed validation but hit the native 512-token sentence limit on IAHLT test. A Python estimate of sentence length missed the overflow. The final check uses the C++ tokenizer without a model on records longer than 512 characters. For any sentence above 512 tokens, it cuts at native token boundaries every 480 tokens. It adds the original UTF-8 byte offset back to each prediction before checking the same annotations. This can reduce context near a cut. The native document limit stays unchanged. The component CLI now handles this case directly.
 
 ## Reproduce
 

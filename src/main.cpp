@@ -327,10 +327,12 @@ int main(int argc, char ** argv) {
             if (provided && lines) throw invalid_argument("--lines reads stdin only");
             Analyzer analyzer(cfg);
             auto emit = [&]() {
+                if (format == "components") {
+                    cout << analyzer.components_json(text, view) << '\n';
+                    return;
+                }
                 auto doc = analyzer.process(text);
-                if (format == "components")
-                    cout << doc.components_json(view) << '\n';
-                else if (format == "expanded")
+                if (format == "expanded")
                     cout << doc.expanded_conllu();
                 else if (format == "conllu")
                     cout << doc.conllu();

@@ -446,6 +446,22 @@ in order. All other tokens retain one record with the native surface tag.
 Optional retagging and expanded word models do not change these native
 records. Dependency heads still refer to the written tokens.
 
+#### Handle long sentences in all five languages
+
+The component CLI and `analyzer.components(text)` can process a sentence
+above the contextual model's 512-token limit. For JSON in C++, use
+`analyzer.components_json(text)`. Both methods accept an optional
+`ComponentMode` as the second argument.
+
+Normal input uses one inference pass. On a length error the analyzer checks
+the native sentence boundaries. It retries oversized sentences in windows
+of up to 480 written tokens. It verifies the original token ranges before
+returning document-wide parent indices and UTF-8 byte offsets. Tags near
+a cut have less context. With `--lines`, each line starts a new document.
+
+This recovery applies to component output only. Full syntax still requires
+sentences that fit the model. A single overlong word can still fail.
+
 #### Separate Arabic definite articles
 
 For a tokenizer that treats the written article as a determiner, use

@@ -50,6 +50,32 @@ def check(lang, sample):
     result = subprocess.run(["--resolve-names" if x == "--split-articles" else x for x in invalid],
                             capture_output=True)
     assert result.returncode and b"--resolve-names requires" in result.stderr
+    # One overlong sentence between two regular ones. Keep document offsets
+    # across multiple cuts and reset them on the next input line.
+    word = {"la": "horto", "ar": "بالقلم", "he": "שָׁלוֹם", "grc": "λόγος", "fa": "کتاب"}[lang]
+    count = 968 if lang == "ar" else 513
+    text = "📜.  " + "\t".join([word] * count) + ".  " + word
+    flags = ["--split-articles", "--resolve-names"] if lang == "ar" else []
+    output = subprocess.check_output([*args, "components", "--lines", *flags],
+                                     input=(text+"\n"+sample+"\n").encode())
+    records, next_line = map(json.loads, output.splitlines())
+    assert next_line == json.loads(subprocess.check_output([*args, "components", *flags, sample]))
+    source = text.encode()
+    forms = ["📜", "."] + [word] * count + [".", word]
+    rebuilt = [""] * len(forms)
+    previous = 0
+    for part in records:
+        i = part["token"]
+        start, end = part["start_byte"], part["end_byte"]
+        assert 0 <= i < len(forms) and previous <= start < end
+        assert source[start:end].decode() == part["text"] and not source[previous:start].strip()
+        rebuilt[i] += part["text"]
+        previous = end
+    assert rebuilt == forms and previous == len(source)
+    if lang == "ar":
+        assert any(p["token"] >= 962 and p["upos"] == "DET" for p in records)
+        invalid = subprocess.run([*args, "components", "ب" * 513], capture_output=True)
+        assert invalid.returncode and b"POS word exceeds 512 characters" in invalid.stderr
     print(lang, len(native["tokens"]), "tokens,", len(parts), "components")
 
 
