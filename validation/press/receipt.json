@@ -1,0 +1,35 @@
+{
+  "archive_sha256": "b142369dc7169d370fc6a889978e1a65eea93b7a6326a1668d3fddae949c2744",
+  "inventory_sha256": "674a17b4316401199508b7291efe741ed41492ecb11bcf00f7847268cafdc9c5",
+  "packet_sha256": "09b4e2081015905caf70716829a37d00520407176701ec7ee81f114de86d86a8",
+  "restore_sha256": "a97f90b75ea4f85bcb9201797a412a10c3d892dd95ed1f3f437ff3cb895e83db",
+  "splits": {
+    "train": {
+      "passages": 80,
+      "written": 1514,
+      "files": {
+        "review.conllu": "1edcde413def9f6061721bc4a28f7229c042a822bea4fecd44c48044fd5eb40c",
+        "review.json": "eb715ed30642c36f6df6b39f8a8c9808bf4f4dd0156561fd4034f1024e68d5c6",
+        "tokens.tsv": "fe2c4f85a3140d8ad6f593f5a0ad614d06d19860daf4c0cad736152f749dac1c"
+      }
+    },
+    "dev": {
+      "passages": 24,
+      "written": 491,
+      "files": {
+        "review.conllu": "12f80c5e2d9b38163be63c2155816dafb0e2f00ecd6a657b11f874b98c0a1a90",
+        "review.json": "912012109e1c9267f662d61f7f9d6c87f7e5121b14f7b317b80484301a78d5f0",
+        "tokens.tsv": "f6ff35b2713b26c001bc862af952f1f21e37cf9f85998a818d12a0d9406e4b89"
+      }
+    },
+    "test": {
+      "passages": 24,
+      "written": 498,
+      "files": {
+        "review.conllu": "a13c8e87601b1cd01cf2ad68296a5d160dc4a641691cd160fe16c50d4b03aca0",
+        "review.json": "6333de5cf073d1feb5fcdd7e20b36aaf7229b932976a40e3394216369c617e07",
+        "tokens.tsv": "79cf0ca141e039dfb95bfb1304a951727017ba900d53740ca8f50f6a75e004e6"
+      }
+    }
+  }
+}

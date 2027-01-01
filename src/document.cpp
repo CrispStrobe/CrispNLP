@@ -1,4 +1,5 @@
 #include "internal.h"
+#include "arabic.h"
 #include "clitics.h"
 #include "words.h"
 #include "context.h"
@@ -20,6 +21,50 @@ string quote(const string & s) {
 string present(const string & s) {
     return s.empty() ? "_" : s;
 }
+bool literal_components(const Token & t) {
+    const auto & parts = t.segments;
+    bool literal = parts.size() > 1 && parts.size() == t.segment_pos.size();
+    size_t used = 0;
+    for (size_t j = 0; literal && j < parts.size(); ++j) {
+        const auto & part = parts[j];
+        literal = !part.empty() && !t.segment_pos[j].empty() &&
+                  (static_cast<unsigned char>(part.front()) & 0xc0) != 0x80 &&
+                  t.text.compare(used, part.size(), part) == 0;
+        used += part.size();
+    }
+    return literal && used == t.text.size();
+}
+
+// Only native predictions on the exact written span qualify. External rules
+// and multi-token mentions cannot change a POS reading.
+using Mentions = map<size_t, size_t>;
+Mentions name_spans(const Doc & doc, bool enabled) {
+    Mentions result;
+    if (enabled)
+        for (const auto & e : doc.entities)
+            if (e.label == "PER" || e.label == "LOC") result.emplace(e.start, e.end);
+    return result;
+}
+
+// Return the position of the sole unknown component, or npos to abstain.
+// With an unusable segmentation both outputs fall back to the written token.
+size_t resolved_name(const Token & t, bool literal, const Mentions & mentions) {
+    if (t.pos != "X") return string::npos;
+    const auto it = mentions.find(t.start);
+    if (it == mentions.end() || it->second != t.end) return string::npos;
+    size_t index = 0;
+    if (literal) {
+        if (count(t.segment_pos.begin(), t.segment_pos.end(), "X") != 1) return string::npos;
+        index = find(t.segment_pos.begin(), t.segment_pos.end(), "X") - t.segment_pos.begin();
+    }
+    const auto letters = py_str::from_utf8(arabic_unpointed(literal ? t.segments[index] : t.text));
+    if (letters.size() < 2 || !all_of(letters.begin(), letters.end(), [](char32_t c) {
+            return (c >= 0x621 && c <= 0x63a) || (c >= 0x641 && c <= 0x64a);
+        }))
+        return string::npos;
+    return index;
+}
+
 struct Trie {
     map<string, Trie> next;
     string label;
@@ -42,9 +87,12 @@ struct Analyzer::Impl {
     unique_ptr<LemmaModel> lemma;
     Trie ruler;
     unique_ptr<EntityModel> sequence;
+    bool resolve_names = false;
     const bool extensions = !core_env::explicitly_off("CRISPNLP_EXTENSIONS");
     explicit Impl(const Config & cfg) : lang(cfg.runtime.language), pipeline(cfg.runtime), morph(lang) {
+        if (cfg.resolve_names && lang != "ar") throw invalid_argument("name resolution requires Arabic");
         if (!extensions) return;
+        resolve_names = cfg.resolve_names;
         if (!cfg.pos_model.empty() && !core_env::explicitly_off("CRISPNLP_POS")) {
             auto input = open_file(cfg.pos_model);
             string header;
@@ -142,6 +190,7 @@ struct Analyzer::Impl {
     void enrich(Document & out) const {
         auto & doc = out.native;
         auto & tokens = doc.tokens;
+        const auto mentions = name_spans(doc, resolve_names);
         vector<string> forms;
         for (auto & t : tokens) forms.push_back(key(t.text, lang));
         out.children.resize(tokens.size());
@@ -152,9 +201,12 @@ struct Analyzer::Impl {
                              right = i + 1 == s.end ? "" : tokens[i + 1].text;
                 string predicted;
                 if (tagger && t.pos != "PUNCT" && t.pos != "SYM") predicted = tagger->tag(lang, t.text, left, right);
+                if (predicted.empty() && t.pos == "X" && !mentions.empty() &&
+                    resolved_name(t, literal_components(t), mentions) != string::npos)
+                    predicted = "PROPN";
                 auto & pos = predicted.empty() ? t.pos : predicted;
                 auto r = morph.predict(t.text, pos, i == s.begin ? "^" : out.upos(i - 1), left, right);
-                if (tagger) r.upos = pos;
+                if (tagger || !predicted.empty()) r.upos = pos;
                 auto lookup = [&](const Inflections & pack) {
                     auto candidates = pack.lookup(forms[i]);
                     if (candidates.empty() && lemma && t.lemma.empty() && lang == "grc")
@@ -252,6 +304,133 @@ const string & Document::upos(size_t i) const {
     const auto & tag = readings.at(i).upos;
     return tag.empty() ? native.tokens.at(i).pos : tag;
 }
+// This projection never inserts an unwritten alef. Count offsets in the original
+// text, including any marks and elongation strokes attached to the article.
+static size_t article_bytes(const string & text, const string & tag, bool after_li) {
+    if (tag != "NOUN" && tag != "ADJ" && tag != "PROPN" && tag != "NUM") return 0;
+    const auto bare = arabic_unpointed(text);
+    if (bare == "الله" || bare == "اللهم" || bare == "الذي" || bare == "التي" || bare == "الذين") return 0;
+    const auto prefix = bare.rfind("ال", 0) == 0 ? 2u : after_li && bare.rfind("ل", 0) == 0 ? 1u : 0u;
+    if (!prefix) return 0;
+    const auto chars = py_str::from_utf8(text);
+    size_t count = 0, cut = 0;
+    for (size_t i = 0; i < chars.size(); ++i) {
+        const auto c = chars[i];
+        if (core_unicode::category(c) == core_unicode::CAT_M || c == 0x640) continue;
+        if (!((c >= 0x621 && c <= 0x63a) || (c >= 0x641 && c <= 0x64a) || c == 0x671)) return 0;
+        if (count++ == prefix) cut = i;
+    }
+    return count >= prefix + 2 ? py_str::to_utf8(chars.substr(0, cut)).size() : 0;
+}
+
+// Lexical nominal reading of Arabic time and place expressions. Match the
+// complete predicted ADP component, never a substring or an untagged stem.
+static bool nominal_adverb(const string & text) {
+    static constexpr string_view forms[] = {
+        "قبل", "بعد", "حين", "أثناء", "خلال", "طوال", "عند", "لدى", "لدي", "مع",
+        "فوق", "تحت", "أمام", "وراء", "خلف", "بين", "وسط", "ضمن", "داخل", "خارج",
+        "قرب", "حول", "نحو", "تجاه", "تلقاء", "إزاء", "مقابل", "دون", "يمين", "جانب",
+    };
+    const auto bare = arabic_unpointed(text);
+    return find(begin(forms), end(forms), bare) != end(forms);
+}
+
+vector<Component> Document::components(ComponentMode mode) const {
+    vector<Component> result;
+    result.reserve(native.tokens.size());
+    const auto enabled = [mode](ComponentMode flag) { return (mode | flag) == mode; };
+    const bool articles = enabled(ComponentMode::ArabicArticles);
+    const bool names = enabled(ComponentMode::ArabicNames);
+    const bool nominals = enabled(ComponentMode::ArabicNominalAdverbs);
+    const auto mentions = name_spans(native, names);
+    for (size_t i = 0; i < native.tokens.size(); ++i) {
+        const auto & t = native.tokens[i];
+        if (t.start > t.end || t.end > native.text.size() || native.text.compare(t.start, t.end - t.start, t.text))
+            throw invalid_argument("native token does not match the source");
+        const auto & parts = t.segments;
+        const bool literal = literal_components(t);
+        size_t cursor = t.start;
+        const size_t pieces = literal ? parts.size() : 1;
+        const auto name = names ? resolved_name(t, literal, mentions) : string::npos;
+        for (size_t j = 0; j < pieces; ++j) {
+            const auto & text = literal ? parts[j] : t.text;
+            const auto & tag = literal ? t.segment_pos[j] : t.pos;
+            const auto end = cursor + text.size();
+            size_t cut = 0;
+            if (articles) {
+                const bool after_li = j && t.segment_pos[j - 1] == "ADP" && arabic_unpointed(parts[j - 1]) == "ل";
+                cut = article_bytes(text, tag, after_li);
+            }
+            if (cut) result.push_back({i, cursor, cursor + cut, text.substr(0, cut), "DET"});
+            const bool nominal = nominals && tag == "ADP" && nominal_adverb(text);
+            result.push_back({i, cursor + cut, end, text.substr(cut), j == name ? "PROPN" : nominal ? "NOUN" : tag});
+            cursor = end;
+        }
+    }
+    return result;
+}
+
+vector<Component> Analyzer::components(const string & text, ComponentMode mode) {
+    // Match the native context limit. Retry only a genuine oversized sentence.
+    // Normal documents keep a single pass through the tokenizer and model.
+    constexpr size_t limit = 512, window = 480;
+    try {
+        return process(text).components(mode);
+    } catch (const length_error &) {
+        const auto source = tokenize(text, impl->lang);
+        vector<size_t> cuts;
+        for (auto sentence : source.sentences) {
+            if (sentence.end - sentence.begin <= limit) continue;
+            for (size_t i = sentence.begin + window; i < sentence.end; i += window) cuts.push_back(i);
+        }
+        if (cuts.empty()) throw;
+        cuts.push_back(source.tokens.size());
+        vector<Component> result;
+        size_t first = 0, offset = 0;
+        for (const auto last : cuts) {
+            const size_t end = last == source.tokens.size() ? text.size() : source.tokens[last].start;
+            const auto part = process(text.substr(offset, end - offset));
+            if (part.native.tokens.size() != last - first) throw runtime_error("window changed token count");
+            for (size_t i = first; i < last; ++i) {
+                const auto & token = part.native.tokens[i - first];
+                if (offset + token.start != source.tokens[i].start || offset + token.end != source.tokens[i].end)
+                    throw runtime_error("window changed token boundaries");
+            }
+            for (auto & component : part.components(mode)) {
+                component.token += first;
+                component.start_byte += offset;
+                component.end_byte += offset;
+                result.push_back(std::move(component));
+            }
+            first = last;
+            offset = end;
+        }
+        return result;
+    }
+}
+
+static string encode_components(const vector<Component> & pieces) {
+    ostringstream out;
+    out << '[';
+    bool first = true;
+    for (const auto & c : pieces) {
+        if (!first) out << ',';
+        first = false;
+        out << "{\"token\":" << c.token << ",\"start_byte\":" << c.start_byte << ",\"end_byte\":" << c.end_byte
+            << ",\"text\":" << quote(c.text) << ",\"upos\":" << quote(c.upos) << '}';
+    }
+    out << ']';
+    return out.str();
+}
+
+string Document::components_json(ComponentMode mode) const {
+    return encode_components(components(mode));
+}
+
+string Analyzer::components_json(const string & text, ComponentMode mode) {
+    return encode_components(components(text, mode));
+}
+
 string Document::json() const {
     ostringstream out;
     out << "{\"native\":" << native.json() << ",\"readings\":[";

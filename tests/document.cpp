@@ -18,6 +18,126 @@ template <class F> void rejects(F f) {
 }
 int main(int argc, char ** argv) {
     check(argc == 2);
+    {
+        Config cfg;
+        cfg.runtime.language = "fa";
+        cfg.resolve_names = true;
+        rejects([&] { Analyzer wrong_language(cfg); });
+    }
+    {
+        Document doc;
+        doc.native.text = "📜 وكتب";
+        auto & token = doc.native.tokens.emplace_back();
+        token.start = 5;
+        token.end = doc.native.text.size();
+        token.text = "وكتب";
+        token.pos = "VERB";
+        token.segments = {"و", "كتب"};
+        token.segment_pos = {"CCONJ", "VERB"};
+        auto parts = doc.components();
+        check(parts.size() == 2 && parts[0].start_byte == 5 && parts[0].end_byte == 7);
+        check(parts[1].start_byte == 7 && parts[1].end_byte == token.end && parts[1].token == 0);
+        check(parts[0].upos == "CCONJ" && parts[1].text == "كتب");
+        core_json_value::parse(doc.components_json());
+        token.segment_pos.pop_back();
+        check(doc.components().size() == 1 && doc.components().front().text == token.text);
+        token.segment_pos.push_back("VERB");
+        token.segments[1] = "الكتب";
+        check(doc.components().size() == 1 && doc.components().front().upos == "VERB");
+        token.segments = {token.text.substr(0, 1), token.text.substr(1)};
+        check(doc.components().size() == 1);
+        token.end--;
+        rejects([&] { doc.components(); });
+    }
+    {
+        Document doc;
+        auto & token = doc.native.tokens.emplace_back();
+        doc.native.text = token.text = "وَمُحَمَّد";
+        token.end = token.text.size();
+        token.pos = "X";
+        token.segments = {"وَ", "مُحَمَّد"};
+        token.segment_pos = {"CCONJ", "X"};
+        auto tag = [&] { return doc.components(ComponentMode::ArabicNames).back().upos; };
+        doc.entities.push_back({0, 1, "PER"});
+        check(tag() == "X");
+        doc.native.entities.push_back({0, token.end, "PER"});
+        check(tag() == "PROPN" && doc.components().back().upos == "X");
+        auto parts = doc.components(ComponentMode::ArabicArticlesAndNames);
+        check(parts.size() == 2 && parts[0].upos == "CCONJ" && parts[1].upos == "PROPN");
+        check(parts[1].start_byte == parts[0].end_byte && parts[1].text == token.segments[1]);
+        auto & entity = doc.native.entities.front();
+        entity.label = "ORG";
+        check(tag() == "X");
+        entity.label = "LOC";
+        check(tag() == "PROPN");
+        token.segment_pos[0] = "X";
+        check(tag() == "X");
+        token.segments.clear();
+        token.segment_pos.clear();
+        for (auto form : {"زيد", "ز", "زيد3", "XYZ"}) {
+            doc.native.text = token.text = form;
+            entity.end = token.end = token.text.size();
+            check(tag() == (token.text == "زيد" ? "PROPN" : "X"));
+            entity.end++;
+            check(tag() == "X");
+        }
+        token.pos = "ADP";
+        doc.native.text = token.text = "على";
+        entity.end = token.end = token.text.size();
+        check(tag() == "ADP");
+    }
+    {
+        Document doc;
+        auto & token = doc.native.tokens.emplace_back();
+        token.pos = "NOUN";
+        auto project = [&](const string & text) {
+            doc.native.text = token.text = text;
+            token.end = text.size();
+            return doc.components(ComponentMode::ArabicArticles);
+        };
+        auto parts = project("ٱلْكِتَابُ");
+        check(doc.components().size() == 1 && parts.size() == 2);
+        check(parts[0].text == "ٱلْ" && parts[0].upos == "DET" && parts[1].upos == "NOUN");
+        check(parts[0].end_byte == parts[1].start_byte && parts[1].text == "كِتَابُ");
+        check(project("الـشَّمْس").at(0).text == "الـ");
+        for (auto form : {"ال", "الْب", "الله", "الَّذِي", "الabc", "ألف", "ال٢٣"})
+            check(project(form).size() == 1);
+        token.pos = "VERB";
+        check(project("التحق").size() == 1);
+        token.segments = {"لِ", "لْبَيْتِ"};
+        token.segment_pos = {"ADP", "NOUN"};
+        parts = project("لِلْبَيْتِ");
+        check(parts.size() == 3 && parts[1].text == "لْ" && parts[1].upos == "DET");
+        check(parts[2].text == "بَيْتِ" && parts[2].end_byte == token.end);
+        check(doc.components().size() == 2);
+        token.segments = {"لِ", "الْبَيْتِ"};
+        check(project("لِلْبَيْتِ").size() == 1);
+    }
+    {
+        Document doc;
+        auto & t = doc.native.tokens.emplace_back();
+        t.pos = "ADP";
+        const auto mode = ComponentMode::ArabicNominalAdverbs;
+        auto project = [&](const string & text) {
+            doc.native.text = t.text = text;
+            t.end = text.size();
+            return doc.components(mode).at(0).upos;
+        };
+        for (auto word : {"بعد", "قَـبْلَ", "بَيْنَ", "أثناء", "خِلَالَ"})
+            check(project(word) == "NOUN" && doc.components().at(0).upos == "ADP");
+        for (auto word : {"في", "عن", "ب", "على", "إلى", "بعدها", "وبعد", "بجانب", "بعد2"})
+            check(project(word) == "ADP");
+        t.pos = "VERB";
+        check(project("بعد") == "VERB");
+        t.pos = "ADP";
+        t.segments = {"وَ", "بَعْدَ", "هُ"};
+        t.segment_pos = {"CCONJ", "ADP", "PRON"};
+        check(project("وَبَعْدَهُ") == "CCONJ");
+        auto parts = doc.components(mode | ComponentMode::ArabicNames | ComponentMode::ArabicArticles);
+        check(parts.size() == 3 && parts[1].upos == "NOUN" && parts[2].upos == "PRON");
+        check(parts[1].text == "بَعْدَ" && parts[1].start_byte == parts[0].end_byte &&
+              parts[1].end_byte == parts[2].start_byte && t.segment_pos[1] == "ADP");
+    }
     for (auto & row : map<string, string>{ { "la", "Marcus Tullius Cicero" },
                                            { "he", "תל אביב" },
                                            { "ar", "ابن سينا" },

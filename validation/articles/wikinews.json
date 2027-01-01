@@ -1,0 +1,246 @@
+{
+  "added_articles": 4054,
+  "windows": 669,
+  "native": {
+    "words": 16480,
+    "split_words": 7036,
+    "predicted_split_words": 2609,
+    "gold_components": 24393,
+    "predicted_components": 19198,
+    "boundary_hits": 13568,
+    "tag_hits": 10781,
+    "words_with_correct_boundaries": 11056,
+    "words_with_correct_tags": 8271,
+    "boundary_f1": 0.6225138216604345,
+    "span_and_tag_f1": 0.49464338969053245
+  },
+  "articles": {
+    "words": 16480,
+    "split_words": 7036,
+    "predicted_split_words": 6182,
+    "gold_components": 24393,
+    "predicted_components": 23249,
+    "boundary_hits": 21650,
+    "tag_hits": 18688,
+    "words_with_correct_boundaries": 15096,
+    "words_with_correct_tags": 12136,
+    "boundary_f1": 0.9088619285504387,
+    "span_and_tag_f1": 0.7845178623903278
+  },
+  "paired": {
+    "boundaries": {
+      "both_correct": 11054,
+      "fixed": 4042,
+      "both_wrong": 1382,
+      "lost": 2
+    },
+    "tagged": {
+      "both_correct": 8270,
+      "both_wrong": 4343,
+      "fixed": 3866,
+      "lost": 1
+    },
+    "first_tag_errors": [
+      {
+        "reference": "NOUN",
+        "upos": "X",
+        "words": 995
+      },
+      {
+        "reference": "NOUN",
+        "upos": "ADP",
+        "words": 498
+      },
+      {
+        "reference": "PART",
+        "upos": "SCONJ",
+        "words": 356
+      },
+      {
+        "reference": "NOUN",
+        "upos": "ADJ",
+        "words": 225
+      },
+      {
+        "reference": "PART",
+        "upos": "DET",
+        "words": 217
+      },
+      {
+        "reference": "PRON",
+        "upos": "DET",
+        "words": 137
+      },
+      {
+        "reference": "PART",
+        "upos": "CCONJ",
+        "words": 104
+      },
+      {
+        "reference": "ADJ",
+        "upos": "NOUN",
+        "words": 97
+      },
+      {
+        "reference": "PART",
+        "upos": "AUX",
+        "words": 65
+      },
+      {
+        "reference": "V",
+        "upos": "NOUN",
+        "words": 38
+      },
+      {
+        "reference": "NOUN",
+        "upos": "VERB",
+        "words": 33
+      },
+      {
+        "reference": "V",
+        "upos": "X",
+        "words": 26
+      },
+      {
+        "reference": "NOUN",
+        "upos": "ADV",
+        "words": 22
+      },
+      {
+        "reference": "NOUN",
+        "upos": "NUM",
+        "words": 21
+      },
+      {
+        "reference": "PREP",
+        "upos": "CCONJ",
+        "words": 20
+      },
+      {
+        "reference": "ADJ",
+        "upos": "NUM",
+        "words": 14
+      },
+      {
+        "reference": "PART",
+        "upos": "NOUN",
+        "words": 13
+      },
+      {
+        "reference": "NOUN",
+        "upos": "CCONJ",
+        "words": 13
+      },
+      {
+        "reference": "PRON",
+        "upos": "X",
+        "words": 10
+      },
+      {
+        "reference": "NUM",
+        "upos": "ADJ",
+        "words": 9
+      },
+      {
+        "reference": "ADJ",
+        "upos": "X",
+        "words": 9
+      },
+      {
+        "reference": "DET",
+        "upos": "PART",
+        "words": 5
+      },
+      {
+        "reference": "PART",
+        "upos": "ADP",
+        "words": 5
+      },
+      {
+        "reference": "PART",
+        "upos": "X",
+        "words": 4
+      },
+      {
+        "reference": "V",
+        "upos": "CCONJ",
+        "words": 3
+      },
+      {
+        "reference": "V",
+        "upos": "ADJ",
+        "words": 3
+      },
+      {
+        "reference": "V",
+        "upos": "ADP",
+        "words": 3
+      },
+      {
+        "reference": "PREP",
+        "upos": "ADV",
+        "words": 2
+      },
+      {
+        "reference": "ADV",
+        "upos": "PART",
+        "words": 2
+      },
+      {
+        "reference": "NUM",
+        "upos": "NOUN",
+        "words": 2
+      },
+      {
+        "reference": "NOUN",
+        "upos": "PART",
+        "words": 1
+      },
+      {
+        "reference": "ADV",
+        "upos": "CCONJ",
+        "words": 1
+      },
+      {
+        "reference": "NOUN",
+        "upos": "SCONJ",
+        "words": 1
+      },
+      {
+        "reference": "ADJ",
+        "upos": "VERB",
+        "words": 1
+      },
+      {
+        "reference": "NOUN",
+        "upos": "PUNCT",
+        "words": 1
+      },
+      {
+        "reference": "NOUN",
+        "upos": "DET",
+        "words": 1
+      },
+      {
+        "reference": "ADV",
+        "upos": "X",
+        "words": 1
+      },
+      {
+        "reference": "PART",
+        "upos": "ADV",
+        "words": 1
+      },
+      {
+        "reference": "PREP",
+        "upos": "DET",
+        "words": 1
+      }
+    ]
+  },
+  "source": "https://raw.githubusercontent.com/kdarwish/Farasa/d1fa27050cee4af81b47b6f39ac671cefb22e049/WikiNews.pos.ref",
+  "reference": "49e91338219d395ec2cd538fe21c071f45239079fdf15eae18d8aa3b5a7d429b",
+  "model": "3414ccf4096f33f4ea9bc0c35de0274734c7c9c2e1d7bc9341bb28493582babd",
+  "scorer": "68f51cc92ad5b2f4e62acb6f1fcc9864170e7f7d5cf8f9d4e599b9667fc0ac8d",
+  "panel": "wikinews"
+}

@@ -1,0 +1,157 @@
+{
+  "model": "3414ccf4096f33f4ea9bc0c35de0274734c7c9c2e1d7bc9341bb28493582babd",
+  "calibration": "631de9904ea2d3642cb3bc8a1dace58a5f0afbf874389650387d6a47320fafdb",
+  "inputs": {
+    "test": "88a9a636c966acd48ee575d20383526fc0d51611f8e329f2e078efd1895deeaf",
+    "val": "fde6df7118c13d50cb147bb0552ae509a5894e40556dd5cfb2f0c2f9b144e2b0",
+    "train": "20f7df8133499c988bd4703b6574f684198138fc3d0482c0912fd8221f5d65ee"
+  },
+  "training_reserved": 28,
+  "spellings": 1157,
+  "lexicon": "32f6f15ca2db3135293d42cbfaa1e1b320944e803cd55380b0d93b5ca41ecbe0",
+  "validation": {
+    "reserved": 5,
+    "overlap": {
+      "entity_sentences": 8,
+      "entity_phrases": 119,
+      "excluded": 121
+    },
+    "documents": 298,
+    "sentences": 548,
+    "words": 12500,
+    "cells": [
+      {
+        "outside": 2,
+        "inside": 2
+      },
+      {
+        "masked": 1,
+        "inside": 6
+      },
+      {},
+      {
+        "inside": 2
+      },
+      {
+        "outside": 4,
+        "inside": 11,
+        "masked": 1
+      },
+      {
+        "outside": 6,
+        "inside": 16
+      },
+      {
+        "inside": 24,
+        "outside": 13
+      },
+      {
+        "inside": 14,
+        "outside": 1
+      },
+      {},
+      {
+        "inside": 2
+      },
+      {
+        "outside": 1
+      },
+      {},
+      {},
+      {},
+      {
+        "inside": 2,
+        "outside": 2
+      },
+      {
+        "inside": 7,
+        "outside": 1
+      },
+      {
+        "inside": 13
+      },
+      {
+        "inside": 13
+      }
+    ],
+    "eligible_context": {
+      "outside": 30,
+      "inside": 86,
+      "masked": 2
+    },
+    "selected": {}
+  },
+  "active": [],
+  "validation_seal": "7de39a4ae9289b390bed584c419abb9b6cae27134ff483b40e4ef82136e01469",
+  "test": {
+    "reserved": 7,
+    "overlap": {
+      "entity_sentences": 18,
+      "entity_phrases": 87,
+      "excluded": 90
+    },
+    "documents": 225,
+    "sentences": 389,
+    "words": 7674,
+    "cells": [
+      {
+        "inside": 2,
+        "outside": 1
+      },
+      {
+        "inside": 5
+      },
+      {},
+      {
+        "masked": 1,
+        "outside": 1
+      },
+      {
+        "inside": 8,
+        "outside": 3,
+        "masked": 1
+      },
+      {
+        "outside": 12,
+        "inside": 15
+      },
+      {
+        "inside": 11,
+        "outside": 4
+      },
+      {
+        "inside": 15
+      },
+      {},
+      {},
+      {},
+      {
+        "outside": 1
+      },
+      {
+        "inside": 2,
+        "outside": 1
+      },
+      {},
+      {
+        "outside": 2
+      },
+      {
+        "inside": 7,
+        "outside": 5
+      },
+      {
+        "inside": 5
+      },
+      {
+        "inside": 3
+      }
+    ],
+    "eligible_context": {
+      "inside": 65,
+      "outside": 30,
+      "masked": 2
+    },
+    "selected": {}
+  }
+}

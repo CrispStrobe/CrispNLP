@@ -43,7 +43,7 @@ in ignored directories. Once downloaded, analysis works offline.
 ```sh
 scripts/fetch-runtime.sh
 cmake -S . -B build -DCRISPNLP_EMBED_SOURCE="$PWD/runtime" -DCMAKE_BUILD_TYPE=Release
-cmake --build build --parallel 3 --target crispnlp-cli crisp-ar document-test lemma-test entities-test lexicon-test crispnlp-lexicon crispnlp-prepare crispnlp-ner-data
+cmake --build build --parallel 3 --target crispnlp-cli crisp-ar eval-crisp-ar document-test lemma-test entities-test lexicon-test crispnlp-lexicon crispnlp-prepare crispnlp-ner-data
 ctest --test-dir build -R '^(document|lemma|entities|entity-data|exclude|corpora|context|joint|folds|selector|paradigm|clitics|words|lexicon)$' --output-on-failure
 scripts/fetch.sh models
 build/crispnlp analyze la --model inputs/la.gguf --entities data/entities.tsv 'Marcus in horto librum legit.'
@@ -426,6 +426,114 @@ original GGUF predictions. The original spans always remain available in
   underscores. Generic `other` becomes `dep`. Byte offsets remain document
   relative. Clitics do not become independent syntactic words.
 
+### Read literal clitic tags
+
+```sh
+build/crispnlp analyze ar --model inputs/ar.gguf --format components '📜 وكتب محمد بالقلم. فقرأ عمر الكتاب؟'
+```
+
+`--format components` emits a JSON array, or one array per input line with
+`--lines`. In C++, call `doc.components()` for the same records. Each record
+has a zero-based parent `token`, its original `text`, native `upos` and a
+half-open UTF-8 byte interval `[start_byte, end_byte)`. These offsets count
+bytes from the beginning of the input document, including punctuation and
+spaces. Use the original text when slicing.
+
+Arabic v3 and the optional Biblical Hebrew clitic model can supply
+`segments` and parallel `segment_pos` in the native JSON. A token splits
+only if every part has a tag and the pieces reproduce the original bytes
+in order. All other tokens retain one record with the native surface tag.
+Optional retagging and expanded word models do not change these native
+records. Dependency heads still refer to the written tokens.
+
+#### Handle long sentences in all five languages
+
+The component CLI and `analyzer.components(text)` can process a sentence
+above the contextual model's 512-token limit. For JSON in C++, use
+`analyzer.components_json(text)`. Both methods accept an optional
+`ComponentMode` as the second argument.
+
+Normal input uses one inference pass. On a length error the analyzer checks
+the native sentence boundaries. It retries oversized sentences in windows
+of up to 480 written tokens. It verifies the original token ranges before
+returning document-wide parent indices and UTF-8 byte offsets. Tags near
+a cut have less context. With `--lines`, each line starts a new document.
+
+This recovery applies to component output only. Full syntax still requires
+sentences that fit the model. A single overlong word can still fail.
+
+#### Separate Arabic definite articles
+
+For a tokenizer that treats the written article as a determiner, use
+
+```sh
+build/crispnlp analyze ar --model inputs/ar.gguf --format components --split-articles '📜 وكتب محمد بالقلم. فقرأ عمر الكتاب؟'
+```
+
+The C++ equivalent is `doc.components(crispnlp::ComponentMode::ArabicArticles)`.
+For example, the noun `الكتاب` becomes `ال` (`DET`) and `كتاب` (`NOUN`).
+The extra component keeps the original parent. Its byte range includes
+any vowel marks on the article. After a separately tagged preposition
+`ل`, the rule can expose the contracted article as a single written `ل`.
+
+This optional rule relies on the native tag. A name or an ambiguous initial
+`ل` can trigger a false split. Keep the default for Arabic UD conventions.
+The flag only applies to Arabic component output and leaves the native
+segments, syntax and model weights unchanged. See the [paired evaluation](validation/articles/README.md).
+
+#### Resolve unknown Arabic names
+
+For a tagset that marks proper names with `PROPN`, try
+
+```sh
+build/crispnlp analyze ar --model inputs/ar.gguf --format conllu --resolve-names 'سافر محمد من دمشق إلى بغداد.'
+build/crispnlp analyze ar --model inputs/ar.gguf --format components --resolve-names 'سافر محمد من دمشق إلى بغداد.'
+```
+
+This optional view can change `X` to `PROPN` when the same model identifies
+a person or place at the exact written token span. It preserves component
+boundaries and requires no extra model. It ignores external entity rules
+and keeps prepositions unchanged. A detected mention can still contain
+a common noun. Leave the option off for sources that use `X` for names,
+including much of Arabic PADT.
+
+For one tag per written token use `--format conllu` or `--format json`.
+In C++, set `cfg.resolve_names = true` before constructing the analyzer
+and read `doc.upos(i)`. In JSON use `readings[i].upos` when present,
+falling back to `native.tokens[i].pos`. A tag from `--pos-model` takes
+precedence. Joint retagging can revise the reading later. Setting
+`CRISPNLP_EXTENSIONS=0` disables the written reading override.
+The [written token evaluation](validation/surface-names/README.md)
+shows a gain on PUD and a loss on PADT. For independent annotation,
+[restore the blank CrispFolio review files](validation/press/README.md).
+
+In C++, pass `crispnlp::ComponentMode::ArabicNames` to `doc.components()`.
+Use `ArabicArticlesAndNames` for the combination of `--split-articles`
+and `--resolve-names`. The [paired results](validation/names/README.md)
+show how the choice of tagset affects the scores.
+
+#### Read selected time and place expressions as nouns
+
+For an Arabic annotation scheme that treats a word such as `قبل` in
+`قبل الفجر` as a noun, use the optional nominal reading.
+
+```sh
+build/crispnlp analyze ar --model inputs/ar.gguf --format components --nominal-adverbs 'وصلنا قبل الفجر.'
+```
+
+The rule applies to 30 spellings tagged `ADP`. It keeps primary prepositions
+such as `في` and `على` unchanged. Keep it off for Arabic UD. See the
+[paired comparison](validation/nominals/README.md) for the tradeoffs.
+
+The three options are independent. In C++ combine them with `|`.
+
+```cpp
+using crispnlp::ComponentMode;
+auto view = ComponentMode::ArabicArticles | ComponentMode::ArabicNames |
+            ComponentMode::ArabicNominalAdverbs;
+auto parts = analyzer.components(text, view);
+```
+
 ### Embed in a C++ application
 
 Add this checkout with CMake `add_subdirectory` and link to target
@@ -505,10 +613,10 @@ build/crispnlp analyze he --model inputs/he-biblical-clitics.gguf --format nativ
 ## How this uses CrispEmbed
 
 The [runtime checkout](scripts/fetch-runtime.sh) pins
-[CrispEmbed 7b2febb5](https://github.com/CrispStrobe/CrispEmbed/tree/7b2febb5ba716a91116e9480ad480642bbfd7784)
+[CrispEmbed 5bee95b1](https://github.com/CrispStrobe/CrispEmbed/tree/5bee95b197fecd00488804545d30c8d353e16768)
 and its ggml submodule. CMake builds the standalone `tools/arabic_nlp`
 target `crisparabic`. Despite the historical name it supports all five
-languages. The wrapper calls [Pipeline::process](https://github.com/CrispStrobe/CrispEmbed/blob/7b2febb5ba716a91116e9480ad480642bbfd7784/src/nlp/pipeline.h)
+languages. The wrapper calls [Pipeline::process](https://github.com/CrispStrobe/CrispEmbed/blob/5bee95b197fecd00488804545d30c8d353e16768/src/nlp/pipeline.h)
 in-process. It keeps the original document intact. No subprocess, Python
 interpreter or HTTP server is needed for inference or training.
 

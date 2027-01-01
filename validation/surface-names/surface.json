@@ -1,0 +1,151 @@
+{
+  "model": "3414ccf4096f33f4ea9bc0c35de0274734c7c9c2e1d7bc9341bb28493582babd",
+  "scorer": "7870c97ddd01778d9d8cbd572c73ca9dd3e01c24a43c800e8e2b4408da53e08e",
+  "runtime": "1b9b27cc4c799ed80c5c674b98cad0b69dbe04a0ecb6a0cd5a48c5b4ae713567",
+  "iahlt": {
+    "reference": {
+      "source": "https://raw.githubusercontent.com/IAHLT/Arabic-Morphology-IAHLT/2ce98cc1671ceac70e6db0af37068f3ca393e64c/ar_iahlt-ud-test.conllu",
+      "sha256": "d5d0b00933ed20ecc6f47345160bb4dc31e82198f7f60bedcccf6fe9bf3a8e7d",
+      "coverage": {
+        "annotation_copies": 238,
+        "labelled_tokens": 2980,
+        "unusable_boundaries": 16,
+        "masked_tokens": 63,
+        "sentences": 141,
+        "documents": 5
+      }
+    },
+    "sentences": 141,
+    "baseline": {
+      "gold": 2980,
+      "predicted": 2980,
+      "correct": 1930,
+      "boundaries": 2980,
+      "ignored": 63,
+      "boundary_f1": 1.0,
+      "joint_f1": 0.6476510067114094
+    },
+    "resolved": {
+      "gold": 2980,
+      "predicted": 2980,
+      "correct": 1996,
+      "boundaries": 2980,
+      "ignored": 63,
+      "boundary_f1": 1.0,
+      "joint_f1": 0.6697986577181209
+    },
+    "effects": {
+      "still_wrong": 23,
+      "fixed": 66,
+      "unscored": 2
+    },
+    "reference_labels": {
+      "NOUN": 16,
+      "ADJ": 2,
+      "PROPN": 66,
+      "unaligned_or_masked": 2,
+      "DET": 5
+    },
+    "by_article": [
+      {
+        "still_wrong": 2
+      },
+      {
+        "still_wrong": 1
+      },
+      {
+        "fixed": 66,
+        "still_wrong": 19,
+        "unscored": 2
+      },
+      {},
+      {
+        "still_wrong": 1
+      }
+    ]
+  },
+  "ar_pud": {
+    "reference": {
+      "source": "UniversalDependencies/UD_Arabic-PUD",
+      "revision": "c606299bc9eb8baa6c61c8dd3efc9a0fbf73aa87",
+      "pins": {
+        "ar_pud-ud-test.conllu": "git-blob:075361d5425ea0d43ff6b4f5459a306e26df6fbf"
+      },
+      "excluded_sentences": 0
+    },
+    "sentences": 1000,
+    "baseline": {
+      "gold": 20747,
+      "predicted": 18222,
+      "correct": 12125,
+      "boundaries": 15763,
+      "ignored": 0,
+      "boundary_f1": 0.8090020272524314,
+      "joint_f1": 0.6222895121763453
+    },
+    "resolved": {
+      "gold": 20747,
+      "predicted": 18222,
+      "correct": 12838,
+      "boundaries": 15763,
+      "ignored": 0,
+      "boundary_f1": 0.8090020272524314,
+      "joint_f1": 0.6588827016346327
+    },
+    "effects": {
+      "fixed": 713,
+      "still_wrong": 33,
+      "unscored": 34
+    },
+    "reference_labels": {
+      "PROPN": 713,
+      "VERB": 2,
+      "NOUN": 22,
+      "unaligned_or_masked": 34,
+      "ADJ": 9
+    }
+  },
+  "padt": {
+    "reference": {
+      "source": "UniversalDependencies/UD_Arabic-PADT",
+      "revision": "30c8a6fc7f16adee5b2986632d3786b56aef2e6c",
+      "pins": {
+        "ar_padt-ud-test.conllu": "d038b211a99d7a7ec54f4b13d55f54fc466ccabe9f6a09264288daefae7d6402"
+      },
+      "excluded_sentences": 0
+    },
+    "sentences": 680,
+    "baseline": {
+      "gold": 23537,
+      "predicted": 23543,
+      "correct": 22303,
+      "boundaries": 23534,
+      "ignored": 664,
+      "boundary_f1": 0.9997451146983857,
+      "joint_f1": 0.9474511469838572
+    },
+    "resolved": {
+      "gold": 23537,
+      "predicted": 23543,
+      "correct": 21715,
+      "boundaries": 23534,
+      "ignored": 664,
+      "boundary_f1": 0.9997451146983857,
+      "joint_f1": 0.9224723874256584
+    },
+    "effects": {
+      "lost": 591,
+      "still_wrong": 48,
+      "unscored": 3,
+      "fixed": 3
+    },
+    "reference_labels": {
+      "X": 591,
+      "NOUN": 45,
+      "ADJ": 2,
+      "unaligned_or_masked": 3,
+      "VERB": 1,
+      "PROPN": 3
+    }
+  }
+}

@@ -20,6 +20,24 @@ struct AnalyzedWord {
     std::string form, upos, lemma, feats;
 };
 
+// Combine independent, opt-in conventions with |. Native is the identity.
+enum class ComponentMode : unsigned {
+    Native = 0,
+    ArabicArticles = 1,
+    ArabicNames = 2,
+    ArabicArticlesAndNames = 3,
+    ArabicNominalAdverbs = 4,
+};
+
+constexpr ComponentMode operator|(ComponentMode a, ComponentMode b) {
+    return static_cast<ComponentMode>(static_cast<unsigned>(a) | static_cast<unsigned>(b));
+}
+
+struct Component {
+    size_t token, start_byte, end_byte; // zero-based parent and half-open UTF-8 byte range
+    std::string text, upos;
+};
+
 struct Document {
     Doc native;
     std::vector<Reading> readings;
@@ -27,6 +45,13 @@ struct Document {
     std::vector<std::vector<size_t>> children;
     // Optional ordered words per original token. Restored letters have no independent byte offsets.
     std::vector<std::vector<AnalyzedWord>> words;
+    // Native uses literal components when fully tagged, otherwise the written token.
+    // For Arabic input only, ArabicArticles can separate a written DET from a nominal.
+    // ArabicNames projects one unknown component to PROPN using native PER or LOC evidence.
+    // ArabicNominalAdverbs reads selected time and place adpositions as NOUN.
+    // All views use the original UTF-8 bytes.
+    std::vector<Component> components(ComponentMode mode = ComponentMode::Native) const;
+    std::string components_json(ComponentMode mode = ComponentMode::Native) const;
     std::string expanded_conllu() const;
     std::string json() const;
     std::string conllu() const;
@@ -45,6 +70,7 @@ struct Config {
     bool word_backoff = false;
     std::string case_model; // Optional case correction on expanded Arabic words.
     std::string fallback_inflections; // Consult only when the primary pack has no candidates.
+    bool resolve_names = false; // Arabic surface readings only. Component views have their own flags.
 };
 
 class Analyzer {
@@ -55,6 +81,9 @@ public:
     explicit Analyzer(const Config &);
     ~Analyzer();
     Document process(const std::string & text);
+    // Component-only analysis can window overlong sentences without inventing syntax.
+    std::vector<Component> components(const std::string & text, ComponentMode mode = ComponentMode::Native);
+    std::string components_json(const std::string & text, ComponentMode mode = ComponentMode::Native);
 };
 
 void train_case(const std::string & language, std::istream & input, std::ostream & output);
