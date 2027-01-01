@@ -107,6 +107,31 @@ int main(int argc, char ** argv) {
         token.segments = {"لِ", "الْبَيْتِ"};
         check(project("لِلْبَيْتِ").size() == 1);
     }
+    {
+        Document doc;
+        auto & t = doc.native.tokens.emplace_back();
+        t.pos = "ADP";
+        const auto mode = ComponentMode::ArabicNominalAdverbs;
+        auto project = [&](const string & text) {
+            doc.native.text = t.text = text;
+            t.end = text.size();
+            return doc.components(mode).at(0).upos;
+        };
+        for (auto word : {"بعد", "قَـبْلَ", "بَيْنَ", "أثناء", "خِلَالَ"})
+            check(project(word) == "NOUN" && doc.components().at(0).upos == "ADP");
+        for (auto word : {"في", "عن", "ب", "على", "إلى", "بعدها", "وبعد", "بجانب", "بعد2"})
+            check(project(word) == "ADP");
+        t.pos = "VERB";
+        check(project("بعد") == "VERB");
+        t.pos = "ADP";
+        t.segments = {"وَ", "بَعْدَ", "هُ"};
+        t.segment_pos = {"CCONJ", "ADP", "PRON"};
+        check(project("وَبَعْدَهُ") == "CCONJ");
+        auto parts = doc.components(mode | ComponentMode::ArabicNames | ComponentMode::ArabicArticles);
+        check(parts.size() == 3 && parts[1].upos == "NOUN" && parts[2].upos == "PRON");
+        check(parts[1].text == "بَعْدَ" && parts[1].start_byte == parts[0].end_byte &&
+              parts[1].end_byte == parts[2].start_byte && t.segment_pos[1] == "ADP");
+    }
     for (auto & row : map<string, string>{ { "la", "Marcus Tullius Cicero" },
                                            { "he", "תל אביב" },
                                            { "ar", "ابن سينا" },

@@ -265,11 +265,25 @@ static size_t article_bytes(const string & text, const string & tag, bool after_
     return count >= prefix + 2 ? py_str::to_utf8(chars.substr(0, cut)).size() : 0;
 }
 
+// Lexical nominal reading of Arabic time and place expressions. Match the
+// complete predicted ADP component, never a substring or an untagged stem.
+static bool nominal_adverb(const string & text) {
+    static constexpr string_view forms[] = {
+        "قبل", "بعد", "حين", "أثناء", "خلال", "طوال", "عند", "لدى", "لدي", "مع",
+        "فوق", "تحت", "أمام", "وراء", "خلف", "بين", "وسط", "ضمن", "داخل", "خارج",
+        "قرب", "حول", "نحو", "تجاه", "تلقاء", "إزاء", "مقابل", "دون", "يمين", "جانب",
+    };
+    const auto bare = arabic_unpointed(text);
+    return find(begin(forms), end(forms), bare) != end(forms);
+}
+
 vector<Component> Document::components(ComponentMode mode) const {
     vector<Component> result;
     result.reserve(native.tokens.size());
-    const bool articles = mode == ComponentMode::ArabicArticles || mode == ComponentMode::ArabicArticlesAndNames;
-    const bool names = mode == ComponentMode::ArabicNames || mode == ComponentMode::ArabicArticlesAndNames;
+    const auto enabled = [mode](ComponentMode flag) { return (mode | flag) == mode; };
+    const bool articles = enabled(ComponentMode::ArabicArticles);
+    const bool names = enabled(ComponentMode::ArabicNames);
+    const bool nominals = enabled(ComponentMode::ArabicNominalAdverbs);
     // Entity scores refer to the written token. Never project a multiword mention
     // or an optional external ruler's label onto its individual components.
     map<size_t, size_t> mentions;
@@ -314,7 +328,8 @@ vector<Component> Document::components(ComponentMode mode) const {
                     return (c >= 0x621 && c <= 0x63a) || (c >= 0x641 && c <= 0x64a);
                 });
             }
-            result.push_back({i, cursor + cut, end, text.substr(cut), promote ? "PROPN" : tag});
+            const bool nominal = nominals && tag == "ADP" && nominal_adverb(text);
+            result.push_back({i, cursor + cut, end, text.substr(cut), promote ? "PROPN" : nominal ? "NOUN" : tag});
             cursor = end;
         }
     }

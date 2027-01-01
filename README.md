@@ -501,6 +501,28 @@ Use `ArabicArticlesAndNames` for the combination of `--split-articles`
 and `--resolve-names`. The [paired results](validation/names/README.md)
 show how the choice of tagset affects the scores.
 
+#### Read selected time and place expressions as nouns
+
+For an Arabic annotation scheme that treats a word such as `قبل` in
+`قبل الفجر` as a noun, use the optional nominal reading.
+
+```sh
+build/crispnlp analyze ar --model inputs/ar.gguf --format components --nominal-adverbs 'وصلنا قبل الفجر.'
+```
+
+The rule applies to 30 spellings tagged `ADP`. It keeps primary prepositions
+such as `في` and `على` unchanged. Keep it off for Arabic UD. See the
+[paired comparison](validation/nominals/README.md) for the tradeoffs.
+
+The three options are independent. In C++ combine them with `|`.
+
+```cpp
+using crispnlp::ComponentMode;
+auto view = ComponentMode::ArabicArticles | ComponentMode::ArabicNames |
+            ComponentMode::ArabicNominalAdverbs;
+auto parts = analyzer.components(text, view);
+```
+
 ### Embed in a C++ application
 
 Add this checkout with CMake `add_subdirectory` and link to target

@@ -54,3 +54,7 @@ python3 tests/components.py
 curl -fsSL --retry 4 https://huggingface.co/datasets/HebArabNlpProject/arabic-iahlt-NER/resolve/f3b43f40dcef6ea30c46aee455ede12f8333601a/iahlt_ner_test.jsonl -o inputs/iahlt_ner_test.jsonl
 python3 scripts/check_long_components.py inputs/iahlt_ner_test.jsonl
 ```
+
+## Optional nominal adverbs, 1 January 2027
+
+The [four reference comparisons](validation/nominals/README.md) keep every byte range fixed. The nominal view matches the WikiNews convention for most of the previously observed ADP to NOUN disagreements. It loses agreement on both Arabic UD treebanks. Native output remains the default. The hosted CPU run passed all 14 contract tests, all five native JSON comparisons and the long component checks with the three Arabic options combined.

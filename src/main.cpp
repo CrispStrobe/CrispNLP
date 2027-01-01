@@ -15,7 +15,7 @@ int main(int argc, char ** argv) {
                    "[--word-backoff | --case-model FILE]]]\n"
                    "    [--entities TSV] [--entity-model FILE] [--threads N] [--diacritizer GGUF] [--manifest FILE "
                    "--sha256 HASH]\n"
-                   "    [--format json|native|components|conllu|expanded] [--split-articles] [--resolve-names] [--lines] [--] [TEXT]\n"
+                   "    [--format json|native|components|conllu|expanded] [--split-articles] [--resolve-names] [--nominal-adverbs] [--lines] [--] [TEXT]\n"
                    "crispnlp train-case ar FIT.conllu > MODEL\n"
                    "crispnlp train-words LANG FIT.conllu > MODEL\n"
                    "crispnlp export-words LANG GGUF CLITICS INPUT.conllu\n"
@@ -248,7 +248,8 @@ int main(int argc, char ** argv) {
             auto & o = cfg.runtime;
             o.language = lang;
             string format = "json", text;
-            bool lines = false, provided = false, articles = false, names = false;
+            bool lines = false, provided = false;
+            auto view = ComponentMode::Native;
             for (int i = 3; i < argc; ++i) {
                 string arg = argv[i];
                 auto value = [&]() -> string {
@@ -298,9 +299,11 @@ int main(int argc, char ** argv) {
                 else if (arg == "--format")
                     format = value();
                 else if (arg == "--resolve-names")
-                    names = true;
+                    view = view | ComponentMode::ArabicNames;
+                else if (arg == "--nominal-adverbs")
+                    view = view | ComponentMode::ArabicNominalAdverbs;
                 else if (arg == "--split-articles")
-                    articles = true;
+                    view = view | ComponentMode::ArabicArticles;
                 else if (arg == "--lines")
                     lines = true;
                 else if (arg == "--threads") {
@@ -318,12 +321,12 @@ int main(int argc, char ** argv) {
                 throw invalid_argument("unknown format");
             if (cfg.joint_retag && cfg.joint_model.empty())
                 throw invalid_argument("--joint-retag requires --joint-model");
-            if (names && (lang != "ar" || format != "components"))
-                throw invalid_argument("--resolve-names requires Arabic and --format components");
-            const auto view = names ? (articles ? ComponentMode::ArabicArticlesAndNames : ComponentMode::ArabicNames)
-                                    : (articles ? ComponentMode::ArabicArticles : ComponentMode::Native);
-            if (articles && (lang != "ar" || format != "components"))
-                throw invalid_argument("--split-articles requires Arabic and --format components");
+            if (view != ComponentMode::Native && (lang != "ar" || format != "components")) {
+                const auto flag = (view | ComponentMode::ArabicNames) == view ? "--resolve-names"
+                                : (view | ComponentMode::ArabicArticles) == view ? "--split-articles"
+                                : "--nominal-adverbs";
+                throw invalid_argument(string(flag) + " requires Arabic and --format components");
+            }
             if (provided && lines) throw invalid_argument("--lines reads stdin only");
             Analyzer analyzer(cfg);
             auto emit = [&]() {

@@ -20,7 +20,18 @@ struct AnalyzedWord {
     std::string form, upos, lemma, feats;
 };
 
-enum class ComponentMode { Native, ArabicArticles, ArabicNames, ArabicArticlesAndNames };
+// Combine independent, opt-in conventions with |. Native is the identity.
+enum class ComponentMode : unsigned {
+    Native = 0,
+    ArabicArticles = 1,
+    ArabicNames = 2,
+    ArabicArticlesAndNames = 3,
+    ArabicNominalAdverbs = 4,
+};
+
+constexpr ComponentMode operator|(ComponentMode a, ComponentMode b) {
+    return static_cast<ComponentMode>(static_cast<unsigned>(a) | static_cast<unsigned>(b));
+}
 
 struct Component {
     size_t token, start_byte, end_byte; // zero-based parent and half-open UTF-8 byte range
@@ -37,7 +48,8 @@ struct Document {
     // Native uses literal components when fully tagged, otherwise the written token.
     // For Arabic input only, ArabicArticles can separate a written DET from a nominal.
     // ArabicNames projects one unknown component to PROPN using native PER or LOC evidence.
-    // ArabicArticlesAndNames enables both rules. All views use original UTF-8 bytes.
+    // ArabicNominalAdverbs reads selected time and place adpositions as NOUN.
+    // All views use the original UTF-8 bytes.
     std::vector<Component> components(ComponentMode mode = ComponentMode::Native) const;
     std::string components_json(ComponentMode mode = ComponentMode::Native) const;
     std::string expanded_conllu() const;

@@ -45,17 +45,15 @@ def check(lang, sample):
         invalid = [*args, "native", "--split-articles", sample]
     else:
         invalid = [*args, "components", "--split-articles", sample]
-    result = subprocess.run(invalid, capture_output=True)
-    assert result.returncode and b"--split-articles requires" in result.stderr
-    result = subprocess.run(["--resolve-names" if x == "--split-articles" else x for x in invalid],
-                            capture_output=True)
-    assert result.returncode and b"--resolve-names requires" in result.stderr
+    for flag in ("--split-articles", "--resolve-names", "--nominal-adverbs"):
+        result = subprocess.run([flag if x == "--split-articles" else x for x in invalid], capture_output=True)
+        assert result.returncode and (flag + " requires").encode() in result.stderr
     # One overlong sentence between two regular ones. Keep document offsets
     # across multiple cuts and reset them on the next input line.
     word = {"la": "horto", "ar": "بالقلم", "he": "שָׁלוֹם", "grc": "λόγος", "fa": "کتاب"}[lang]
     count = 968 if lang == "ar" else 513
     text = "📜.  " + "\t".join([word] * count) + ".  " + word
-    flags = ["--split-articles", "--resolve-names"] if lang == "ar" else []
+    flags = ["--split-articles", "--resolve-names", "--nominal-adverbs"] if lang == "ar" else []
     output = subprocess.check_output([*args, "components", "--lines", *flags],
                                      input=(text+"\n"+sample+"\n").encode())
     records, next_line = map(json.loads, output.splitlines())
