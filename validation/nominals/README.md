@@ -27,7 +27,7 @@ The motivating count was known before this experiment. No evaluation file suppli
 
 ## Reproduce
 
-Follow the [build and model instructions](../../README.md#get-started) in a fresh checkout. Use Python 3.10+ with gguf 0.17.1, PyTorch, NumPy, SciPy and requests for scoring. See [the four reference sources and credits](../names/README.md#evaluation-design) for the original terms, projections and overlap limitations.
+Follow the [build and model instructions](../../README.md#get-started) in a fresh checkout of [5ce67e8](https://github.com/CrispStrobe/CrispNLP/tree/5ce67e8eedce8794d51969bb70907fc5b83aafa1). The receipt includes a checksum of the C++ source at that revision. Use Python 3.10+ with gguf 0.17.1, PyTorch, NumPy, SciPy and requests for scoring. See [the four reference sources and credits](../names/README.md#evaluation-design) for the original terms, projections and overlap limitations.
 
 ```sh
 set -eu

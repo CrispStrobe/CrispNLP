@@ -23,7 +23,7 @@ The [checker](../../scripts/check_surface_names.py) runs ordinary JSON, JSON wit
 
 ## Reproduce
 
-Use the [README build and models](../../README.md#get-started) in a fresh checkout. Scoring requires Python 3.10+, gguf 0.17.1, PyTorch, NumPy, SciPy and requests. Runtime analysis uses C++ and the existing Arabic model only.
+Use the [README build and models](../../README.md#get-started) in a fresh checkout of [b2f8d2c](https://github.com/CrispStrobe/CrispNLP/tree/b2f8d2c63c8d28452c3f09e7b3d9c589fbc777f3). The receipt includes a checksum of the C++ source at that revision. Scoring requires Python 3.10+, gguf 0.17.1, PyTorch, NumPy, SciPy and requests. Runtime analysis uses C++ and the existing Arabic model only.
 
 ```sh
 set -eu
@@ -43,4 +43,25 @@ for corpus in ar_pud padt; do
 done
 python3 scripts/check_surface_names.py surface.json
 cmp surface.json validation/surface-names/surface.json
+```
+
+## Which word boundaries match the reference?
+
+The [boundary audit](boundaries.json) keeps the **same reference words** as the written POS table above and changes only the model output. In particular, PADT still groups clitics into surface words. Its component scores here differ from the [evaluation against annotated components](../names/README.md).
+
+| Fixed reference | Written boundary F1 | Component boundary F1 | Spans recovered | Spans lost | Component POS F1 | Component POS F1 with names |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Arabic PUD | 80.90% | 93.39% | 3,520 | 158 | 74.27% | 77.76% |
+| IAHLT morphology | 100.00% | 98.30% | 0 | 34 | 63.90% | 66.10% |
+| Arabic PADT | 99.97% | 83.83% | 0 | 2,649 | 79.80% | 77.56% |
+
+On PUD, 4,969 missed reference spans fell inside a larger native token and 15 covered fragments. Splitting recovered 876 noun spans, 788 adpositions, 655 pronouns and 612 coordinating conjunctions among the 3,520 recovered spans. It broke 67 proper names among the 158 losses. Even after resolving names, 3,201 of the 19,125 matched component intervals had the wrong POS. Splitting and tagging both need improvement to reach 95% joint F1.
+
+On PADT, only three eligible written spans were missing. Splitting could recover none of them and broke 1,460 noun spans alone. On the five IAHLT articles, every eligible reference word already had a matching native interval. These are differences between annotation conventions. Select the output contract before evaluating on a new collection.
+
+To reproduce the audit, use a checkout containing the [audit script](../../scripts/check_surface_boundaries.py) and the same build, data and Python environment as above. The script verifies the written baseline, checks that name resolution preserves intervals and accounts for every gain and loss by reference tag.
+
+```sh
+python3 scripts/check_surface_boundaries.py boundaries.json
+cmp boundaries.json validation/surface-names/boundaries.json
 ```
