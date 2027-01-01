@@ -20,6 +20,11 @@ struct AnalyzedWord {
     std::string form, upos, lemma, feats;
 };
 
+struct Component {
+    size_t token, start_byte, end_byte; // zero-based parent and half-open UTF-8 byte range
+    std::string text, upos;
+};
+
 struct Document {
     Doc native;
     std::vector<Reading> readings;
@@ -27,6 +32,9 @@ struct Document {
     std::vector<std::vector<size_t>> children;
     // Optional ordered words per original token. Restored letters have no independent byte offsets.
     std::vector<std::vector<AnalyzedWord>> words;
+    // A native tag for each literal component, falling back to the complete written token.
+    std::vector<Component> components() const;
+    std::string components_json() const;
     std::string expanded_conllu() const;
     std::string json() const;
     std::string conllu() const;

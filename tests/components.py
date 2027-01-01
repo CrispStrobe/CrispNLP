@@ -1,0 +1,47 @@
+"""Check source bytes, parent indices and native component tags on five languages."""
+import json
+from pathlib import Path
+import subprocess
+
+ROOT = Path(__file__).resolve().parents[1]
+CLI = ROOT/"build/crispnlp"
+ARABIC = "📜 وكتب محمد بالقلم. فقرأ عمر الكتاب؟"
+
+
+def check(lang, sample):
+    model = ROOT/"inputs"/(lang+".gguf")
+    args = [CLI, "analyze", lang, "--model", model, "--format"]
+    native = json.loads(subprocess.check_output([*args, "native", sample]))
+    data = subprocess.check_output([*args, "components", "--lines"], input=(sample+"\n"+sample+"\n").encode())
+    first, second = data.splitlines()
+    assert first == second
+    parts = json.loads(first)
+    source = sample.encode()
+    expected = []
+    for i, token in enumerate(native["tokens"]):
+        start, end = token["start"], token["end"]
+        assert source[start:end].decode() == token["text"]
+        texts, tags = token.get("segments", []), token.get("segment_pos", [])
+        if len(texts) < 2 or "".join(texts) != token["text"] or not tags:
+            texts, tags = [token["text"]], [token["pos"]]
+        for text, tag in zip(texts, tags, strict=True):
+            stop = start + len(text.encode())
+            assert source[start:stop].decode() == text
+            expected.append(dict(token=i, start_byte=start, end_byte=stop, text=text, upos=tag))
+            start = stop
+        assert start == end
+    assert parts == expected and parts
+    if lang == "ar":
+        evaluator = ROOT/"build/runtime/eval-crisp-ar"
+        raw = subprocess.check_output([evaluator, model, lang, "--component-spans"], input=(sample+"\n").encode())
+        spans = [f'{p["start_byte"]}:{p["end_byte"]}:{p["upos"]}' for p in parts]
+        assert len(parts) > len(native["tokens"]) and spans == raw.decode().split()
+    print(lang, len(native["tokens"]), "tokens,", len(parts), "components")
+
+
+if __name__ == "__main__":
+    if not __debug__:
+        raise RuntimeError("run with assertions enabled")
+    for line in (ROOT/"data/samples.tsv").read_text().splitlines():
+        lang, text = line.split("\t")
+        check(lang, ARABIC if lang == "ar" else text)

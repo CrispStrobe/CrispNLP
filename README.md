@@ -43,7 +43,7 @@ in ignored directories. Once downloaded, analysis works offline.
 ```sh
 scripts/fetch-runtime.sh
 cmake -S . -B build -DCRISPNLP_EMBED_SOURCE="$PWD/runtime" -DCMAKE_BUILD_TYPE=Release
-cmake --build build --parallel 3 --target crispnlp-cli crisp-ar document-test lemma-test entities-test lexicon-test crispnlp-lexicon crispnlp-prepare crispnlp-ner-data
+cmake --build build --parallel 3 --target crispnlp-cli crisp-ar eval-crisp-ar document-test lemma-test entities-test lexicon-test crispnlp-lexicon crispnlp-prepare crispnlp-ner-data
 ctest --test-dir build -R '^(document|lemma|entities|entity-data|exclude|corpora|context|joint|folds|selector|paradigm|clitics|words|lexicon)$' --output-on-failure
 scripts/fetch.sh models
 build/crispnlp analyze la --model inputs/la.gguf --entities data/entities.tsv 'Marcus in horto librum legit.'
@@ -426,6 +426,26 @@ original GGUF predictions. The original spans always remain available in
   underscores. Generic `other` becomes `dep`. Byte offsets remain document
   relative. Clitics do not become independent syntactic words.
 
+### Read literal clitic tags
+
+```sh
+build/crispnlp analyze ar --model inputs/ar.gguf --format components '📜 وكتب محمد بالقلم. فقرأ عمر الكتاب؟'
+```
+
+`--format components` emits a JSON array, or one array per input line with
+`--lines`. In C++, call `doc.components()` for the same records. Each record
+has a zero-based parent `token`, its original `text`, native `upos` and a
+half-open UTF-8 byte interval `[start_byte, end_byte)`. These offsets count
+bytes from the beginning of the input document, including punctuation and
+spaces. Use the original text when slicing.
+
+Arabic v3 and the optional Biblical Hebrew clitic model can supply
+`segments` and parallel `segment_pos` in the native JSON. A token splits
+only if every part has a tag and the pieces reproduce the original bytes
+in order. All other tokens retain one record with the native surface tag.
+Optional retagging and expanded word models do not change these native
+records. Dependency heads still refer to the written tokens.
+
 ### Embed in a C++ application
 
 Add this checkout with CMake `add_subdirectory` and link to target
@@ -505,10 +525,10 @@ build/crispnlp analyze he --model inputs/he-biblical-clitics.gguf --format nativ
 ## How this uses CrispEmbed
 
 The [runtime checkout](scripts/fetch-runtime.sh) pins
-[CrispEmbed 7b2febb5](https://github.com/CrispStrobe/CrispEmbed/tree/7b2febb5ba716a91116e9480ad480642bbfd7784)
+[CrispEmbed 5bee95b1](https://github.com/CrispStrobe/CrispEmbed/tree/5bee95b197fecd00488804545d30c8d353e16768)
 and its ggml submodule. CMake builds the standalone `tools/arabic_nlp`
 target `crisparabic`. Despite the historical name it supports all five
-languages. The wrapper calls [Pipeline::process](https://github.com/CrispStrobe/CrispEmbed/blob/7b2febb5ba716a91116e9480ad480642bbfd7784/src/nlp/pipeline.h)
+languages. The wrapper calls [Pipeline::process](https://github.com/CrispStrobe/CrispEmbed/blob/5bee95b197fecd00488804545d30c8d353e16768/src/nlp/pipeline.h)
 in-process. It keeps the original document intact. No subprocess, Python
 interpreter or HTTP server is needed for inference or training.
 

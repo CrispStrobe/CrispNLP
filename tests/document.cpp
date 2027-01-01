@@ -18,6 +18,31 @@ template <class F> void rejects(F f) {
 }
 int main(int argc, char ** argv) {
     check(argc == 2);
+    {
+        Document doc;
+        doc.native.text = "📜 وكتب";
+        auto & token = doc.native.tokens.emplace_back();
+        token.start = 5;
+        token.end = doc.native.text.size();
+        token.text = "وكتب";
+        token.pos = "VERB";
+        token.segments = {"و", "كتب"};
+        token.segment_pos = {"CCONJ", "VERB"};
+        auto parts = doc.components();
+        check(parts.size() == 2 && parts[0].start_byte == 5 && parts[0].end_byte == 7);
+        check(parts[1].start_byte == 7 && parts[1].end_byte == token.end && parts[1].token == 0);
+        check(parts[0].upos == "CCONJ" && parts[1].text == "كتب");
+        core_json_value::parse(doc.components_json());
+        token.segment_pos.pop_back();
+        check(doc.components().size() == 1 && doc.components().front().text == token.text);
+        token.segment_pos.push_back("VERB");
+        token.segments[1] = "الكتب";
+        check(doc.components().size() == 1 && doc.components().front().upos == "VERB");
+        token.segments = {token.text.substr(0, 1), token.text.substr(1)};
+        check(doc.components().size() == 1);
+        token.end--;
+        rejects([&] { doc.components(); });
+    }
     for (auto & row : map<string, string>{ { "la", "Marcus Tullius Cicero" },
                                            { "he", "תל אביב" },
                                            { "ar", "ابن سينا" },

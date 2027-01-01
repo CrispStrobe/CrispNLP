@@ -15,7 +15,7 @@ int main(int argc, char ** argv) {
                    "[--word-backoff | --case-model FILE]]]\n"
                    "    [--entities TSV] [--entity-model FILE] [--threads N] [--diacritizer GGUF] [--manifest FILE "
                    "--sha256 HASH]\n"
-                   "    [--format json|native|conllu|expanded] [--lines] [--] [TEXT]\n"
+                   "    [--format json|native|components|conllu|expanded] [--lines] [--] [TEXT]\n"
                    "crispnlp train-case ar FIT.conllu > MODEL\n"
                    "crispnlp train-words LANG FIT.conllu > MODEL\n"
                    "crispnlp export-words LANG GGUF CLITICS INPUT.conllu\n"
@@ -309,7 +309,8 @@ int main(int argc, char ** argv) {
                 } else
                     throw invalid_argument("unexpected argument " + arg);
             }
-            if (format != "native" && format != "json" && format != "conllu" && format != "expanded")
+            if (format != "native" && format != "json" && format != "components" &&
+                format != "conllu" && format != "expanded")
                 throw invalid_argument("unknown format");
             if (cfg.joint_retag && cfg.joint_model.empty())
                 throw invalid_argument("--joint-retag requires --joint-model");
@@ -317,7 +318,9 @@ int main(int argc, char ** argv) {
             Analyzer analyzer(cfg);
             auto emit = [&]() {
                 auto doc = analyzer.process(text);
-                if (format == "expanded")
+                if (format == "components")
+                    cout << doc.components_json() << '\n';
+                else if (format == "expanded")
                     cout << doc.expanded_conllu();
                 else if (format == "conllu")
                     cout << doc.conllu();

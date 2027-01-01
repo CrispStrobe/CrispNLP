@@ -245,6 +245,51 @@ const string & Document::upos(size_t i) const {
     const auto & tag = readings.at(i).upos;
     return tag.empty() ? native.tokens.at(i).pos : tag;
 }
+vector<Component> Document::components() const {
+    vector<Component> result;
+    result.reserve(native.tokens.size());
+    for (size_t i = 0; i < native.tokens.size(); ++i) {
+        const auto & t = native.tokens[i];
+        if (t.start > t.end || t.end > native.text.size() || native.text.compare(t.start, t.end - t.start, t.text))
+            throw invalid_argument("native token does not match the source");
+        const auto & parts = t.segments;
+        bool literal = parts.size() > 1 && parts.size() == t.segment_pos.size();
+        size_t used = 0;
+        for (size_t j = 0; literal && j < parts.size(); ++j) {
+            const auto & part = parts[j];
+            literal = !part.empty() && !t.segment_pos[j].empty() &&
+                      (static_cast<unsigned char>(part.front()) & 0xc0) != 0x80 &&
+                      t.text.compare(used, part.size(), part) == 0;
+            used += part.size();
+        }
+        if (!literal || used != t.text.size()) {
+            result.push_back({i, t.start, t.end, t.text, t.pos});
+            continue;
+        }
+        size_t cursor = t.start;
+        for (size_t j = 0; j < parts.size(); ++j) {
+            const auto end = cursor + parts[j].size();
+            result.push_back({i, cursor, end, parts[j], t.segment_pos[j]});
+            cursor = end;
+        }
+    }
+    return result;
+}
+
+string Document::components_json() const {
+    ostringstream out;
+    out << '[';
+    bool first = true;
+    for (const auto & c : components()) {
+        if (!first) out << ',';
+        first = false;
+        out << "{\"token\":" << c.token << ",\"start_byte\":" << c.start_byte << ",\"end_byte\":" << c.end_byte
+            << ",\"text\":" << quote(c.text) << ",\"upos\":" << quote(c.upos) << '}';
+    }
+    out << ']';
+    return out.str();
+}
+
 string Document::json() const {
     ostringstream out;
     out << "{\"native\":" << native.json() << ",\"readings\":[";
