@@ -559,7 +559,8 @@ Every mark, bare position and ending on a scored word must agree with the editio
 |---|---:|---:|
 | Independent GRU alone | 77.12% | 77.35% |
 | [GRU with fitted embeddings](validation/sentence/standalone/README.md#fitting-the-gru-to-an-edition) | 78.17% | 81.92% |
-| [GRU with fitted output alone](validation/sentence/standalone/README.md#fitting-the-output-layer) | — | 83.66% |
+| [GRU with fitted output alone](validation/sentence/standalone/README.md#fitting-the-output-layer) | 78.88% | 83.66% |
+| [GRU with embeddings and fitted output](validation/sentence/standalone/README.md#fitting-embeddings-before-the-output-layer) | 78.23% | 83.95% |
 | [Single GRU with C++ calibration](validation/sentence/standalone/README.md#calibrating-one-gguf-in-c) | — | 84.01% |
 | Single GRU with fitted embeddings and refitted profile | — | 84.85% |
 | [Two independent Q8s with context](validation/sentence/standalone/README.md#source-conditioned-gru) | 80.05% | 84.89% |
@@ -574,10 +575,17 @@ Every mark, bare position and ending on a scored word must agree with the editio
 | Adapted reader with fitted embeddings and frozen profile | 84.64% | 90.45% |
 | [Adapted reader with fitted output and cross-fitted profile](validation/sentence/standalone/README.md#which-profile-to-use) | — | 90.47% |
 
+Without any labels from the scored editions, the [shared output fit](validation/sentence/standalone/README.md#one-fixed-gguf-without-a-target-edition-sample)
+improved the single Q8 by 349 words. It gained 865 across seven works and
+lost 516 on al-Maghāzī. A separate export from the calibration reports
+reproduced the 7,665,056-byte model exactly.
+
 With 3,844 labels, fitting the GRU output layer gained 1,009 exact words
 across eight wins without a separate profile. Reusing the original profile
 after that change cost 516 matches against the original profiled reader.
-For a single model with a profile, fitted embeddings still scored highest.
+Updating the embeddings before fitting the output added 47 matches without
+a profile. For a single model with a profile, fitted embeddings alone
+still scored highest.
 The new Ichkil-derived combination gained just four words over the earlier
 embedding result. Of its 387-word lead over matched Ichkil, 313 came from
 one work, al-Maghāzī. The editions lack independent review.

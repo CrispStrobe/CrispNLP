@@ -9,7 +9,7 @@ Track each language, period and task separately. For a claim above 95%, require 
 
 ## Native models
 
-- Compare [output fitting](validation/sentence/standalone/README.md#fitting-the-output-layer) with embedding updates and a joint fit on the same disjoint samples. Extend the penalty grid below 4 using training works alone. Check the original model and correction identities during export. Measure the independent reader on newly reviewed works and report the Ichkil-derived combination separately, with and without al-Maghāzī.
+- Test the [shared output correction](validation/sentence/standalone/README.md#one-fixed-gguf-without-a-target-edition-sample) on independently reviewed works. Diagnose the 508 additional mark-choice errors on al-Maghāzī. Try a conservative update for uncertain readings, select it on training works alone and report regressions by work. Keep both existing shared and same-edition comparisons out of model selection.
 
 - Compare [native single-reader calibration](validation/sentence/standalone/README.md#calibrating-one-gguf-in-c) with embedding adaptation on disjoint sample blocks and reviewed editions. Hold out the same reports for every method. Check whether an out-of-sample profile fit reduces lost matches on Aḥkām al-Qurʾān and whether embedding changes preserve placement across editions. Track the 512-word gap to matched Ichkil and the size of each per-edition file.
 

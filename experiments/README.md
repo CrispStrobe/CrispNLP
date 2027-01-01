@@ -1192,6 +1192,43 @@ The [live CLI test](test_crossfit_cli.py) expects a build directory containing t
 python test_crossfit_cli.py "$reports/output" cli.json
 ```
 
+### Fitting the embeddings and output in sequence
+
+Use this offline training path with the private source-conditioned GRU checkpoint. The final reader uses the existing native GGUF decoder. Inference requires neither the training probe nor Python. A model fitted for one edition assumes that edition’s marking conventions. Keep the pointed sample and all training caches private and separate from any scored reports.
+
+The [two-stage recipe](../validation/sentence/standalone/dual/dual-recipe.json) selects the correction independently for the single GGUF and for the GGUF with a refitted profile. These choices may differ. The script checks the checkpoint and training record against the recipe, trains the source and character embeddings, exports a temporary Q8 probe, and fits the last layer on the **updated** hidden values. A penalty of zero in this recipe means to skip the second fit. For any positive penalty the last-layer change is scaled by the selected fraction before export. The profile, when requested, is always fitted from the final GGUF. Each run writes an audit record and requires a fresh destination.
+
+From the same hosted build directory as [the output experiment](#fitting-the-output-layer-in-c), use normalized pointed reports, one per line.
+
+```sh
+tool=../../experiments/restore_arabic.sh
+recipe=../../validation/sentence/standalone/dual/dual-recipe.json
+python ../../experiments/dual_fit.py runtime ./crispnlp-tashkeel trained-gru sample.txt "$recipe" reader --keep-embedding
+bash "$tool" --vowel-spelling --final-tanwin --base reader/reader.gguf < reports.txt
+python ../../experiments/dual_fit.py runtime ./crispnlp-tashkeel trained-gru sample.txt "$recipe" profiled --profile --reuse reader
+bash "$tool" --solo profiled/edition.solo profiled/reader.gguf < reports.txt
+```
+
+The optional `--keep-embedding` flag keeps `embedding.pt` in the output directory so another fit can reuse the same first-stage weights. Keep it with the private training files. For inference, copy only `reader.gguf` and the matching `edition.solo` if requested. The `--reuse` option takes the earlier output directory and checks its checkpoint digest, original training identities and normalized sample digest. Omitting both options trains a fresh embedding for each run. Small differences across CPU runs can change the eventual output correction.
+
+For the full [comparison](../validation/sentence/standalone/README.md#fitting-embeddings-before-the-output-layer), use the original `batch`, `pair-cache`, `ilam` and `hidden` directories from the output experiment. The `dual` directory contains private fitted checkpoints and hidden vectors. Publish only aggregate JSON. The fixed comparison needs the archived `embedding/` directory from the earlier embedding fit. It trains on two development works, uses no evaluation labels for fitting and discards its temporary exports. The original shared GGUF supplies the frozen embedding. Comparing a fresh fit against that reference records the maximum score difference, changed top labels and changed lines.
+
+```sh
+ref=../../validation/sentence/standalone/embeddings/embeddings.json
+python ../../experiments/test_dual_fit.py
+python ../../experiments/cache_dual_fit.py runtime ./crispnlp-tashkeel batch pair-cache ilam trained-gru "$ref" dual
+python ../../experiments/evaluate_dual_fit.py runtime ./crispnlp-tashkeel batch pair-cache ilam hidden trained-gru dual "$ref" results
+python ../../experiments/evaluate_fixed_fit.py runtime ./crispnlp-tashkeel batch pair-cache ilam hidden trained-gru "$ref" embedding results
+```
+
+To rebuild the [fixed winner](../validation/sentence/standalone/README.md#one-fixed-gguf-without-a-target-edition-sample), use the original checkpoint, the pinned panel manifest and its calibration file. No scored edition, external profile or hidden-state cache is required. The exporter checks both the correction and GGUF digests before creating the destination. It will refuse a different model or an existing file.
+
+```sh
+python ../../experiments/rebuild_fixed_fit.py runtime ./crispnlp-tashkeel batch trained-gru \
+    ../../validation/sentence/standalone fixed-reader.gguf
+bash "$tool" --vowel-spelling --final-tanwin --base fixed-reader.gguf < reports.txt
+```
+
 ### Checking confidence before a vowel edit
 
 The optional confidence check considers the two winners from a single beam. One uses the scores before applying the shared mark network, the other uses the complete pattern scores. If they differ, the decoder can reject the edit and return the earlier winner. Both decisions preserve the same bare positions. See the [paired confidence results](../validation/sentence/standalone/README.md#checking-confidence-before-a-vowel-edit).

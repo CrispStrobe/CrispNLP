@@ -2251,6 +2251,163 @@ def check_output_fit():
     assert live == expected
 
 
+def check_two_stage():
+    root = "standalone/"
+    parent = load(root+"embeddings/embeddings")
+    previous = load(root+"embeddings/edition-eval")["modes"]
+    old_solo = load(root+"embeddings/solo")
+    old_fit = load(root+"output/output-eval")
+    size = load(root+"sequence/gru-fit")["q8_0"]["bytes"]
+
+    def sha(path):
+        return hashlib.sha256((ROOT/(root+path+".json")).read_bytes()).hexdigest()
+
+    def compare(candidate, prior, source):
+        assert candidate["works"].keys() == prior["works"].keys()
+        for key, row in candidate["works"].items():
+            ref = prior["works"][key]
+            assert row["reports"] == ref["reports"] and row["previous"] == ref[source]
+
+    def best(options, rows):
+        assert all(len(row) == len(options) for row in rows)
+        totals = [sum(col) for col in zip(*rows, strict=True)]
+        return totals.index(max(totals)), totals
+
+    fixed = load(root+"dual/fixed-fit")
+    assert fixed["embeddings"] == sha("embeddings/embeddings") and fixed["hidden"] == sha("output/output-cache")
+    assert fixed["labels"] == parent["editions"]["fixed"]["words"] == 8057
+    receipt = load(root+"dual/rebuild")
+    assert receipt["recipe"] == sha("dual/fixed-fit")
+    assert receipt["reports"] == parent["editions"]["fixed"]["reports"]
+    assert receipt["labels"] == fixed["labels"] and len(bytes.fromhex(receipt["sample"])) == 32
+    assert fixed["models"]["output"].items() <= receipt.items()
+    assert fixed["winner"] == fixed["selected"]["output"]
+    drift = fixed["embedding_drift"]
+    assert drift["maximum"] >= 0
+    assert drift["panels"].keys() == parent["editions"]["fixed"]["scores"].keys()
+    for scores in drift["panels"].values():
+        assert scores.keys() == {"fresh", "restored"}
+        for row in scores.values():
+            assert min(row["maximum"], row["changed"], row["lines"]) >= 0
+        assert scores["restored"]["maximum"] <= .001 and scores["restored"]["lines"] == 0
+    assert fixed["models"]["embedding"]["sha256"] == parent["editions"]["fixed"]["model"]
+    assert fixed["models"]["original"]["sha256"] == load(root+"output/output-cache")["model"]
+    options = fixed["options"]
+    assert options == [[False, 0, 0], [True, 0, 0]] + [
+        [e, p, m] for e in (False, True) for p in (1024, 256, 64, 16, 4) for m in (.5, 1)]
+    assert fixed["selection"].keys() == old_fit["selection"].keys()
+    for key, row in fixed["selection"].items():
+        assert row["train"] != key and row["labels"] == fixed["selection"][row["train"]]["words"]
+        assert row["words"] == sum(old_fit["selection"][key][k] for k in ("labels", "words"))
+        assert all(0 <= v <= row["words"] for v in row["counts"])
+    winner, totals = best(options, [v["counts"] for v in fixed["selection"].values()])
+    assert fixed["winner"] == winner and fixed["selected"]["original"] == 0 and fixed["selected"]["embedding"] == 1
+    assert fixed["selected"].keys() == fixed["models"].keys() == {"original", "embedding", "output", "dual"}
+    for kind, record in fixed["models"].items():
+        assert record["bytes"] == size and len(bytes.fromhex(record["sha256"])) == 32
+        if kind in ("output", "dual"):
+            ids = [i for i, (emb, penalty, _) in enumerate(options) if emb == (kind == "dual") and penalty]
+            assert fixed["selected"][kind] == max(ids, key=totals.__getitem__)
+            assert len(bytes.fromhex(record["correction"])) == 32
+    assert fixed["results"].keys() == {"eight", "extra"}
+    for group, models in fixed["results"].items():
+        assert models.keys() == {"output", "dual"}
+        prior = previous["fixed"][group]["single_after"]
+        for tests in models.values():
+            assert tests.keys() == {"original", "embedding", "ichkil"}
+            for tag, pair in tests.items():
+                check_report_errors(pair)
+                compare(pair, prior["ichkil" if tag == "ichkil" else "before"],
+                        "standalone" if tag == "embedding" else "previous")
+                for key, row in pair["works"].items():
+                    assert row["standalone"] == tests["original"]["works"][key]["standalone"]
+
+    cache = load(root+"dual/dual-cache")
+    recipe = load(root+"dual/dual-recipe")
+    results = load(root+"dual/dual-eval")
+    assert cache["embeddings"] == sha("embeddings/embeddings") and cache["pair"] == sha("sequence/pair-cache")
+    assert recipe["cache"] == sha("dual/dual-cache") and results["recipe"] == sha("dual/dual-recipe")
+    assert results["retrain"]["max_parameter_difference"] >= 0
+    for mode in ("alone", "profile"):
+        fresh = results["retrain"][mode]
+        assert type(fresh["same_profile"]) is bool and type(fresh["same_correction"]) is bool
+        assert 0 <= fresh["exact"] <= 1141 and 0 <= fresh["changed_lines"] <= 23
+        if not fresh["changed_lines"]:
+            assert fresh["exact"] == results["main"]["extra"]["pairs"][mode]["embedding"]["total"]["standalone"]["exact"]
+    assert results["hidden"] == sha("output/output-cache")
+    assert recipe["inputs"] == {"gru.pt": parent["checkpoint"], "gru-fit.json": parent["fit"]}
+    assert recipe["grid"] == [[0, 0]]+[[p, m] for p in (256, 64, 16, 4, 2, 1) for m in (.5, 1)]
+    assert recipe["selection"].keys() == old_fit["selection"].keys()
+    assert recipe["selected"].keys() == {"alone", "profile"}
+    for mode, choice in recipe["selected"].items():
+        rows = []
+        for key, row in recipe["selection"].items():
+            assert row["words"] == old_fit["selection"][key]["words"]
+            assert all(0 <= x <= row["words"] for x in row["counts"][mode])
+            rows.append(row["counts"][mode])
+        winner, _ = best(recipe["grid"], rows)
+        assert choice == recipe["grid"][winner]
+    assert cache["blocks"].keys() == {"main", "second", "third", "pooled"}
+    for block, trials in cache["blocks"].items():
+        expected = set(old_fit["main"]["eight"]["works"])
+        if block == "main":
+            expected.update(old_fit["selection"])
+            expected.update(old_fit["main"]["extra"]["works"])
+        assert trials.keys() == expected
+        for key, item in trials.items():
+            n = cache["blocks"]["main"][key]["stop"]
+            a, b = {"main": (0, 1), "second": (1, 2), "third": (2, 3), "pooled": (0, 3)}[block]
+            assert n > 0 and (item["start"], item["stop"]) == (n*a, n*b)
+            assert len(bytes.fromhex(item["sha256"])) == 32 and 0 <= item["maximum"] < .001
+            assert 0 <= item["changed"] <= item["positions"]
+            if block == "main":
+                assert len(bytes.fromhex(item["checkpoint"])) == 32
+                prior = old_fit["selection"].get(key) or parent["editions"][key]
+                assert item["labels"] == (prior["labels"] if key in old_fit["selection"] else prior["words"])
+            else:
+                assert item["labels"] == old_fit["samples"][block]["works"][key]["labels"]
+    assert sum(v["positions"] for v in cache["blocks"]["main"].values()) == 119949
+    for section in ("main", "samples"):
+        assert results[section].keys() == old_fit[section].keys()
+        for group, report in results[section].items():
+            prior = old_fit[section][group]
+            assert report["works"].keys() == prior["works"].keys()
+            assert report["pairs"].keys() == {"alone", "profile"}
+            for key, trial in report["works"].items():
+                n = cache["blocks"]["main"][key]["stop"]
+                assert trial["start"] == n*(1 if section == "main" else 3)
+                assert trial["reports"] == prior["pairs"]["output"]["before"]["works"][key]["reports"]
+                assert trial["models"].keys() == {"alone", "profile"}
+                for mode, data in trial["models"].items():
+                    if recipe["selected"][mode][0]:
+                        assert len(bytes.fromhex(data["correction"])) == 32
+                    else:
+                        assert data["correction"] is None
+                    if mode == "profile":
+                        assert len(bytes.fromhex(data["profile"])) == 32
+                    if section == "main":
+                        assert data["bytes"] == size and 0 <= data["maximum"] < .001 and data["changed"] >= 0
+                        if group == "extra":
+                            assert data["live"]
+                    elif group == "first":
+                        assert data["correction"] == results["main"]["eight"]["works"][key]["models"][mode]["correction"]
+            for mode, tests in report["pairs"].items():
+                assert tests.keys() == ({"embedding", "ichkil", "output"} if mode == "alone" else {"embedding", "ichkil"})
+                for tag, pair in tests.items():
+                    check_report_errors(pair)
+                    assert pair["works"].keys() == report["works"].keys()
+                    for key, row in pair["works"].items():
+                        assert row["standalone"] == tests["embedding"]["works"][key]["standalone"]
+                    if tag == "ichkil":
+                        compare(pair, prior["pairs"]["output"]["ichkil"], "previous")
+                    elif tag == "output":
+                        compare(pair, prior["pairs"]["output"]["before"], "standalone")
+                    elif section == "main":
+                        ref = (old_solo[group]["refit"]["tuned"] if mode == "profile"
+                               else previous["local"][group]["single_after"]["before"])
+                        compare(pair, ref, "standalone")
+
+
 def check_edit_gate():
     root = "standalone/attention/"
     for compact in (False, True):
@@ -2548,6 +2705,7 @@ def check():
     check_reading_votes()
     check_gru_edition()
     check_output_fit()
+    check_two_stage()
     from summarize_joint_profiles import totals
     assert totals(load("standalone/transfer/joint-auto")) == load("standalone/transfer/joint-totals")
     check_edit_gate()

@@ -1470,3 +1470,77 @@ We kept the same 8,289-word suffix and varied which earlier reports supplied lab
 Reusing the single-reader profile after changing the output layer hurt in every block. Cross-fitting changed the original profiled result by −42, +12, +35 and −4 words. All four report intervals included zero. These are repeated development comparisons on unreviewed sources. They cannot establish accuracy on new editions.
 
 The [command-line reproduction](output/cli.json) started from pointed samples and the private original checkpoint. On all nine works the [live test](../../../experiments/test_crossfit_cli.py) reproduced each output correction and adapted profile byte for byte. It exported a fresh GGUF for each work and matched the cached exact-word counts and denominators through the native `--stack` wrapper.
+
+## Fitting embeddings before the output layer
+
+The [two-stage fit](../../../experiments/README.md#fitting-the-embeddings-and-output-in-sequence) first updates the source and character vectors on the pointed sample. It exports a Q8 with those new vectors, extracts the 192 values at the input to the classifier, and trains the 15-way mark classifier on the same reports. Each final GGUF still runs one GRU. A separate profile, where requested, is refitted after the last change to the model.
+
+The [native feature check](dual/dual-cache.json) covered 35 embedding fits. Eleven used the first fifth of each work (two for selection, eight for comparison and Iʿlām separately). The other 24 used the second, third or pooled blocks from the eight works. All nine main evaluation works reproduced the earlier embedding score files byte for byte. Across 359,340 letter positions including repeated passages, reconstructing the classifier scores independently gave a maximum absolute error of 0.0000105 and changed no top labels.
+
+### Selecting the second fit
+
+We used only Akhlāq and Kashf to choose the penalty and the fraction of the output update. For each of the two ways to serve the model, the [selection record](dual/dual-recipe.json) includes the embedding baseline and 12 alternatives. Penalties were 256, 64, 16, 4, 2 and 1, each at half and full strength. We maximized total exact words on the 6,231-word calibration suffix, preferring the unchanged output layer, then the stronger penalty and smaller change on a tie. Neither selection used the scores on the eight other works or Iʿlām.
+
+| Deployment | Embedding fit | Selected second fit | Exact hits before → after |
+|---|---|---|---:|
+| Single GGUF | Source and letter vectors | Penalty 2, full change | 4,709 → 5,131 |
+| GGUF plus refitted profile | Source and letter vectors | Penalty 1, half change | 5,148 → 5,162 |
+
+### Effect on whole words
+
+The [paired comparisons](dual/dual-eval.json) use the same calibration reports and scored suffixes for all variants. The baselines here are the earlier embedding and output fits, each trained separately.
+
+| Single reader | Eight works / 15,998 | Iʿlām / 1,141 |
+|---|---:|---:|
+| Embeddings | 13,106 | 901 |
+| Output | 13,384 | 928 |
+| Embeddings then output | 13,431 (83.95%) | 908 (79.58%) |
+| Embeddings and refitted profile | **13,575 (84.85%)** | **954 (83.61%)** |
+| Embeddings then output and refitted profile | 13,559 (84.75%) | 948 (83.09%) |
+| Equally calibrated Ichkil | 14,087 | 970 |
+
+With no separate profile, fitting the embeddings before fitting the output gained 47 words over output fitting alone. It corrected 312 and lost 265. The paired 95% report interval spans −0.03 to +0.60 points, and the gain reversed on Iʿlām (−20). With a profile the extra output fit lost 16 words against the existing embedding baseline (−0.36 to +0.18 points). The strongest single reader with a profile therefore remains the previous embedding fit.
+
+Keeping the same 8,289-word suffix while changing which earlier passages supply the labels gives the following sensitivity check. These supplementary rows use projected scores with native decoding.
+
+| Exact matches | First | Second | Third | Pooled |
+|---|---:|---:|---:|---:|
+| Output alone | 6,980 | 7,016 | 7,013 | 7,085 |
+| Embeddings then output | 6,997 | 7,055 | 7,029 | 7,131 |
+| Embeddings and refitted profile | 7,060 | 7,089 | 7,065 | 7,145 |
+| Embeddings then output and refitted profile | 7,057 | 7,134 | 7,110 | 7,170 |
+
+### Replaying a fit and retraining
+
+All 18 main exports agreed with the separately projected scores at every top label. Maximum absolute error was 0.00000954. Native decoding matched score replay for every line. An initial live Iʿlām check failed because a fresh embedding fit produced different correction bytes. The follow-up kept the [first-stage checkpoint](../../../experiments/README.md#fitting-the-embeddings-and-output-in-sequence). Reusing it with the original pointed sample reproduced both corrections and the profile byte for byte. The live wrapper reproduced both exact counts.
+
+Retraining from the same five reports changed the first-stage parameters by at most 0.00001988. The single model then changed three lines and scored 906 instead of 908. With a profile one line changed and the count remained 948. Preserve the final files or the original first stage to reproduce the scored variant.
+
+## One fixed GGUF without a target-edition sample
+
+The [fixed comparison](dual/fixed-fit.json) asks what can be gained before a reader supplies any pointed text. The development set has 8,057 words across two works. Each fit used one of those works to predict the other. We compared the original model and the embedding fit with half and full classifier updates at penalties 1,024, 256, 64, 16 and 4, with and without embedding adaptation. We selected by the sum of hits in the two directions and froze the choices before scoring the other works.
+
+| Model | Akhlāq / 4,007 | Kashf / 4,050 | Both / 8,057 |
+|---|---:|---:|---:|
+| Original | 2,730 | 2,989 | 5,719 |
+| Embeddings only | 2,875 | 3,039 | 5,914 |
+| Output only, penalty 4 at half strength | 2,858 | 3,133 | **5,991** |
+| Embeddings then output, penalty 256 at half strength | 2,891 | 2,998 | 5,889 |
+
+The winning model retains the original embeddings. After selection we used both calibration works for one shared fit, with the same spelling rules as the original GRU. Evaluation includes the whole of each comparison work, including the first fifth used for fitting in the separate same-edition experiments.
+
+| Fixed reader | Eight works / 19,842 | Iʿlām / 1,411 |
+|---|---:|---:|
+| Original GRU | 15,303 (77.12%) | 1,047 (74.20%) |
+| Embeddings only | 15,510 (78.17%) | 1,104 (78.24%) |
+| Output only | **15,652 (78.88%)** | **1,147 (81.29%)** |
+| Embeddings then output | 15,522 (78.23%) | 1,122 (79.52%) |
+| Original Ichkil Q8 | 16,682 (84.07%) | 1,213 (85.97%) |
+
+The output-only update corrected 991 words and lost 642 against the original GRU (+1.09 to +2.43 points in a paired 95% report interval). It gained 142 matches over the earlier embedding fit (+0.32 to +1.13 points). It gained 865 words across seven works and lost **516** on al-Maghāzī, where errors confined to mark choice rose from 561 to 1,069. It still trailed Ichkil by 1,030 overall and 66 on Iʿlām. The two-stage fit gained only 12 matches over embeddings on the eight works (−0.18 to +0.30 points). These results support keeping the original model available. They do not establish transfer to a fresh genre.
+
+### Reproducing the shared embedding baseline
+
+A first attempt stopped because the freshly trained shared embedding did not reproduce the archived scores. In the follow-up, the largest embedding difference was 0.00000696 and the maximum score difference reached 0.06148. Two letter decisions and two decoded lines changed, one on the calibration passages and one on Naṣb al-rāya. We restored the original folded embedding from the archived GGUF, zeroed the extra source vector and verified the result against the saved logits. The restored maximum score error was zero across the calibration and evaluation passages. The fixed comparison uses that verified baseline.
+
+An independent [rebuild](dual/rebuild.json) read the original training files and 200 calibration reports directly. The native fitter reproduced the selected 11,584-byte output correction and the exporter reproduced the entire 7,665,056-byte GGUF byte for byte. The research model remains private.
