@@ -9,10 +9,51 @@ Track each language, period and task separately. For a claim above 95%, require 
 
 ## Native models
 
+- Test the [shared output correction](validation/sentence/standalone/README.md#one-fixed-gguf-without-a-target-edition-sample) on independently reviewed works. Diagnose the 508 additional mark-choice errors on al-Maghāzī. Try a conservative update for uncertain readings, select it on training works alone and report regressions by work. Keep both existing shared and same-edition comparisons out of model selection.
+
+- Compare [native single-reader calibration](validation/sentence/standalone/README.md#calibrating-one-gguf-in-c) with embedding adaptation on disjoint sample blocks and reviewed editions. Hold out the same reports for every method. Check whether an out-of-sample profile fit reduces lost matches on Aḥkām al-Qurʾān and whether embedding changes preserve placement across editions. Track the 512-word gap to matched Ichkil and the size of each per-edition file.
+
+- Distill the [independent Q8 pair](validation/sentence/standalone/README.md#source-conditioned-gru) into one reader using training works alone. Preserve the previous placement decision as a candidate. Compare exact words and the 2,836 remaining mark-choice errors against the frozen pair, then measure size and runtime on the same inputs.
+
+- Compare the full and source-balanced [sequence scorers](validation/sentence/standalone/README.md#how-much-the-context-model-adds) at equal training budgets. Reserve new calibration works and test whether the small [ending gains](validation/sentence/standalone/README.md#separate-word-ending-weights) survive changes in edition. Report internal readings lost and supplied endings recovered.
+
+- Validate [Arabic reader calibration](validation/sentence/standalone/README.md#calibrating-the-reader-scores) on independently proofread editions. Freeze weights-only transfer and same-edition letter offsets before evaluation. Compare with matched Ichkil and report the lead outside al-Maghāzī. Test whether syntactic context reduces the 1,705 independent vowel-choice errors remaining after [training and sample counts](validation/sentence/standalone/README.md#evidence-from-repeated-words). Compare with the training-only control and track lost matches. Keep the eight development works and the Iʿlām excerpt separate from any new test.
+
+- Test the [frozen Arabic adaptation](validation/sentence/standalone/README.md#arabic-domain-adaptation) against matched Ichkil on an independently reviewed work. Annotate intended bare letters and missing annotations separately. Measure placement and mark choice before selecting an edition policy. Keep both ʿUyūn volumes out of model selection. Test whether a separate placement decision preserves improvements in vowel choice across editions. Compare with the [complete volume results](validation/sentence/standalone/README.md#complete-protected-volumes).
+
+- Evaluate the [fixed costs for internal vowels and endings](validation/sentence/standalone/README.md#smaller-tables-and-separate-edit-costs) on separately reviewed works. Test whether [shared mark patterns](validation/sentence/standalone/README.md#scores-by-training-support) transfer across pointing conventions. Use held-out training works to estimate the reliability of edits on low-frequency readings. Compare that estimate with the [development thresholds](validation/sentence/standalone/README.md#rejected-edits) across works, reporting correct words protected and corrections lost. Keep the 259 reports out of model selection.
+
+- Train Arabic predictors with the same architecture and placement policy as the deployed conditional model in every fold. Keep whole volumes separate and balance pointing conventions across training folds. Compare their bare-label margins and alif transitions with the [two-work transfer experiment](validation/sentence/standalone/README.md#why-placement-failed) before fitting another reranker. Require gains on an independent edition before changing defaults.
+
+- Evaluate [Arabic edition calibration](validation/sentence/standalone/README.md#sensitivity-to-calibration-reports) on new works with disjoint calibration and evaluation passages. Report the amount of supervision. Test whether edits supported by multiple reports transfer more reliably. Separate incomplete annotations from intended bare positions. Keep the al-Ṭūsī control outside all selection.
+
+- Verify the [sentence models](validation/sentence/README.md) with predicted boundaries, held-out works and the same annotation rules as the existing pipeline. Test the Greek dictionary fallback on a second work. Evaluate the Arabic selector on an unseen edition and add candidate readings beyond the two Q8 systems. Keep new editions out of teacher adaptation until the test split and use terms are settled.
+
 - Validate [native lemma gains](validation/lemma/README.md) on independent Greek and Hebrew works. Investigate the 53 missed Wiki boundaries and 429 remaining POS misses including boundary failures with the joint decoder. Inspect lost readings before adjusting fallback priorities.
 - Evaluate [CAMeL Tools](https://camel-tools.readthedocs.io/en/latest/api/disambig/bert.html) for Arabic clitic and feature ambiguity. Compare [UDPipe 1](https://ufal.mff.cuni.cz/udpipe/1) as a C++ reference. Audit annotation schemes before combining candidates.
 - Train a contextual parser with a full relation inventory on the predicted word sequences. Compare with [existing reduced-label attachment](https://github.com/CrispStrobe/CrispEmbed/blob/639e6d40d1c65d539fc3c35358f1fb2e495126bc/docs/validation/nlp/trees/README.md) on identical inputs before testing raw text.
 
+- Test [direct Arabic POS supervision](validation/news-pos/README.md) on
+  independently reviewed news. Audit the 122 missing intervals and
+  101 incorrect tags after [article calibration](validation/news-crossfit/README.md).
+  Separate partial alignments from tokenizer errors. Test context for the
+  30 noun and proper name confusions in both directions. Check whether
+  protecting contextual copula decisions avoids the nine additional PUD
+  losses from VERB to AUX. Evaluate the 189 SCONJ predictions for ADP
+  against an independent annotation guide. Keep PADT as a separate convention.
+- Test the [Arabic name classifier](validation/name-net/README.md) on
+  independently reviewed news with a stated PROPN convention. Measure
+  changes to common nouns and adjectives separately. Keep the current
+  classifier and [union](validation/union-names/README.md) fixed as controls.
+  Review additional X proposals outside IAHLT mentions and collect POS
+  labels for ambiguous nouns. The [larger fit](validation/projectable-names/README.md)
+  increased noun errors on reviewed news. Keep reviewed test documents out of model selection.
+- Verify [Arabic function words](validation/pud-tags/README.md) on independent
+  news with explicit pronoun and determiner guidelines. Check the
+  [context rules](validation/nominal-context/README.md) on reviewed sentences
+  with verbal and auxiliary uses of كان and ليس. Prioritize noun and adjective
+  agreement, including the 106 PUD nouns predicted for adjectives. Preserve
+  the separate PADT baseline.
 - Improve recall on independent Hebrew and Persian entity panels. Inspect
   Arabic token boundaries and the 3,584 training documents excluded after
   overlap screening. Keep [current development results](validation/README.md)

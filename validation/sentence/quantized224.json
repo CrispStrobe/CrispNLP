@@ -1,0 +1,43 @@
+{
+  "probe": "positions 173 max_error 7.62939e-06 changed 0",
+  "reports": 66,
+  "changes": 0,
+  "scores": {
+    "words": 6388,
+    "exact": 5045,
+    "internal": 5553,
+    "marked_letters": 18968,
+    "letters_matched": 17247,
+    "supplied_endings": 5179,
+    "endings_matched": 4431
+  },
+  "compressed": {
+    "f16": {
+      "bytes": 6119872,
+      "words_changed": 0,
+      "scores": {
+        "words": 6388,
+        "exact": 5045,
+        "internal": 5553,
+        "marked_letters": 18968,
+        "letters_matched": 17247,
+        "supplied_endings": 5179,
+        "endings_matched": 4431
+      }
+    },
+    "q8": {
+      "bytes": 3274624,
+      "words_changed": 16,
+      "scores": {
+        "words": 6388,
+        "exact": 5050,
+        "internal": 5555,
+        "marked_letters": 18968,
+        "letters_matched": 17251,
+        "supplied_endings": 5179,
+        "endings_matched": 4434
+      }
+    }
+  },
+  "bytes": 12189824
+}

@@ -1,0 +1,273 @@
+{
+  "width": 224,
+  "attention": 2,
+  "lexical_forms": 0,
+  "device": "cuda",
+  "parameters": 3046658,
+  "history": [
+    {
+      "words": 7282,
+      "exact": 4252,
+      "internal": 5059,
+      "marked_letters": 21878,
+      "letters_matched": 18132,
+      "supplied_endings": 5871,
+      "endings_matched": 4382
+    },
+    {
+      "words": 7282,
+      "exact": 4860,
+      "internal": 5591,
+      "marked_letters": 21878,
+      "letters_matched": 19075,
+      "supplied_endings": 5871,
+      "endings_matched": 4744
+    },
+    {
+      "words": 7282,
+      "exact": 5340,
+      "internal": 5853,
+      "marked_letters": 21878,
+      "letters_matched": 19642,
+      "supplied_endings": 5871,
+      "endings_matched": 4988
+    },
+    {
+      "words": 7282,
+      "exact": 5359,
+      "internal": 5909,
+      "marked_letters": 21878,
+      "letters_matched": 19689,
+      "supplied_endings": 5871,
+      "endings_matched": 5018
+    },
+    {
+      "words": 7282,
+      "exact": 5416,
+      "internal": 5964,
+      "marked_letters": 21878,
+      "letters_matched": 19785,
+      "supplied_endings": 5871,
+      "endings_matched": 5032
+    },
+    {
+      "words": 7282,
+      "exact": 5395,
+      "internal": 5912,
+      "marked_letters": 21878,
+      "letters_matched": 19837,
+      "supplied_endings": 5871,
+      "endings_matched": 5034
+    },
+    {
+      "words": 7282,
+      "exact": 5537,
+      "internal": 6036,
+      "marked_letters": 21878,
+      "letters_matched": 19881,
+      "supplied_endings": 5871,
+      "endings_matched": 5050
+    },
+    {
+      "words": 7282,
+      "exact": 5466,
+      "internal": 5988,
+      "marked_letters": 21878,
+      "letters_matched": 19853,
+      "supplied_endings": 5871,
+      "endings_matched": 5031
+    },
+    {
+      "words": 7282,
+      "exact": 5604,
+      "internal": 6085,
+      "marked_letters": 21878,
+      "letters_matched": 19991,
+      "supplied_endings": 5871,
+      "endings_matched": 5083
+    },
+    {
+      "words": 7282,
+      "exact": 5544,
+      "internal": 6028,
+      "marked_letters": 21878,
+      "letters_matched": 19983,
+      "supplied_endings": 5871,
+      "endings_matched": 5052
+    },
+    {
+      "words": 7282,
+      "exact": 5546,
+      "internal": 6060,
+      "marked_letters": 21878,
+      "letters_matched": 19971,
+      "supplied_endings": 5871,
+      "endings_matched": 5058
+    },
+    {
+      "words": 7282,
+      "exact": 5496,
+      "internal": 5988,
+      "marked_letters": 21878,
+      "letters_matched": 19912,
+      "supplied_endings": 5871,
+      "endings_matched": 5056
+    },
+    {
+      "words": 7282,
+      "exact": 5643,
+      "internal": 6110,
+      "marked_letters": 21878,
+      "letters_matched": 20006,
+      "supplied_endings": 5871,
+      "endings_matched": 5108
+    },
+    {
+      "words": 7282,
+      "exact": 5553,
+      "internal": 6050,
+      "marked_letters": 21878,
+      "letters_matched": 19994,
+      "supplied_endings": 5871,
+      "endings_matched": 5076
+    },
+    {
+      "words": 7282,
+      "exact": 5583,
+      "internal": 6072,
+      "marked_letters": 21878,
+      "letters_matched": 20002,
+      "supplied_endings": 5871,
+      "endings_matched": 5068
+    },
+    {
+      "words": 7282,
+      "exact": 5580,
+      "internal": 6072,
+      "marked_letters": 21878,
+      "letters_matched": 19985,
+      "supplied_endings": 5871,
+      "endings_matched": 5068
+    },
+    {
+      "words": 7282,
+      "exact": 5616,
+      "internal": 6100,
+      "marked_letters": 21878,
+      "letters_matched": 20022,
+      "supplied_endings": 5871,
+      "endings_matched": 5086
+    },
+    {
+      "words": 7282,
+      "exact": 5588,
+      "internal": 6077,
+      "marked_letters": 21878,
+      "letters_matched": 19982,
+      "supplied_endings": 5871,
+      "endings_matched": 5054
+    },
+    {
+      "words": 7282,
+      "exact": 5602,
+      "internal": 6096,
+      "marked_letters": 21878,
+      "letters_matched": 20000,
+      "supplied_endings": 5871,
+      "endings_matched": 5074
+    },
+    {
+      "words": 7282,
+      "exact": 5585,
+      "internal": 6073,
+      "marked_letters": 21878,
+      "letters_matched": 19988,
+      "supplied_endings": 5871,
+      "endings_matched": 5061
+    },
+    {
+      "words": 7282,
+      "exact": 5624,
+      "internal": 6106,
+      "marked_letters": 21878,
+      "letters_matched": 20023,
+      "supplied_endings": 5871,
+      "endings_matched": 5071
+    },
+    {
+      "words": 7282,
+      "exact": 5585,
+      "internal": 6064,
+      "marked_letters": 21878,
+      "letters_matched": 20002,
+      "supplied_endings": 5871,
+      "endings_matched": 5071
+    },
+    {
+      "words": 7282,
+      "exact": 5612,
+      "internal": 6094,
+      "marked_letters": 21878,
+      "letters_matched": 20028,
+      "supplied_endings": 5871,
+      "endings_matched": 5083
+    },
+    {
+      "words": 7282,
+      "exact": 5603,
+      "internal": 6079,
+      "marked_letters": 21878,
+      "letters_matched": 20012,
+      "supplied_endings": 5871,
+      "endings_matched": 5080
+    }
+  ],
+  "selected_epoch": 13,
+  "works": {
+    "ibn-qulawayh/kamil-al-ziyarat/thaqalayn/ar-vocalized": {
+      "words": 5174,
+      "exact": 4171,
+      "internal": 4586,
+      "marked_letters": 15166,
+      "letters_matched": 13842,
+      "supplied_endings": 4221,
+      "endings_matched": 3628
+    },
+    "al-kulayni/al-kafi-vol-2-book-2/thaqalayn/ar-vocalized": {
+      "words": 376,
+      "exact": 271,
+      "internal": 298,
+      "marked_letters": 1127,
+      "letters_matched": 1021,
+      "supplied_endings": 290,
+      "endings_matched": 239
+    },
+    "al-kulayni/al-kafi-vol-2-book-3/thaqalayn/ar-vocalized": {
+      "words": 727,
+      "exact": 509,
+      "internal": 572,
+      "marked_letters": 2356,
+      "letters_matched": 2077,
+      "supplied_endings": 579,
+      "endings_matched": 479
+    },
+    "al-kulayni/al-kafi-vol-2-book-4/thaqalayn/ar-vocalized": {
+      "words": 111,
+      "exact": 94,
+      "internal": 97,
+      "marked_letters": 319,
+      "letters_matched": 307,
+      "supplied_endings": 89,
+      "endings_matched": 85
+    }
+  },
+  "total": {
+    "words": 6388,
+    "exact": 5045,
+    "internal": 5553,
+    "marked_letters": 18968,
+    "letters_matched": 17247,
+    "supplied_endings": 5179,
+    "endings_matched": 4431
+  }
+}

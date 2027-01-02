@@ -43,7 +43,7 @@ in ignored directories. Once downloaded, analysis works offline.
 ```sh
 scripts/fetch-runtime.sh
 cmake -S . -B build -DCRISPNLP_EMBED_SOURCE="$PWD/runtime" -DCMAKE_BUILD_TYPE=Release
-cmake --build build --parallel 3 --target crispnlp-cli crisp-ar document-test lemma-test entities-test lexicon-test crispnlp-lexicon crispnlp-prepare crispnlp-ner-data
+cmake --build build --parallel 3 --target crispnlp-cli crisp-ar eval-crisp-ar document-test lemma-test entities-test lexicon-test crispnlp-lexicon crispnlp-prepare crispnlp-ner-data
 ctest --test-dir build -R '^(document|lemma|entities|entity-data|exclude|corpora|context|joint|folds|selector|paradigm|clitics|words|lexicon)$' --output-on-failure
 scripts/fetch.sh models
 build/crispnlp analyze la --model inputs/la.gguf --entities data/entities.tsv 'Marcus in horto librum legit.'
@@ -426,6 +426,378 @@ original GGUF predictions. The original spans always remain available in
   underscores. Generic `other` becomes `dep`. Byte offsets remain document
   relative. Clitics do not become independent syntactic words.
 
+### Read literal clitic tags
+
+```sh
+build/crispnlp analyze ar --model inputs/ar.gguf --format components '📜 وكتب محمد بالقلم. فقرأ عمر الكتاب؟'
+```
+
+`--format components` emits a JSON array, or one array per input line with
+`--lines`. In C++, call `doc.components()` for the same records. Each record
+has a zero-based parent `token`, its original `text`, native `upos` and a
+half-open UTF-8 byte interval `[start_byte, end_byte)`. These offsets count
+bytes from the beginning of the input document, including punctuation and
+spaces. Use the original text when slicing.
+
+Arabic v3 and the optional Biblical Hebrew clitic model can supply
+`segments` and parallel `segment_pos` in the native JSON. A token splits
+only if every part has a tag and the pieces reproduce the original bytes
+in order. All other tokens retain one record with the native surface tag.
+Optional retagging and expanded word models do not change these native
+records. Dependency heads still refer to the written tokens.
+
+#### Use learned boundaries for Arabic or Hebrew
+
+Pass `--learned-splits` with `--format components` and an active
+`--clitic-model`. To reproduce the modern Hebrew model, use
+`bash scripts/fetch.sh he-training`, `bash scripts/fetch.sh lemma`
+and `bash scripts/fit_hebrew_splits.sh` after building the CLI and
+`crispnlp-prepare`.
+
+```sh
+build/crispnlp analyze he --model inputs/he.gguf --clitic-model out/clitics/he.clitics \
+  --format components --learned-splits 'הוועדה התכנסה בבית.'
+```
+
+For Arabic, the [screened research recipe](validation/learned-splits/README.md#reproduce)
+fits a separate model under the PADT terms.
+
+```sh
+build/crispnlp analyze ar --model inputs/ar.gguf --clitic-model out/local/learned/ar.clitics \
+  --format components --learned-splits --resolve-names 'وكتب محمد رسالة للبيت.'
+```
+
+In C++, set `cfg.clitic_model` before constructing the analyzer. Call
+`doc.components(crispnlp::ComponentMode::LearnedSplits)` and optionally
+combine it with Arabic modes using `|`. When the learned model changes
+a split, every part must have a tag and the original bytes must match
+exactly. Otherwise the native view stays in effect. Use `--format expanded`
+to see restored spellings. The [paired checks](validation/learned-splits/README.md)
+measure boundary changes and POS on the same reference components.
+
+#### Calibrate component POS tags
+
+A second, optional decision uses the contextual word tagger when it
+disagrees with the general model on an identical span. Train it on
+separate labelled calibration sentences using the [C++ recipe](TRAINING.md#component-pos-calibration).
+The [evaluation](validation/component-pos/README.md) compares the same
+boundaries before and after calibration.
+
+```sh
+build/crispnlp analyze ar --model inputs/ar.gguf --format components --learned-splits \
+  --clitic-model out/local/learned/ar.clitics --component-pos out/local/learned/ar.component-pos \
+  'وكتب محمد رسالة للبيت.'
+```
+
+In C++, set `cfg.component_pos_model` to the calibration file and
+`cfg.clitic_model` to its matching clitic model before constructing
+the analyzer. Request `crispnlp::ComponentMode::LearnedSplits` as above.
+The component selector leaves written readings, parent indices, token
+bytes, expanded words and dependency heads unchanged. Omit
+`--component-pos` to keep the original tags on matching partitions.
+
+#### Use the Arabic news classifier
+
+The [direct POS training recipe](validation/news-pos/README.md#reproduce)
+uses the IAHLT Arabic morphology corpus under CC BY-NC-SA 4.0. It produces
+a separate research model. You can [pack it into one GGUF](validation/news-pos/README.md#single-file)
+for offline C++ inference. The public general GGUF has no embedded news
+classifier. Build the research file before running these commands.
+
+```sh
+build/crispnlp pack-news-pos ar inputs/ar.gguf out/news/ar.news-pos out/news/ar.news.gguf
+build/crispnlp analyze ar --model out/news/ar.news.gguf --format components \
+  --news-pos=embedded 'كتبت ليلى عن تونس.'
+```
+
+For separate files use `--model inputs/ar.gguf --news-pos out/news/ar.news-pos`.
+Both forms preserve the component intervals. In C++ set
+`cfg.embedded_news_pos = true` or assign `cfg.news_pos_model`, then use
+`crispnlp::ComponentMode::ArabicNewsPos`. Omit the option for PADT.
+
+| Arabic reference and settings | Before | With news POS |
+| --- | ---: | ---: |
+| Five IAHLT articles, POS accuracy on matching components | 87.53% | **94.71%** |
+| PUD, joint component span and POS F1 | 74.27% | **80.18%** |
+| PUD with built-in names and contextual tags, one GGUF | 82.08% | **83.13%** |
+| PUD with union, learned splits, POS selection and contextual tags | 85.08% | **85.80%** |
+| PADT, joint component span and POS F1 | 92.80% | **86.94%** |
+
+IAHLT supplied 2,407 aligned labels. Only the 2,213 matching spans enter
+the accuracy calculation. See [coverage, fixes and losses](validation/news-pos/README.md)
+before choosing the annotation convention.
+
+#### Repair component boundaries in the Arabic news model
+
+The [boundary training recipe](validation/news-splits/README.md#reproduce)
+builds a 15,776,992-byte research GGUF with the same IAHLT usage terms.
+The decoder can join and separate components within unpointed words.
+It preserves the original written tokens and leaves unchanged spans intact.
+
+```sh
+build/crispnlp analyze ar --model out/splits/ar.boundaries.gguf --format components \
+  --news-pos=embedded --news-splits 'كتبت ليلى عن تونس.'
+```
+
+On the five IAHLT test articles this raised the share of all aligned labels
+recovered with the right POS from 87.08% to **89.95%**. PUD joint F1 rose
+from 80.18% to 82.55%. Adding `--resolve-names=per-loc-org --pud-tags=context`
+raised the single-file PUD score to **85.44%**. Leave both news options off
+for PADT, where the general GGUF scores higher.
+
+In C++ load the new classifier with the same configuration as above and
+request `crispnlp::ComponentMode::ArabicNewsSplits`. This includes the POS
+corrections. Choose one splitter. The news splitter cannot be combined
+with `--split-articles` or `--learned-splits`.
+
+#### Calibrate Arabic news POS across articles
+
+The [cross-fitting recipe](validation/news-crossfit/README.md#reproduce)
+uses the same IAHLT research data and preserves the component boundaries
+above. The new GGUF is 128 bytes larger. It uses the same runtime options.
+
+```sh
+build/crispnlp analyze ar --model out/crossfit/ar.crossfit.gguf --format components \
+  --news-pos=embedded --news-splits 'كتبت ليلى عن تونس.'
+```
+
+On five IAHLT articles this recovered 2,184 of 2,407 aligned labels with
+the correct POS (**90.74%**). Accuracy was **95.58%** on the 2,285
+matching spans alone. For PUD add `--resolve-names=per-loc-org --pud-tags=context`
+to reach **85.85%** joint span and POS F1. For PADT leave both news
+options off. See the [transfer results](validation/news-crossfit/README.md#transfer-across-conventions)
+for the regressions on PADT and modern passages.
+
+#### Handle long sentences in all five languages
+
+The component CLI and `analyzer.components(text)` can process a sentence
+above the contextual model's 512-token limit. For JSON in C++, use
+`analyzer.components_json(text)`. Both methods accept an optional
+`ComponentMode` as the second argument.
+
+Normal input uses one inference pass. On a length error the analyzer checks
+the native sentence boundaries. It retries oversized sentences in windows
+of up to 480 written tokens. It verifies the original token ranges before
+returning document-wide parent indices and UTF-8 byte offsets. Tags near
+a cut have less context. With `--lines`, each line starts a new document.
+
+This recovery applies to component output only. Full syntax still requires
+sentences that fit the model. A single overlong word can still fail.
+
+#### Separate Arabic definite articles
+
+For a tokenizer that treats the written article as a determiner, use
+
+```sh
+build/crispnlp analyze ar --model inputs/ar.gguf --format components --split-articles '📜 وكتب محمد بالقلم. فقرأ عمر الكتاب؟'
+```
+
+The C++ equivalent is `doc.components(crispnlp::ComponentMode::ArabicArticles)`.
+For example, the noun `الكتاب` becomes `ال` (`DET`) and `كتاب` (`NOUN`).
+The extra component keeps the original parent. Its byte range includes
+any vowel marks on the article. After a separately tagged preposition
+`ل`, the rule can expose the contracted article as a single written `ل`.
+
+This optional rule relies on the native tag. A name or an ambiguous initial
+`ل` can trigger a false split. Keep the default for Arabic UD conventions.
+The flag only applies to Arabic component output and leaves the native
+segments, syntax and model weights unchanged. See the [paired evaluation](validation/articles/README.md).
+
+#### Resolve unknown Arabic names
+
+For a tagset that marks proper names with `PROPN`, try
+
+```sh
+build/crispnlp analyze ar --model inputs/ar.gguf --format conllu --resolve-names 'سافر محمد من دمشق إلى بغداد.'
+build/crispnlp analyze ar --model inputs/ar.gguf --format components --resolve-names 'سافر محمد من دمشق إلى بغداد.'
+```
+
+This optional view can change `X` to `PROPN` when the same model identifies
+a person or place at the exact written token span. It preserves component
+boundaries and requires no extra model. It ignores external entity rules
+and keeps prepositions unchanged. A detected mention can still contain
+a common noun. Leave the option off for sources that use `X` for names,
+including much of Arabic PADT.
+
+For one tag per written token use `--format conllu` or `--format json`.
+In C++, set `cfg.resolve_names = true` before constructing the analyzer
+and read `doc.upos(i)`. In JSON use `readings[i].upos` when present,
+falling back to `native.tokens[i].pos`. A tag from `--pos-model` takes
+precedence. Joint retagging can revise the reading later. Setting
+`CRISPNLP_EXTENSIONS=0` disables the written reading override.
+
+| Reference convention | CLI options | Exact span and POS F1 |
+| --- | --- | ---: |
+| PUD with attached clitics scored separately | `--format components --resolve-names` | 77.76% |
+| IAHLT morphology with written words | `--format conllu --resolve-names` | 66.98% |
+| PADT with written words and X for many names | `--format conllu` | 94.75% |
+
+The [same-reference comparison](validation/surface-names/README.md#which-word-boundaries-match-the-reference)
+shows why splitting helps PUD and hurts PADT. All IAHLT corrections
+came from a single article. For independent annotation,
+[restore the blank CrispFolio review files](validation/press/README.md).
+
+In C++, pass `crispnlp::ComponentMode::ArabicNames` to `doc.components()`.
+Use `ArabicArticlesAndNames` for the combination of `--split-articles`
+and `--resolve-names`. The [paired results](validation/names/README.md)
+show how the choice of tagset affects the scores.
+
+#### Add contextual evidence for Arabic names
+
+The [optional neural name model](validation/name-net/README.md) uses
+the general Arabic GGUF. It can propose a proper name even when both
+existing POS taggers miss it. Build the additional file using the
+[standalone recipe](validation/name-net/README.md#reproduce).
+
+```sh
+build/crispnlp analyze ar --model inputs/ar.gguf --resolve-names \
+  --name-model out/name-net/ar.names --format conllu 'سافر محمد من دمشق إلى بغداد.'
+```
+
+In C++, set `cfg.name_model` before constructing the analyzer. Use
+`cfg.resolve_names = true` for written readings or request
+`doc.components(crispnlp::ComponentMode::ArabicNames)` for literal spans.
+The general GGUF and this file suffice. Learned clitic splits remain
+optional. The CLI requires `--resolve-names` with `--name-model`.
+
+On PUD this raised component span and tag F1 from 77.76% to 78.21%
+with the general model and from 79.46% to 79.94% with learned splits
+and component POS selection. These results are exploratory. We used
+the first PUD comparison to decide to preserve adjectives. On PADT
+the extra classifier lowered F1 from 90.66% to 89.61%. Leave both
+name options off for PADT, which assigns X to many names.
+
+#### Include organization names
+
+The general Arabic GGUF can also identify some organizations. The
+following command accepts an exact native ORG span on an unknown
+Arabic word, in addition to the usual person and location readings.
+
+```sh
+build/crispnlp analyze ar --model inputs/ar.gguf --resolve-names=per-loc-org \
+  --format components 'أعلنت مايكروسوفت عن المشروع.'
+```
+
+For C++ written readings set `cfg.include_organizations = true`. This
+also enables people and locations. For literal components use
+`doc.components(crispnlp::ComponentMode::ArabicNamesWithOrganizations)`.
+
+The [paired model](validation/name-pair/README.md) provides another option
+when the native entity detector misses a name. The same `--name-model`
+flag accepts a single network, a pair or the union below. The pair uses a broader
+classifier only for unknown words and retains the original noun classifier.
+
+```sh
+build/crispnlp analyze ar --model inputs/ar.gguf --resolve-names \
+  --name-model out/name-pair/ar.pair.names --format conllu 'أعلنت مايكروسوفت عن المشروع.'
+```
+
+With `--pud-tags`, the built-in organization option raised Arabic PUD
+component F1 from 80.45% to **80.82%** using just the GGUF. With learned
+splits and POS selection, replacing the first classifier with the pair
+raised PUD component F1 from 82.87% to **83.68%**. Leave name resolution
+off on PADT. On [classical and modern passages](validation/passage-pos/README.md),
+the pair worked best with PUD tags off. The gains were concentrated in
+classical texts.
+
+#### Combine Arabic name classifiers for unknown words
+
+The [optional union model](validation/union-names/README.md) keeps the
+original noun classifier and accepts an unknown word as a name when
+either of two classifiers recognizes it. Build the 7.52 MB file using
+the [training recipe](validation/union-names/README.md#reproduce).
+The GGUF and default predictions are unchanged.
+
+```sh
+build/crispnlp analyze ar --model inputs/ar.gguf --resolve-names \
+  --name-model out/combined/ar.union.names --format components 'كتبت ليلى عن تونس.'
+```
+
+With learned splits, POS selection and `--pud-tags=context`, the union
+raised Arabic PUD component span and POS F1 from 84.96% to **85.08%**.
+It gained nine correct classical components and none on modern
+Al-Ansari passages with PUD tags off. It lost 29 on PADT relative to
+the pair. Leave name resolution off for PADT.
+
+The [calibration study](validation/projectable-names/README.md) explains
+the C++ trainer's optional `--projectable` flag. The larger training
+sample hurt common noun decisions, so the union uses it only for X.
+
+#### Use Arabic PUD tag conventions
+
+Use `--pud-tags` when your reference treats demonstratives and relatives
+such as هذا and الذي as pronouns. This option also handles selected
+quantifiers, auxiliaries and particles. It needs only the general GGUF.
+
+```sh
+build/crispnlp analyze ar --model inputs/ar.gguf --pud-tags --format conllu 'هذا هو الكتاب الذي قرأته هذه الطالبة.'
+build/crispnlp analyze ar --model inputs/ar.gguf --resolve-names --pud-tags --format components 'قد كان كل طالب يقرأ.'
+```
+
+With built-in name resolution, adding `--pud-tags` raised PUD component
+span and POS F1 from 77.76% to **80.45%**. With the optional neural
+name classifier, learned splits and component POS selection, it raised
+F1 from 79.94% to **82.87%**. The rule design used the published PUD
+tag inventories and previously observed errors. On PADT keep both
+`--pud-tags` and `--resolve-names` off.
+
+For written POS, set `cfg.pud_tags = true` in C++ before constructing
+the analyzer. Read `doc.upos(i)` or use the JSON or CoNLL-U CLI.
+For component POS, use `doc.components(crispnlp::ComponentMode::ArabicPudTags)`.
+Combine modes with `|`. The [rules and paired measurements](validation/pud-tags/README.md)
+describe the annotation differences and limitations.
+
+#### Use context for Arabic nominal readings
+
+`--nominal-context` handles some adjectives used as nouns and selected
+adverbial expressions. For example, it can read عام before a year as
+an adverbial while preserving the nominal reading after إلى. It leaves
+the native GGUF model and token boundaries unchanged.
+
+```sh
+build/crispnlp analyze ar --model inputs/ar.gguf --nominal-context --format conllu 'كان في المدينة عام ٢٠١٧.'
+build/crispnlp analyze ar --model inputs/ar.gguf --resolve-names=per-loc-org --pud-tags=context --format components 'عاد من السفر عام 2017.'
+```
+
+`--pud-tags=context` combines `--pud-tags` and `--nominal-context`.
+It also preserves a verbal reading of كان and related forms before
+a preposition or هناك. The [paired comparisons](validation/nominal-context/README.md)
+show how strongly the annotation scheme affects this choice. With
+built-in organization names the combined setting raised PUD component
+span and POS F1 from 80.82% to **82.08%**. With the paired name model,
+learned splits and POS selection it rose from 83.68% to **84.96%**.
+The rules used earlier PUD and PADT diagnostics. Keep both options
+off for PADT. On Al-Ansari passages with built-in names and PUD tags off,
+`--nominal-context` raised classical POS accuracy on matching components
+from 80.15% to 80.45%. Modern accuracy fell from 84.78% to 84.72%.
+
+In C++, set `cfg.nominal_context = true` for written readings and
+also set `cfg.pud_tags = true` for the combined setting. For literal
+components use `crispnlp::ComponentMode::ArabicNominalContext` or
+`crispnlp::ComponentMode::ArabicPudContext`.
+
+#### Read selected time and place expressions as nouns
+
+For an Arabic annotation scheme that treats a word such as `قبل` in
+`قبل الفجر` as a noun, use the optional nominal reading.
+
+```sh
+build/crispnlp analyze ar --model inputs/ar.gguf --format components --nominal-adverbs 'وصلنا قبل الفجر.'
+```
+
+The rule applies to 30 spellings tagged `ADP`. It keeps primary prepositions
+such as `في` and `على` unchanged. Keep it off for Arabic UD. See the
+[paired comparison](validation/nominals/README.md) for the tradeoffs.
+
+The three options are independent. In C++ combine them with `|`.
+
+```cpp
+using crispnlp::ComponentMode;
+auto view = ComponentMode::ArabicArticles | ComponentMode::ArabicNames |
+            ComponentMode::ArabicNominalAdverbs;
+auto parts = analyzer.components(text, view);
+```
+
 ### Embed in a C++ application
 
 Add this checkout with CMake `add_subdirectory` and link to target
@@ -505,10 +877,10 @@ build/crispnlp analyze he --model inputs/he-biblical-clitics.gguf --format nativ
 ## How this uses CrispEmbed
 
 The [runtime checkout](scripts/fetch-runtime.sh) pins
-[CrispEmbed 7b2febb5](https://github.com/CrispStrobe/CrispEmbed/tree/7b2febb5ba716a91116e9480ad480642bbfd7784)
+[CrispEmbed 5bee95b1](https://github.com/CrispStrobe/CrispEmbed/tree/5bee95b197fecd00488804545d30c8d353e16768)
 and its ggml submodule. CMake builds the standalone `tools/arabic_nlp`
 target `crisparabic`. Despite the historical name it supports all five
-languages. The wrapper calls [Pipeline::process](https://github.com/CrispStrobe/CrispEmbed/blob/7b2febb5ba716a91116e9480ad480642bbfd7784/src/nlp/pipeline.h)
+languages. The wrapper calls [Pipeline::process](https://github.com/CrispStrobe/CrispEmbed/blob/5bee95b197fecd00488804545d30c8d353e16768/src/nlp/pipeline.h)
 in-process. It keeps the original document intact. No subprocess, Python
 interpreter or HTTP server is needed for inference or training.
 
@@ -540,3 +912,127 @@ underlying document pipeline. Both accept false, off and no as well.
 See [LEXICON.md](LEXICON.md) for the model-free C++ lexical service, pinned
 Arabic ChainBank conversion, provenance and licence-tier policy. It is
 independent of neural document analysis and returns multiple lexical readings.
+
+## Sentence experiments
+
+[New CrispFolio inputs and measured effects](validation/sentence/README.md)
+cover all five languages. The [training recipe](experiments/README.md)
+includes a second inflection dictionary, training-only lemma correction,
+a paired Arabic comparison and standalone C++ GGUF decoders.
+
+### Arabic vowel restoration on eight classical works
+
+The public [Crisp Tashkeel pilot](https://huggingface.co/cstr/CrispTashkeel-GGUF)
+and [Ichkil Q8](https://huggingface.co/cstr/ichkil-GGUF) can run offline.
+The CrispNLP results below require additional research weights.
+Every mark, bare position and ending on a scored word must agree with the edition.
+
+| System | Fixed settings, 19,842 words | Same-edition calibration, 15,998 words |
+|---|---:|---:|
+| Independent GRU alone | 77.12% | 77.35% |
+| [GRU with fitted embeddings](validation/sentence/standalone/README.md#fitting-the-gru-to-an-edition) | 78.17% | 81.92% |
+| [GRU with fitted output alone](validation/sentence/standalone/README.md#fitting-the-output-layer) | 78.88% | 83.66% |
+| [GRU with embeddings and fitted output](validation/sentence/standalone/README.md#fitting-embeddings-before-the-output-layer) | 78.23% | 83.95% |
+| [Single GRU with C++ calibration](validation/sentence/standalone/README.md#calibrating-one-gguf-in-c) | — | 84.01% |
+| Single GRU with fitted embeddings and refitted profile | — | 84.85% |
+| [Two independent Q8s with context](validation/sentence/standalone/README.md#source-conditioned-gru) | 80.05% | 84.89% |
+| Independent pair with learned weights | 80.07% | 85.62% |
+| Independent pair with letter offsets | 79.07% | 86.35% |
+| [Independent pair with repeated words](validation/sentence/standalone/README.md#evidence-from-repeated-words) | 80.21% | 86.61% |
+| Independent pair with fitted embeddings and frozen profile | 79.26% | 86.90% |
+| Original Ichkil Q8 | 84.07% | 88.05% |
+| [Adapted Ichkil with separate ending weights](validation/sentence/standalone/README.md#separate-word-ending-weights) | 85.15% | 89.55% |
+| Adapted reader with learned weights | 85.42% | 89.20% |
+| Adapted reader with letter offsets | 83.31% | 90.16% |
+| Adapted reader with fitted embeddings and frozen profile | 84.64% | 90.45% |
+| [Adapted reader with fitted output and cross-fitted profile](validation/sentence/standalone/README.md#which-profile-to-use) | — | 90.47% |
+
+Without any labels from the scored editions, the [shared output fit](validation/sentence/standalone/README.md#one-fixed-gguf-without-a-target-edition-sample)
+improved the single Q8 by 349 words. It gained 865 across seven works and
+lost 516 on al-Maghāzī. A separate export from the calibration reports
+reproduced the 7,665,056-byte model exactly.
+
+With 3,844 labels, fitting the GRU output layer gained 1,009 exact words
+across eight wins without a separate profile. Reusing the original profile
+after that change cost 516 matches against the original profiled reader.
+Updating the embeddings before fitting the output added 47 matches without
+a profile. For a single model with a profile, fitted embeddings alone
+still scored highest.
+The new Ichkil-derived combination gained just four words over the earlier
+embedding result. Of its 387-word lead over matched Ichkil, 313 came from
+one work, al-Maghāzī. The editions lack independent review.
+
+For one model, [`fit-solo` and `--solo`](experiments/README.md#calibrating-one-gguf-in-c)
+fit and apply a small profile entirely in C++. That gained 1,065 exact
+words across eight wins on the original GRU. Updating its embeddings
+offline and refitting the profile gained another 135. The dashes indicate
+settings tested only with a sample from the target edition.
+
+The [edition experiment](experiments/README.md#fitting-the-gru-to-a-pointed-sample)
+improved the single GRU by 731 exact words with same-edition labels, winning
+all eight works. The unmodified single GRU uses no labels. With one shared
+fit the single model gained 207 words, but both combinations regressed.
+The frozen profiles use the previous weights and edits from the corresponding
+test, with only the GRU replaced.
+
+With fitted embeddings and a frozen profile, the independent pair gained 46
+matches over its [repeated-word baseline](validation/sentence/standalone/README.md#evidence-from-repeated-words)
+and still trailed Ichkil by 185. See the [refitted profiles and separate excerpt](validation/sentence/standalone/README.md#fitting-the-gru-to-an-edition).
+
+### Earlier Arabic reports and protected volumes
+
+The [standalone Arabic model](validation/sentence/standalone/README.md)
+can run a [compact pair of Q8 models](experiments/README.md#compact-arabic-model).
+The pilot chooses which letters need marks and the second model revises
+vowel choices. The pair reached [88.35% exact words](validation/sentence/standalone/README.md#compact-two-pass-model)
+on 259 development reports. With [optional vowel spelling](experiments/README.md#vowel-spelling-and-score-comparisons)
+it reached 88.76% on that panel and [62.03% on two held-out volumes](validation/sentence/standalone/README.md#held-out-volumes).
+A [single mixed-supervision Q8 file](validation/sentence/standalone/README.md#mixing-placement-supervision-inside-words)
+reached 19,226/21,601 with standard spelling and
+[19,250/21,601 (89.12%)](validation/sentence/standalone/README.md#optional-fatḥatan-on-final-alif)
+with an optional rule for final alif. [Conditional vowel training](validation/sentence/standalone/README.md#choosing-among-nonempty-marks)
+reached 19,264 and 19,275 (89.23%) across two seeds with the same rule.
+Both gains are uncertain and these results come from familiar development reports.
+See the [single-file commands](experiments/README.md#cpu-spelling-and-checkpoint-averaging).
+The [word encoder and complete-reading ranker](experiments/README.md#word-context-in-the-native-decoder)
+train with Python and run in C++ without Ichkil. Existing defaults remain in effect.
+
+A separate [one-file adaptation of Ichkil](experiments/README.md#adapting-ichkil-for-one-file-arabic-inference)
+reached [92.20% exact words](validation/sentence/standalone/README.md#arabic-domain-adaptation)
+against 91.58% for Ichkil under identical spelling rules on the 259 reports.
+On [two complete protected volumes](validation/sentence/standalone/README.md#complete-protected-volumes)
+the matched gain from 65.57% to 65.64% remained uncertain. This optional model uses
+Ichkil-derived weights and runs through the native C++ restorer.
+
+The [wider standalone student](validation/sentence/standalone/README.md#native-student-results)
+trained on 2,266,466 words. It gained 51 exact words on the selection
+panel but lost 63 on the 259 reports. The previous conditional model
+remains the stronger independent option on those reports.
+
+An optional [C++ whole-word ranker](experiments/README.md#ranking-complete-readings-from-three-vowel-choices)
+improved the independent conditional model from 89.23% to
+[89.51% on the 259 reports](validation/sentence/standalone/README.md#independent-model).
+It adds a 13.1 MB file and requires no teacher. The separate
+[Ichkil-derived model](validation/sentence/standalone/README.md#ranking-the-adapted-reader)
+gained only five words with ranking. [Changing the cost of editing endings](validation/sentence/standalone/README.md#smaller-tables-and-separate-edit-costs)
+gave the independent model 89.57%. The gain over 89.51% remains uncertain.
+A 2.67 MB ranker reached 89.38%. The [direct comparison with Ichkil](validation/sentence/standalone/README.md#direct-comparison-with-ichkil)
+puts the independent full ranker 433 words behind and the adapted full ranker
+139 words ahead on this panel. Both single-file defaults remain unchanged.
+
+A [neural context scorer](validation/sentence/standalone/README.md#learning-context-for-competing-readings)
+raised the independent result to **89.62%**. Its ten-word gain came entirely
+from *Kāmil* and the paired interval touches zero. The adapted model selected
+zero weight for this scorer.
+
+The [shared mark network](validation/sentence/standalone/README.md#scores-by-training-support)
+recovered 136 errors that the earlier context scorer could never fix. The full
+independent system reached **89.76%** with 25.22 MB of model files on the
+same 259 reports. The [compact option](experiments/README.md#using-the-mark-network-without-a-count-table)
+reached **89.58%** with 9.77 MB. Both improved on the independent Q8 model
+alone. The full system still trails original Ichkil by 392 words. The adapted
+model selected zero weight for the new scorer.
+
+[Confidence checks and joint fitting](validation/sentence/standalone/README.md#checking-confidence-before-a-vowel-edit)
+did not improve exact words on the 259 reports. The full and compact results
+above use the original pattern scores without a confidence threshold.

@@ -1,0 +1,66 @@
+{
+  "source": "8af09ae5d3f155aa1930b39743c8f4dd319341cda6cf31d3a0907775e8e8a6ed",
+  "sources": "0202d607ad54cd91180ae1ada90dffbe5411a22732cc42138a11a283c0edc271",
+  "parents": {
+    "domain": "6374e51a692040069400d06b3743c92129f1ec7a093a26206da504033506ff19",
+    "wide": "d8abe33a7c00db581844025a02117f67be93fde73b2cde248295ed8c3bdfbb2c"
+  },
+  "trials": [
+    {
+      "name": "original",
+      "weight": 0.0,
+      "exact": 6154
+    },
+    {
+      "name": "domain",
+      "weight": 0.125,
+      "exact": 6139
+    },
+    {
+      "name": "domain",
+      "weight": 0.25,
+      "exact": 6131
+    },
+    {
+      "name": "domain",
+      "weight": 0.5,
+      "exact": 6117
+    },
+    {
+      "name": "domain",
+      "weight": 0.75,
+      "exact": 6110
+    },
+    {
+      "name": "domain",
+      "weight": 1.0,
+      "exact": 6116
+    },
+    {
+      "name": "wide",
+      "weight": 0.125,
+      "exact": 6142
+    },
+    {
+      "name": "wide",
+      "weight": 0.25,
+      "exact": 6139
+    },
+    {
+      "name": "wide",
+      "weight": 0.5,
+      "exact": 6139
+    },
+    {
+      "name": "wide",
+      "weight": 0.75,
+      "exact": 6165
+    },
+    {
+      "name": "wide",
+      "weight": 1.0,
+      "exact": 6201
+    }
+  ],
+  "selected": 10
+}

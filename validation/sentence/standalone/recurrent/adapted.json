@@ -1,0 +1,46 @@
+{
+  "pilot_sha256": "9f4d5564611149d8f062fb1580c5e6bda22ef7e105ae34f1e5c9408c1c4b73ae",
+  "width": 192,
+  "windows": 25965,
+  "marked_words": 400941,
+  "history": [
+    {
+      "epoch": 0,
+      "words": 7282,
+      "exact": 5744,
+      "internal": 6211,
+      "ending_errors": 750
+    },
+    {
+      "epoch": 1,
+      "words": 7282,
+      "exact": 5467,
+      "internal": 5913,
+      "ending_errors": 765
+    },
+    {
+      "epoch": 2,
+      "words": 7282,
+      "exact": 5725,
+      "internal": 6174,
+      "ending_errors": 665
+    },
+    {
+      "epoch": 3,
+      "words": 7282,
+      "exact": 5694,
+      "internal": 6142,
+      "ending_errors": 699
+    },
+    {
+      "epoch": 4,
+      "words": 7282,
+      "exact": 5801,
+      "internal": 6230,
+      "ending_errors": 662
+    }
+  ],
+  "selected": 4,
+  "sha256": "16afd97d35610b476ffcc2c5d8d68f06858c0967d9d705ac2ac95a05250e45ec",
+  "bytes": 3081536
+}

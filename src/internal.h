@@ -32,6 +32,7 @@ class Inflections {
     std::unordered_map<std::string, std::vector<std::string>> forms;
 
 public:
+    bool empty() const { return forms.empty(); }
     void load(const std::string & path, const std::string & language);
     std::vector<std::string> lookup(const std::string & normalized) const;
 };

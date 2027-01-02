@@ -1,0 +1,340 @@
+{
+  "embeddings": "b33656cf92d8a71180f5ef201b16f9e78c5ce58bdfdc147dd4a4c6ce3e933328",
+  "pair": "91882201ed09bc3361819424eae597488eca6da5ca959cfe4272d88daa58027d",
+  "blocks": {
+    "main": {
+      "akhlaq-hamalat-al-quran": {
+        "start": 0,
+        "stop": 25,
+        "labels": 942,
+        "positions": 16493,
+        "sha256": "b647ec95e429e0e9f6cd225d10d9938f5496ccbcabfa5dfa12f07805574ec3cb",
+        "maximum": 1.049041748046875e-05,
+        "changed": 0,
+        "checkpoint": "17f896fbd4d381098107f651f290a1e01e4083f33cb0b284fc356e811ea34200"
+      },
+      "kashf-al-asrar": {
+        "start": 0,
+        "stop": 15,
+        "labels": 884,
+        "positions": 17658,
+        "sha256": "0331b487db57e64fc38634b5c8af95ceb5320565feeaadb55162f928f2a9c9c3",
+        "maximum": 1.049041748046875e-05,
+        "changed": 0,
+        "checkpoint": "ae9201e7c6ad13b82cc7c32e78317ceef1f9ba6ec470d007bfe318f300494aa5"
+      },
+      "al-turuq-al-hukmiyya": {
+        "start": 0,
+        "stop": 16,
+        "labels": 819,
+        "positions": 16638,
+        "sha256": "d8959d18a15a13e4e562a91bd9a23200cf02cef5dc18d375a539e66c7e514cce",
+        "maximum": 9.5367431640625e-06,
+        "changed": 0,
+        "checkpoint": "f9249c39a00a8b3212a5428e3b88ed99115ef1bd508d61416174ed10888b63dc"
+      },
+      "ahkam-al-quran": {
+        "start": 0,
+        "stop": 11,
+        "labels": 582,
+        "positions": 12313,
+        "sha256": "b25214d20335982e6351e61467b229b5004923df448d44b12a1caefa9d1e75d1",
+        "maximum": 8.58306884765625e-06,
+        "changed": 0,
+        "checkpoint": "6a535d7ca79c416033705b1431575b319dfdd9186231220a0fa0d13f0b161353"
+      },
+      "al-maghazi": {
+        "start": 0,
+        "stop": 22,
+        "labels": 792,
+        "positions": 16017,
+        "sha256": "a8b14433cfa96e77966ff3b06d5b495dbd32e82a14afffd37e999b5dc64d4c52",
+        "maximum": 8.58306884765625e-06,
+        "changed": 0,
+        "checkpoint": "1880a604ad212d8a3a7077bca7f5843180bcc1d01861ece8f7317ed02fb583d6"
+      },
+      "al-sahifa-al-sajjadiyya": {
+        "start": 0,
+        "stop": 22,
+        "labels": 694,
+        "positions": 14646,
+        "sha256": "3e60966ebd8172d70a05536598211a82da882f6da15d18adec1b20744e42a676",
+        "maximum": 8.58306884765625e-06,
+        "changed": 0,
+        "checkpoint": "b685e66c1116e206e5ee9815046f99a6ef1a7de88935ecdc9185febfdb9fbed7"
+      },
+      "al-waraqat": {
+        "start": 0,
+        "stop": 11,
+        "labels": 233,
+        "positions": 5218,
+        "sha256": "8fc73b122c718bd77f4d1fce85910621de9112394fb5f64e39393c00ff86b8eb",
+        "maximum": 8.58306884765625e-06,
+        "changed": 0,
+        "checkpoint": "c5a18960f1aac0996f0f88952f11fddd9d9858083e596f2c9386c1c2c0b0c7d6"
+      },
+      "nasb-al-raya": {
+        "start": 0,
+        "stop": 5,
+        "labels": 94,
+        "positions": 3857,
+        "sha256": "31b6743884dd861e3e5f1cf06c1c380b35dccf7360a65f225d4a6da909a5ffbe",
+        "maximum": 8.58306884765625e-06,
+        "changed": 0,
+        "checkpoint": "f9a29a9582651ce58893ab85454df688543ab75fdf1665086a2769df4d89a212"
+      },
+      "nayl-al-awtar": {
+        "start": 0,
+        "stop": 7,
+        "labels": 410,
+        "positions": 7583,
+        "sha256": "66156a3e15b38f5645eee61055a731e35d8be129ec929c2e18fbcffcf45f792e",
+        "maximum": 9.5367431640625e-06,
+        "changed": 0,
+        "checkpoint": "bc21b2330c918b10f54b42990bbff92c8b0686ed87a733bf839c63b2d485c530"
+      },
+      "al-siyasa-al-shariyya": {
+        "start": 0,
+        "stop": 4,
+        "labels": 220,
+        "positions": 3525,
+        "sha256": "a25d8838e99742e9e4505d93681e529ffe8cdad935f127e5eca4b0deb27c4c5e",
+        "maximum": 6.67572021484375e-06,
+        "changed": 0,
+        "checkpoint": "55c8b5770e5e30640b2b50e34533b806c311fd2d6f56e548751abf039944f264"
+      },
+      "ilam-al-muwaqqiin": {
+        "start": 0,
+        "stop": 5,
+        "labels": 270,
+        "positions": 6001,
+        "sha256": "006bca19807b830bb10ec6ba1938327feebe3c4328a0bf8f751cb65b86236468",
+        "maximum": 1.049041748046875e-05,
+        "changed": 0,
+        "checkpoint": "0d6ceb5ebf3c709cbecb3f35898c579456e3cb49b7b2080a53bc0598fd52985c"
+      }
+    },
+    "second": {
+      "al-turuq-al-hukmiyya": {
+        "start": 16,
+        "stop": 32,
+        "labels": 867,
+        "positions": 16638,
+        "sha256": "faf05c27760e14d4828e6338f3347f0c4e1c5099ee85a480f6f1c328abcfcc61",
+        "maximum": 1.049041748046875e-05,
+        "changed": 0
+      },
+      "ahkam-al-quran": {
+        "start": 11,
+        "stop": 22,
+        "labels": 568,
+        "positions": 12313,
+        "sha256": "34cab5230529e04782099779cac40ecc4acfdaf41382943681db458f7d87d302",
+        "maximum": 8.58306884765625e-06,
+        "changed": 0
+      },
+      "al-maghazi": {
+        "start": 22,
+        "stop": 44,
+        "labels": 796,
+        "positions": 16017,
+        "sha256": "3af0308c7416da996a10287edc6b23bbaa7facdbdbcee00910308629332e187c",
+        "maximum": 9.5367431640625e-06,
+        "changed": 0
+      },
+      "al-sahifa-al-sajjadiyya": {
+        "start": 22,
+        "stop": 44,
+        "labels": 879,
+        "positions": 14646,
+        "sha256": "f587e6944ebd11e12906e40851c553048ae3c5efafe9f2ecf64a73eeed27e2a2",
+        "maximum": 1.049041748046875e-05,
+        "changed": 0
+      },
+      "al-waraqat": {
+        "start": 11,
+        "stop": 22,
+        "labels": 244,
+        "positions": 5218,
+        "sha256": "4b315c6d730a617a464e39b45c30cafcd6eeaf7cbceec7f2a7d1ba4143c587a2",
+        "maximum": 9.5367431640625e-06,
+        "changed": 0
+      },
+      "nasb-al-raya": {
+        "start": 5,
+        "stop": 10,
+        "labels": 142,
+        "positions": 3857,
+        "sha256": "02cc7970243035c65b66956f89decb401ce517f26d2f74660af82da2fff07d34",
+        "maximum": 7.62939453125e-06,
+        "changed": 0
+      },
+      "nayl-al-awtar": {
+        "start": 7,
+        "stop": 14,
+        "labels": 322,
+        "positions": 7583,
+        "sha256": "fab8c46fb71d4b4d02a0e939325bc7b943a859a51542f99d869f330582e80b99",
+        "maximum": 9.5367431640625e-06,
+        "changed": 0
+      },
+      "al-siyasa-al-shariyya": {
+        "start": 4,
+        "stop": 8,
+        "labels": 138,
+        "positions": 3525,
+        "sha256": "19b9654d3681b3afeb1eaf5a69f0a0a941008142e4bfd556d43115d92796179b",
+        "maximum": 9.5367431640625e-06,
+        "changed": 0
+      }
+    },
+    "third": {
+      "al-turuq-al-hukmiyya": {
+        "start": 32,
+        "stop": 48,
+        "labels": 695,
+        "positions": 16638,
+        "sha256": "28ac582e919573fb4556297c23b91d3e15b5b08302b7f22fe0ae8e4363cc37b0",
+        "maximum": 9.5367431640625e-06,
+        "changed": 0
+      },
+      "ahkam-al-quran": {
+        "start": 22,
+        "stop": 33,
+        "labels": 517,
+        "positions": 12313,
+        "sha256": "7fbb62ebf78cd2c6dbcf57aaaa61bb67d4bafe56d37b734eb75472ca0c3f540c",
+        "maximum": 9.5367431640625e-06,
+        "changed": 0
+      },
+      "al-maghazi": {
+        "start": 44,
+        "stop": 66,
+        "labels": 762,
+        "positions": 16017,
+        "sha256": "44e5521158b1f3d82cf6946f631d418f7b66b185dbe58a201882f3cc84f688b4",
+        "maximum": 9.5367431640625e-06,
+        "changed": 0
+      },
+      "al-sahifa-al-sajjadiyya": {
+        "start": 44,
+        "stop": 66,
+        "labels": 881,
+        "positions": 14646,
+        "sha256": "397de4cc6b4ff0ff6d5718044734ce16174767745e16c688533249af3eff85de",
+        "maximum": 9.5367431640625e-06,
+        "changed": 0
+      },
+      "al-waraqat": {
+        "start": 22,
+        "stop": 33,
+        "labels": 249,
+        "positions": 5218,
+        "sha256": "0a5c34e0af31daf918d0d7ed53742b93de895039e0d7d8ae85d861f2b1cfe916",
+        "maximum": 8.58306884765625e-06,
+        "changed": 0
+      },
+      "nasb-al-raya": {
+        "start": 10,
+        "stop": 15,
+        "labels": 217,
+        "positions": 3857,
+        "sha256": "e63a35cc705a6625ddb263c28f9a69a02c812e55040bb6e188591a6335409d10",
+        "maximum": 8.58306884765625e-06,
+        "changed": 0
+      },
+      "nayl-al-awtar": {
+        "start": 14,
+        "stop": 21,
+        "labels": 243,
+        "positions": 7583,
+        "sha256": "a30ba3bcb49df59645e4b87ae8cda17109333162bb57f9c07e9ab6066109b229",
+        "maximum": 8.58306884765625e-06,
+        "changed": 0
+      },
+      "al-siyasa-al-shariyya": {
+        "start": 8,
+        "stop": 12,
+        "labels": 189,
+        "positions": 3525,
+        "sha256": "65a46a8032e96c1bdf73025ae3efe06b034d08281a6b19f73d24e12398f589ce",
+        "maximum": 9.5367431640625e-06,
+        "changed": 0
+      }
+    },
+    "pooled": {
+      "al-turuq-al-hukmiyya": {
+        "start": 0,
+        "stop": 48,
+        "labels": 2381,
+        "positions": 16638,
+        "sha256": "322ba29816eb2d1db03233561e6457e0f5be3baa9fd34e9c6c3171bfa71095f3",
+        "maximum": 8.58306884765625e-06,
+        "changed": 0
+      },
+      "ahkam-al-quran": {
+        "start": 0,
+        "stop": 33,
+        "labels": 1667,
+        "positions": 12313,
+        "sha256": "79ff0ec4b00f8c1c79fd9fe388238ee4d51a3828614094f3601faa377b19f3d9",
+        "maximum": 9.5367431640625e-06,
+        "changed": 0
+      },
+      "al-maghazi": {
+        "start": 0,
+        "stop": 66,
+        "labels": 2350,
+        "positions": 16017,
+        "sha256": "cc72a50ac2a1a837c965ca91e0806a84f564bf05e1f8ca50b2031bae4dc30db3",
+        "maximum": 9.5367431640625e-06,
+        "changed": 0
+      },
+      "al-sahifa-al-sajjadiyya": {
+        "start": 0,
+        "stop": 66,
+        "labels": 2454,
+        "positions": 14646,
+        "sha256": "0f6008af181269689bed16ce0b7b9bf639f4bf9ab72d924a818657d252577b93",
+        "maximum": 9.5367431640625e-06,
+        "changed": 0
+      },
+      "al-waraqat": {
+        "start": 0,
+        "stop": 33,
+        "labels": 726,
+        "positions": 5218,
+        "sha256": "16ad4952a28ca1bc7264a779ca0542e3287a898d8743c5e56607d843e95c97e9",
+        "maximum": 8.58306884765625e-06,
+        "changed": 0
+      },
+      "nasb-al-raya": {
+        "start": 0,
+        "stop": 15,
+        "labels": 453,
+        "positions": 3857,
+        "sha256": "5ec7ac58d9e2170117050121a1f50495ece11115e93596617633f6d2d114bf33",
+        "maximum": 8.58306884765625e-06,
+        "changed": 0
+      },
+      "nayl-al-awtar": {
+        "start": 0,
+        "stop": 21,
+        "labels": 975,
+        "positions": 7583,
+        "sha256": "85563afcfd8794739b5d6c3a11669a844fe61ff4211cab5f6b76144196b1263f",
+        "maximum": 7.62939453125e-06,
+        "changed": 0
+      },
+      "al-siyasa-al-shariyya": {
+        "start": 0,
+        "stop": 12,
+        "labels": 547,
+        "positions": 3525,
+        "sha256": "93647fb08df179a340418c628ac07632640cf3028e61e620244da8eea85f5b48",
+        "maximum": 9.5367431640625e-06,
+        "changed": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "sources": "0202d607ad54cd91180ae1ada90dffbe5411a22732cc42138a11a283c0edc271",
+  "seed": 291240,
+  "shared": {
+    "words": 350058,
+    "pieces": 6045,
+    "cut": 102
+  },
+  "folds": {
+    "al-tusi": {
+      "trained_on": "al-kulayni",
+      "train": {
+        "words": 119074,
+        "pieces": 2965,
+        "cut": 229
+      },
+      "reports": 6144,
+      "letters": 712600,
+      "scored": 195929
+    },
+    "al-kulayni": {
+      "trained_on": "al-tusi",
+      "train": {
+        "words": 192827,
+        "pieces": 6139,
+        "cut": 258
+      },
+      "reports": 2969,
+      "letters": 481563,
+      "scored": 121797
+    }
+  }
+}

@@ -2,6 +2,7 @@
 #include "context.h"
 #include "joint.h"
 #include "clitics.h"
+#include "component_pos.h"
 #include "selector.h"
 #include <array>
 #include "lemma.h"
@@ -12,6 +13,7 @@
 #include <algorithm>
 #include <charconv>
 #include <tuple>
+#include <iostream>
 
 namespace crispnlp {
 using namespace std;
@@ -469,6 +471,7 @@ void audit(const Config & cfg, istream & gold, istream * peer, ostream & out, bo
         else {
             original.lemma_model.clear();
             original.inflections.clear();
+            original.fallback_inflections.clear();
         }
         baseline = make_unique<Analyzer>(original);
     }
@@ -632,6 +635,41 @@ JointSentence components(const Word & w) {
     return { { w.form, w.pos, w.lemma, w.feats } };
 }
 } // namespace
+void train_component_pos(const Config & cfg, istream & input, ostream & model) {
+    if (cfg.clitic_model.empty() || !cfg.component_pos_model.empty())
+        throw invalid_argument("calibration requires a clitic model without component POS overrides");
+    Analyzer analyzer(cfg);
+    vector<ComponentPos::Example> data;
+    size_t sentences = 0;
+    read_rows(
+        input, [](const Example &) {},
+        [&](const Surface & s) {
+            // Derive the reference independently. Restored spellings have
+            // no literal offsets and must not contribute partial matches.
+            ComponentPos::Labels labels;
+            for (const auto & w : s.words) {
+                auto group = components(w);
+                string spelling;
+                for (const auto & part : group) spelling += part.form;
+                if (spelling != w.form) continue;
+                size_t start = w.start;
+                for (const auto & part : group) {
+                    const size_t end = start + part.form.size();
+                    if (part.pos != "_") labels.emplace(make_pair(start, end), part.pos);
+                    start = end;
+                }
+            }
+            // Keep duplicate reconstructed sentences on the same side.
+            uint64_t hash = 14695981039346656037ull;
+            for (unsigned char c : s.text) hash = (hash ^ c) * 1099511628211ull;
+            ComponentPos::collect(analyzer.process(s.text), labels, hash >> 63, data);
+            ++sentences;
+        },
+        true);
+    if (!sentences) throw invalid_argument("empty component POS calibration set");
+    cerr << "component-pos-examples " << sentences << ' ' << data.size() << '\n';
+    ComponentPos::fit(cfg.runtime.language, data, model);
+}
 void train_clitics(const string & lang, istream & input, ostream & model) {
     vector<Passage> data;
     read_rows(

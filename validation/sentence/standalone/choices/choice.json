@@ -1,0 +1,76 @@
+{
+  "source": "80ec08de73a67e3c229e7f8c654cbf5cce680b5ad1cafbab085d9140a5c69f5a",
+  "history": [
+    {
+      "phase": "initial",
+      "epoch": 0,
+      "words": 7282,
+      "exact": 6084,
+      "internal": 6413,
+      "ending_errors": 524
+    },
+    {
+      "phase": "all",
+      "epoch": 1,
+      "words": 7282,
+      "exact": 6080,
+      "internal": 6410,
+      "ending_errors": 515
+    },
+    {
+      "phase": "all",
+      "epoch": 2,
+      "words": 7282,
+      "exact": 6092,
+      "internal": 6415,
+      "ending_errors": 513
+    },
+    {
+      "phase": "all",
+      "epoch": 3,
+      "words": 7282,
+      "exact": 6085,
+      "internal": 6405,
+      "ending_errors": 510
+    },
+    {
+      "phase": "adapt",
+      "epoch": 1,
+      "words": 7282,
+      "exact": 6085,
+      "internal": 6412,
+      "ending_errors": 519
+    },
+    {
+      "phase": "adapt",
+      "epoch": 2,
+      "words": 7282,
+      "exact": 6076,
+      "internal": 6412,
+      "ending_errors": 524
+    },
+    {
+      "phase": "adapt",
+      "epoch": 3,
+      "words": 7282,
+      "exact": 6070,
+      "internal": 6412,
+      "ending_errors": 529
+    },
+    {
+      "phase": "adapt",
+      "epoch": 4,
+      "words": 7282,
+      "exact": 6077,
+      "internal": 6407,
+      "ending_errors": 516
+    }
+  ],
+  "counts": {
+    "all": 2266466,
+    "adapt": 400941
+  },
+  "selected": 2,
+  "sha256": "4eafdba54d21790572a455be6e8aa52d0a6629b99c642fced6ecfbe3747dd30c",
+  "bytes": 5452352
+}

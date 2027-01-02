@@ -10,12 +10,16 @@ jobs:
     timeout-minutes: 100
     steps:
       - uses: actions/checkout@v4
+      - run: python3 experiments/check_results.py
       - run: scripts/fetch-runtime.sh
       - run: |
           cmake -S . -B build -DCRISPNLP_EMBED_SOURCE="$PWD/runtime" -DCMAKE_BUILD_TYPE=Release
-          cmake --build build --parallel 3 --target crispnlp-cli crisp-ar document-test lemma-test entities-test lexicon-test crispnlp-lexicon crispnlp-prepare
+          cmake --build build --parallel 3 --target crispnlp-cli crisp-ar eval-crisp-ar document-test lemma-test entities-test lexicon-test crispnlp-lexicon crispnlp-prepare
           ctest --test-dir build --output-on-failure -R '^(document|lemma|entities|entity-data|exclude|corpora|context|joint|folds|selector|paradigm|clitics|words|lexicon)$'
+          python3 experiments/test_fallback.py build/crispnlp
       - run: scripts/fetch.sh models && scripts/parity.sh
+      - run: python3 tests/components.py
+      - run: python3 tests/fallback.py
       - run: scripts/fetch.sh training && scripts/train.sh
       - run: scripts/split.sh
       - run: scripts/fetch.sh ner && scripts/ner.sh

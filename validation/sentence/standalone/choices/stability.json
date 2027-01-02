@@ -1,0 +1,154 @@
+{
+  "al-kulayni": {
+    "words": 2892,
+    "baseline": 2306,
+    "fit": 12,
+    "unscored": 1,
+    "subsets": {
+      "1": {
+        "samples": 12,
+        "ordinary": {
+          "placed": 9,
+          "worse": 0,
+          "exact_sum": 28636,
+          "minimum": 2306,
+          "maximum": 2436
+        },
+        "stable": {
+          "placed": 0,
+          "worse": 0,
+          "exact_sum": 27776,
+          "minimum": 2306,
+          "maximum": 2343
+        }
+      },
+      "3": {
+        "samples": 220,
+        "ordinary": {
+          "placed": 213,
+          "worse": 0,
+          "exact_sum": 532707,
+          "minimum": 2306,
+          "maximum": 2448
+        },
+        "stable": {
+          "placed": 171,
+          "worse": 0,
+          "exact_sum": 528775,
+          "minimum": 2306,
+          "maximum": 2448
+        }
+      },
+      "5": {
+        "samples": 792,
+        "ordinary": {
+          "placed": 792,
+          "worse": 0,
+          "exact_sum": 1920977,
+          "minimum": 2408,
+          "maximum": 2448
+        },
+        "stable": {
+          "placed": 771,
+          "worse": 0,
+          "exact_sum": 1919021,
+          "minimum": 2306,
+          "maximum": 2448
+        }
+      },
+      "12": {
+        "samples": 1,
+        "ordinary": {
+          "placed": 1,
+          "worse": 0,
+          "exact_sum": 2431,
+          "minimum": 2431,
+          "maximum": 2431
+        },
+        "stable": {
+          "placed": 1,
+          "worse": 0,
+          "exact_sum": 2431,
+          "minimum": 2431,
+          "maximum": 2431
+        }
+      }
+    }
+  },
+  "ibn-qulawayh": {
+    "words": 18709,
+    "baseline": 16867,
+    "fit": 9,
+    "unscored": 0,
+    "subsets": {
+      "1": {
+        "samples": 9,
+        "ordinary": {
+          "placed": 2,
+          "worse": 3,
+          "exact_sum": 150985,
+          "minimum": 16467,
+          "maximum": 16867
+        },
+        "stable": {
+          "placed": 0,
+          "worse": 1,
+          "exact_sum": 151785,
+          "minimum": 16849,
+          "maximum": 16867
+        }
+      },
+      "3": {
+        "samples": 84,
+        "ordinary": {
+          "placed": 17,
+          "worse": 35,
+          "exact_sum": 1409653,
+          "minimum": 16450,
+          "maximum": 16867
+        },
+        "stable": {
+          "placed": 4,
+          "worse": 25,
+          "exact_sum": 1414850,
+          "minimum": 16467,
+          "maximum": 16867
+        }
+      },
+      "5": {
+        "samples": 126,
+        "ordinary": {
+          "placed": 12,
+          "worse": 46,
+          "exact_sum": 2119813,
+          "minimum": 16450,
+          "maximum": 16867
+        },
+        "stable": {
+          "placed": 4,
+          "worse": 39,
+          "exact_sum": 2123012,
+          "minimum": 16467,
+          "maximum": 16867
+        }
+      },
+      "9": {
+        "samples": 1,
+        "ordinary": {
+          "placed": 0,
+          "worse": 0,
+          "exact_sum": 16867,
+          "minimum": 16867,
+          "maximum": 16867
+        },
+        "stable": {
+          "placed": 0,
+          "worse": 0,
+          "exact_sum": 16867,
+          "minimum": 16867,
+          "maximum": 16867
+        }
+      }
+    }
+  }
+}

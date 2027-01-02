@@ -410,6 +410,7 @@ void Clitics::apply(Document & doc, Mode mode, const WordModel * words, bool bac
             for (auto & word : doc.words[i]) {
                 auto & r = flat.readings.at(k);
                 word.upos = flat.upos(k++);
+                word.dictionary_tag = r.source == "joint-form" || r.source == "joint-sequence";
                 word.lemma = r.lemma;
                 word.feats = r.feats;
             }

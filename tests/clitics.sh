@@ -60,3 +60,20 @@ grep -qx $'exact_ranges\t0\t2\t2' report
 grep -qx $'component_forms\t0\t6\t6' report
 sed '2s/^R/INVALID/' he > broken
 if "$cli" analyze he --clitic-model broken 'בבית'; then exit 1; fi
+
+# Project the learned boundaries only when they map exactly to this source.
+"$cli" "${args[@]}" --format components --learned-splits "$text" | jq -e '
+  [.[].text]==["و","كتب",".","للبيت"] and [.[].token]==[0,0,1,2] and
+  [.[0].upos,.[1].upos]==["CCONJ","VERB"] and .[1].start_byte==2 and .[1].end_byte==8'
+"$cli" analyze he --clitic-model he --format components --learned-splits 'בפארק' | jq -e '
+  length==1 and .[0].text=="בפארק" and .[0].end_byte==10'
+if "$cli" "${args[@]}" --learned-splits --format json "$text"; then exit 1; fi
+if "$cli" analyze ar --format components --learned-splits "$text"; then exit 1; fi
+if CRISPNLP_CLITICS=0 "$cli" "${args[@]}" --format components --learned-splits "$text"; then exit 1; fi
+
+# A small calibration without sufficient support must preserve every byte.
+"$cli" train-component-pos ar '' ar train > choices
+"$cli" "${args[@]}" --format components --learned-splits "$text" > initial
+"$cli" "${args[@]}" --format components --learned-splits --component-pos choices "$text" | cmp initial -
+if "$cli" "${args[@]}" --format components --component-pos choices "$text"; then exit 1; fi
+if "$cli" analyze he --clitic-model he --format components --learned-splits --component-pos choices 'בבית'; then exit 1; fi

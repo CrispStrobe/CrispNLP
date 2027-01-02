@@ -1,0 +1,93 @@
+{
+  "width": 64,
+  "attention": 2,
+  "lexical_forms": 40825,
+  "device": "cpu",
+  "parameters": 256098,
+  "history": [
+    {
+      "words": 7282,
+      "exact": 3163,
+      "internal": 4232,
+      "marked_letters": 21878,
+      "letters_matched": 16189,
+      "supplied_endings": 5871,
+      "endings_matched": 3613
+    },
+    {
+      "words": 7282,
+      "exact": 3879,
+      "internal": 4728,
+      "marked_letters": 21878,
+      "letters_matched": 17489,
+      "supplied_endings": 5871,
+      "endings_matched": 4246
+    },
+    {
+      "words": 7282,
+      "exact": 4233,
+      "internal": 5052,
+      "marked_letters": 21878,
+      "letters_matched": 18057,
+      "supplied_endings": 5871,
+      "endings_matched": 4375
+    },
+    {
+      "words": 7282,
+      "exact": 4355,
+      "internal": 5086,
+      "marked_letters": 21878,
+      "letters_matched": 18275,
+      "supplied_endings": 5871,
+      "endings_matched": 4536
+    }
+  ],
+  "selected_epoch": 4,
+  "works": {
+    "ibn-qulawayh/kamil-al-ziyarat/thaqalayn/ar-vocalized": {
+      "words": 5174,
+      "exact": 3167,
+      "internal": 3854,
+      "marked_letters": 15166,
+      "letters_matched": 12373,
+      "supplied_endings": 4221,
+      "endings_matched": 3040
+    },
+    "al-kulayni/al-kafi-vol-2-book-2/thaqalayn/ar-vocalized": {
+      "words": 376,
+      "exact": 192,
+      "internal": 232,
+      "marked_letters": 1127,
+      "letters_matched": 907,
+      "supplied_endings": 290,
+      "endings_matched": 205
+    },
+    "al-kulayni/al-kafi-vol-2-book-3/thaqalayn/ar-vocalized": {
+      "words": 727,
+      "exact": 363,
+      "internal": 458,
+      "marked_letters": 2356,
+      "letters_matched": 1869,
+      "supplied_endings": 579,
+      "endings_matched": 403
+    },
+    "al-kulayni/al-kafi-vol-2-book-4/thaqalayn/ar-vocalized": {
+      "words": 111,
+      "exact": 69,
+      "internal": 79,
+      "marked_letters": 319,
+      "letters_matched": 272,
+      "supplied_endings": 89,
+      "endings_matched": 72
+    }
+  },
+  "total": {
+    "words": 6388,
+    "exact": 3791,
+    "internal": 4623,
+    "marked_letters": 18968,
+    "letters_matched": 15421,
+    "supplied_endings": 5179,
+    "endings_matched": 3720
+  }
+}

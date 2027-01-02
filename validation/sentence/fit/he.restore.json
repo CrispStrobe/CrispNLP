@@ -1,0 +1,14 @@
+{
+  "entries": 1675,
+  "words": 5061,
+  "matched": 3780,
+  "changed": 232,
+  "lemma_before": 4318,
+  "lemma_after": 4540,
+  "lemma_corrected": 226,
+  "lemma_lost": 4,
+  "joint_before": 3513,
+  "joint_after": 3651,
+  "joint_corrected": 139,
+  "joint_lost": 1
+}

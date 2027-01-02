@@ -1,0 +1,98 @@
+{
+  "initial": {
+    "ibn-qulawayh/kamil-al-ziyarat/thaqalayn/ar-vocalized": {
+      "words": 5174,
+      "correct": 4422,
+      "unseen_form": 140,
+      "unseen_reading": 157,
+      "known_reading": 455,
+      "unambiguous_gold": 13,
+      "modal_gold": 104,
+      "unattested_prediction": 106
+    },
+    "al-kulayni/al-kafi-vol-2-book-2/thaqalayn/ar-vocalized": {
+      "words": 376,
+      "correct": 326,
+      "unseen_form": 5,
+      "unseen_reading": 19,
+      "known_reading": 26,
+      "unambiguous_gold": 1,
+      "modal_gold": 4,
+      "unattested_prediction": 7
+    },
+    "al-kulayni/al-kafi-vol-2-book-3/thaqalayn/ar-vocalized": {
+      "words": 727,
+      "correct": 598,
+      "unseen_form": 27,
+      "unseen_reading": 35,
+      "known_reading": 67,
+      "unambiguous_gold": 0,
+      "modal_gold": 12,
+      "unattested_prediction": 10
+    },
+    "al-kulayni/al-kafi-vol-2-book-4/thaqalayn/ar-vocalized": {
+      "words": 111,
+      "correct": 94,
+      "unseen_form": 3,
+      "unseen_reading": 3,
+      "known_reading": 11,
+      "unambiguous_gold": 1,
+      "modal_gold": 3,
+      "unattested_prediction": 2
+    }
+  },
+  "reserve": {
+    "ibn-qulawayh/kamil-al-ziyarat/thaqalayn/ar-vocalized": {
+      "words": 18709,
+      "correct": 16074,
+      "unseen_form": 438,
+      "unseen_reading": 501,
+      "known_reading": 1696,
+      "unambiguous_gold": 75,
+      "modal_gold": 410,
+      "unattested_prediction": 407
+    },
+    "al-kulayni/al-kafi-vol-2-book-2/thaqalayn/ar-vocalized": {
+      "words": 2322,
+      "correct": 1842,
+      "unseen_form": 102,
+      "unseen_reading": 105,
+      "known_reading": 273,
+      "unambiguous_gold": 6,
+      "modal_gold": 65,
+      "unattested_prediction": 38
+    },
+    "al-kulayni/al-kafi-vol-2-book-3/thaqalayn/ar-vocalized": {
+      "words": 195,
+      "correct": 175,
+      "unseen_form": 2,
+      "unseen_reading": 2,
+      "known_reading": 16,
+      "unambiguous_gold": 0,
+      "modal_gold": 1,
+      "unattested_prediction": 1
+    },
+    "al-kulayni/al-kafi-vol-2-book-4/thaqalayn/ar-vocalized": {
+      "words": 375,
+      "correct": 307,
+      "unseen_form": 8,
+      "unseen_reading": 20,
+      "known_reading": 40,
+      "unambiguous_gold": 1,
+      "modal_gold": 6,
+      "unattested_prediction": 3
+    }
+  },
+  "fresh": {
+    "al-kulayni/al-kafi-vol-7-book-7/thaqalayn/ar-vocalized": {
+      "words": 321,
+      "correct": 277,
+      "unseen_form": 2,
+      "unseen_reading": 5,
+      "known_reading": 37,
+      "unambiguous_gold": 1,
+      "modal_gold": 9,
+      "unattested_prediction": 5
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "language": "grc",
+  "parameters": 1119224,
+  "fit": 512,
+  "excluded": 12,
+  "dev": 1408,
+  "limit": 512,
+  "history": [
+    {
+      "edit_targets": 23488,
+      "edit": 3828,
+      "features_targets": 23488,
+      "features": 6166,
+      "component_targets": 23488,
+      "component": 23488,
+      "pos_targets": 20244,
+      "pos": 5988,
+      "joint_targets": 20244,
+      "joint": 0
+    }
+  ],
+  "selected_epoch": 1
+}

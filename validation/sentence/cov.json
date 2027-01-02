@@ -1,0 +1,36 @@
+{
+  "ar": {
+    "targets": 27339,
+    "training_exact": 25052,
+    "lexical_surface": 8552,
+    "added_exact": 95,
+    "added_folded": 199,
+    "headword": 6608
+  },
+  "grc": {
+    "targets": 23488,
+    "training_exact": 21313,
+    "lexical_surface": 8795,
+    "added_exact": 209,
+    "added_folded": 217,
+    "headword": 23214
+  },
+  "he": {
+    "tokens": 242218,
+    "seen": 86416,
+    "types": 28098,
+    "seen_types": 1549
+  },
+  "la": {
+    "tokens": 24776,
+    "seen": 13730,
+    "types": 6344,
+    "seen_types": 909
+  },
+  "fa": {
+    "tokens": 21397,
+    "seen": 15846,
+    "types": 4692,
+    "seen_types": 1829
+  }
+}

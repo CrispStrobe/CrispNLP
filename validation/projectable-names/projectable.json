@@ -1,0 +1,982 @@
+{
+  "gguf": "3414ccf4096f33f4ea9bc0c35de0274734c7c9c2e1d7bc9341bb28493582babd",
+  "scorer": "401e92f49a5366c6ead4cf15da459dee171b914a69c79301959b022f0328d69d",
+  "trainer": "7d4f4c16c6c4deaff359cd016f1dfa1fdf47eb8ddff893b0e8cf1e8fd39d8439",
+  "projection": "67d7e6707ed09ed1f0bd1612e2888b6028d309f8e7560efc6b6b7e4439af86bf",
+  "fits": {
+    "nominal": {
+      "records": {
+        "80000": {
+          "train": {
+            "archive": "20f7df8133499c988bd4703b6574f684198138fc3d0482c0912fd8221f5d65ee",
+            "reserved": 28,
+            "overlap": {
+              "entity_sentences": 0,
+              "entity_phrases": 34,
+              "excluded": 34
+            },
+            "documents": 6731,
+            "rows": 31552,
+            "sampled": 3454,
+            "words": 79999,
+            "input": "b8ab00ffdf1fecebedb933a37d6c3e11c102b7addf10f70c4c3f8049d5496534"
+          },
+          "val": {
+            "archive": "fde6df7118c13d50cb147bb0552ae509a5894e40556dd5cfb2f0c2f9b144e2b0",
+            "reserved": 5,
+            "overlap": {
+              "entity_sentences": 8,
+              "entity_phrases": 120,
+              "excluded": 122
+            },
+            "documents": 299,
+            "rows": 549,
+            "sampled": 549,
+            "words": 12528,
+            "input": "31df9c39d4150fe9bed99797e3588a90ad557e54b84a21a2f21236030cef4dc2"
+          },
+          "examples": 45535,
+          "held": 6064,
+          "spellings": 66175,
+          "validation": {
+            "X": {
+              "eligible": 881,
+              "accepted": 0,
+              "inside": 0
+            },
+            "nominal": {
+              "eligible": 4640,
+              "accepted": 91,
+              "inside": 78
+            }
+          },
+          "thresholds": [
+            2.0,
+            0.718124807
+          ],
+          "model": "716fb5dfe5bba4709efd7fd8533e38945e562fd7c0a356d679c7d6153f9ef9e5",
+          "bytes": 2511533
+        },
+        "240000": {
+          "train": {
+            "archive": "20f7df8133499c988bd4703b6574f684198138fc3d0482c0912fd8221f5d65ee",
+            "reserved": 28,
+            "overlap": {
+              "entity_sentences": 0,
+              "entity_phrases": 34,
+              "excluded": 34
+            },
+            "documents": 6731,
+            "rows": 31552,
+            "sampled": 10484,
+            "words": 239999,
+            "input": "0af56d666765d14f3421ab32f9822ec579c2e81a39c25ca245177d5fbd61a221"
+          },
+          "val": {
+            "archive": "fde6df7118c13d50cb147bb0552ae509a5894e40556dd5cfb2f0c2f9b144e2b0",
+            "reserved": 5,
+            "overlap": {
+              "entity_sentences": 8,
+              "entity_phrases": 120,
+              "excluded": 122
+            },
+            "documents": 299,
+            "rows": 549,
+            "sampled": 549,
+            "words": 12528,
+            "input": "31df9c39d4150fe9bed99797e3588a90ad557e54b84a21a2f21236030cef4dc2"
+          },
+          "examples": 136458,
+          "held": 6064,
+          "spellings": 66175,
+          "validation": {
+            "X": {
+              "eligible": 881,
+              "accepted": 22,
+              "inside": 19
+            },
+            "nominal": {
+              "eligible": 4640,
+              "accepted": 97,
+              "inside": 84
+            }
+          },
+          "thresholds": [
+            0.484531254,
+            0.577294052
+          ],
+          "model": "af96fc36199b8b79e5ebe4f33a4e2766684d2e45659d23b34bf67d9ac5b1cc83",
+          "bytes": 2507980
+        }
+      },
+      "selected": "240000"
+    },
+    "X": {
+      "records": {
+        "80000": {
+          "train": {
+            "archive": "20f7df8133499c988bd4703b6574f684198138fc3d0482c0912fd8221f5d65ee",
+            "reserved": 28,
+            "overlap": {
+              "entity_sentences": 0,
+              "entity_phrases": 34,
+              "excluded": 34
+            },
+            "documents": 6731,
+            "rows": 31552,
+            "sampled": 3454,
+            "words": 79999,
+            "input": "d63e330f6d9ddfe7901943c9b579bc3776e83987e7693807fa9ca9541a6a26ae"
+          },
+          "val": {
+            "archive": "fde6df7118c13d50cb147bb0552ae509a5894e40556dd5cfb2f0c2f9b144e2b0",
+            "reserved": 5,
+            "overlap": {
+              "entity_sentences": 8,
+              "entity_phrases": 120,
+              "excluded": 122
+            },
+            "documents": 299,
+            "rows": 549,
+            "sampled": 549,
+            "words": 12528,
+            "input": "9951a0b6895b1a521d12b71be28b1aa770846b88e5d377deea35f86003ad74de"
+          },
+          "examples": 45535,
+          "held": 6064,
+          "spellings": 66175,
+          "validation": {
+            "X": {
+              "eligible": 881,
+              "accepted": 206,
+              "inside": 176
+            },
+            "nominal": {
+              "eligible": 4640,
+              "accepted": 208,
+              "inside": 177
+            }
+          },
+          "thresholds": [
+            0.406246871,
+            0.662793279
+          ],
+          "model": "2782360a271110573398424d8a4d65d82a204093189aeb6f8baa6d8ad1ee843e",
+          "bytes": 2508986
+        },
+        "240000": {
+          "train": {
+            "archive": "20f7df8133499c988bd4703b6574f684198138fc3d0482c0912fd8221f5d65ee",
+            "reserved": 28,
+            "overlap": {
+              "entity_sentences": 0,
+              "entity_phrases": 34,
+              "excluded": 34
+            },
+            "documents": 6731,
+            "rows": 31552,
+            "sampled": 10484,
+            "words": 239999,
+            "input": "205ade9cc7809a6ba3f669b03a3015ff218ba5f295551b5ddefcf35145e6fdff"
+          },
+          "val": {
+            "archive": "fde6df7118c13d50cb147bb0552ae509a5894e40556dd5cfb2f0c2f9b144e2b0",
+            "reserved": 5,
+            "overlap": {
+              "entity_sentences": 8,
+              "entity_phrases": 120,
+              "excluded": 122
+            },
+            "documents": 299,
+            "rows": 549,
+            "sampled": 549,
+            "words": 12528,
+            "input": "9951a0b6895b1a521d12b71be28b1aa770846b88e5d377deea35f86003ad74de"
+          },
+          "examples": 136458,
+          "held": 6064,
+          "spellings": 66175,
+          "validation": {
+            "X": {
+              "eligible": 881,
+              "accepted": 209,
+              "inside": 178
+            },
+            "nominal": {
+              "eligible": 4640,
+              "accepted": 214,
+              "inside": 182
+            }
+          },
+          "thresholds": [
+            0.388294488,
+            0.63903439
+          ],
+          "model": "21d886406448da3d960839970d3b2bf6d858ac5b7acedd1e53ca259363cf3fd2",
+          "bytes": 2502613
+        }
+      },
+      "selected": "240000"
+    }
+  },
+  "original": {
+    "model": "b202d05442aaeb5793458a4ae106ae982c8a64d85cd44a0993135624b4484a07",
+    "size": 5020543
+  },
+  "small": {
+    "model": "bf8bc2c1c10b2ccd11e39f8445b0365e5ab0e021b4bb2f38352f55286069ed04",
+    "size": 5020543
+  },
+  "large": {
+    "model": "8f37963b038089a64615021d42372f8c09028d4bc42329c62a756eb1b92438d4",
+    "size": 5010617
+  },
+  "chosen": {
+    "model": "8f37963b038089a64615021d42372f8c09028d4bc42329c62a756eb1b92438d4",
+    "size": 5010617
+  },
+  "seal": "0e0e7cadee36abffc1de77f351faba6d7eb7fd0740a1f1047227db987d8e43ff",
+  "checks": {
+    "lines": 103,
+    "tokens": 2030,
+    "promoted": 42
+  },
+  "small_pud": {
+    "sentences": 1000,
+    "baseline": {
+      "gold": 20747,
+      "predicted": 20210,
+      "correct": 16186,
+      "boundaries": 19125,
+      "ignored": 0,
+      "boundary_f1": 0.9339062919647435,
+      "joint_f1": 0.7903899211368021
+    },
+    "selected": {
+      "gold": 20747,
+      "predicted": 20210,
+      "correct": 16186,
+      "boundaries": 19125,
+      "ignored": 0,
+      "boundary_f1": 0.9339062919647435,
+      "joint_f1": 0.7903899211368021
+    },
+    "effects": {},
+    "by_tag": {},
+    "documents": 397,
+    "paired_delta_95": [
+      0.0,
+      0.0
+    ],
+    "remaining": {
+      "DET>PRON": 393,
+      "NOUN>PROPN": 346,
+      "ADJ>NOUN": 306,
+      "X>PROPN": 193,
+      "NOUN>ADV": 187,
+      "CCONJ>ADP": 164,
+      "VERB>AUX": 133,
+      "NOUN>DET": 124,
+      "X>NOUN": 123,
+      "SCONJ>ADP": 102,
+      "CCONJ>PART": 72,
+      "ADJ>ADV": 68
+    }
+  },
+  "large_pud": {
+    "sentences": 1000,
+    "baseline": {
+      "gold": 20747,
+      "predicted": 20210,
+      "correct": 16186,
+      "boundaries": 19125,
+      "ignored": 0,
+      "boundary_f1": 0.9339062919647435,
+      "joint_f1": 0.7903899211368021
+    },
+    "selected": {
+      "gold": 20747,
+      "predicted": 20210,
+      "correct": 16189,
+      "boundaries": 19125,
+      "ignored": 0,
+      "boundary_f1": 0.9339062919647435,
+      "joint_f1": 0.7905364162414239
+    },
+    "effects": {
+      "lost": 23,
+      "fixed": 26,
+      "still_wrong": 14,
+      "unscored": 6
+    },
+    "by_tag": {
+      "PROPN>X": {
+        "lost": 13,
+        "still_wrong": 6,
+        "unscored": 1
+      },
+      "X>PROPN": {
+        "fixed": 22,
+        "still_wrong": 8,
+        "unscored": 3
+      },
+      "NOUN>PROPN": {
+        "lost": 8,
+        "fixed": 4,
+        "unscored": 2
+      },
+      "PROPN>NOUN": {
+        "lost": 2
+      }
+    },
+    "documents": 397,
+    "paired_delta_95": [
+      -0.0005232115677321156,
+      0.0008433794711514611
+    ],
+    "remaining": {
+      "DET>PRON": 393,
+      "NOUN>PROPN": 344,
+      "ADJ>NOUN": 306,
+      "NOUN>ADV": 187,
+      "X>PROPN": 184,
+      "CCONJ>ADP": 164,
+      "VERB>AUX": 133,
+      "NOUN>DET": 124,
+      "X>NOUN": 123,
+      "SCONJ>ADP": 102,
+      "CCONJ>PART": 72,
+      "PROPN>NOUN": 71
+    }
+  },
+  "chosen_pud": {
+    "sentences": 1000,
+    "baseline": {
+      "gold": 20747,
+      "predicted": 20210,
+      "correct": 16186,
+      "boundaries": 19125,
+      "ignored": 0,
+      "boundary_f1": 0.9339062919647435,
+      "joint_f1": 0.7903899211368021
+    },
+    "selected": {
+      "gold": 20747,
+      "predicted": 20210,
+      "correct": 16189,
+      "boundaries": 19125,
+      "ignored": 0,
+      "boundary_f1": 0.9339062919647435,
+      "joint_f1": 0.7905364162414239
+    },
+    "effects": {
+      "lost": 23,
+      "fixed": 26,
+      "still_wrong": 14,
+      "unscored": 6
+    },
+    "by_tag": {
+      "PROPN>X": {
+        "lost": 13,
+        "still_wrong": 6,
+        "unscored": 1
+      },
+      "X>PROPN": {
+        "fixed": 22,
+        "still_wrong": 8,
+        "unscored": 3
+      },
+      "NOUN>PROPN": {
+        "lost": 8,
+        "fixed": 4,
+        "unscored": 2
+      },
+      "PROPN>NOUN": {
+        "lost": 2
+      }
+    },
+    "documents": 397,
+    "paired_delta_95": [
+      -0.0005232115677321156,
+      0.0008433794711514611
+    ],
+    "remaining": {
+      "DET>PRON": 393,
+      "NOUN>PROPN": 344,
+      "ADJ>NOUN": 306,
+      "NOUN>ADV": 187,
+      "X>PROPN": 184,
+      "CCONJ>ADP": 164,
+      "VERB>AUX": 133,
+      "NOUN>DET": 124,
+      "X>NOUN": 123,
+      "SCONJ>ADP": 102,
+      "CCONJ>PART": 72,
+      "PROPN>NOUN": 71
+    }
+  },
+  "padt": {
+    "sentences": 680,
+    "baseline": {
+      "gold": 26775,
+      "predicted": 26603,
+      "correct": 23815,
+      "boundaries": 25766,
+      "ignored": 934,
+      "boundary_f1": 0.9654164637116415,
+      "joint_f1": 0.8923151860316985
+    },
+    "selected": {
+      "gold": 26775,
+      "predicted": 26603,
+      "correct": 23792,
+      "boundaries": 25766,
+      "ignored": 934,
+      "boundary_f1": 0.9654164637116415,
+      "joint_f1": 0.8914534077709918
+    },
+    "effects": {
+      "lost": 53,
+      "fixed": 30,
+      "still_wrong": 21,
+      "unscored": 4
+    },
+    "by_tag": {
+      "X>PROPN": {
+        "lost": 29,
+        "still_wrong": 7
+      },
+      "NOUN>PROPN": {
+        "lost": 24,
+        "still_wrong": 4,
+        "unscored": 2
+      },
+      "PROPN>NOUN": {
+        "fixed": 17,
+        "unscored": 2,
+        "still_wrong": 1
+      },
+      "PROPN>X": {
+        "still_wrong": 9,
+        "fixed": 13
+      }
+    },
+    "documents": 69,
+    "paired_delta_95": [
+      -0.0017421272889090874,
+      4.0098642660945925e-05
+    ],
+    "remaining": {
+      "PROPN>X": 712,
+      "PROPN>NOUN": 356,
+      "NOUN>X": 231,
+      "ADJ>NOUN": 111,
+      "ADJ>X": 93,
+      "NOUN>ADJ": 93,
+      "X>NOUN": 49,
+      "VERB>X": 34,
+      "NOUN>VERB": 32,
+      "DET>X": 28,
+      "ADP>NOUN": 22,
+      "VERB>AUX": 20
+    }
+  },
+  "reviewed": {
+    "sentences": 141,
+    "baseline": {
+      "gold": 2980,
+      "predicted": 2980,
+      "correct": 2002,
+      "boundaries": 2980,
+      "ignored": 63,
+      "boundary_f1": 1.0,
+      "joint_f1": 0.6718120805369128
+    },
+    "selected": {
+      "gold": 2980,
+      "predicted": 2980,
+      "correct": 1995,
+      "boundaries": 2980,
+      "ignored": 63,
+      "boundary_f1": 1.0,
+      "joint_f1": 0.6694630872483222
+    },
+    "effects": {
+      "fixed": 1,
+      "lost": 8,
+      "still_wrong": 1
+    },
+    "by_tag": {
+      "X>PROPN": {
+        "fixed": 1,
+        "still_wrong": 1
+      },
+      "NOUN>PROPN": {
+        "lost": 7
+      },
+      "PROPN>X": {
+        "lost": 1
+      }
+    },
+    "documents": 5,
+    "paired_delta_95": [
+      -0.006079907353792704,
+      0.0
+    ],
+    "remaining": {
+      "PART>DET": 618,
+      "X>NOUN": 85,
+      "VERB>NOUN": 32,
+      "ADJ>NOUN": 29,
+      "PROPN>NOUN": 28,
+      "DET>SCONJ": 26,
+      "CCONJ>SCONJ": 23,
+      "DET>PRON": 22,
+      "NOUN>DET": 10,
+      "X>ADJ": 10,
+      "AUX>PART": 9,
+      "ADJ>ADV": 7
+    }
+  },
+  "passages": {
+    "archive": "5ebca568c08617afbf00ebdd0c5e5aa1e975db27557eb752bcdfe2cc75288bc4",
+    "components": {
+      "classical": {
+        "totals": {
+          "passages": 37,
+          "references": 6694,
+          "matched": 6266,
+          "native": 5082,
+          "chosen": 5085
+        },
+        "by_text": {
+          "CB-HDTH": {
+            "passages": 13,
+            "references": 1316,
+            "matched": 1232,
+            "native": 966,
+            "chosen": 968
+          },
+          "CB-HST": {
+            "passages": 5,
+            "references": 1469,
+            "matched": 1380,
+            "native": 1140,
+            "chosen": 1143
+          },
+          "CB-JRIS": {
+            "passages": 5,
+            "references": 1203,
+            "matched": 1107,
+            "native": 889,
+            "chosen": 886
+          },
+          "CB-LTRT": {
+            "passages": 9,
+            "references": 1377,
+            "matched": 1279,
+            "native": 1034,
+            "chosen": 1035
+          },
+          "CB-SCI": {
+            "passages": 5,
+            "references": 1329,
+            "matched": 1268,
+            "native": 1053,
+            "chosen": 1053
+          }
+        },
+        "effects": {
+          "chosen": {
+            "fixed": 12,
+            "lost": 9,
+            "still_wrong": 13
+          }
+        }
+      },
+      "modern": {
+        "totals": {
+          "passages": 26,
+          "references": 6895,
+          "matched": 6471,
+          "native": 5492,
+          "chosen": 5490
+        },
+        "by_text": {
+          "M-CUL": {
+            "passages": 8,
+            "references": 1529,
+            "matched": 1421,
+            "native": 1184,
+            "chosen": 1183
+          },
+          "M-ECO": {
+            "passages": 4,
+            "references": 1363,
+            "matched": 1292,
+            "native": 1112,
+            "chosen": 1112
+          },
+          "M-HLTH": {
+            "passages": 6,
+            "references": 1214,
+            "matched": 1129,
+            "native": 977,
+            "chosen": 977
+          },
+          "M-LAW": {
+            "passages": 4,
+            "references": 1312,
+            "matched": 1240,
+            "native": 1067,
+            "chosen": 1066
+          },
+          "M-TECH": {
+            "passages": 4,
+            "references": 1477,
+            "matched": 1389,
+            "native": 1152,
+            "chosen": 1152
+          }
+        },
+        "effects": {
+          "chosen": {
+            "still_wrong": 7,
+            "lost": 2
+          }
+        }
+      }
+    },
+    "json": {
+      "classical": {
+        "totals": {
+          "passages": 37,
+          "references": 6694,
+          "matched": 3914,
+          "native": 2959,
+          "chosen": 2963
+        },
+        "by_text": {
+          "CB-HDTH": {
+            "passages": 13,
+            "references": 1316,
+            "matched": 777,
+            "native": 553,
+            "chosen": 555
+          },
+          "CB-HST": {
+            "passages": 5,
+            "references": 1469,
+            "matched": 850,
+            "native": 659,
+            "chosen": 662
+          },
+          "CB-JRIS": {
+            "passages": 5,
+            "references": 1203,
+            "matched": 663,
+            "native": 492,
+            "chosen": 490
+          },
+          "CB-LTRT": {
+            "passages": 9,
+            "references": 1377,
+            "matched": 831,
+            "native": 637,
+            "chosen": 638
+          },
+          "CB-SCI": {
+            "passages": 5,
+            "references": 1329,
+            "matched": 793,
+            "native": 618,
+            "chosen": 618
+          }
+        },
+        "effects": {
+          "chosen": {
+            "fixed": 12,
+            "lost": 8,
+            "still_wrong": 13
+          }
+        }
+      },
+      "modern": {
+        "totals": {
+          "passages": 26,
+          "references": 6895,
+          "matched": 4628,
+          "native": 3828,
+          "chosen": 3826
+        },
+        "by_text": {
+          "M-CUL": {
+            "passages": 8,
+            "references": 1529,
+            "matched": 921,
+            "native": 739,
+            "chosen": 738
+          },
+          "M-ECO": {
+            "passages": 4,
+            "references": 1363,
+            "matched": 865,
+            "native": 727,
+            "chosen": 727
+          },
+          "M-HLTH": {
+            "passages": 6,
+            "references": 1214,
+            "matched": 868,
+            "native": 736,
+            "chosen": 736
+          },
+          "M-LAW": {
+            "passages": 4,
+            "references": 1312,
+            "matched": 861,
+            "native": 722,
+            "chosen": 721
+          },
+          "M-TECH": {
+            "passages": 4,
+            "references": 1477,
+            "matched": 1113,
+            "native": 904,
+            "chosen": 904
+          }
+        },
+        "effects": {
+          "chosen": {
+            "still_wrong": 7,
+            "lost": 2
+          }
+        }
+      }
+    }
+  },
+  "proxy": {
+    "NOUN": {
+      "source": {
+        "archive": "88a9a636c966acd48ee575d20383526fc0d51611f8e329f2e078efd1895deeaf",
+        "reserved": 7,
+        "overlap": {
+          "entity_sentences": 25,
+          "entity_phrases": 99,
+          "excluded": 104
+        },
+        "documents": 238,
+        "rows": 408,
+        "sampled": 408,
+        "words": 8098,
+        "input": "e87961572de6e58de1a57805378fd66c365af7b11184b4a5bb3d1729f2cb622a"
+      },
+      "original": {
+        "inside": 68,
+        "outside": 11,
+        "masked": 6
+      },
+      "chosen": {
+        "inside": 70,
+        "outside": 17,
+        "masked": 7
+      }
+    },
+    "X": {
+      "source": {
+        "archive": "88a9a636c966acd48ee575d20383526fc0d51611f8e329f2e078efd1895deeaf",
+        "reserved": 7,
+        "overlap": {
+          "entity_sentences": 25,
+          "entity_phrases": 99,
+          "excluded": 104
+        },
+        "documents": 238,
+        "rows": 408,
+        "sampled": 408,
+        "words": 8098,
+        "input": "b7efe7d78794baac1c37a9d458fcffd44694dba5be270ae83ef61deea9952e7b"
+      },
+      "original": {
+        "outside": 22,
+        "inside": 131,
+        "masked": 1
+      },
+      "chosen": {
+        "inside": 132,
+        "outside": 21,
+        "masked": 2
+      }
+    }
+  },
+  "learned": {
+    "sentences": 1000,
+    "baseline": {
+      "gold": 20747,
+      "predicted": 20334,
+      "correct": 17452,
+      "boundaries": 19640,
+      "ignored": 0,
+      "boundary_f1": 0.9561597818943064,
+      "joint_f1": 0.8496385190233928
+    },
+    "selected": {
+      "gold": 20747,
+      "predicted": 20334,
+      "correct": 17456,
+      "boundaries": 19640,
+      "ignored": 0,
+      "boundary_f1": 0.9561597818943064,
+      "joint_f1": 0.8498332562498478
+    },
+    "effects": {
+      "lost": 24,
+      "fixed": 28,
+      "still_wrong": 13,
+      "unscored": 2
+    },
+    "by_tag": {
+      "PROPN>X": {
+        "lost": 13,
+        "still_wrong": 6
+      },
+      "X>PROPN": {
+        "fixed": 24,
+        "still_wrong": 7,
+        "unscored": 2
+      },
+      "NOUN>PROPN": {
+        "lost": 9,
+        "fixed": 4
+      },
+      "PROPN>NOUN": {
+        "lost": 2
+      }
+    },
+    "documents": 397,
+    "paired_delta_95": [
+      -0.0005054589567327133,
+      0.000902377051126784
+    ],
+    "remaining": {
+      "NOUN>PROPN": 352,
+      "X>PROPN": 183,
+      "ADJ>NOUN": 166,
+      "CCONJ>ADP": 164,
+      "X>NOUN": 141,
+      "SCONJ>ADP": 106,
+      "NOUN>ADJ": 106,
+      "PROPN>NOUN": 72,
+      "CCONJ>PART": 69,
+      "NOUN>ADV": 69,
+      "AUX>VERB": 54,
+      "ADJ>ADV": 49
+    }
+  },
+  "recalibrated": {
+    "sentences": 1000,
+    "baseline": {
+      "gold": 20747,
+      "predicted": 20334,
+      "correct": 17452,
+      "boundaries": 19640,
+      "ignored": 0,
+      "boundary_f1": 0.9561597818943064,
+      "joint_f1": 0.8496385190233928
+    },
+    "selected": {
+      "gold": 20747,
+      "predicted": 20334,
+      "correct": 17452,
+      "boundaries": 19640,
+      "ignored": 0,
+      "boundary_f1": 0.9561597818943064,
+      "joint_f1": 0.8496385190233928
+    },
+    "effects": {},
+    "by_tag": {},
+    "documents": 397,
+    "paired_delta_95": [
+      0.0,
+      0.0
+    ],
+    "remaining": {
+      "NOUN>PROPN": 354,
+      "X>PROPN": 194,
+      "ADJ>NOUN": 166,
+      "CCONJ>ADP": 164,
+      "X>NOUN": 141,
+      "SCONJ>ADP": 106,
+      "NOUN>ADJ": 106,
+      "CCONJ>PART": 69,
+      "NOUN>ADV": 69,
+      "PROPN>NOUN": 63,
+      "AUX>VERB": 54,
+      "ADJ>ADV": 49
+    }
+  },
+  "scaled": {
+    "sentences": 1000,
+    "baseline": {
+      "gold": 20747,
+      "predicted": 20334,
+      "correct": 17452,
+      "boundaries": 19640,
+      "ignored": 0,
+      "boundary_f1": 0.9561597818943064,
+      "joint_f1": 0.8496385190233928
+    },
+    "selected": {
+      "gold": 20747,
+      "predicted": 20334,
+      "correct": 17456,
+      "boundaries": 19640,
+      "ignored": 0,
+      "boundary_f1": 0.9561597818943064,
+      "joint_f1": 0.8498332562498478
+    },
+    "effects": {
+      "lost": 24,
+      "fixed": 28,
+      "still_wrong": 13,
+      "unscored": 2
+    },
+    "by_tag": {
+      "PROPN>X": {
+        "lost": 13,
+        "still_wrong": 6
+      },
+      "X>PROPN": {
+        "fixed": 24,
+        "still_wrong": 7,
+        "unscored": 2
+      },
+      "NOUN>PROPN": {
+        "lost": 9,
+        "fixed": 4
+      },
+      "PROPN>NOUN": {
+        "lost": 2
+      }
+    },
+    "documents": 397,
+    "paired_delta_95": [
+      -0.0005054589567327133,
+      0.000902377051126784
+    ],
+    "remaining": {
+      "NOUN>PROPN": 352,
+      "X>PROPN": 183,
+      "ADJ>NOUN": 166,
+      "CCONJ>ADP": 164,
+      "X>NOUN": 141,
+      "SCONJ>ADP": 106,
+      "NOUN>ADJ": 106,
+      "PROPN>NOUN": 72,
+      "CCONJ>PART": 69,
+      "NOUN>ADV": 69,
+      "AUX>VERB": 54,
+      "ADJ>ADV": 49
+    }
+  }
+}

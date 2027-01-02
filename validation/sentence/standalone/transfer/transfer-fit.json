@@ -1,0 +1,29 @@
+{
+  "seed": 301230,
+  "split": "5a1ac38272ea5a4f594250f530c14c9d8ab0844b163439c5356499f1c79064d9",
+  "parent": "6398c9ca56cfd1fb13a40d6eaa4e9238b1159c2e1e0fe501a562f6857e02aa21",
+  "model": "8af09ae5d3f155aa1930b39743c8f4dd319341cda6cf31d3a0907775e8e8a6ed",
+  "words": 305684,
+  "marks": 955319,
+  "per_epoch": 1910638,
+  "dev_start": 6213,
+  "arms": {
+    "replay": {
+      "exact": [
+        6207,
+        6203
+      ],
+      "epoch": 1,
+      "sha256": "13a0d344d9c901e98dfbf87124c7d947c7340ac3cf9fa80a4bf16c18d1239506"
+    },
+    "mixed": {
+      "exact": [
+        6209,
+        6204
+      ],
+      "epoch": 1,
+      "sha256": "c470880fdcefa6ed593346b7425727f037f26e2484bf660530913a67c33a4391"
+    }
+  },
+  "selected": "parent"
+}

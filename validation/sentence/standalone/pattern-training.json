@@ -1,0 +1,50 @@
+{
+  "seed": 301202,
+  "sources": "0202d607ad54cd91180ae1ada90dffbe5411a22732cc42138a11a283c0edc271",
+  "scored": 2266466,
+  "marks": 6997220,
+  "domain": 1244870,
+  "dev": 7282,
+  "dev_marks": 21878,
+  "history": [
+    {
+      "phase": "all",
+      "epoch": 1,
+      "exact": 5755,
+      "marks": 19811
+    },
+    {
+      "phase": "all",
+      "epoch": 2,
+      "exact": 5888,
+      "marks": 20020
+    },
+    {
+      "phase": "all",
+      "epoch": 3,
+      "exact": 5901,
+      "marks": 20045
+    },
+    {
+      "phase": "all",
+      "epoch": 4,
+      "exact": 5924,
+      "marks": 20089
+    },
+    {
+      "phase": "domain",
+      "epoch": 1,
+      "exact": 6052,
+      "marks": 20247
+    },
+    {
+      "phase": "domain",
+      "epoch": 2,
+      "exact": 6063,
+      "marks": 20264
+    }
+  ],
+  "best": 6063,
+  "sha256": "3e73fb6835dfe19762bdbde81437d6cd3c047fb7d26c17feb3d203ea53ebc115",
+  "bytes": 3180348
+}

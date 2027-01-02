@@ -1,0 +1,74 @@
+{
+  "added_articles": 72,
+  "windows": 10,
+  "native": {
+    "scored_words": 261,
+    "gold_split_words": 145,
+    "gold_components": 435,
+    "predicted_split_words": 77,
+    "predicted_components": 346,
+    "whole_boundary_correct": 168,
+    "whole_coarse_correct": 142,
+    "component_boundaries_correct": 250,
+    "component_coarse_correct": 224,
+    "component_boundary_f1": 0.6402048655569782,
+    "component_coarse_f1": 0.5736235595390525
+  },
+  "articles": {
+    "scored_words": 261,
+    "gold_split_words": 145,
+    "gold_components": 435,
+    "predicted_split_words": 128,
+    "predicted_components": 411,
+    "whole_boundary_correct": 233,
+    "whole_coarse_correct": 207,
+    "component_boundaries_correct": 380,
+    "component_coarse_correct": 354,
+    "component_boundary_f1": 0.8983451536643026,
+    "component_coarse_f1": 0.8368794326241135
+  },
+  "paired": {
+    "boundaries": {
+      "both_correct": 168,
+      "fixed": 65,
+      "both_wrong": 28
+    },
+    "tagged": {
+      "both_correct": 142,
+      "fixed": 65,
+      "both_wrong": 54
+    },
+    "first_tag_errors": [
+      {
+        "reference": "nominal",
+        "upos": "X",
+        "words": 10
+      },
+      {
+        "reference": "nominal",
+        "upos": "VERB",
+        "words": 4
+      },
+      {
+        "reference": "nominal",
+        "upos": "DET",
+        "words": 4
+      },
+      {
+        "reference": "verbal",
+        "upos": "NOUN",
+        "words": 4
+      },
+      {
+        "reference": "nominal",
+        "upos": "ADP",
+        "words": 4
+      }
+    ]
+  },
+  "source": "https://zenodo.org/api/records/18138582/files/NoorGhateh_wordsxml.xml/content",
+  "reference": "16b696705414824b230225d51b48b1e36fbbe7fcc9b7843150e65a3e41a5cadd",
+  "model": "3414ccf4096f33f4ea9bc0c35de0274734c7c9c2e1d7bc9341bb28493582babd",
+  "scorer": "68f51cc92ad5b2f4e62acb6f1fcc9864170e7f7d5cf8f9d4e599b9667fc0ac8d",
+  "panel": "noorghateh"
+}

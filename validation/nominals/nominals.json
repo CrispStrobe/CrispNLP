@@ -1,0 +1,425 @@
+{
+  "model": "3414ccf4096f33f4ea9bc0c35de0274734c7c9c2e1d7bc9341bb28493582babd",
+  "scorer": "3355a411206c0e94d0965dd91437ea0fc94791c25c17c6cce24b2787d8fcaddb",
+  "projection": "edf86ca487e637dd7ff6f2dd66aa090cbbed6e493224eba1a30406cab4a6d9b9",
+  "wikinews": {
+    "reference": "49e91338219d395ec2cd538fe21c071f45239079fdf15eae18d8aa3b5a7d429b",
+    "flags": [
+      "--split-articles",
+      "--resolve-names"
+    ],
+    "baseline": {
+      "words": 16480,
+      "split_words": 7036,
+      "predicted_split_words": 6182,
+      "gold_components": 24393,
+      "predicted_components": 23249,
+      "boundary_hits": 21650,
+      "tag_hits": 19302,
+      "words_with_correct_boundaries": 15096,
+      "words_with_correct_tags": 12750,
+      "boundary_f1": 0.9088619285504387,
+      "span_and_tag_f1": 0.8102934385626128
+    },
+    "nominal": {
+      "words": 16480,
+      "split_words": 7036,
+      "predicted_split_words": 6182,
+      "gold_components": 24393,
+      "predicted_components": 23249,
+      "boundary_hits": 21650,
+      "tag_hits": 19729,
+      "words_with_correct_boundaries": 15096,
+      "words_with_correct_tags": 13177,
+      "boundary_f1": 0.9088619285504387,
+      "span_and_tag_f1": 0.8282187985391042
+    },
+    "changed": 429,
+    "fixed": 427,
+    "lost": 0,
+    "reference_labels": {
+      "NOUN": 427,
+      "V": 2
+    },
+    "by_form": {
+      "أثناء": {
+        "NOUN": 5
+      },
+      "أمام": {
+        "NOUN": 6
+      },
+      "إزاء": {
+        "NOUN": 1
+      },
+      "بعد": {
+        "NOUN": 87
+      },
+      "بين": {
+        "NOUN": 61
+      },
+      "تجاه": {
+        "NOUN": 2
+      },
+      "تحت": {
+        "NOUN": 3
+      },
+      "حول": {
+        "NOUN": 23,
+        "V": 2
+      },
+      "حين": {
+        "NOUN": 8
+      },
+      "خارج": {
+        "NOUN": 3
+      },
+      "خلال": {
+        "NOUN": 35
+      },
+      "خلف": {
+        "NOUN": 1
+      },
+      "داخل": {
+        "NOUN": 5
+      },
+      "دون": {
+        "NOUN": 12
+      },
+      "ضمن": {
+        "NOUN": 9
+      },
+      "عند": {
+        "NOUN": 13
+      },
+      "فوق": {
+        "NOUN": 2
+      },
+      "قبل": {
+        "NOUN": 32
+      },
+      "قرب": {
+        "NOUN": 3
+      },
+      "لدى": {
+        "NOUN": 1
+      },
+      "لدي": {
+        "NOUN": 7
+      },
+      "مع": {
+        "NOUN": 79
+      },
+      "مقابل": {
+        "NOUN": 3
+      },
+      "نحو": {
+        "NOUN": 20
+      },
+      "وراء": {
+        "NOUN": 2
+      },
+      "وسط": {
+        "NOUN": 4
+      }
+    },
+    "whole_words": {
+      "both_correct": 12750,
+      "both_wrong": 3303,
+      "fixed": 427
+    }
+  },
+  "noorghateh": {
+    "reference": "16b696705414824b230225d51b48b1e36fbbe7fcc9b7843150e65a3e41a5cadd",
+    "flags": [
+      "--split-articles",
+      "--resolve-names"
+    ],
+    "baseline": {
+      "scored_words": 261,
+      "gold_split_words": 145,
+      "gold_components": 435,
+      "predicted_split_words": 128,
+      "predicted_components": 411,
+      "whole_boundary_correct": 233,
+      "whole_coarse_correct": 208,
+      "component_boundaries_correct": 380,
+      "component_coarse_correct": 355,
+      "component_boundary_f1": 0.8983451536643026,
+      "component_coarse_f1": 0.8392434988179669
+    },
+    "nominal": {
+      "scored_words": 261,
+      "gold_split_words": 145,
+      "gold_components": 435,
+      "predicted_split_words": 128,
+      "predicted_components": 411,
+      "whole_boundary_correct": 233,
+      "whole_coarse_correct": 212,
+      "component_boundaries_correct": 380,
+      "component_coarse_correct": 359,
+      "component_boundary_f1": 0.8983451536643026,
+      "component_coarse_f1": 0.8486997635933806
+    },
+    "changed": 4,
+    "fixed": 4,
+    "lost": 0,
+    "reference_labels": {
+      "nominal": 4
+    },
+    "by_form": {
+      "دون": {
+        "nominal": 1
+      },
+      "عند": {
+        "nominal": 1
+      },
+      "قبل": {
+        "nominal": 1
+      },
+      "مع": {
+        "nominal": 1
+      }
+    },
+    "whole_words": {
+      "both_correct": 208,
+      "both_wrong": 49,
+      "fixed": 4
+    }
+  },
+  "ar_pud": {
+    "reference": {
+      "ar_pud-ud-test.conllu": "git-blob:075361d5425ea0d43ff6b4f5459a306e26df6fbf"
+    },
+    "flags": [],
+    "baseline": {
+      "gold": 20747,
+      "predicted": 20210,
+      "correct": 15209,
+      "boundaries": 19125,
+      "ignored": 0,
+      "boundary_f1": 0.9339062919647435,
+      "joint_f1": 0.7426813487315965
+    },
+    "nominal": {
+      "gold": 20747,
+      "predicted": 20210,
+      "correct": 14787,
+      "boundaries": 19125,
+      "ignored": 0,
+      "boundary_f1": 0.9339062919647435,
+      "joint_f1": 0.7220743706814464
+    },
+    "changed": 444,
+    "fixed": 2,
+    "lost": 424,
+    "reference_labels": {
+      "ADP": 424,
+      "ADV": 17,
+      "NOUN": 2,
+      "ADJ": 1
+    },
+    "by_form": {
+      "أثناء": {
+        "ADP": 3
+      },
+      "أمام": {
+        "ADP": 8
+      },
+      "بعد": {
+        "ADP": 61,
+        "ADV": 1
+      },
+      "بين": {
+        "ADP": 54
+      },
+      "تجاه": {
+        "ADP": 3
+      },
+      "تحت": {
+        "ADP": 11
+      },
+      "حول": {
+        "ADP": 11
+      },
+      "حين": {
+        "ADP": 4
+      },
+      "خارج": {
+        "ADP": 4,
+        "NOUN": 1
+      },
+      "خلال": {
+        "ADP": 73
+      },
+      "داخل": {
+        "ADP": 5
+      },
+      "دون": {
+        "ADP": 14
+      },
+      "ضمن": {
+        "ADP": 3
+      },
+      "طوال": {
+        "ADP": 4
+      },
+      "عند": {
+        "ADP": 17
+      },
+      "فوق": {
+        "ADP": 6
+      },
+      "قبل": {
+        "ADP": 29,
+        "ADV": 1
+      },
+      "قرب": {
+        "NOUN": 1
+      },
+      "لدى": {
+        "ADP": 4
+      },
+      "لدي": {
+        "ADP": 15
+      },
+      "مع": {
+        "ADP": 85
+      },
+      "مقابل": {
+        "ADP": 1
+      },
+      "نحو": {
+        "ADV": 15,
+        "ADP": 7
+      },
+      "وراء": {
+        "ADP": 2
+      },
+      "وسط": {
+        "ADJ": 1
+      }
+    }
+  },
+  "padt": {
+    "reference": {
+      "ar_padt-ud-test.conllu": "d038b211a99d7a7ec54f4b13d55f54fc466ccabe9f6a09264288daefae7d6402"
+    },
+    "flags": [],
+    "baseline": {
+      "gold": 26775,
+      "predicted": 26603,
+      "correct": 24767,
+      "boundaries": 25766,
+      "ignored": 934,
+      "boundary_f1": 0.9654164637116415,
+      "joint_f1": 0.9279853123009479
+    },
+    "nominal": {
+      "gold": 26775,
+      "predicted": 26603,
+      "correct": 24255,
+      "boundaries": 25766,
+      "ignored": 934,
+      "boundary_f1": 0.9654164637116415,
+      "joint_f1": 0.9088013788452172
+    },
+    "changed": 544,
+    "fixed": 14,
+    "lost": 526,
+    "reference_labels": {
+      "ADP": 526,
+      "NOUN": 14,
+      "unaligned_or_masked": 2,
+      "VERB": 2
+    },
+    "by_form": {
+      "أثناء": {
+        "ADP": 6
+      },
+      "أمام": {
+        "ADP": 19
+      },
+      "إزاء": {
+        "ADP": 1
+      },
+      "بعد": {
+        "ADP": 56,
+        "unaligned_or_masked": 2,
+        "NOUN": 1
+      },
+      "بين": {
+        "ADP": 91,
+        "VERB": 1
+      },
+      "تجاه": {
+        "ADP": 8
+      },
+      "تحت": {
+        "ADP": 17
+      },
+      "حول": {
+        "ADP": 11
+      },
+      "حين": {
+        "ADP": 6,
+        "NOUN": 6
+      },
+      "خارج": {
+        "NOUN": 1,
+        "ADP": 2
+      },
+      "خلال": {
+        "ADP": 67
+      },
+      "داخل": {
+        "ADP": 15
+      },
+      "دون": {
+        "ADP": 28,
+        "NOUN": 3
+      },
+      "ضمن": {
+        "ADP": 5
+      },
+      "طوال": {
+        "ADP": 1
+      },
+      "عند": {
+        "ADP": 3
+      },
+      "فوق": {
+        "ADP": 2
+      },
+      "قبل": {
+        "ADP": 30,
+        "VERB": 1
+      },
+      "قرب": {
+        "NOUN": 1
+      },
+      "لدى": {
+        "ADP": 13
+      },
+      "لدي": {
+        "ADP": 4
+      },
+      "مع": {
+        "ADP": 98
+      },
+      "مقابل": {
+        "ADP": 17
+      },
+      "نحو": {
+        "ADP": 19,
+        "NOUN": 1
+      },
+      "وراء": {
+        "ADP": 5
+      },
+      "وسط": {
+        "NOUN": 1,
+        "ADP": 2
+      }
+    }
+  }
+}

@@ -1,0 +1,429 @@
+{
+  "archive": "5ebca568c08617afbf00ebdd0c5e5aa1e975db27557eb752bcdfe2cc75288bc4",
+  "components": {
+    "classical": {
+      "by_text": {
+        "CB-HDTH": {
+          "both": 925,
+          "first": 937,
+          "matched": 1232,
+          "names": 938,
+          "native": 932,
+          "org": 938,
+          "pair": 966,
+          "passages": 13,
+          "pud": 919,
+          "references": 1316
+        },
+        "CB-HST": {
+          "both": 1094,
+          "first": 1116,
+          "matched": 1380,
+          "names": 1117,
+          "native": 1098,
+          "org": 1117,
+          "pair": 1140,
+          "passages": 5,
+          "pud": 1075,
+          "references": 1469
+        },
+        "CB-JRIS": {
+          "both": 863,
+          "first": 886,
+          "matched": 1107,
+          "names": 886,
+          "native": 884,
+          "org": 886,
+          "pair": 889,
+          "passages": 5,
+          "pud": 861,
+          "references": 1203
+        },
+        "CB-LTRT": {
+          "both": 1016,
+          "first": 1028,
+          "matched": 1279,
+          "names": 1030,
+          "native": 1024,
+          "org": 1030,
+          "pair": 1034,
+          "passages": 9,
+          "pud": 1010,
+          "references": 1377
+        },
+        "CB-SCI": {
+          "both": 1025,
+          "first": 1050,
+          "matched": 1268,
+          "names": 1051,
+          "native": 1050,
+          "org": 1051,
+          "pair": 1053,
+          "passages": 5,
+          "pud": 1024,
+          "references": 1329
+        }
+      },
+      "effects": {
+        "both": {
+          "fixed": 15,
+          "lost": 114,
+          "still_wrong": 113
+        },
+        "first": {
+          "fixed": 3,
+          "lost": 8
+        },
+        "names": {
+          "fixed": 34,
+          "still_wrong": 34
+        },
+        "org": {},
+        "pair": {
+          "fixed": 65,
+          "still_wrong": 23
+        },
+        "pud": {
+          "fixed": 15,
+          "lost": 114,
+          "still_wrong": 113
+        }
+      },
+      "totals": {
+        "both": 4923,
+        "first": 5017,
+        "matched": 6266,
+        "names": 5022,
+        "native": 4988,
+        "org": 5022,
+        "pair": 5082,
+        "passages": 37,
+        "pud": 4889,
+        "references": 6694
+      }
+    },
+    "modern": {
+      "by_text": {
+        "M-CUL": {
+          "both": 1176,
+          "first": 1184,
+          "matched": 1421,
+          "names": 1186,
+          "native": 1184,
+          "org": 1186,
+          "pair": 1184,
+          "passages": 8,
+          "pud": 1174,
+          "references": 1529
+        },
+        "M-ECO": {
+          "both": 1100,
+          "first": 1112,
+          "matched": 1292,
+          "names": 1112,
+          "native": 1099,
+          "org": 1112,
+          "pair": 1112,
+          "passages": 4,
+          "pud": 1087,
+          "references": 1363
+        },
+        "M-HLTH": {
+          "both": 969,
+          "first": 977,
+          "matched": 1129,
+          "names": 979,
+          "native": 979,
+          "org": 979,
+          "pair": 977,
+          "passages": 6,
+          "pud": 969,
+          "references": 1214
+        },
+        "M-LAW": {
+          "both": 1049,
+          "first": 1067,
+          "matched": 1240,
+          "names": 1059,
+          "native": 1051,
+          "org": 1059,
+          "pair": 1067,
+          "passages": 4,
+          "pud": 1041,
+          "references": 1312
+        },
+        "M-TECH": {
+          "both": 1132,
+          "first": 1150,
+          "matched": 1389,
+          "names": 1150,
+          "native": 1147,
+          "org": 1152,
+          "pair": 1152,
+          "passages": 4,
+          "pud": 1129,
+          "references": 1477
+        }
+      },
+      "effects": {
+        "both": {
+          "fixed": 21,
+          "lost": 81,
+          "still_wrong": 152
+        },
+        "first": {
+          "fixed": 10,
+          "lost": 6,
+          "still_wrong": 1
+        },
+        "names": {
+          "fixed": 27,
+          "lost": 1,
+          "still_wrong": 38
+        },
+        "org": {
+          "fixed": 2,
+          "still_wrong": 7
+        },
+        "pair": {
+          "fixed": 2,
+          "still_wrong": 21
+        },
+        "pud": {
+          "fixed": 21,
+          "lost": 81,
+          "still_wrong": 152
+        }
+      },
+      "totals": {
+        "both": 5426,
+        "first": 5490,
+        "matched": 6471,
+        "names": 5486,
+        "native": 5460,
+        "org": 5488,
+        "pair": 5492,
+        "passages": 26,
+        "pud": 5400,
+        "references": 6895
+      }
+    }
+  },
+  "gguf": "3414ccf4096f33f4ea9bc0c35de0274734c7c9c2e1d7bc9341bb28493582babd",
+  "json": {
+    "classical": {
+      "by_text": {
+        "CB-HDTH": {
+          "both": 511,
+          "first": 524,
+          "matched": 777,
+          "names": 525,
+          "native": 519,
+          "org": 525,
+          "pair": 553,
+          "passages": 13,
+          "pud": 505,
+          "references": 1316
+        },
+        "CB-HST": {
+          "both": 626,
+          "first": 635,
+          "matched": 850,
+          "names": 637,
+          "native": 618,
+          "org": 637,
+          "pair": 659,
+          "passages": 5,
+          "pud": 607,
+          "references": 1469
+        },
+        "CB-JRIS": {
+          "both": 470,
+          "first": 489,
+          "matched": 663,
+          "names": 489,
+          "native": 487,
+          "org": 489,
+          "pair": 492,
+          "passages": 5,
+          "pud": 468,
+          "references": 1203
+        },
+        "CB-LTRT": {
+          "both": 623,
+          "first": 631,
+          "matched": 831,
+          "names": 633,
+          "native": 627,
+          "org": 633,
+          "pair": 637,
+          "passages": 9,
+          "pud": 617,
+          "references": 1377
+        },
+        "CB-SCI": {
+          "both": 593,
+          "first": 615,
+          "matched": 793,
+          "names": 616,
+          "native": 615,
+          "org": 616,
+          "pair": 618,
+          "passages": 5,
+          "pud": 592,
+          "references": 1329
+        }
+      },
+      "effects": {
+        "both": {
+          "fixed": 7,
+          "lost": 84,
+          "still_wrong": 106
+        },
+        "first": {
+          "fixed": 2,
+          "lost": 8
+        },
+        "names": {
+          "fixed": 34,
+          "still_wrong": 34
+        },
+        "org": {},
+        "pair": {
+          "fixed": 65,
+          "still_wrong": 23
+        },
+        "pud": {
+          "fixed": 7,
+          "lost": 84,
+          "still_wrong": 106
+        }
+      },
+      "totals": {
+        "both": 2823,
+        "first": 2894,
+        "matched": 3914,
+        "names": 2900,
+        "native": 2866,
+        "org": 2900,
+        "pair": 2959,
+        "passages": 37,
+        "pud": 2789,
+        "references": 6694
+      }
+    },
+    "modern": {
+      "by_text": {
+        "M-CUL": {
+          "both": 736,
+          "first": 739,
+          "matched": 921,
+          "names": 741,
+          "native": 739,
+          "org": 741,
+          "pair": 739,
+          "passages": 8,
+          "pud": 734,
+          "references": 1529
+        },
+        "M-ECO": {
+          "both": 713,
+          "first": 727,
+          "matched": 865,
+          "names": 727,
+          "native": 714,
+          "org": 727,
+          "pair": 727,
+          "passages": 4,
+          "pud": 700,
+          "references": 1363
+        },
+        "M-HLTH": {
+          "both": 728,
+          "first": 736,
+          "matched": 868,
+          "names": 738,
+          "native": 738,
+          "org": 738,
+          "pair": 736,
+          "passages": 6,
+          "pud": 728,
+          "references": 1214
+        },
+        "M-LAW": {
+          "both": 704,
+          "first": 722,
+          "matched": 861,
+          "names": 714,
+          "native": 707,
+          "org": 714,
+          "pair": 722,
+          "passages": 4,
+          "pud": 697,
+          "references": 1312
+        },
+        "M-TECH": {
+          "both": 885,
+          "first": 902,
+          "matched": 1113,
+          "names": 901,
+          "native": 899,
+          "org": 903,
+          "pair": 904,
+          "passages": 4,
+          "pud": 883,
+          "references": 1477
+        }
+      },
+      "effects": {
+        "both": {
+          "fixed": 9,
+          "lost": 64,
+          "still_wrong": 140
+        },
+        "first": {
+          "fixed": 10,
+          "lost": 5,
+          "still_wrong": 1
+        },
+        "names": {
+          "fixed": 25,
+          "lost": 1,
+          "still_wrong": 37
+        },
+        "org": {
+          "fixed": 2,
+          "still_wrong": 7
+        },
+        "pair": {
+          "fixed": 2,
+          "still_wrong": 21
+        },
+        "pud": {
+          "fixed": 9,
+          "lost": 64,
+          "still_wrong": 140
+        }
+      },
+      "totals": {
+        "both": 3766,
+        "first": 3826,
+        "matched": 4628,
+        "names": 3821,
+        "native": 3797,
+        "org": 3823,
+        "pair": 3828,
+        "passages": 26,
+        "pud": 3742,
+        "references": 6895
+      }
+    }
+  },
+  "models": [
+    "716fb5dfe5bba4709efd7fd8533e38945e562fd7c0a356d679c7d6153f9ef9e5",
+    "b202d05442aaeb5793458a4ae106ae982c8a64d85cd44a0993135624b4484a07"
+  ],
+  "runtime": "9494c352087149a29b0abeb1ef61615b54f66d599e7da9d41c3146acb5231611",
+  "scorer": "121cb6f5154f2462c027a1b883bb90170a2c4a4aed38640e84978b84c15740bb",
+  "source": "https://doi.org/10.5281/zenodo.25401656"
+}

@@ -1,0 +1,61 @@
+{
+  "fit": {
+    "train": {
+      "archive": "20f7df8133499c988bd4703b6574f684198138fc3d0482c0912fd8221f5d65ee",
+      "reserved": 28,
+      "overlap": {
+        "entity_sentences": 0,
+        "entity_phrases": 34,
+        "excluded": 34
+      },
+      "documents": 6731,
+      "rows": 31552,
+      "sampled": 3454,
+      "words": 79999,
+      "input": "b8ab00ffdf1fecebedb933a37d6c3e11c102b7addf10f70c4c3f8049d5496534"
+    },
+    "val": {
+      "archive": "fde6df7118c13d50cb147bb0552ae509a5894e40556dd5cfb2f0c2f9b144e2b0",
+      "reserved": 5,
+      "overlap": {
+        "entity_sentences": 8,
+        "entity_phrases": 120,
+        "excluded": 122
+      },
+      "documents": 299,
+      "rows": 549,
+      "sampled": 549,
+      "words": 12528,
+      "input": "31df9c39d4150fe9bed99797e3588a90ad557e54b84a21a2f21236030cef4dc2"
+    },
+    "examples": 45535,
+    "held": 7224,
+    "spellings": 66175,
+    "validation": {
+      "X": {
+        "eligible": 881,
+        "accepted": 0,
+        "inside": 0
+      },
+      "nominal": {
+        "eligible": 5800,
+        "accepted": 102,
+        "inside": 87
+      }
+    },
+    "thresholds": [
+      2.0,
+      0.718124807
+    ],
+    "model": "716fb5dfe5bba4709efd7fd8533e38945e562fd7c0a356d679c7d6153f9ef9e5",
+    "bytes": 2511533
+  },
+  "gguf": "3414ccf4096f33f4ea9bc0c35de0274734c7c9c2e1d7bc9341bb28493582babd",
+  "checks": {
+    "lines": 103,
+    "tokens": 2030,
+    "promoted": 15
+  },
+  "gzip": "0cbca5b8a4e762a42f37b2119681500bae2265f3d2c6c1894b640865fc44f370",
+  "size": 798784
+}

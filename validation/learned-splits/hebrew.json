@@ -1,0 +1,104 @@
+{
+  "runtime": "f86938a8c6b57c55df7adef13a0b8051118b2351a86eebfe8c835421ca191bcd",
+  "scorer": "e3c80c7b7326102d15d3c33afeaa1a03d6a6225b2f0c6b1c8383f4f6633cd48c",
+  "helpers": "0fc6f42b0eeab7ea5b981826d13dcbbfb8661c9357d2ef7fda1bbf0713c74094",
+  "model": "9755c059e8a95090d3c3492bf0b57569c58286ccd34946d20bd136e0173a8c9a",
+  "fit": "c1a2d717c29e10babe657a6f1427aeb08540eae17c8b712449991a00e038b7be",
+  "clitics": "ab8c801193f351efc2edc42b5f8731c1a1eff72b383d19e7580d96cade81b169",
+  "test": {
+    "he_htb-ud-test.conllu": "git-blob:3d47c31db34d8bb02f31ad68c3f30d5b560a582a"
+  },
+  "knesset": {
+    "sentences": 268,
+    "unaligned": 0,
+    "reference": "f07b403c446f98f229246147fa79255f9f7e66aa3ae8e927e98c4d749104910b",
+    "baseline": {
+      "gold": 5829,
+      "predicted": 4513,
+      "correct": 2974,
+      "boundaries": 3203,
+      "ignored": 0,
+      "boundary_f1": 0.6194159736994779,
+      "joint_f1": 0.5751305356797525
+    },
+    "learned": {
+      "gold": 5829,
+      "predicted": 5860,
+      "correct": 5380,
+      "boundaries": 5682,
+      "ignored": 0,
+      "boundary_f1": 0.9721960817862948,
+      "joint_f1": 0.9205235691675935
+    },
+    "decisions": {
+      "same": 3252,
+      "added": 1261
+    },
+    "boundaries": {
+      "recovered": 2511,
+      "lost": 32
+    }
+  },
+  "wiki": {
+    "sentences": 348,
+    "unaligned": 0,
+    "reference": "851854ff7bcfc5c91c8651e94e32def006de78020b2dcd3934db7259a3a8ba2c",
+    "baseline": {
+      "gold": 9395,
+      "predicted": 7045,
+      "correct": 3904,
+      "boundaries": 4595,
+      "ignored": 0,
+      "boundary_f1": 0.5590024330900243,
+      "joint_f1": 0.47493917274939174
+    },
+    "learned": {
+      "gold": 9395,
+      "predicted": 9493,
+      "correct": 8202,
+      "boundaries": 9072,
+      "ignored": 0,
+      "boundary_f1": 0.9606099110546379,
+      "joint_f1": 0.8684879288437103
+    },
+    "decisions": {
+      "same": 4776,
+      "added": 2269
+    },
+    "boundaries": {
+      "recovered": 4537,
+      "lost": 60
+    }
+  },
+  "he_htb": {
+    "sentences": 491,
+    "unaligned": 0,
+    "reference": "026fcebd2e953776fe9e954ae5506a2c9d1a7449266ce0cbe76b3297ed793ce7",
+    "baseline": {
+      "gold": 10862,
+      "predicted": 8528,
+      "correct": 4989,
+      "boundaries": 5985,
+      "ignored": 500,
+      "boundary_f1": 0.6173285198555957,
+      "joint_f1": 0.5145951521402785
+    },
+    "learned": {
+      "gold": 10862,
+      "predicted": 11031,
+      "correct": 9088,
+      "boundaries": 10363,
+      "ignored": 1025,
+      "boundary_f1": 0.9466952907321975,
+      "joint_f1": 0.8302197049285159
+    },
+    "decisions": {
+      "same": 6230,
+      "added": 2798
+    },
+    "boundaries": {
+      "recovered": 4513,
+      "lost": 135
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "base": "b7eb305e4c3d18511680c91fb4804b566473edcefd28ef8eccbff6bdb00e4ca4",
+  "embeddings": "b33656cf92d8a71180f5ef201b16f9e78c5ce58bdfdc147dd4a4c6ce3e933328",
+  "editions": {
+    "fixed": {
+      "model": "67e1909ee9a226423eff5dec73ddb818be9a0d3008888c6e973e79c9ec39e461",
+      "bytes": 58472
+    },
+    "ilam-al-muwaqqiin": {
+      "model": "d57c6b4c3ef22acccc6da29c858bc3fa461b72c85a75cc05d706dd7130285efb",
+      "bytes": 58472
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "gguf": "3414ccf4096f33f4ea9bc0c35de0274734c7c9c2e1d7bc9341bb28493582babd",
+  "model": "7431ffb7e1caf37607ba9cb6820d9619ce1f6ed0a8941759f08d9a3427afc508",
+  "scorer": "35d600ff1d4e4222802d7d6430a52a9024dea54d33c7906ddc0df7d83eebb5f7",
+  "runtime": "2e54f4dab345abfd57f7f81f3fa5c52232a680006dd1f13ba49425a1a9a18058",
+  "tensors": 45,
+  "payload": "5633b27ba51c1873cae1d9e0d3ee94e041f00ca9fa307415b21199906e97fc28",
+  "base_size": 12970528,
+  "packed_size": 15053696,
+  "packed": "01eabce952f00e3df1c7a63bde5b5612b445f5d6b3ac6879b1678024547a8e5d",
+  "iahlt": {
+    "sentences": 146,
+    "native": "22c010560b1a1eaa56dfb7c30d9048b112c439ebba086b397a471cfb33ca2d74",
+    "default": "e6568970a48bed866220d901e15a9985faf66026be77af39032238fda45f7caa",
+    "news": "b3e8a3bc486d49ecdfd89a047a1e90c0b75ab84feaa4d15d826fc2ef7a47ab83",
+    "context": "81a3ab6d0c27b366376e60eeb9f9b013997850b8a24f4dfe40d439f7969feb02"
+  },
+  "ar_pud": {
+    "sentences": 1000,
+    "native": "3539a5b4a9796e6cb4a762c1cfebb535af714f91da8d37e7549cc8aa1864bedc",
+    "default": "56ac45bd9be0250f50dcfe5e619b63df2917d5b25772e3efd14261659fec9d87",
+    "news": "26a5b888f23025c7c25ec788cf518f9157c285783307cc6ca77702a7af6b2be6",
+    "context": "e89aef6ef79cbf5332537cd31953bc80f49bef849adefab6f7d570b6aa7232f2"
+  }
+}

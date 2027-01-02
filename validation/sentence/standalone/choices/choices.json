@@ -1,0 +1,160 @@
+{
+  "dev": {
+    "al-kafi-vol-1-book-3.csv": {
+      "words": 7282,
+      "compact": 6177,
+      "fresh": 6240,
+      "pilot": 5839,
+      "nonzero": 6177,
+      "0.25": 6192,
+      "shared0.25": 6192,
+      "0.5": 6168,
+      "shared0.5": 6168,
+      "1.0": 6126,
+      "shared1.0": 6126,
+      "2.0": 6050,
+      "shared2.0": 6050
+    }
+  },
+  "initial": {
+    "ibn-qulawayh/kamil-al-ziyarat/thaqalayn/ar-vocalized": {
+      "words": 5174,
+      "compact": 4632,
+      "fresh": 4015,
+      "pilot": 4241,
+      "nonzero": 4629,
+      "0.25": 4634,
+      "shared0.25": 4635,
+      "0.5": 4605,
+      "shared0.5": 4604,
+      "1.0": 4541,
+      "shared1.0": 4540,
+      "2.0": 4453,
+      "shared2.0": 4452
+    },
+    "al-kulayni/al-kafi-vol-2-book-2/thaqalayn/ar-vocalized": {
+      "words": 376,
+      "compact": 324,
+      "fresh": 314,
+      "pilot": 296,
+      "nonzero": 324,
+      "0.25": 328,
+      "shared0.25": 328,
+      "0.5": 324,
+      "shared0.5": 324,
+      "1.0": 318,
+      "shared1.0": 318,
+      "2.0": 313,
+      "shared2.0": 313
+    },
+    "al-kulayni/al-kafi-vol-2-book-3/thaqalayn/ar-vocalized": {
+      "words": 727,
+      "compact": 607,
+      "fresh": 623,
+      "pilot": 524,
+      "nonzero": 607,
+      "0.25": 609,
+      "shared0.25": 609,
+      "0.5": 604,
+      "shared0.5": 604,
+      "1.0": 579,
+      "shared1.0": 579,
+      "2.0": 563,
+      "shared2.0": 563
+    },
+    "al-kulayni/al-kafi-vol-2-book-4/thaqalayn/ar-vocalized": {
+      "words": 111,
+      "compact": 96,
+      "fresh": 94,
+      "pilot": 90,
+      "nonzero": 96,
+      "0.25": 96,
+      "shared0.25": 96,
+      "0.5": 95,
+      "shared0.5": 95,
+      "1.0": 94,
+      "shared1.0": 94,
+      "2.0": 93,
+      "shared2.0": 93
+    }
+  },
+  "fresh": {
+    "al-kulayni/al-kafi-vol-7-book-7/thaqalayn/ar-vocalized": {
+      "words": 321,
+      "compact": 278,
+      "fresh": 289,
+      "pilot": 239,
+      "nonzero": 278,
+      "0.25": 279,
+      "shared0.25": 279,
+      "0.5": 274,
+      "shared0.5": 274,
+      "1.0": 268,
+      "shared1.0": 268,
+      "2.0": 256,
+      "shared2.0": 256
+    }
+  },
+  "reserve": {
+    "ibn-qulawayh/kamil-al-ziyarat/thaqalayn/ar-vocalized": {
+      "words": 18709,
+      "compact": 16789,
+      "fresh": 14547,
+      "pilot": 15353,
+      "nonzero": 16786,
+      "0.25": 16776,
+      "shared0.25": 16776,
+      "0.5": 16664,
+      "shared0.5": 16663,
+      "1.0": 16432,
+      "shared1.0": 16431,
+      "2.0": 16105,
+      "shared2.0": 16105
+    },
+    "al-kulayni/al-kafi-vol-2-book-2/thaqalayn/ar-vocalized": {
+      "words": 2322,
+      "compact": 1829,
+      "fresh": 1964,
+      "pilot": 1658,
+      "nonzero": 1828,
+      "0.25": 1837,
+      "shared0.25": 1837,
+      "0.5": 1830,
+      "shared0.5": 1830,
+      "1.0": 1804,
+      "shared1.0": 1804,
+      "2.0": 1762,
+      "shared2.0": 1762
+    },
+    "al-kulayni/al-kafi-vol-2-book-3/thaqalayn/ar-vocalized": {
+      "words": 195,
+      "compact": 171,
+      "fresh": 161,
+      "pilot": 166,
+      "nonzero": 171,
+      "0.25": 172,
+      "shared0.25": 172,
+      "0.5": 173,
+      "shared0.5": 173,
+      "1.0": 174,
+      "shared1.0": 174,
+      "2.0": 169,
+      "shared2.0": 169
+    },
+    "al-kulayni/al-kafi-vol-2-book-4/thaqalayn/ar-vocalized": {
+      "words": 375,
+      "compact": 295,
+      "fresh": 316,
+      "pilot": 274,
+      "nonzero": 295,
+      "0.25": 296,
+      "shared0.25": 296,
+      "0.5": 294,
+      "shared0.5": 294,
+      "1.0": 295,
+      "shared1.0": 295,
+      "2.0": 285,
+      "shared2.0": 285
+    }
+  }
+}

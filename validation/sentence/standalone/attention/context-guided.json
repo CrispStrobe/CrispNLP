@@ -1,0 +1,115 @@
+{
+  "seed": 291241,
+  "model": "8af09ae5d3f155aa1930b39743c8f4dd319341cda6cf31d3a0907775e8e8a6ed",
+  "history": [
+    0.3372989892959595,
+    0.2953338027000427,
+    0.27807295322418213,
+    0.2648760974407196,
+    0.2555450201034546,
+    0.24956822395324707
+  ],
+  "trials": [
+    {
+      "choice": 0.0,
+      "placement": 0.0,
+      "exact": 6153
+    },
+    {
+      "choice": 0.0,
+      "placement": 0.25,
+      "exact": 6038
+    },
+    {
+      "choice": 0.0,
+      "placement": 0.5,
+      "exact": 5920
+    },
+    {
+      "choice": 0.0,
+      "placement": 1.0,
+      "exact": 5645
+    },
+    {
+      "choice": 0.25,
+      "placement": 0.0,
+      "exact": 6160
+    },
+    {
+      "choice": 0.25,
+      "placement": 0.25,
+      "exact": 6042
+    },
+    {
+      "choice": 0.25,
+      "placement": 0.5,
+      "exact": 5924
+    },
+    {
+      "choice": 0.25,
+      "placement": 1.0,
+      "exact": 5648
+    },
+    {
+      "choice": 0.5,
+      "placement": 0.0,
+      "exact": 6165
+    },
+    {
+      "choice": 0.5,
+      "placement": 0.25,
+      "exact": 6047
+    },
+    {
+      "choice": 0.5,
+      "placement": 0.5,
+      "exact": 5929
+    },
+    {
+      "choice": 0.5,
+      "placement": 1.0,
+      "exact": 5653
+    },
+    {
+      "choice": 1.0,
+      "placement": 0.0,
+      "exact": 6128
+    },
+    {
+      "choice": 1.0,
+      "placement": 0.25,
+      "exact": 6008
+    },
+    {
+      "choice": 1.0,
+      "placement": 0.5,
+      "exact": 5890
+    },
+    {
+      "choice": 1.0,
+      "placement": 1.0,
+      "exact": 5614
+    }
+  ],
+  "best": {
+    "choice": 0.5,
+    "placement": 0.0,
+    "exact": 6165
+  },
+  "parameters": 38511,
+  "files": {
+    "selected": {
+      "bytes": 492798,
+      "sha256": "84ca4852c2421ba437871ec2c2854f07a35c5fad8c036c8159e8fdfced15b869"
+    },
+    "joint": {
+      "bytes": 492798,
+      "sha256": "ab2c4bd9e3e82eb4d3b8c26805c4a9996d132c2ebde5781b41932ef80d7e062c"
+    }
+  },
+  "guidance": {
+    "pilot": "9f4d5564611149d8f062fb1580c5e6bda22ef7e105ae34f1e5c9408c1c4b73ae",
+    "added": 22277,
+    "removed": 47051
+  }
+}

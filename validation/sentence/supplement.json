@@ -1,0 +1,69 @@
+{
+  "otzar_gap": {
+    "revision": "482909f27618ad82aa34b9e8021d7caf67413d25",
+    "licences": {
+      "LicenseRef-Public-Domain": {
+        "editions": 99,
+        "words": 1686602,
+        "marked": 0
+      },
+      "CC-BY-3.0": {
+        "editions": 66,
+        "words": 2265132,
+        "marked": 111
+      }
+    }
+  },
+  "otzar_biur": {
+    "revision": "ed707deee3798b1a90b633e0f2657da2a4bee6cd",
+    "licences": {
+      "CC-BY-SA-4.0": {
+        "editions": 1,
+        "words": 472513,
+        "marked": 1
+      }
+    }
+  },
+  "greek": {
+    "revision": "5105033aac2295a3fb24b79516295a1d3d70c324",
+    "licence": "CC-BY-NC-4.0",
+    "readers": {
+      "coy-first-greek-reader-exocortex": {
+        "tokens": 16542,
+        "headword": 5571
+      },
+      "edwards-salamis-exocortex": {
+        "tokens": 5176,
+        "headword": 1719
+      },
+      "farnell-tales-from-herodotus-exocortex": {
+        "tokens": 10695,
+        "headword": 3256
+      },
+      "first-greek-course-exocortex": {
+        "tokens": 9409,
+        "headword": 2556
+      },
+      "mayor-first-greek-reader-exocortex": {
+        "tokens": 31080,
+        "headword": 8948
+      },
+      "morice-stories-in-attic-greek-exocortex": {
+        "tokens": 25278,
+        "headword": 9007
+      },
+      "rouse-greek-boy-at-home-exocortex": {
+        "tokens": 30720,
+        "headword": 11176
+      },
+      "rouse-greek-reader-exocortex": {
+        "tokens": 26612,
+        "headword": 8974
+      },
+      "smith-first-greek-reading-book-exocortex": {
+        "tokens": 19116,
+        "headword": 5691
+      }
+    }
+  }
+}

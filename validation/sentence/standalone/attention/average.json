@@ -1,0 +1,40 @@
+{
+  "parents": {
+    "mixed-pilot": "14f6a5326c6fc248233d113d01db8b53dc696773a951570a41d31e2b785d5957",
+    "placement": "2e45e2046bd324e2c580925651fcad29ae057a45cce2e406d7be23f1ddd9f0ee",
+    "conditional": "b748469b1e129fbc72ebb03bd47359df1af48dfab10433f0e4642e94208c3fd9"
+  },
+  "f32": {
+    "bytes": 12947488,
+    "sha256": "9c66c7bea25255a03c5d6cd1067a73bcb4e8acca342e8d5918bfcc8af7f5da97"
+  },
+  "q8_0": {
+    "bytes": 6594592,
+    "sha256": "9b17042cbf236a08fe03405bd08ec74f1ba8b0767d8bafebc908680f77d259a6"
+  },
+  "precision": {
+    "windows": 332,
+    "export": {
+      "max_abs": 2.288818359375e-05,
+      "mean_abs": 1.7817034176914603e-06,
+      "letters": 27873,
+      "changed": 0,
+      "words": 7282,
+      "before": 6077,
+      "after": 6077,
+      "gained": 0,
+      "lost": 0
+    },
+    "quantization": {
+      "max_abs": 0.17427396774291992,
+      "mean_abs": 0.018851080909371376,
+      "letters": 27873,
+      "changed": 18,
+      "words": 7282,
+      "before": 6077,
+      "after": 6075,
+      "gained": 3,
+      "lost": 5
+    }
+  }
+}

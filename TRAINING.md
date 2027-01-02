@@ -785,6 +785,120 @@ is the first, middle or last part of a group or stands alone. The
 [paired reports](validation/clitics/README.md) compare keeping tokens
 intact, exact spelling lookup and learned decisions on identical text.
 
+## Arabic neural name model
+
+The [reproduction recipe](validation/name-net/README.md#reproduce)
+prepares screened training and validation TSV files and runs the
+C++ trainer. For your own annotated data, use separate documents
+for each split and keep evaluation passages out of both.
+
+```sh
+build/crispnlp train-name-net ar inputs/ar.gguf train.tsv val.tsv > custom.names
+build/crispnlp analyze ar --model inputs/ar.gguf --resolve-names \
+  --name-model custom.names --format components 'كتبت ليلى عن تونس.'
+```
+
+Each UTF-8 input line contains four tab-separated fields without a header.
+
+| Field | Values |
+| --- | --- |
+| Document ID | Nonempty identifier shared by all sentences of one document |
+| Sample flag | 1 includes the sentence in the neural fit or validation. A training row with 0 contributes only to the spelling index. |
+| Labels | One character per word. Use 1 for a positive, 0 for a negative and ? to skip the word. |
+| Text | Original word spellings separated by one ASCII space |
+
+For example, this row labels the first and third words as names.
+
+```text
+article-1	1	101	ليلى زارت تونس
+```
+
+The trainer uses labels only at exact written word intervals. The
+validation file sets separate thresholds for unknown tags and for
+common nouns or adjectives. The decoder preserves adjectives even if
+the shared cutoff is met. Use the same GGUF at training and inference.
+A model can contain source spellings and counts. Keep attribution and
+the applicable source terms with any shared model.
+
+### Separate supervision for unknown words
+
+The [paired model recipe](validation/name-pair/README.md#reproduce)
+trains the same C++ architecture twice on identical sentences. The
+original classifier supplies the noun decision. The second classifier
+also counts organization and facility mentions as positives. Its X
+threshold applies only to additional decisions beyond exact native
+person or location matches.
+
+For your own data prepare both versions of the four-column TSV files
+above with the same document, sample and text columns. Use the same
+GGUF for both. Check the trainer's validation counts for each intended
+group. A threshold of 2 disables that group. The public file format is
+a header line followed by the two complete trainer outputs in order.
+
+```sh
+build/crispnlp train-name-net ar inputs/ar.gguf train.tsv val.tsv > nominal.names
+build/crispnlp train-name-net ar inputs/ar.gguf broad-train.tsv broad-val.tsv > unknown.names
+{
+  printf '%s\n' 'CrispNLP-name-pair-1 ar'
+  cat nominal.names unknown.names
+} > custom.pair.names
+```
+
+Use `--resolve-names --name-model custom.pair.names` to analyze text.
+The broader model replaces the original X decision even if the new
+threshold disables it. Verify the effect on reviewed POS before use.
+
+## Arabic news component POS
+
+Use the [IAHLT training and evaluation recipe](validation/news-pos/README.md#reproduce)
+for direct component supervision. Its [source terms](data/CORPORA.md#reviewed-arabic-news-pos)
+differ from those of the IAHLT entity corpus. Keep derived models separate.
+
+`train-news-pos ar GGUF TRAIN.tsv DEV.tsv` fits the classifier in C++ on
+the actual GGUF predictions. Pass disjoint document IDs. The trainer
+checks byte intervals and calibrates the integer scores on development
+data. It writes the model to standard output. The [single-file recipe](validation/news-pos/README.md#single-file)
+adds that model to a fresh GGUF and compares the embedded and separate
+classifiers. Neither form requires Python at inference time.
+
+Append `--boundaries` to the training command to learn internal word boundaries
+and tags for new spans. The [boundary recipe](validation/news-splits/README.md)
+checks that the POS weights are unchanged and scores both modes on raw text.
+Only words fully covered by training labels teach the splitter. The
+`--news-splits` inference option uses this second model version.
+
+Use `--crossfit` on `train-news-pos` to gather additional threshold evidence
+from four groups of held-out training articles. Each group needs usable
+POS examples. Assign a consistent ID to all rows of an article and keep
+development articles separate. The [tested recipe](validation/news-crossfit/README.md)
+combines this option with `--boundaries`. Cross-fitting changes training
+time and the exported cutoffs. The inference command stays the same.
+
+## Component POS calibration
+
+Use a separate labelled CoNLL-U sample for calibration. Exclude test
+sentences and near-duplicates before fitting either the clitic model or
+the selector. Keep the same language, GGUF, clitic model and annotation
+convention at inference. The C++ command expects `ar` or `he`. For
+example, after training a custom Arabic clitic model and preparing
+a separate `calibration.conllu`, run the following.
+
+```sh
+build/crispnlp train-component-pos ar inputs/ar.gguf out/local/custom.clitics \
+  calibration.conllu > out/local/custom.component-pos
+build/crispnlp analyze ar --model inputs/ar.gguf --format components --learned-splits \
+  --clitic-model out/local/custom.clitics --component-pos out/local/custom.component-pos \
+  'كتب الطالب رسالة.'
+```
+
+Training reports sentence and disagreement counts and the net fixes
+on each calibration half to standard error. The output file can contain
+no accepted rules when no setting passes both calibration checks. Its
+header checks the language. Keep source and model digests with the
+file to identify the matching inputs. See the [paired comparison](validation/component-pos/README.md)
+for the screened Arabic and Hebrew recipes. Calibration can store
+source spellings. Apply the source terms to the fitted artifact.
+
 ## Word readings
 
 Run the [clitic recipe](#arabic-and-hebrew-clitics) for the same

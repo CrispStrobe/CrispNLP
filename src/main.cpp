@@ -10,33 +10,37 @@ int main(int argc, char ** argv) {
             cout
                 << "crispnlp analyze LANG [--model GGUF] [--pos-model FILE] [--morph FILE] [--lemma-model FILE] "
                    "[--joint-model FILE] [--joint-retag | --selector-model FILE] [--context-model FILE] [--inflections "
-                   "FILE.folio]\n"
+                   "FILE.folio [--fallback-inflections FILE.folio]]\n"
                    "    [--paradigm-model FILE [--paradigm-all]] [--clitic-model FILE [--word-model FILE "
                    "[--word-backoff | --case-model FILE]]]\n"
                    "    [--entities TSV] [--entity-model FILE] [--threads N] [--diacritizer GGUF] [--manifest FILE "
                    "--sha256 HASH]\n"
-                   "    [--format json|native|conllu|expanded] [--lines] [--] [TEXT]\n"
+                   "    [--format json|native|components|conllu|expanded] [--learned-splits [--component-pos FILE]] [--news-pos FILE | --news-pos=embedded] [--news-splits] [--split-articles] [--resolve-names[=per-loc-org] [--name-model FILE]] [--nominal-adverbs] [--nominal-context] [--pud-tags[=context]] [--lines] [--] [TEXT]\n"
                    "crispnlp train-case ar FIT.conllu > MODEL\n"
                    "crispnlp train-words LANG FIT.conllu > MODEL\n"
                    "crispnlp export-words LANG GGUF CLITICS INPUT.conllu\n"
                    "crispnlp compare-words LANG GGUF CLITICS WORDS INPUT.conllu PEER.conllu [--review] [--case-model "
                    "FILE]\n"
                    "crispnlp audit-words LANG GGUF CLITICS WORDS DEV.conllu [--word-backoff | --case-model FILE]\n"
+                   "crispnlp train-name-net ar GGUF TRAIN.tsv VALID.tsv [--projectable] > MODEL\n"
+                   "crispnlp pack-news-pos ar GGUF NEWS_POS OUTPUT.gguf\n"
+                   "crispnlp train-news-pos ar GGUF TRAIN.tsv VALID.tsv [--boundaries] [--crossfit] > MODEL\n"
+                   "crispnlp train-component-pos LANG GGUF CLITICS CALIBRATION.conllu > MODEL\n"
                    "crispnlp train-clitics LANG FIT.conllu > MODEL\n"
                    "crispnlp audit-clitics LANG GGUF MODEL DEV.conllu\n"
                    "crispnlp train LANG TRAIN.conllu > MODEL\n"
                    "crispnlp train-lemma LANG FIT.conllu [--unpointed|--vocalized] > MODEL\n"
-                   "crispnlp audit-lemma LANG GGUF MORPH LEMMA DEV.conllu [PACK.folio]\n"
+                   "crispnlp audit-lemma LANG GGUF MORPH LEMMA DEV.conllu [PACK.folio [FALLBACK.folio]]\n"
                    "crispnlp train-joint LANG FIT.conllu [--suffixes] > MODEL\n"
                    "crispnlp train-selector LANG EXAMPLES0 EXAMPLES1 [--rank] > MODEL\n"
                    "crispnlp audit-inventory LANG GGUF MORPH LEMMA POS JOINT DEV.conllu [--context-model FILE] "
-                   "[--inflections FILE]\n"
+                   "[--inflections FILE [--fallback-inflections FILE]]\n"
                    "crispnlp select-examples LANG GGUF MORPH LEMMA POS JOINT HELDOUT.conllu [--context-model FILE] "
-                   "[--inflections FILE]\n"
+                   "[--inflections FILE [--fallback-inflections FILE]]\n"
                    "crispnlp audit-joint LANG GGUF MORPH LEMMA POS JOINT DEV.conllu [--joint-retag | --selector-model "
                    "FILE [--prior-retag]] [--paradigm-model FILE [--paradigm-all]] [--context-model "
                    "FILE] "
-                   "[--inflections FILE]\n"
+                   "[--inflections FILE [--fallback-inflections FILE]]\n"
                    "crispnlp audit-paradigm LANG GGUF MORPH LEMMA POS PARADIGM DEV.conllu [--paradigm-all]\n"
                    "crispnlp train-paradigm LANG FIT.conllu > MODEL\n"
                    "crispnlp train-context LANG FIT.conllu [--agreement|--wide|--compact] > MODEL\n"
@@ -96,6 +100,39 @@ int main(int argc, char ** argv) {
                 compare_words(cfg, gold, peer, cout, review);
             } else
                 audit_words(cfg, gold, cout);
+        } else if (cmd == "train-name-net" && (argc == 6 || argc == 7)) {
+            if (argc == 7 && string(argv[6]) != "--projectable")
+                throw invalid_argument("invalid name calibration option");
+            Options options;
+            options.language = lang;
+            options.model = argv[3];
+            auto training = open_file(argv[4]);
+            auto validation = open_file(argv[5]);
+            train_name_net(options, training, validation, cout, argc == 7);
+        } else if (cmd == "pack-news-pos" && argc == 6) {
+            if (lang != "ar") throw invalid_argument("pack-news-pos requires Arabic");
+            pack_news_pos(argv[3], argv[4], argv[5]);
+        } else if (cmd == "train-news-pos" && argc >= 6) {
+            bool boundaries = false, crossfit = false;
+            for (int i = 6; i < argc; ++i) {
+                string arg(argv[i]);
+                if (arg == "--boundaries" && !boundaries) boundaries = true;
+                else if (arg == "--crossfit" && !crossfit) crossfit = true;
+                else throw invalid_argument("unknown or repeated news training option");
+            }
+            Options options;
+            options.language = lang;
+            options.model = argv[3];
+            auto training = open_file(argv[4]);
+            auto validation = open_file(argv[5]);
+            train_news_pos(options, training, validation, cout, boundaries, crossfit);
+        } else if (cmd == "train-component-pos" && argc == 6) {
+            Config cfg;
+            cfg.runtime.language = lang;
+            cfg.runtime.model = argv[3];
+            cfg.clitic_model = argv[4];
+            auto input = open_file(argv[5]);
+            train_component_pos(cfg, input, cout);
         } else if (cmd == "train-clitics" && argc == 4) {
             auto input = open_file(argv[3]);
             train_clitics(lang, input, cout);
@@ -172,6 +209,8 @@ int main(int argc, char ** argv) {
                         cfg.selector_model = argv[arg++];
                     else if (option == "--context-model")
                         cfg.context_model = argv[arg++];
+                    else if (option == "--fallback-inflections")
+                        cfg.fallback_inflections = argv[arg++];
                     else if (option == "--inflections")
                         cfg.inflections = argv[arg++];
                     else
@@ -202,14 +241,15 @@ int main(int argc, char ** argv) {
                         mode == "--unpointed"   ? LemmaMode::Unpointed
                         : mode == "--vocalized" ? LemmaMode::Vocalized
                                                 : LemmaMode::Standard);
-        } else if (cmd == "audit-lemma" && (argc == 7 || argc == 8)) {
+        } else if (cmd == "audit-lemma" && argc >= 7 && argc <= 9) {
             Config cfg;
             cfg.runtime.language = lang;
             cfg.runtime.model = argv[3];
             cfg.morphology = argv[4];
             cfg.lemma_model = argv[5];
             auto gold = open_file(argv[6]);
-            if (argc == 8) cfg.inflections = argv[7];
+            if (argc >= 8) cfg.inflections = argv[7];
+            if (argc == 9) cfg.fallback_inflections = argv[8];
             audit(cfg, gold, nullptr, cout);
         } else if (cmd == "evaluate" && argc == 5) {
             auto model = open_file(argv[3]), gold = open_file(argv[4]);
@@ -249,6 +289,7 @@ int main(int argc, char ** argv) {
             o.language = lang;
             string format = "json", text;
             bool lines = false, provided = false;
+            auto view = ComponentMode::Native;
             for (int i = 3; i < argc; ++i) {
                 string arg = argv[i];
                 auto value = [&]() -> string {
@@ -283,6 +324,8 @@ int main(int argc, char ** argv) {
                     cfg.pos_model = value();
                 else if (arg == "--lemma-model")
                     cfg.lemma_model = value();
+                else if (arg == "--fallback-inflections")
+                    cfg.fallback_inflections = value();
                 else if (arg == "--inflections")
                     cfg.inflections = value();
                 else if (arg == "--entities")
@@ -297,6 +340,34 @@ int main(int argc, char ** argv) {
                     o.sha256 = value();
                 else if (arg == "--format")
                     format = value();
+                else if (arg == "--news-pos" || arg == "--news-pos=embedded") {
+                    if (cfg.embedded_news_pos || !cfg.news_pos_model.empty())
+                        throw invalid_argument("multiple news POS sources");
+                    if (arg == "--news-pos=embedded") cfg.embedded_news_pos = true;
+                    else cfg.news_pos_model = value();
+                    view = view | ComponentMode::ArabicNewsPos;
+                } else if (arg == "--component-pos")
+                    cfg.component_pos_model = value();
+                else if (arg == "--news-splits")
+                    view = view | ComponentMode::ArabicNewsSplits;
+                else if (arg == "--learned-splits")
+                    view = view | ComponentMode::LearnedSplits;
+                else if (arg == "--name-model")
+                    cfg.name_model = value();
+                else if (arg == "--resolve-names=per-loc-org")
+                    view = view | ComponentMode::ArabicNamesWithOrganizations;
+                else if (arg == "--resolve-names")
+                    view = view | ComponentMode::ArabicNames;
+                else if (arg == "--nominal-context")
+                    view = view | ComponentMode::ArabicNominalContext;
+                else if (arg == "--pud-tags=context")
+                    view = view | ComponentMode::ArabicPudContext;
+                else if (arg == "--pud-tags")
+                    view = view | ComponentMode::ArabicPudTags;
+                else if (arg == "--nominal-adverbs")
+                    view = view | ComponentMode::ArabicNominalAdverbs;
+                else if (arg == "--split-articles")
+                    view = view | ComponentMode::ArabicArticles;
                 else if (arg == "--lines")
                     lines = true;
                 else if (arg == "--threads") {
@@ -309,13 +380,54 @@ int main(int argc, char ** argv) {
                 } else
                     throw invalid_argument("unexpected argument " + arg);
             }
-            if (format != "native" && format != "json" && format != "conllu" && format != "expanded")
+            if (format != "native" && format != "json" && format != "components" &&
+                format != "conllu" && format != "expanded")
                 throw invalid_argument("unknown format");
             if (cfg.joint_retag && cfg.joint_model.empty())
                 throw invalid_argument("--joint-retag requires --joint-model");
+            const auto enabled = [view](ComponentMode flag) { return (view | flag) == view; };
+            if (!cfg.name_model.empty() && !enabled(ComponentMode::ArabicNames))
+                throw invalid_argument("--name-model requires --resolve-names");
+            if (enabled(ComponentMode::ArabicNewsSplits) &&
+                (enabled(ComponentMode::LearnedSplits) || enabled(ComponentMode::ArabicArticles)))
+                throw invalid_argument("--news-splits conflicts with --learned-splits and --split-articles");
+            if (enabled(ComponentMode::ArabicNewsPos) &&
+                ((!cfg.embedded_news_pos && cfg.news_pos_model.empty()) || lang != "ar" || format != "components"))
+                throw invalid_argument("--news-pos requires Arabic, a model and --format components");
+            if (!cfg.component_pos_model.empty() && !enabled(ComponentMode::LearnedSplits))
+                throw invalid_argument("--component-pos requires --learned-splits");
+            if (enabled(ComponentMode::LearnedSplits) &&
+                (format != "components" || cfg.clitic_model.empty() || (lang != "ar" && lang != "he")))
+                throw invalid_argument("--learned-splits requires Arabic or Hebrew, --format components and --clitic-model");
+            if (lang != "ar" || format != "components") {
+                if (enabled(ComponentMode::ArabicArticles))
+                    throw invalid_argument("--split-articles requires Arabic and --format components");
+                if (enabled(ComponentMode::ArabicNominalAdverbs))
+                    throw invalid_argument("--nominal-adverbs requires Arabic and --format components");
+                if (enabled(ComponentMode::ArabicPudTags)) {
+                    if (lang != "ar" || (format != "json" && format != "conllu"))
+                        throw invalid_argument("--pud-tags requires Arabic and json, conllu or components");
+                    cfg.pud_tags = true;
+                }
+                if (enabled(ComponentMode::ArabicNominalContext)) {
+                    if (lang != "ar" || (format != "json" && format != "conllu"))
+                        throw invalid_argument("--nominal-context requires Arabic and json, conllu or components");
+                    cfg.nominal_context = true;
+                }
+                if (enabled(ComponentMode::ArabicNames)) {
+                    if (lang != "ar" || (format != "json" && format != "conllu"))
+                        throw invalid_argument("--resolve-names requires Arabic and json, conllu or components");
+                    cfg.resolve_names = true;
+                    cfg.include_organizations = enabled(ComponentMode::ArabicNamesWithOrganizations);
+                }
+            }
             if (provided && lines) throw invalid_argument("--lines reads stdin only");
             Analyzer analyzer(cfg);
             auto emit = [&]() {
+                if (format == "components") {
+                    cout << analyzer.components_json(text, view) << '\n';
+                    return;
+                }
                 auto doc = analyzer.process(text);
                 if (format == "expanded")
                     cout << doc.expanded_conllu();

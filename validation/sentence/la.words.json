@@ -1,0 +1,29 @@
+{
+  "language": "la",
+  "parameters": 1113218,
+  "fit": 512,
+  "excluded": 454,
+  "dev": 850,
+  "limit": 512,
+  "history": [
+    {
+      "pos_targets": 24189,
+      "pos": 5678,
+      "edit_targets": 24157,
+      "edit": 10577,
+      "features_targets": 24189,
+      "features": 7928,
+      "relation_targets": 24189,
+      "relation": 6312,
+      "component_targets": 24189,
+      "component": 24183,
+      "arc_targets": 24189,
+      "arc": 1895,
+      "joint_targets": 20685,
+      "joint": 0,
+      "labeled_arc_targets": 24189,
+      "labeled_arc": 656
+    }
+  ],
+  "selected_epoch": 1
+}

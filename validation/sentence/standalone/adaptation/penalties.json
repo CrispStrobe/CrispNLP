@@ -1,0 +1,3445 @@
+{
+  "model": "54193ba4529d53af7d51d08754f649d6293eeabdcc7d164375005a9b2ce5927f",
+  "sources": "0202d607ad54cd91180ae1ada90dffbe5411a22732cc42138a11a283c0edc271",
+  "previous": {
+    "bytes": 13072340,
+    "sha256": "b28eaa8b71aca8f9a87218f09a299a07e8eddbbe0db3a102df9f4be80b4f6e79"
+  },
+  "cutoff": 12,
+  "variants": {
+    "full": {
+      "entries": 1821635,
+      "selection": {
+        "grid": [
+          0.0,
+          0.25,
+          -0.25,
+          0.5,
+          -0.5,
+          1.0,
+          -1.0,
+          2.0,
+          4.0
+        ],
+        "folds": [
+          [
+            [
+              1212,
+              1210,
+              1210,
+              1208,
+              1212,
+              1208,
+              1204,
+              1206,
+              1206
+            ],
+            [
+              1214,
+              1211,
+              1212,
+              1208,
+              1214,
+              1208,
+              1206,
+              1206,
+              1206
+            ],
+            [
+              1210,
+              1208,
+              1208,
+              1207,
+              1212,
+              1207,
+              1204,
+              1205,
+              1205
+            ],
+            [
+              1216,
+              1213,
+              1214,
+              1210,
+              1217,
+              1210,
+              1209,
+              1208,
+              1208
+            ],
+            [
+              1205,
+              1203,
+              1204,
+              1202,
+              1207,
+              1202,
+              1201,
+              1200,
+              1200
+            ],
+            [
+              1216,
+              1213,
+              1214,
+              1210,
+              1217,
+              1210,
+              1209,
+              1208,
+              1208
+            ],
+            [
+              1199,
+              1197,
+              1195,
+              1196,
+              1199,
+              1196,
+              1192,
+              1194,
+              1194
+            ],
+            [
+              1215,
+              1212,
+              1213,
+              1209,
+              1216,
+              1209,
+              1208,
+              1207,
+              1207
+            ],
+            [
+              1214,
+              1211,
+              1212,
+              1208,
+              1215,
+              1208,
+              1207,
+              1206,
+              1206
+            ]
+          ],
+          [
+            [
+              1058,
+              1056,
+              1057,
+              1056,
+              1057,
+              1053,
+              1057,
+              1050,
+              1050
+            ],
+            [
+              1060,
+              1058,
+              1059,
+              1058,
+              1059,
+              1055,
+              1059,
+              1052,
+              1052
+            ],
+            [
+              1058,
+              1056,
+              1057,
+              1056,
+              1057,
+              1054,
+              1057,
+              1051,
+              1051
+            ],
+            [
+              1062,
+              1060,
+              1061,
+              1060,
+              1061,
+              1057,
+              1061,
+              1054,
+              1054
+            ],
+            [
+              1056,
+              1054,
+              1055,
+              1053,
+              1055,
+              1052,
+              1054,
+              1049,
+              1049
+            ],
+            [
+              1062,
+              1060,
+              1061,
+              1060,
+              1061,
+              1057,
+              1061,
+              1054,
+              1054
+            ],
+            [
+              1053,
+              1052,
+              1053,
+              1052,
+              1053,
+              1051,
+              1052,
+              1048,
+              1048
+            ],
+            [
+              1060,
+              1058,
+              1059,
+              1058,
+              1059,
+              1055,
+              1059,
+              1052,
+              1052
+            ],
+            [
+              1059,
+              1057,
+              1058,
+              1057,
+              1058,
+              1054,
+              1058,
+              1051,
+              1051
+            ]
+          ],
+          [
+            [
+              1314,
+              1315,
+              1312,
+              1315,
+              1304,
+              1314,
+              1295,
+              1312,
+              1311
+            ],
+            [
+              1317,
+              1318,
+              1316,
+              1318,
+              1307,
+              1317,
+              1298,
+              1315,
+              1314
+            ],
+            [
+              1314,
+              1315,
+              1313,
+              1315,
+              1305,
+              1314,
+              1296,
+              1312,
+              1311
+            ],
+            [
+              1317,
+              1318,
+              1316,
+              1318,
+              1308,
+              1317,
+              1298,
+              1315,
+              1314
+            ],
+            [
+              1313,
+              1314,
+              1312,
+              1314,
+              1304,
+              1313,
+              1295,
+              1311,
+              1310
+            ],
+            [
+              1316,
+              1317,
+              1315,
+              1317,
+              1307,
+              1316,
+              1298,
+              1314,
+              1313
+            ],
+            [
+              1308,
+              1308,
+              1307,
+              1308,
+              1299,
+              1307,
+              1290,
+              1305,
+              1304
+            ],
+            [
+              1316,
+              1317,
+              1315,
+              1317,
+              1307,
+              1316,
+              1298,
+              1314,
+              1313
+            ],
+            [
+              1315,
+              1316,
+              1314,
+              1316,
+              1306,
+              1315,
+              1297,
+              1313,
+              1312
+            ]
+          ],
+          [
+            [
+              1560,
+              1561,
+              1560,
+              1564,
+              1560,
+              1566,
+              1549,
+              1564,
+              1561
+            ],
+            [
+              1557,
+              1558,
+              1556,
+              1561,
+              1556,
+              1563,
+              1545,
+              1561,
+              1558
+            ],
+            [
+              1561,
+              1561,
+              1560,
+              1564,
+              1560,
+              1567,
+              1549,
+              1565,
+              1562
+            ],
+            [
+              1557,
+              1558,
+              1556,
+              1561,
+              1556,
+              1563,
+              1544,
+              1561,
+              1558
+            ],
+            [
+              1561,
+              1561,
+              1560,
+              1565,
+              1560,
+              1566,
+              1548,
+              1564,
+              1561
+            ],
+            [
+              1558,
+              1559,
+              1557,
+              1562,
+              1557,
+              1564,
+              1546,
+              1562,
+              1559
+            ],
+            [
+              1550,
+              1551,
+              1548,
+              1554,
+              1548,
+              1556,
+              1536,
+              1554,
+              1551
+            ],
+            [
+              1558,
+              1560,
+              1557,
+              1563,
+              1557,
+              1565,
+              1546,
+              1563,
+              1560
+            ],
+            [
+              1558,
+              1560,
+              1557,
+              1563,
+              1557,
+              1565,
+              1546,
+              1563,
+              1560
+            ]
+          ],
+          [
+            [
+              1154,
+              1152,
+              1155,
+              1152,
+              1156,
+              1149,
+              1152,
+              1147,
+              1146
+            ],
+            [
+              1155,
+              1153,
+              1156,
+              1153,
+              1157,
+              1150,
+              1154,
+              1148,
+              1147
+            ],
+            [
+              1154,
+              1152,
+              1154,
+              1152,
+              1156,
+              1149,
+              1153,
+              1147,
+              1146
+            ],
+            [
+              1155,
+              1153,
+              1156,
+              1153,
+              1157,
+              1150,
+              1154,
+              1148,
+              1147
+            ],
+            [
+              1153,
+              1151,
+              1153,
+              1151,
+              1154,
+              1148,
+              1150,
+              1146,
+              1145
+            ],
+            [
+              1156,
+              1154,
+              1157,
+              1154,
+              1158,
+              1151,
+              1155,
+              1149,
+              1148
+            ],
+            [
+              1146,
+              1144,
+              1146,
+              1144,
+              1147,
+              1141,
+              1143,
+              1139,
+              1138
+            ],
+            [
+              1155,
+              1153,
+              1156,
+              1153,
+              1157,
+              1150,
+              1154,
+              1148,
+              1147
+            ],
+            [
+              1155,
+              1153,
+              1156,
+              1153,
+              1157,
+              1150,
+              1154,
+              1148,
+              1147
+            ]
+          ]
+        ],
+        "neutral": 6298,
+        "shared": 0.5,
+        "shared_exact": 6302,
+        "internal": 1.0,
+        "ending": 0.0,
+        "exact": 6308
+      },
+      "bytes": 13072340,
+      "sha256": "1bbdcda2f303c06fb90e0b58983e5f22a588b6f43f12103de13b437f68edb876",
+      "panels": {
+        "dev": {
+          "works": {
+            "al-kafi-vol-1-book-3.csv": {
+              "reports": 86,
+              "standalone": {
+                "words": 7282,
+                "exact": 6313,
+                "internal": 6514,
+                "supplied_endings": 5871,
+                "endings_matched": 5590,
+                "marked_letters": 21878,
+                "letters_matched": 21244
+              },
+              "paired": {
+                "corrected": 20,
+                "lost": 16,
+                "changed": 55
+              },
+              "previous": {
+                "words": 7282,
+                "exact": 6309,
+                "internal": 6511,
+                "supplied_endings": 5871,
+                "endings_matched": 5593,
+                "marked_letters": 21878,
+                "letters_matched": 21240
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 566,
+                  "ending_only": 202,
+                  "both": 205,
+                  "placement_only": 539,
+                  "choice_only": 360,
+                  "both_types": 74
+                },
+                "standalone": {
+                  "internal_only": 559,
+                  "ending_only": 201,
+                  "both": 209,
+                  "placement_only": 540,
+                  "choice_only": 356,
+                  "both_types": 73
+                }
+              }
+            }
+          },
+          "total": {
+            "standalone": {
+              "words": 7282,
+              "exact": 6313,
+              "internal": 6514,
+              "supplied_endings": 5871,
+              "endings_matched": 5590,
+              "marked_letters": 21878,
+              "letters_matched": 21244
+            },
+            "paired": {
+              "corrected": 20,
+              "lost": 16,
+              "changed": 55
+            },
+            "previous": {
+              "words": 7282,
+              "exact": 6309,
+              "internal": 6511,
+              "supplied_endings": 5871,
+              "endings_matched": 5593,
+              "marked_letters": 21878,
+              "letters_matched": 21240
+            }
+          },
+          "reports": {
+            "better": 13,
+            "worse": 10,
+            "tied": 63,
+            "delta_pp_95": [
+              -0.0971,
+              0.2088
+            ]
+          }
+        },
+        "reserve": {
+          "works": {
+            "ibn-qulawayh/kamil-al-ziyarat/thaqalayn/ar-vocalized": {
+              "reports": 211,
+              "standalone": {
+                "words": 18709,
+                "exact": 17535,
+                "internal": 18009,
+                "marked_letters": 54045,
+                "letters_matched": 52635,
+                "supplied_endings": 15432,
+                "endings_matched": 14828
+              },
+              "paired": {
+                "corrected": 40,
+                "lost": 39,
+                "changed": 135
+              },
+              "previous": {
+                "words": 18709,
+                "exact": 17534,
+                "internal": 17999,
+                "marked_letters": 54045,
+                "letters_matched": 52600,
+                "supplied_endings": 15432,
+                "endings_matched": 14816
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 507,
+                  "ending_only": 465,
+                  "both": 203,
+                  "placement_only": 112,
+                  "choice_only": 974,
+                  "both_types": 89
+                },
+                "standalone": {
+                  "internal_only": 518,
+                  "ending_only": 474,
+                  "both": 182,
+                  "placement_only": 123,
+                  "choice_only": 973,
+                  "both_types": 78
+                }
+              }
+            },
+            "al-kulayni/al-kafi-vol-2-book-2/thaqalayn/ar-vocalized": {
+              "reports": 32,
+              "standalone": {
+                "words": 2322,
+                "exact": 1914,
+                "internal": 1967,
+                "supplied_endings": 1735,
+                "endings_matched": 1651,
+                "marked_letters": 6963,
+                "letters_matched": 6658
+              },
+              "paired": {
+                "corrected": 2,
+                "lost": 2,
+                "changed": 12
+              },
+              "previous": {
+                "words": 2322,
+                "exact": 1914,
+                "internal": 1965,
+                "supplied_endings": 1735,
+                "endings_matched": 1652,
+                "marked_letters": 6963,
+                "letters_matched": 6658
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 295,
+                  "ending_only": 51,
+                  "both": 62,
+                  "placement_only": 287,
+                  "choice_only": 101,
+                  "both_types": 20
+                },
+                "standalone": {
+                  "internal_only": 294,
+                  "ending_only": 53,
+                  "both": 61,
+                  "placement_only": 288,
+                  "choice_only": 101,
+                  "both_types": 19
+                }
+              }
+            },
+            "al-kulayni/al-kafi-vol-2-book-3/thaqalayn/ar-vocalized": {
+              "reports": 5,
+              "standalone": {
+                "words": 195,
+                "exact": 174,
+                "internal": 176,
+                "supplied_endings": 165,
+                "endings_matched": 162,
+                "marked_letters": 547,
+                "letters_matched": 540
+              },
+              "paired": {
+                "corrected": 0,
+                "lost": 1,
+                "changed": 1
+              },
+              "previous": {
+                "words": 195,
+                "exact": 175,
+                "internal": 177,
+                "supplied_endings": 165,
+                "endings_matched": 162,
+                "marked_letters": 547,
+                "letters_matched": 541
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 11,
+                  "ending_only": 2,
+                  "both": 7,
+                  "placement_only": 16,
+                  "choice_only": 4,
+                  "both_types": 0
+                },
+                "standalone": {
+                  "internal_only": 12,
+                  "ending_only": 2,
+                  "both": 7,
+                  "placement_only": 16,
+                  "choice_only": 5,
+                  "both_types": 0
+                }
+              }
+            },
+            "al-kulayni/al-kafi-vol-2-book-4/thaqalayn/ar-vocalized": {
+              "reports": 11,
+              "standalone": {
+                "words": 375,
+                "exact": 298,
+                "internal": 305,
+                "supplied_endings": 291,
+                "endings_matched": 284,
+                "marked_letters": 1078,
+                "letters_matched": 1061
+              },
+              "paired": {
+                "corrected": 1,
+                "lost": 1,
+                "changed": 3
+              },
+              "previous": {
+                "words": 375,
+                "exact": 298,
+                "internal": 305,
+                "supplied_endings": 291,
+                "endings_matched": 284,
+                "marked_letters": 1078,
+                "letters_matched": 1060
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 53,
+                  "ending_only": 7,
+                  "both": 17,
+                  "placement_only": 63,
+                  "choice_only": 13,
+                  "both_types": 1
+                },
+                "standalone": {
+                  "internal_only": 53,
+                  "ending_only": 7,
+                  "both": 17,
+                  "placement_only": 63,
+                  "choice_only": 13,
+                  "both_types": 1
+                }
+              }
+            }
+          },
+          "total": {
+            "standalone": {
+              "words": 21601,
+              "exact": 19921,
+              "internal": 20457,
+              "marked_letters": 62633,
+              "letters_matched": 60894,
+              "supplied_endings": 17623,
+              "endings_matched": 16925
+            },
+            "paired": {
+              "corrected": 43,
+              "lost": 43,
+              "changed": 151
+            },
+            "previous": {
+              "words": 21601,
+              "exact": 19921,
+              "internal": 20446,
+              "marked_letters": 62633,
+              "letters_matched": 60859,
+              "supplied_endings": 17623,
+              "endings_matched": 16914
+            }
+          },
+          "reports": {
+            "better": 21,
+            "worse": 26,
+            "tied": 212,
+            "delta_pp_95": [
+              -0.0987,
+              0.087
+            ]
+          }
+        },
+        "initial": {
+          "works": {
+            "ibn-qulawayh/kamil-al-ziyarat/thaqalayn/ar-vocalized": {
+              "reports": 53,
+              "standalone": {
+                "words": 5174,
+                "exact": 4831,
+                "internal": 4962,
+                "marked_letters": 15166,
+                "letters_matched": 14775,
+                "supplied_endings": 4221,
+                "endings_matched": 4055
+              },
+              "paired": {
+                "corrected": 6,
+                "lost": 7,
+                "changed": 23
+              },
+              "previous": {
+                "words": 5174,
+                "exact": 4832,
+                "internal": 4962,
+                "marked_letters": 15166,
+                "letters_matched": 14766,
+                "supplied_endings": 4221,
+                "endings_matched": 4055
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 148,
+                  "ending_only": 130,
+                  "both": 64,
+                  "placement_only": 55,
+                  "choice_only": 277,
+                  "both_types": 10
+                },
+                "standalone": {
+                  "internal_only": 149,
+                  "ending_only": 131,
+                  "both": 63,
+                  "placement_only": 55,
+                  "choice_only": 278,
+                  "both_types": 10
+                }
+              }
+            },
+            "al-kulayni/al-kafi-vol-2-book-2/thaqalayn/ar-vocalized": {
+              "reports": 8,
+              "standalone": {
+                "words": 376,
+                "exact": 318,
+                "internal": 334,
+                "supplied_endings": 290,
+                "endings_matched": 271,
+                "marked_letters": 1127,
+                "letters_matched": 1095
+              },
+              "paired": {
+                "corrected": 0,
+                "lost": 0,
+                "changed": 1
+              },
+              "previous": {
+                "words": 376,
+                "exact": 318,
+                "internal": 333,
+                "supplied_endings": 290,
+                "endings_matched": 271,
+                "marked_letters": 1127,
+                "letters_matched": 1094
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 32,
+                  "ending_only": 15,
+                  "both": 11,
+                  "placement_only": 36,
+                  "choice_only": 22,
+                  "both_types": 0
+                },
+                "standalone": {
+                  "internal_only": 32,
+                  "ending_only": 16,
+                  "both": 10,
+                  "placement_only": 36,
+                  "choice_only": 22,
+                  "both_types": 0
+                }
+              }
+            },
+            "al-kulayni/al-kafi-vol-2-book-3/thaqalayn/ar-vocalized": {
+              "reports": 2,
+              "standalone": {
+                "words": 727,
+                "exact": 622,
+                "internal": 647,
+                "supplied_endings": 579,
+                "endings_matched": 544,
+                "marked_letters": 2356,
+                "letters_matched": 2261
+              },
+              "paired": {
+                "corrected": 1,
+                "lost": 1,
+                "changed": 6
+              },
+              "previous": {
+                "words": 727,
+                "exact": 622,
+                "internal": 647,
+                "supplied_endings": 579,
+                "endings_matched": 544,
+                "marked_letters": 2356,
+                "letters_matched": 2260
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 65,
+                  "ending_only": 25,
+                  "both": 15,
+                  "placement_only": 44,
+                  "choice_only": 59,
+                  "both_types": 2
+                },
+                "standalone": {
+                  "internal_only": 65,
+                  "ending_only": 25,
+                  "both": 15,
+                  "placement_only": 44,
+                  "choice_only": 59,
+                  "both_types": 2
+                }
+              }
+            },
+            "al-kulayni/al-kafi-vol-2-book-4/thaqalayn/ar-vocalized": {
+              "reports": 3,
+              "standalone": {
+                "words": 111,
+                "exact": 96,
+                "internal": 99,
+                "supplied_endings": 89,
+                "endings_matched": 86,
+                "marked_letters": 319,
+                "letters_matched": 313
+              },
+              "paired": {
+                "corrected": 0,
+                "lost": 0,
+                "changed": 1
+              },
+              "previous": {
+                "words": 111,
+                "exact": 96,
+                "internal": 99,
+                "supplied_endings": 89,
+                "endings_matched": 85,
+                "marked_letters": 319,
+                "letters_matched": 311
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 8,
+                  "ending_only": 3,
+                  "both": 4,
+                  "placement_only": 10,
+                  "choice_only": 5,
+                  "both_types": 0
+                },
+                "standalone": {
+                  "internal_only": 9,
+                  "ending_only": 3,
+                  "both": 3,
+                  "placement_only": 10,
+                  "choice_only": 5,
+                  "both_types": 0
+                }
+              }
+            }
+          },
+          "total": {
+            "standalone": {
+              "words": 6388,
+              "exact": 5867,
+              "internal": 6042,
+              "marked_letters": 18968,
+              "letters_matched": 18444,
+              "supplied_endings": 5179,
+              "endings_matched": 4956
+            },
+            "paired": {
+              "corrected": 7,
+              "lost": 8,
+              "changed": 31
+            },
+            "previous": {
+              "words": 6388,
+              "exact": 5868,
+              "internal": 6041,
+              "marked_letters": 18968,
+              "letters_matched": 18431,
+              "supplied_endings": 5179,
+              "endings_matched": 4955
+            }
+          },
+          "reports": {
+            "better": 4,
+            "worse": 6,
+            "tied": 56,
+            "delta_pp_95": [
+              -0.1519,
+              0.1204
+            ]
+          }
+        },
+        "fresh": {
+          "works": {
+            "al-kulayni/al-kafi-vol-7-book-7/thaqalayn/ar-vocalized": {
+              "reports": 7,
+              "standalone": {
+                "words": 321,
+                "exact": 280,
+                "internal": 290,
+                "supplied_endings": 266,
+                "endings_matched": 257,
+                "marked_letters": 967,
+                "letters_matched": 954
+              },
+              "paired": {
+                "corrected": 0,
+                "lost": 1,
+                "changed": 1
+              },
+              "previous": {
+                "words": 321,
+                "exact": 281,
+                "internal": 291,
+                "supplied_endings": 266,
+                "endings_matched": 257,
+                "marked_letters": 967,
+                "letters_matched": 955
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 22,
+                  "ending_only": 10,
+                  "both": 8,
+                  "placement_only": 28,
+                  "choice_only": 11,
+                  "both_types": 1
+                },
+                "standalone": {
+                  "internal_only": 23,
+                  "ending_only": 10,
+                  "both": 8,
+                  "placement_only": 28,
+                  "choice_only": 12,
+                  "both_types": 1
+                }
+              }
+            }
+          },
+          "total": {
+            "standalone": {
+              "words": 321,
+              "exact": 280,
+              "internal": 290,
+              "supplied_endings": 266,
+              "endings_matched": 257,
+              "marked_letters": 967,
+              "letters_matched": 954
+            },
+            "paired": {
+              "lost": 1,
+              "changed": 1
+            },
+            "previous": {
+              "words": 321,
+              "exact": 281,
+              "internal": 291,
+              "supplied_endings": 266,
+              "endings_matched": 257,
+              "marked_letters": 967,
+              "letters_matched": 955
+            }
+          },
+          "reports": {
+            "better": 0,
+            "worse": 1,
+            "tied": 6,
+            "delta_pp_95": [
+              -0.6961,
+              0.0
+            ]
+          }
+        }
+      },
+      "effect": {
+        "dev": {
+          "works": {
+            "al-kafi-vol-1-book-3.csv": {
+              "reports": 86,
+              "standalone": {
+                "words": 7282,
+                "exact": 6313,
+                "internal": 6514,
+                "supplied_endings": 5871,
+                "endings_matched": 5590,
+                "marked_letters": 21878,
+                "letters_matched": 21244
+              },
+              "paired": {
+                "corrected": 20,
+                "lost": 16,
+                "changed": 55
+              },
+              "previous": {
+                "words": 7282,
+                "exact": 6309,
+                "internal": 6511,
+                "supplied_endings": 5871,
+                "endings_matched": 5593,
+                "marked_letters": 21878,
+                "letters_matched": 21240
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 566,
+                  "ending_only": 202,
+                  "both": 205,
+                  "placement_only": 539,
+                  "choice_only": 360,
+                  "both_types": 74
+                },
+                "standalone": {
+                  "internal_only": 559,
+                  "ending_only": 201,
+                  "both": 209,
+                  "placement_only": 540,
+                  "choice_only": 356,
+                  "both_types": 73
+                }
+              }
+            }
+          },
+          "total": {
+            "standalone": {
+              "words": 7282,
+              "exact": 6313,
+              "internal": 6514,
+              "supplied_endings": 5871,
+              "endings_matched": 5590,
+              "marked_letters": 21878,
+              "letters_matched": 21244
+            },
+            "paired": {
+              "corrected": 20,
+              "lost": 16,
+              "changed": 55
+            },
+            "previous": {
+              "words": 7282,
+              "exact": 6309,
+              "internal": 6511,
+              "supplied_endings": 5871,
+              "endings_matched": 5593,
+              "marked_letters": 21878,
+              "letters_matched": 21240
+            }
+          },
+          "reports": {
+            "better": 13,
+            "worse": 10,
+            "tied": 63,
+            "delta_pp_95": [
+              -0.0971,
+              0.2088
+            ]
+          }
+        },
+        "reserve": {
+          "works": {
+            "ibn-qulawayh/kamil-al-ziyarat/thaqalayn/ar-vocalized": {
+              "reports": 211,
+              "standalone": {
+                "words": 18709,
+                "exact": 17535,
+                "internal": 18009,
+                "marked_letters": 54045,
+                "letters_matched": 52635,
+                "supplied_endings": 15432,
+                "endings_matched": 14828
+              },
+              "paired": {
+                "corrected": 40,
+                "lost": 39,
+                "changed": 135
+              },
+              "previous": {
+                "words": 18709,
+                "exact": 17534,
+                "internal": 17999,
+                "marked_letters": 54045,
+                "letters_matched": 52600,
+                "supplied_endings": 15432,
+                "endings_matched": 14816
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 507,
+                  "ending_only": 465,
+                  "both": 203,
+                  "placement_only": 112,
+                  "choice_only": 974,
+                  "both_types": 89
+                },
+                "standalone": {
+                  "internal_only": 518,
+                  "ending_only": 474,
+                  "both": 182,
+                  "placement_only": 123,
+                  "choice_only": 973,
+                  "both_types": 78
+                }
+              }
+            },
+            "al-kulayni/al-kafi-vol-2-book-2/thaqalayn/ar-vocalized": {
+              "reports": 32,
+              "standalone": {
+                "words": 2322,
+                "exact": 1914,
+                "internal": 1967,
+                "supplied_endings": 1735,
+                "endings_matched": 1651,
+                "marked_letters": 6963,
+                "letters_matched": 6658
+              },
+              "paired": {
+                "corrected": 2,
+                "lost": 2,
+                "changed": 12
+              },
+              "previous": {
+                "words": 2322,
+                "exact": 1914,
+                "internal": 1965,
+                "supplied_endings": 1735,
+                "endings_matched": 1652,
+                "marked_letters": 6963,
+                "letters_matched": 6658
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 295,
+                  "ending_only": 51,
+                  "both": 62,
+                  "placement_only": 287,
+                  "choice_only": 101,
+                  "both_types": 20
+                },
+                "standalone": {
+                  "internal_only": 294,
+                  "ending_only": 53,
+                  "both": 61,
+                  "placement_only": 288,
+                  "choice_only": 101,
+                  "both_types": 19
+                }
+              }
+            },
+            "al-kulayni/al-kafi-vol-2-book-3/thaqalayn/ar-vocalized": {
+              "reports": 5,
+              "standalone": {
+                "words": 195,
+                "exact": 174,
+                "internal": 176,
+                "supplied_endings": 165,
+                "endings_matched": 162,
+                "marked_letters": 547,
+                "letters_matched": 540
+              },
+              "paired": {
+                "corrected": 0,
+                "lost": 1,
+                "changed": 1
+              },
+              "previous": {
+                "words": 195,
+                "exact": 175,
+                "internal": 177,
+                "supplied_endings": 165,
+                "endings_matched": 162,
+                "marked_letters": 547,
+                "letters_matched": 541
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 11,
+                  "ending_only": 2,
+                  "both": 7,
+                  "placement_only": 16,
+                  "choice_only": 4,
+                  "both_types": 0
+                },
+                "standalone": {
+                  "internal_only": 12,
+                  "ending_only": 2,
+                  "both": 7,
+                  "placement_only": 16,
+                  "choice_only": 5,
+                  "both_types": 0
+                }
+              }
+            },
+            "al-kulayni/al-kafi-vol-2-book-4/thaqalayn/ar-vocalized": {
+              "reports": 11,
+              "standalone": {
+                "words": 375,
+                "exact": 298,
+                "internal": 305,
+                "supplied_endings": 291,
+                "endings_matched": 284,
+                "marked_letters": 1078,
+                "letters_matched": 1061
+              },
+              "paired": {
+                "corrected": 1,
+                "lost": 1,
+                "changed": 3
+              },
+              "previous": {
+                "words": 375,
+                "exact": 298,
+                "internal": 305,
+                "supplied_endings": 291,
+                "endings_matched": 284,
+                "marked_letters": 1078,
+                "letters_matched": 1060
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 53,
+                  "ending_only": 7,
+                  "both": 17,
+                  "placement_only": 63,
+                  "choice_only": 13,
+                  "both_types": 1
+                },
+                "standalone": {
+                  "internal_only": 53,
+                  "ending_only": 7,
+                  "both": 17,
+                  "placement_only": 63,
+                  "choice_only": 13,
+                  "both_types": 1
+                }
+              }
+            }
+          },
+          "total": {
+            "standalone": {
+              "words": 21601,
+              "exact": 19921,
+              "internal": 20457,
+              "marked_letters": 62633,
+              "letters_matched": 60894,
+              "supplied_endings": 17623,
+              "endings_matched": 16925
+            },
+            "paired": {
+              "corrected": 43,
+              "lost": 43,
+              "changed": 151
+            },
+            "previous": {
+              "words": 21601,
+              "exact": 19921,
+              "internal": 20446,
+              "marked_letters": 62633,
+              "letters_matched": 60859,
+              "supplied_endings": 17623,
+              "endings_matched": 16914
+            }
+          },
+          "reports": {
+            "better": 21,
+            "worse": 26,
+            "tied": 212,
+            "delta_pp_95": [
+              -0.0987,
+              0.087
+            ]
+          }
+        },
+        "initial": {
+          "works": {
+            "ibn-qulawayh/kamil-al-ziyarat/thaqalayn/ar-vocalized": {
+              "reports": 53,
+              "standalone": {
+                "words": 5174,
+                "exact": 4831,
+                "internal": 4962,
+                "marked_letters": 15166,
+                "letters_matched": 14775,
+                "supplied_endings": 4221,
+                "endings_matched": 4055
+              },
+              "paired": {
+                "corrected": 6,
+                "lost": 7,
+                "changed": 23
+              },
+              "previous": {
+                "words": 5174,
+                "exact": 4832,
+                "internal": 4962,
+                "marked_letters": 15166,
+                "letters_matched": 14766,
+                "supplied_endings": 4221,
+                "endings_matched": 4055
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 148,
+                  "ending_only": 130,
+                  "both": 64,
+                  "placement_only": 55,
+                  "choice_only": 277,
+                  "both_types": 10
+                },
+                "standalone": {
+                  "internal_only": 149,
+                  "ending_only": 131,
+                  "both": 63,
+                  "placement_only": 55,
+                  "choice_only": 278,
+                  "both_types": 10
+                }
+              }
+            },
+            "al-kulayni/al-kafi-vol-2-book-2/thaqalayn/ar-vocalized": {
+              "reports": 8,
+              "standalone": {
+                "words": 376,
+                "exact": 318,
+                "internal": 334,
+                "supplied_endings": 290,
+                "endings_matched": 271,
+                "marked_letters": 1127,
+                "letters_matched": 1095
+              },
+              "paired": {
+                "corrected": 0,
+                "lost": 0,
+                "changed": 1
+              },
+              "previous": {
+                "words": 376,
+                "exact": 318,
+                "internal": 333,
+                "supplied_endings": 290,
+                "endings_matched": 271,
+                "marked_letters": 1127,
+                "letters_matched": 1094
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 32,
+                  "ending_only": 15,
+                  "both": 11,
+                  "placement_only": 36,
+                  "choice_only": 22,
+                  "both_types": 0
+                },
+                "standalone": {
+                  "internal_only": 32,
+                  "ending_only": 16,
+                  "both": 10,
+                  "placement_only": 36,
+                  "choice_only": 22,
+                  "both_types": 0
+                }
+              }
+            },
+            "al-kulayni/al-kafi-vol-2-book-3/thaqalayn/ar-vocalized": {
+              "reports": 2,
+              "standalone": {
+                "words": 727,
+                "exact": 622,
+                "internal": 647,
+                "supplied_endings": 579,
+                "endings_matched": 544,
+                "marked_letters": 2356,
+                "letters_matched": 2261
+              },
+              "paired": {
+                "corrected": 1,
+                "lost": 1,
+                "changed": 6
+              },
+              "previous": {
+                "words": 727,
+                "exact": 622,
+                "internal": 647,
+                "supplied_endings": 579,
+                "endings_matched": 544,
+                "marked_letters": 2356,
+                "letters_matched": 2260
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 65,
+                  "ending_only": 25,
+                  "both": 15,
+                  "placement_only": 44,
+                  "choice_only": 59,
+                  "both_types": 2
+                },
+                "standalone": {
+                  "internal_only": 65,
+                  "ending_only": 25,
+                  "both": 15,
+                  "placement_only": 44,
+                  "choice_only": 59,
+                  "both_types": 2
+                }
+              }
+            },
+            "al-kulayni/al-kafi-vol-2-book-4/thaqalayn/ar-vocalized": {
+              "reports": 3,
+              "standalone": {
+                "words": 111,
+                "exact": 96,
+                "internal": 99,
+                "supplied_endings": 89,
+                "endings_matched": 86,
+                "marked_letters": 319,
+                "letters_matched": 313
+              },
+              "paired": {
+                "corrected": 0,
+                "lost": 0,
+                "changed": 1
+              },
+              "previous": {
+                "words": 111,
+                "exact": 96,
+                "internal": 99,
+                "supplied_endings": 89,
+                "endings_matched": 85,
+                "marked_letters": 319,
+                "letters_matched": 311
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 8,
+                  "ending_only": 3,
+                  "both": 4,
+                  "placement_only": 10,
+                  "choice_only": 5,
+                  "both_types": 0
+                },
+                "standalone": {
+                  "internal_only": 9,
+                  "ending_only": 3,
+                  "both": 3,
+                  "placement_only": 10,
+                  "choice_only": 5,
+                  "both_types": 0
+                }
+              }
+            }
+          },
+          "total": {
+            "standalone": {
+              "words": 6388,
+              "exact": 5867,
+              "internal": 6042,
+              "marked_letters": 18968,
+              "letters_matched": 18444,
+              "supplied_endings": 5179,
+              "endings_matched": 4956
+            },
+            "paired": {
+              "corrected": 7,
+              "lost": 8,
+              "changed": 31
+            },
+            "previous": {
+              "words": 6388,
+              "exact": 5868,
+              "internal": 6041,
+              "marked_letters": 18968,
+              "letters_matched": 18431,
+              "supplied_endings": 5179,
+              "endings_matched": 4955
+            }
+          },
+          "reports": {
+            "better": 4,
+            "worse": 6,
+            "tied": 56,
+            "delta_pp_95": [
+              -0.1519,
+              0.1204
+            ]
+          }
+        },
+        "fresh": {
+          "works": {
+            "al-kulayni/al-kafi-vol-7-book-7/thaqalayn/ar-vocalized": {
+              "reports": 7,
+              "standalone": {
+                "words": 321,
+                "exact": 280,
+                "internal": 290,
+                "supplied_endings": 266,
+                "endings_matched": 257,
+                "marked_letters": 967,
+                "letters_matched": 954
+              },
+              "paired": {
+                "corrected": 0,
+                "lost": 1,
+                "changed": 1
+              },
+              "previous": {
+                "words": 321,
+                "exact": 281,
+                "internal": 291,
+                "supplied_endings": 266,
+                "endings_matched": 257,
+                "marked_letters": 967,
+                "letters_matched": 955
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 22,
+                  "ending_only": 10,
+                  "both": 8,
+                  "placement_only": 28,
+                  "choice_only": 11,
+                  "both_types": 1
+                },
+                "standalone": {
+                  "internal_only": 23,
+                  "ending_only": 10,
+                  "both": 8,
+                  "placement_only": 28,
+                  "choice_only": 12,
+                  "both_types": 1
+                }
+              }
+            }
+          },
+          "total": {
+            "standalone": {
+              "words": 321,
+              "exact": 280,
+              "internal": 290,
+              "supplied_endings": 266,
+              "endings_matched": 257,
+              "marked_letters": 967,
+              "letters_matched": 954
+            },
+            "paired": {
+              "lost": 1,
+              "changed": 1
+            },
+            "previous": {
+              "words": 321,
+              "exact": 281,
+              "internal": 291,
+              "supplied_endings": 266,
+              "endings_matched": 257,
+              "marked_letters": 967,
+              "letters_matched": 955
+            }
+          },
+          "reports": {
+            "better": 0,
+            "worse": 1,
+            "tied": 6,
+            "delta_pp_95": [
+              -0.6961,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    "compact": {
+      "entries": 335987,
+      "selection": {
+        "grid": [
+          0.0,
+          0.25,
+          -0.25,
+          0.5,
+          -0.5,
+          1.0,
+          -1.0,
+          2.0,
+          4.0
+        ],
+        "folds": [
+          [
+            [
+              1205,
+              1204,
+              1205,
+              1205,
+              1206,
+              1205,
+              1197,
+              1205,
+              1205
+            ],
+            [
+              1209,
+              1207,
+              1208,
+              1208,
+              1209,
+              1208,
+              1200,
+              1208,
+              1208
+            ],
+            [
+              1203,
+              1201,
+              1203,
+              1202,
+              1203,
+              1202,
+              1196,
+              1202,
+              1202
+            ],
+            [
+              1209,
+              1207,
+              1209,
+              1208,
+              1210,
+              1208,
+              1203,
+              1208,
+              1208
+            ],
+            [
+              1200,
+              1199,
+              1200,
+              1200,
+              1199,
+              1200,
+              1194,
+              1200,
+              1200
+            ],
+            [
+              1208,
+              1206,
+              1208,
+              1207,
+              1209,
+              1207,
+              1202,
+              1207,
+              1207
+            ],
+            [
+              1199,
+              1198,
+              1199,
+              1200,
+              1197,
+              1200,
+              1195,
+              1200,
+              1200
+            ],
+            [
+              1207,
+              1205,
+              1207,
+              1206,
+              1208,
+              1206,
+              1201,
+              1206,
+              1206
+            ],
+            [
+              1207,
+              1205,
+              1207,
+              1206,
+              1208,
+              1206,
+              1201,
+              1206,
+              1206
+            ]
+          ],
+          [
+            [
+              1056,
+              1057,
+              1057,
+              1055,
+              1057,
+              1053,
+              1055,
+              1052,
+              1052
+            ],
+            [
+              1056,
+              1057,
+              1057,
+              1055,
+              1057,
+              1053,
+              1055,
+              1052,
+              1052
+            ],
+            [
+              1054,
+              1055,
+              1055,
+              1053,
+              1055,
+              1051,
+              1053,
+              1050,
+              1050
+            ],
+            [
+              1057,
+              1058,
+              1058,
+              1056,
+              1059,
+              1054,
+              1057,
+              1053,
+              1053
+            ],
+            [
+              1056,
+              1056,
+              1057,
+              1055,
+              1057,
+              1053,
+              1052,
+              1052,
+              1052
+            ],
+            [
+              1056,
+              1057,
+              1057,
+              1055,
+              1058,
+              1053,
+              1056,
+              1052,
+              1052
+            ],
+            [
+              1050,
+              1051,
+              1051,
+              1050,
+              1052,
+              1048,
+              1047,
+              1047,
+              1047
+            ],
+            [
+              1055,
+              1056,
+              1056,
+              1054,
+              1057,
+              1052,
+              1055,
+              1051,
+              1051
+            ],
+            [
+              1055,
+              1056,
+              1056,
+              1054,
+              1057,
+              1052,
+              1055,
+              1051,
+              1051
+            ]
+          ],
+          [
+            [
+              1315,
+              1316,
+              1309,
+              1317,
+              1304,
+              1317,
+              1297,
+              1314,
+              1314
+            ],
+            [
+              1316,
+              1317,
+              1311,
+              1318,
+              1305,
+              1318,
+              1298,
+              1315,
+              1315
+            ],
+            [
+              1313,
+              1315,
+              1308,
+              1316,
+              1303,
+              1316,
+              1296,
+              1313,
+              1313
+            ],
+            [
+              1315,
+              1316,
+              1310,
+              1317,
+              1305,
+              1317,
+              1297,
+              1314,
+              1314
+            ],
+            [
+              1311,
+              1313,
+              1306,
+              1315,
+              1301,
+              1315,
+              1294,
+              1312,
+              1312
+            ],
+            [
+              1315,
+              1316,
+              1310,
+              1317,
+              1305,
+              1317,
+              1297,
+              1314,
+              1314
+            ],
+            [
+              1302,
+              1303,
+              1297,
+              1304,
+              1292,
+              1304,
+              1285,
+              1301,
+              1301
+            ],
+            [
+              1313,
+              1314,
+              1308,
+              1315,
+              1303,
+              1315,
+              1295,
+              1312,
+              1312
+            ],
+            [
+              1313,
+              1314,
+              1308,
+              1315,
+              1303,
+              1315,
+              1295,
+              1312,
+              1312
+            ]
+          ],
+          [
+            [
+              1559,
+              1560,
+              1557,
+              1561,
+              1553,
+              1564,
+              1546,
+              1560,
+              1557
+            ],
+            [
+              1561,
+              1561,
+              1559,
+              1562,
+              1555,
+              1565,
+              1548,
+              1561,
+              1558
+            ],
+            [
+              1559,
+              1559,
+              1556,
+              1560,
+              1552,
+              1562,
+              1545,
+              1558,
+              1555
+            ],
+            [
+              1560,
+              1560,
+              1558,
+              1561,
+              1554,
+              1564,
+              1547,
+              1560,
+              1557
+            ],
+            [
+              1557,
+              1557,
+              1555,
+              1558,
+              1550,
+              1560,
+              1543,
+              1556,
+              1553
+            ],
+            [
+              1561,
+              1561,
+              1559,
+              1562,
+              1555,
+              1565,
+              1547,
+              1561,
+              1558
+            ],
+            [
+              1542,
+              1543,
+              1541,
+              1546,
+              1537,
+              1548,
+              1530,
+              1544,
+              1541
+            ],
+            [
+              1561,
+              1561,
+              1559,
+              1562,
+              1555,
+              1565,
+              1547,
+              1561,
+              1558
+            ],
+            [
+              1561,
+              1561,
+              1559,
+              1562,
+              1555,
+              1565,
+              1547,
+              1561,
+              1558
+            ]
+          ],
+          [
+            [
+              1153,
+              1152,
+              1152,
+              1153,
+              1157,
+              1149,
+              1149,
+              1148,
+              1148
+            ],
+            [
+              1152,
+              1151,
+              1151,
+              1152,
+              1156,
+              1148,
+              1148,
+              1147,
+              1147
+            ],
+            [
+              1149,
+              1148,
+              1148,
+              1149,
+              1153,
+              1145,
+              1146,
+              1144,
+              1144
+            ],
+            [
+              1152,
+              1151,
+              1151,
+              1152,
+              1156,
+              1148,
+              1148,
+              1147,
+              1147
+            ],
+            [
+              1150,
+              1149,
+              1148,
+              1150,
+              1154,
+              1146,
+              1147,
+              1145,
+              1145
+            ],
+            [
+              1152,
+              1151,
+              1151,
+              1152,
+              1156,
+              1148,
+              1148,
+              1147,
+              1147
+            ],
+            [
+              1146,
+              1145,
+              1144,
+              1146,
+              1149,
+              1142,
+              1142,
+              1141,
+              1141
+            ],
+            [
+              1152,
+              1151,
+              1151,
+              1152,
+              1156,
+              1148,
+              1148,
+              1147,
+              1147
+            ],
+            [
+              1152,
+              1151,
+              1151,
+              1152,
+              1156,
+              1148,
+              1148,
+              1147,
+              1147
+            ]
+          ]
+        ],
+        "neutral": 6288,
+        "shared": 0.5,
+        "shared_exact": 6294,
+        "internal": 0.25,
+        "ending": 0.5,
+        "exact": 6295
+      },
+      "bytes": 2672804,
+      "sha256": "265204ca0c2722b8f128ce06ff6c6c6887bee2e0d1559e7e8b3ec0def102b055",
+      "panels": {
+        "dev": {
+          "works": {
+            "al-kafi-vol-1-book-3.csv": {
+              "reports": 86,
+              "standalone": {
+                "words": 7282,
+                "exact": 6295,
+                "internal": 6514,
+                "supplied_endings": 5871,
+                "endings_matched": 5578,
+                "marked_letters": 21878,
+                "letters_matched": 21229
+              },
+              "paired": {
+                "corrected": 24,
+                "lost": 38,
+                "changed": 84
+              },
+              "previous": {
+                "words": 7282,
+                "exact": 6309,
+                "internal": 6511,
+                "supplied_endings": 5871,
+                "endings_matched": 5593,
+                "marked_letters": 21878,
+                "letters_matched": 21240
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 566,
+                  "ending_only": 202,
+                  "both": 205,
+                  "placement_only": 539,
+                  "choice_only": 360,
+                  "both_types": 74
+                },
+                "standalone": {
+                  "internal_only": 565,
+                  "ending_only": 219,
+                  "both": 203,
+                  "placement_only": 544,
+                  "choice_only": 374,
+                  "both_types": 69
+                }
+              }
+            }
+          },
+          "total": {
+            "standalone": {
+              "words": 7282,
+              "exact": 6295,
+              "internal": 6514,
+              "supplied_endings": 5871,
+              "endings_matched": 5578,
+              "marked_letters": 21878,
+              "letters_matched": 21229
+            },
+            "paired": {
+              "corrected": 24,
+              "lost": 38,
+              "changed": 84
+            },
+            "previous": {
+              "words": 7282,
+              "exact": 6309,
+              "internal": 6511,
+              "supplied_endings": 5871,
+              "endings_matched": 5593,
+              "marked_letters": 21878,
+              "letters_matched": 21240
+            }
+          },
+          "reports": {
+            "better": 9,
+            "worse": 22,
+            "tied": 55,
+            "delta_pp_95": [
+              -0.3905,
+              0.0
+            ]
+          }
+        },
+        "reserve": {
+          "works": {
+            "ibn-qulawayh/kamil-al-ziyarat/thaqalayn/ar-vocalized": {
+              "reports": 211,
+              "standalone": {
+                "words": 18709,
+                "exact": 17524,
+                "internal": 18006,
+                "marked_letters": 54045,
+                "letters_matched": 52625,
+                "supplied_endings": 15432,
+                "endings_matched": 14824
+              },
+              "paired": {
+                "corrected": 78,
+                "lost": 88,
+                "changed": 238
+              },
+              "previous": {
+                "words": 18709,
+                "exact": 17534,
+                "internal": 17999,
+                "marked_letters": 54045,
+                "letters_matched": 52600,
+                "supplied_endings": 15432,
+                "endings_matched": 14816
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 507,
+                  "ending_only": 465,
+                  "both": 203,
+                  "placement_only": 112,
+                  "choice_only": 974,
+                  "both_types": 89
+                },
+                "standalone": {
+                  "internal_only": 525,
+                  "ending_only": 482,
+                  "both": 178,
+                  "placement_only": 126,
+                  "choice_only": 984,
+                  "both_types": 75
+                }
+              }
+            },
+            "al-kulayni/al-kafi-vol-2-book-2/thaqalayn/ar-vocalized": {
+              "reports": 32,
+              "standalone": {
+                "words": 2322,
+                "exact": 1917,
+                "internal": 1966,
+                "supplied_endings": 1735,
+                "endings_matched": 1655,
+                "marked_letters": 6963,
+                "letters_matched": 6661
+              },
+              "paired": {
+                "corrected": 8,
+                "lost": 5,
+                "changed": 24
+              },
+              "previous": {
+                "words": 2322,
+                "exact": 1914,
+                "internal": 1965,
+                "supplied_endings": 1735,
+                "endings_matched": 1652,
+                "marked_letters": 6963,
+                "letters_matched": 6658
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 295,
+                  "ending_only": 51,
+                  "both": 62,
+                  "placement_only": 287,
+                  "choice_only": 101,
+                  "both_types": 20
+                },
+                "standalone": {
+                  "internal_only": 295,
+                  "ending_only": 49,
+                  "both": 61,
+                  "placement_only": 288,
+                  "choice_only": 98,
+                  "both_types": 19
+                }
+              }
+            },
+            "al-kulayni/al-kafi-vol-2-book-3/thaqalayn/ar-vocalized": {
+              "reports": 5,
+              "standalone": {
+                "words": 195,
+                "exact": 176,
+                "internal": 177,
+                "supplied_endings": 165,
+                "endings_matched": 163,
+                "marked_letters": 547,
+                "letters_matched": 542
+              },
+              "paired": {
+                "corrected": 1,
+                "lost": 0,
+                "changed": 1
+              },
+              "previous": {
+                "words": 195,
+                "exact": 175,
+                "internal": 177,
+                "supplied_endings": 165,
+                "endings_matched": 162,
+                "marked_letters": 547,
+                "letters_matched": 541
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 11,
+                  "ending_only": 2,
+                  "both": 7,
+                  "placement_only": 16,
+                  "choice_only": 4,
+                  "both_types": 0
+                },
+                "standalone": {
+                  "internal_only": 11,
+                  "ending_only": 1,
+                  "both": 7,
+                  "placement_only": 16,
+                  "choice_only": 3,
+                  "both_types": 0
+                }
+              }
+            },
+            "al-kulayni/al-kafi-vol-2-book-4/thaqalayn/ar-vocalized": {
+              "reports": 11,
+              "standalone": {
+                "words": 375,
+                "exact": 298,
+                "internal": 305,
+                "supplied_endings": 291,
+                "endings_matched": 284,
+                "marked_letters": 1078,
+                "letters_matched": 1060
+              },
+              "paired": {
+                "corrected": 1,
+                "lost": 1,
+                "changed": 2
+              },
+              "previous": {
+                "words": 375,
+                "exact": 298,
+                "internal": 305,
+                "supplied_endings": 291,
+                "endings_matched": 284,
+                "marked_letters": 1078,
+                "letters_matched": 1060
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 53,
+                  "ending_only": 7,
+                  "both": 17,
+                  "placement_only": 63,
+                  "choice_only": 13,
+                  "both_types": 1
+                },
+                "standalone": {
+                  "internal_only": 53,
+                  "ending_only": 7,
+                  "both": 17,
+                  "placement_only": 63,
+                  "choice_only": 13,
+                  "both_types": 1
+                }
+              }
+            }
+          },
+          "total": {
+            "standalone": {
+              "words": 21601,
+              "exact": 19915,
+              "internal": 20454,
+              "marked_letters": 62633,
+              "letters_matched": 60888,
+              "supplied_endings": 17623,
+              "endings_matched": 16926
+            },
+            "paired": {
+              "corrected": 88,
+              "lost": 94,
+              "changed": 265
+            },
+            "previous": {
+              "words": 21601,
+              "exact": 19921,
+              "internal": 20446,
+              "marked_letters": 62633,
+              "letters_matched": 60859,
+              "supplied_endings": 17623,
+              "endings_matched": 16914
+            }
+          },
+          "reports": {
+            "better": 38,
+            "worse": 41,
+            "tied": 180,
+            "delta_pp_95": [
+              -0.1567,
+              0.0988
+            ]
+          }
+        },
+        "initial": {
+          "works": {
+            "ibn-qulawayh/kamil-al-ziyarat/thaqalayn/ar-vocalized": {
+              "reports": 53,
+              "standalone": {
+                "words": 5174,
+                "exact": 4833,
+                "internal": 4963,
+                "marked_letters": 15166,
+                "letters_matched": 14778,
+                "supplied_endings": 4221,
+                "endings_matched": 4057
+              },
+              "paired": {
+                "corrected": 22,
+                "lost": 21,
+                "changed": 60
+              },
+              "previous": {
+                "words": 5174,
+                "exact": 4832,
+                "internal": 4962,
+                "marked_letters": 15166,
+                "letters_matched": 14766,
+                "supplied_endings": 4221,
+                "endings_matched": 4055
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 148,
+                  "ending_only": 130,
+                  "both": 64,
+                  "placement_only": 55,
+                  "choice_only": 277,
+                  "both_types": 10
+                },
+                "standalone": {
+                  "internal_only": 149,
+                  "ending_only": 130,
+                  "both": 62,
+                  "placement_only": 56,
+                  "choice_only": 276,
+                  "both_types": 9
+                }
+              }
+            },
+            "al-kulayni/al-kafi-vol-2-book-2/thaqalayn/ar-vocalized": {
+              "reports": 8,
+              "standalone": {
+                "words": 376,
+                "exact": 319,
+                "internal": 335,
+                "supplied_endings": 290,
+                "endings_matched": 272,
+                "marked_letters": 1127,
+                "letters_matched": 1097
+              },
+              "paired": {
+                "corrected": 1,
+                "lost": 0,
+                "changed": 3
+              },
+              "previous": {
+                "words": 376,
+                "exact": 318,
+                "internal": 333,
+                "supplied_endings": 290,
+                "endings_matched": 271,
+                "marked_letters": 1127,
+                "letters_matched": 1094
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 32,
+                  "ending_only": 15,
+                  "both": 11,
+                  "placement_only": 36,
+                  "choice_only": 22,
+                  "both_types": 0
+                },
+                "standalone": {
+                  "internal_only": 32,
+                  "ending_only": 16,
+                  "both": 9,
+                  "placement_only": 36,
+                  "choice_only": 21,
+                  "both_types": 0
+                }
+              }
+            },
+            "al-kulayni/al-kafi-vol-2-book-3/thaqalayn/ar-vocalized": {
+              "reports": 2,
+              "standalone": {
+                "words": 727,
+                "exact": 621,
+                "internal": 646,
+                "supplied_endings": 579,
+                "endings_matched": 544,
+                "marked_letters": 2356,
+                "letters_matched": 2257
+              },
+              "paired": {
+                "corrected": 1,
+                "lost": 2,
+                "changed": 8
+              },
+              "previous": {
+                "words": 727,
+                "exact": 622,
+                "internal": 647,
+                "supplied_endings": 579,
+                "endings_matched": 544,
+                "marked_letters": 2356,
+                "letters_matched": 2260
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 65,
+                  "ending_only": 25,
+                  "both": 15,
+                  "placement_only": 44,
+                  "choice_only": 59,
+                  "both_types": 2
+                },
+                "standalone": {
+                  "internal_only": 66,
+                  "ending_only": 25,
+                  "both": 15,
+                  "placement_only": 44,
+                  "choice_only": 60,
+                  "both_types": 2
+                }
+              }
+            },
+            "al-kulayni/al-kafi-vol-2-book-4/thaqalayn/ar-vocalized": {
+              "reports": 3,
+              "standalone": {
+                "words": 111,
+                "exact": 96,
+                "internal": 99,
+                "supplied_endings": 89,
+                "endings_matched": 86,
+                "marked_letters": 319,
+                "letters_matched": 313
+              },
+              "paired": {
+                "corrected": 0,
+                "lost": 0,
+                "changed": 1
+              },
+              "previous": {
+                "words": 111,
+                "exact": 96,
+                "internal": 99,
+                "supplied_endings": 89,
+                "endings_matched": 85,
+                "marked_letters": 319,
+                "letters_matched": 311
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 8,
+                  "ending_only": 3,
+                  "both": 4,
+                  "placement_only": 10,
+                  "choice_only": 5,
+                  "both_types": 0
+                },
+                "standalone": {
+                  "internal_only": 9,
+                  "ending_only": 3,
+                  "both": 3,
+                  "placement_only": 10,
+                  "choice_only": 5,
+                  "both_types": 0
+                }
+              }
+            }
+          },
+          "total": {
+            "standalone": {
+              "words": 6388,
+              "exact": 5869,
+              "internal": 6043,
+              "marked_letters": 18968,
+              "letters_matched": 18445,
+              "supplied_endings": 5179,
+              "endings_matched": 4959
+            },
+            "paired": {
+              "corrected": 24,
+              "lost": 23,
+              "changed": 72
+            },
+            "previous": {
+              "words": 6388,
+              "exact": 5868,
+              "internal": 6041,
+              "marked_letters": 18968,
+              "letters_matched": 18431,
+              "supplied_endings": 5179,
+              "endings_matched": 4955
+            }
+          },
+          "reports": {
+            "better": 10,
+            "worse": 10,
+            "tied": 46,
+            "delta_pp_95": [
+              -0.2162,
+              0.2269
+            ]
+          }
+        },
+        "fresh": {
+          "works": {
+            "al-kulayni/al-kafi-vol-7-book-7/thaqalayn/ar-vocalized": {
+              "reports": 7,
+              "standalone": {
+                "words": 321,
+                "exact": 284,
+                "internal": 291,
+                "supplied_endings": 266,
+                "endings_matched": 260,
+                "marked_letters": 967,
+                "letters_matched": 958
+              },
+              "paired": {
+                "corrected": 3,
+                "lost": 0,
+                "changed": 3
+              },
+              "previous": {
+                "words": 321,
+                "exact": 281,
+                "internal": 291,
+                "supplied_endings": 266,
+                "endings_matched": 257,
+                "marked_letters": 967,
+                "letters_matched": 955
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 22,
+                  "ending_only": 10,
+                  "both": 8,
+                  "placement_only": 28,
+                  "choice_only": 11,
+                  "both_types": 1
+                },
+                "standalone": {
+                  "internal_only": 22,
+                  "ending_only": 7,
+                  "both": 8,
+                  "placement_only": 28,
+                  "choice_only": 8,
+                  "both_types": 1
+                }
+              }
+            }
+          },
+          "total": {
+            "standalone": {
+              "words": 321,
+              "exact": 284,
+              "internal": 291,
+              "supplied_endings": 266,
+              "endings_matched": 260,
+              "marked_letters": 967,
+              "letters_matched": 958
+            },
+            "paired": {
+              "corrected": 3,
+              "changed": 3
+            },
+            "previous": {
+              "words": 321,
+              "exact": 281,
+              "internal": 291,
+              "supplied_endings": 266,
+              "endings_matched": 257,
+              "marked_letters": 967,
+              "letters_matched": 955
+            }
+          },
+          "reports": {
+            "better": 3,
+            "worse": 0,
+            "tied": 4,
+            "delta_pp_95": [
+              0.3257,
+              1.5061
+            ]
+          }
+        }
+      },
+      "effect": {
+        "dev": {
+          "works": {
+            "al-kafi-vol-1-book-3.csv": {
+              "reports": 86,
+              "standalone": {
+                "words": 7282,
+                "exact": 6295,
+                "internal": 6514,
+                "supplied_endings": 5871,
+                "endings_matched": 5578,
+                "marked_letters": 21878,
+                "letters_matched": 21229
+              },
+              "paired": {
+                "corrected": 17,
+                "lost": 16,
+                "changed": 48
+              },
+              "previous": {
+                "words": 7282,
+                "exact": 6294,
+                "internal": 6507,
+                "supplied_endings": 5871,
+                "endings_matched": 5585,
+                "marked_letters": 21878,
+                "letters_matched": 21230
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 573,
+                  "ending_only": 213,
+                  "both": 202,
+                  "placement_only": 543,
+                  "choice_only": 375,
+                  "both_types": 70
+                },
+                "standalone": {
+                  "internal_only": 565,
+                  "ending_only": 219,
+                  "both": 203,
+                  "placement_only": 544,
+                  "choice_only": 374,
+                  "both_types": 69
+                }
+              }
+            }
+          },
+          "total": {
+            "standalone": {
+              "words": 7282,
+              "exact": 6295,
+              "internal": 6514,
+              "supplied_endings": 5871,
+              "endings_matched": 5578,
+              "marked_letters": 21878,
+              "letters_matched": 21229
+            },
+            "paired": {
+              "corrected": 17,
+              "lost": 16,
+              "changed": 48
+            },
+            "previous": {
+              "words": 7282,
+              "exact": 6294,
+              "internal": 6507,
+              "supplied_endings": 5871,
+              "endings_matched": 5585,
+              "marked_letters": 21878,
+              "letters_matched": 21230
+            }
+          },
+          "reports": {
+            "better": 12,
+            "worse": 12,
+            "tied": 62,
+            "delta_pp_95": [
+              -0.1627,
+              0.1846
+            ]
+          }
+        },
+        "reserve": {
+          "works": {
+            "ibn-qulawayh/kamil-al-ziyarat/thaqalayn/ar-vocalized": {
+              "reports": 211,
+              "standalone": {
+                "words": 18709,
+                "exact": 17524,
+                "internal": 18006,
+                "marked_letters": 54045,
+                "letters_matched": 52625,
+                "supplied_endings": 15432,
+                "endings_matched": 14824
+              },
+              "paired": {
+                "corrected": 52,
+                "lost": 42,
+                "changed": 127
+              },
+              "previous": {
+                "words": 18709,
+                "exact": 17514,
+                "internal": 17994,
+                "marked_letters": 54045,
+                "letters_matched": 52601,
+                "supplied_endings": 15432,
+                "endings_matched": 14819
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 530,
+                  "ending_only": 480,
+                  "both": 185,
+                  "placement_only": 123,
+                  "choice_only": 994,
+                  "both_types": 78
+                },
+                "standalone": {
+                  "internal_only": 525,
+                  "ending_only": 482,
+                  "both": 178,
+                  "placement_only": 126,
+                  "choice_only": 984,
+                  "both_types": 75
+                }
+              }
+            },
+            "al-kulayni/al-kafi-vol-2-book-2/thaqalayn/ar-vocalized": {
+              "reports": 32,
+              "standalone": {
+                "words": 2322,
+                "exact": 1917,
+                "internal": 1966,
+                "supplied_endings": 1735,
+                "endings_matched": 1655,
+                "marked_letters": 6963,
+                "letters_matched": 6661
+              },
+              "paired": {
+                "corrected": 5,
+                "lost": 2,
+                "changed": 12
+              },
+              "previous": {
+                "words": 2322,
+                "exact": 1914,
+                "internal": 1965,
+                "supplied_endings": 1735,
+                "endings_matched": 1653,
+                "marked_letters": 6963,
+                "letters_matched": 6661
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 296,
+                  "ending_only": 51,
+                  "both": 61,
+                  "placement_only": 287,
+                  "choice_only": 101,
+                  "both_types": 20
+                },
+                "standalone": {
+                  "internal_only": 295,
+                  "ending_only": 49,
+                  "both": 61,
+                  "placement_only": 288,
+                  "choice_only": 98,
+                  "both_types": 19
+                }
+              }
+            },
+            "al-kulayni/al-kafi-vol-2-book-3/thaqalayn/ar-vocalized": {
+              "reports": 5,
+              "standalone": {
+                "words": 195,
+                "exact": 176,
+                "internal": 177,
+                "supplied_endings": 165,
+                "endings_matched": 163,
+                "marked_letters": 547,
+                "letters_matched": 542
+              },
+              "paired": {
+                "corrected": 0,
+                "lost": 0,
+                "changed": 0
+              },
+              "previous": {
+                "words": 195,
+                "exact": 176,
+                "internal": 177,
+                "supplied_endings": 165,
+                "endings_matched": 163,
+                "marked_letters": 547,
+                "letters_matched": 542
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 11,
+                  "ending_only": 1,
+                  "both": 7,
+                  "placement_only": 16,
+                  "choice_only": 3,
+                  "both_types": 0
+                },
+                "standalone": {
+                  "internal_only": 11,
+                  "ending_only": 1,
+                  "both": 7,
+                  "placement_only": 16,
+                  "choice_only": 3,
+                  "both_types": 0
+                }
+              }
+            },
+            "al-kulayni/al-kafi-vol-2-book-4/thaqalayn/ar-vocalized": {
+              "reports": 11,
+              "standalone": {
+                "words": 375,
+                "exact": 298,
+                "internal": 305,
+                "supplied_endings": 291,
+                "endings_matched": 284,
+                "marked_letters": 1078,
+                "letters_matched": 1060
+              },
+              "paired": {
+                "corrected": 1,
+                "lost": 0,
+                "changed": 1
+              },
+              "previous": {
+                "words": 375,
+                "exact": 297,
+                "internal": 305,
+                "supplied_endings": 291,
+                "endings_matched": 283,
+                "marked_letters": 1078,
+                "letters_matched": 1059
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 53,
+                  "ending_only": 8,
+                  "both": 17,
+                  "placement_only": 63,
+                  "choice_only": 14,
+                  "both_types": 1
+                },
+                "standalone": {
+                  "internal_only": 53,
+                  "ending_only": 7,
+                  "both": 17,
+                  "placement_only": 63,
+                  "choice_only": 13,
+                  "both_types": 1
+                }
+              }
+            }
+          },
+          "total": {
+            "standalone": {
+              "words": 21601,
+              "exact": 19915,
+              "internal": 20454,
+              "marked_letters": 62633,
+              "letters_matched": 60888,
+              "supplied_endings": 17623,
+              "endings_matched": 16926
+            },
+            "paired": {
+              "corrected": 58,
+              "lost": 44,
+              "changed": 140
+            },
+            "previous": {
+              "words": 21601,
+              "exact": 19901,
+              "internal": 20441,
+              "marked_letters": 62633,
+              "letters_matched": 60863,
+              "supplied_endings": 17623,
+              "endings_matched": 16918
+            }
+          },
+          "reports": {
+            "better": 34,
+            "worse": 25,
+            "tied": 200,
+            "delta_pp_95": [
+              -0.0205,
+              0.152
+            ]
+          }
+        },
+        "initial": {
+          "works": {
+            "ibn-qulawayh/kamil-al-ziyarat/thaqalayn/ar-vocalized": {
+              "reports": 53,
+              "standalone": {
+                "words": 5174,
+                "exact": 4833,
+                "internal": 4963,
+                "marked_letters": 15166,
+                "letters_matched": 14778,
+                "supplied_endings": 4221,
+                "endings_matched": 4057
+              },
+              "paired": {
+                "corrected": 23,
+                "lost": 7,
+                "changed": 39
+              },
+              "previous": {
+                "words": 5174,
+                "exact": 4817,
+                "internal": 4959,
+                "marked_letters": 15166,
+                "letters_matched": 14756,
+                "supplied_endings": 4221,
+                "endings_matched": 4043
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 151,
+                  "ending_only": 142,
+                  "both": 64,
+                  "placement_only": 55,
+                  "choice_only": 292,
+                  "both_types": 10
+                },
+                "standalone": {
+                  "internal_only": 149,
+                  "ending_only": 130,
+                  "both": 62,
+                  "placement_only": 56,
+                  "choice_only": 276,
+                  "both_types": 9
+                }
+              }
+            },
+            "al-kulayni/al-kafi-vol-2-book-2/thaqalayn/ar-vocalized": {
+              "reports": 8,
+              "standalone": {
+                "words": 376,
+                "exact": 319,
+                "internal": 335,
+                "supplied_endings": 290,
+                "endings_matched": 272,
+                "marked_letters": 1127,
+                "letters_matched": 1097
+              },
+              "paired": {
+                "corrected": 0,
+                "lost": 1,
+                "changed": 2
+              },
+              "previous": {
+                "words": 376,
+                "exact": 320,
+                "internal": 334,
+                "supplied_endings": 290,
+                "endings_matched": 273,
+                "marked_letters": 1127,
+                "letters_matched": 1097
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 32,
+                  "ending_only": 14,
+                  "both": 10,
+                  "placement_only": 36,
+                  "choice_only": 20,
+                  "both_types": 0
+                },
+                "standalone": {
+                  "internal_only": 32,
+                  "ending_only": 16,
+                  "both": 9,
+                  "placement_only": 36,
+                  "choice_only": 21,
+                  "both_types": 0
+                }
+              }
+            },
+            "al-kulayni/al-kafi-vol-2-book-3/thaqalayn/ar-vocalized": {
+              "reports": 2,
+              "standalone": {
+                "words": 727,
+                "exact": 621,
+                "internal": 646,
+                "supplied_endings": 579,
+                "endings_matched": 544,
+                "marked_letters": 2356,
+                "letters_matched": 2257
+              },
+              "paired": {
+                "corrected": 2,
+                "lost": 1,
+                "changed": 5
+              },
+              "previous": {
+                "words": 727,
+                "exact": 620,
+                "internal": 647,
+                "supplied_endings": 579,
+                "endings_matched": 542,
+                "marked_letters": 2356,
+                "letters_matched": 2257
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 65,
+                  "ending_only": 27,
+                  "both": 15,
+                  "placement_only": 44,
+                  "choice_only": 61,
+                  "both_types": 2
+                },
+                "standalone": {
+                  "internal_only": 66,
+                  "ending_only": 25,
+                  "both": 15,
+                  "placement_only": 44,
+                  "choice_only": 60,
+                  "both_types": 2
+                }
+              }
+            },
+            "al-kulayni/al-kafi-vol-2-book-4/thaqalayn/ar-vocalized": {
+              "reports": 3,
+              "standalone": {
+                "words": 111,
+                "exact": 96,
+                "internal": 99,
+                "supplied_endings": 89,
+                "endings_matched": 86,
+                "marked_letters": 319,
+                "letters_matched": 313
+              },
+              "paired": {
+                "corrected": 1,
+                "lost": 0,
+                "changed": 1
+              },
+              "previous": {
+                "words": 111,
+                "exact": 95,
+                "internal": 99,
+                "supplied_endings": 89,
+                "endings_matched": 85,
+                "marked_letters": 319,
+                "letters_matched": 312
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 9,
+                  "ending_only": 4,
+                  "both": 3,
+                  "placement_only": 10,
+                  "choice_only": 6,
+                  "both_types": 0
+                },
+                "standalone": {
+                  "internal_only": 9,
+                  "ending_only": 3,
+                  "both": 3,
+                  "placement_only": 10,
+                  "choice_only": 5,
+                  "both_types": 0
+                }
+              }
+            }
+          },
+          "total": {
+            "standalone": {
+              "words": 6388,
+              "exact": 5869,
+              "internal": 6043,
+              "marked_letters": 18968,
+              "letters_matched": 18445,
+              "supplied_endings": 5179,
+              "endings_matched": 4959
+            },
+            "paired": {
+              "corrected": 26,
+              "lost": 9,
+              "changed": 47
+            },
+            "previous": {
+              "words": 6388,
+              "exact": 5852,
+              "internal": 6039,
+              "marked_letters": 18968,
+              "letters_matched": 18422,
+              "supplied_endings": 5179,
+              "endings_matched": 4943
+            }
+          },
+          "reports": {
+            "better": 16,
+            "worse": 4,
+            "tied": 46,
+            "delta_pp_95": [
+              0.0978,
+              0.4581
+            ]
+          }
+        },
+        "fresh": {
+          "works": {
+            "al-kulayni/al-kafi-vol-7-book-7/thaqalayn/ar-vocalized": {
+              "reports": 7,
+              "standalone": {
+                "words": 321,
+                "exact": 284,
+                "internal": 291,
+                "supplied_endings": 266,
+                "endings_matched": 260,
+                "marked_letters": 967,
+                "letters_matched": 958
+              },
+              "paired": {
+                "corrected": 3,
+                "lost": 0,
+                "changed": 3
+              },
+              "previous": {
+                "words": 321,
+                "exact": 281,
+                "internal": 290,
+                "supplied_endings": 266,
+                "endings_matched": 258,
+                "marked_letters": 967,
+                "letters_matched": 955
+              },
+              "errors": {
+                "previous": {
+                  "internal_only": 23,
+                  "ending_only": 9,
+                  "both": 8,
+                  "placement_only": 28,
+                  "choice_only": 11,
+                  "both_types": 1
+                },
+                "standalone": {
+                  "internal_only": 22,
+                  "ending_only": 7,
+                  "both": 8,
+                  "placement_only": 28,
+                  "choice_only": 8,
+                  "both_types": 1
+                }
+              }
+            }
+          },
+          "total": {
+            "standalone": {
+              "words": 321,
+              "exact": 284,
+              "internal": 291,
+              "supplied_endings": 266,
+              "endings_matched": 260,
+              "marked_letters": 967,
+              "letters_matched": 958
+            },
+            "paired": {
+              "corrected": 3,
+              "changed": 3
+            },
+            "previous": {
+              "words": 321,
+              "exact": 281,
+              "internal": 290,
+              "supplied_endings": 266,
+              "endings_matched": 258,
+              "marked_letters": 967,
+              "letters_matched": 955
+            }
+          },
+          "reports": {
+            "better": 2,
+            "worse": 0,
+            "tied": 5,
+            "delta_pp_95": [
+              0.0,
+              1.6287
+            ]
+          }
+        }
+      }
+    }
+  }
+}

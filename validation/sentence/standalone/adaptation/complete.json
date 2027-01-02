@@ -1,0 +1,1149 @@
+{
+  "baseline": "58512cdcb82777174786fee001cf03a6c81e527369ae2a4328e32a01070f19fd",
+  "candidate": "54193ba4529d53af7d51d08754f649d6293eeabdcc7d164375005a9b2ce5927f",
+  "seed": 291249,
+  "population": {
+    "uyun-akhbar-al-rida-vol-1.csv": 347,
+    "uyun-akhbar-al-rida-vol-2.csv": 607
+  },
+  "comparisons": {
+    "raw": {
+      "works": {
+        "uyun-akhbar-al-rida-vol-1.csv": {
+          "reports": 347,
+          "standalone": {
+            "words": 72517,
+            "exact": 44213,
+            "internal": 50307,
+            "marked_letters": 210101,
+            "letters_matched": 196455,
+            "supplied_endings": 54904,
+            "endings_matched": 47666
+          },
+          "paired": {
+            "corrected": 508,
+            "lost": 459,
+            "changed": 2185
+          },
+          "previous": {
+            "words": 72517,
+            "exact": 44164,
+            "internal": 50261,
+            "marked_letters": 210101,
+            "letters_matched": 196268,
+            "supplied_endings": 54904,
+            "endings_matched": 47593
+          },
+          "errors": {
+            "previous": {
+              "internal_only": 17231,
+              "ending_only": 6097,
+              "both": 5025,
+              "placement_only": 19413,
+              "choice_only": 6413,
+              "both_types": 2527
+            },
+            "standalone": {
+              "internal_only": 17274,
+              "ending_only": 6094,
+              "both": 4936,
+              "placement_only": 19572,
+              "choice_only": 6309,
+              "both_types": 2423
+            }
+          }
+        },
+        "uyun-akhbar-al-rida-vol-2.csv": {
+          "reports": 607,
+          "standalone": {
+            "words": 73689,
+            "exact": 49795,
+            "internal": 55619,
+            "marked_letters": 220770,
+            "letters_matched": 207722,
+            "supplied_endings": 55396,
+            "endings_matched": 48167
+          },
+          "paired": {
+            "corrected": 619,
+            "lost": 454,
+            "changed": 2160
+          },
+          "previous": {
+            "words": 73689,
+            "exact": 49630,
+            "internal": 55541,
+            "marked_letters": 220770,
+            "letters_matched": 207403,
+            "supplied_endings": 55396,
+            "endings_matched": 48008
+          },
+          "errors": {
+            "previous": {
+              "internal_only": 13201,
+              "ending_only": 5911,
+              "both": 4947,
+              "placement_only": 15191,
+              "choice_only": 6565,
+              "both_types": 2303
+            },
+            "standalone": {
+              "internal_only": 13217,
+              "ending_only": 5824,
+              "both": 4853,
+              "placement_only": 15289,
+              "choice_only": 6391,
+              "both_types": 2214
+            }
+          }
+        }
+      },
+      "total": {
+        "standalone": {
+          "words": 146206,
+          "exact": 94008,
+          "internal": 105926,
+          "marked_letters": 430871,
+          "letters_matched": 404177,
+          "supplied_endings": 110300,
+          "endings_matched": 95833
+        },
+        "paired": {
+          "corrected": 1127,
+          "lost": 913,
+          "changed": 4345
+        },
+        "previous": {
+          "words": 146206,
+          "exact": 93794,
+          "internal": 105802,
+          "marked_letters": 430871,
+          "letters_matched": 403671,
+          "supplied_endings": 110300,
+          "endings_matched": 95601
+        }
+      },
+      "reports": {
+        "better": 218,
+        "worse": 167,
+        "tied": 569,
+        "delta_pp_95": [
+          0.0788,
+          0.2141
+        ]
+      }
+    },
+    "matched": {
+      "works": {
+        "uyun-akhbar-al-rida-vol-1.csv": {
+          "reports": 347,
+          "standalone": {
+            "words": 72517,
+            "exact": 45123,
+            "internal": 51221,
+            "marked_letters": 210101,
+            "letters_matched": 197628,
+            "supplied_endings": 54904,
+            "endings_matched": 48808
+          },
+          "paired": {
+            "corrected": 512,
+            "lost": 523,
+            "changed": 2171
+          },
+          "previous": {
+            "words": 72517,
+            "exact": 45134,
+            "internal": 51235,
+            "marked_letters": 210101,
+            "letters_matched": 197581,
+            "supplied_endings": 54904,
+            "endings_matched": 48805
+          },
+          "errors": {
+            "previous": {
+              "internal_only": 17446,
+              "ending_only": 6101,
+              "both": 3836,
+              "placement_only": 18571,
+              "choice_only": 6446,
+              "both_types": 2366
+            },
+            "standalone": {
+              "internal_only": 17480,
+              "ending_only": 6098,
+              "both": 3816,
+              "placement_only": 18730,
+              "choice_only": 6332,
+              "both_types": 2332
+            }
+          }
+        },
+        "uyun-akhbar-al-rida-vol-2.csv": {
+          "reports": 607,
+          "standalone": {
+            "words": 73689,
+            "exact": 50848,
+            "internal": 56675,
+            "marked_letters": 220770,
+            "letters_matched": 208992,
+            "supplied_endings": 55396,
+            "endings_matched": 49405
+          },
+          "paired": {
+            "corrected": 622,
+            "lost": 513,
+            "changed": 2147
+          },
+          "previous": {
+            "words": 73689,
+            "exact": 50739,
+            "internal": 56653,
+            "marked_letters": 220770,
+            "letters_matched": 208786,
+            "supplied_endings": 55396,
+            "endings_matched": 49303
+          },
+          "errors": {
+            "previous": {
+              "internal_only": 13359,
+              "ending_only": 5914,
+              "both": 3677,
+              "placement_only": 14201,
+              "choice_only": 6606,
+              "both_types": 2143
+            },
+            "standalone": {
+              "internal_only": 13378,
+              "ending_only": 5827,
+              "both": 3636,
+              "placement_only": 14300,
+              "choice_only": 6435,
+              "both_types": 2106
+            }
+          }
+        }
+      },
+      "total": {
+        "standalone": {
+          "words": 146206,
+          "exact": 95971,
+          "internal": 107896,
+          "marked_letters": 430871,
+          "letters_matched": 406620,
+          "supplied_endings": 110300,
+          "endings_matched": 98213
+        },
+        "paired": {
+          "corrected": 1134,
+          "lost": 1036,
+          "changed": 4318
+        },
+        "previous": {
+          "words": 146206,
+          "exact": 95873,
+          "internal": 107888,
+          "marked_letters": 430871,
+          "letters_matched": 406367,
+          "supplied_endings": 110300,
+          "endings_matched": 98108
+        }
+      },
+      "reports": {
+        "better": 208,
+        "worse": 196,
+        "tied": 550,
+        "delta_pp_95": [
+          -0.0019,
+          0.1382
+        ]
+      }
+    },
+    "overall": {
+      "works": {
+        "uyun-akhbar-al-rida-vol-1.csv": {
+          "reports": 347,
+          "standalone": {
+            "words": 72517,
+            "exact": 45123,
+            "internal": 51221,
+            "marked_letters": 210101,
+            "letters_matched": 197628,
+            "supplied_endings": 54904,
+            "endings_matched": 48808
+          },
+          "paired": {
+            "corrected": 1425,
+            "lost": 466,
+            "changed": 3370
+          },
+          "previous": {
+            "words": 72517,
+            "exact": 44164,
+            "internal": 50261,
+            "marked_letters": 210101,
+            "letters_matched": 196268,
+            "supplied_endings": 54904,
+            "endings_matched": 47593
+          },
+          "errors": {
+            "previous": {
+              "internal_only": 17231,
+              "ending_only": 6097,
+              "both": 5025,
+              "placement_only": 19413,
+              "choice_only": 6413,
+              "both_types": 2527
+            },
+            "standalone": {
+              "internal_only": 17480,
+              "ending_only": 6098,
+              "both": 3816,
+              "placement_only": 18730,
+              "choice_only": 6332,
+              "both_types": 2332
+            }
+          }
+        },
+        "uyun-akhbar-al-rida-vol-2.csv": {
+          "reports": 607,
+          "standalone": {
+            "words": 73689,
+            "exact": 50848,
+            "internal": 56675,
+            "marked_letters": 220770,
+            "letters_matched": 208992,
+            "supplied_endings": 55396,
+            "endings_matched": 49405
+          },
+          "paired": {
+            "corrected": 1672,
+            "lost": 454,
+            "changed": 3430
+          },
+          "previous": {
+            "words": 73689,
+            "exact": 49630,
+            "internal": 55541,
+            "marked_letters": 220770,
+            "letters_matched": 207403,
+            "supplied_endings": 55396,
+            "endings_matched": 48008
+          },
+          "errors": {
+            "previous": {
+              "internal_only": 13201,
+              "ending_only": 5911,
+              "both": 4947,
+              "placement_only": 15191,
+              "choice_only": 6565,
+              "both_types": 2303
+            },
+            "standalone": {
+              "internal_only": 13378,
+              "ending_only": 5827,
+              "both": 3636,
+              "placement_only": 14300,
+              "choice_only": 6435,
+              "both_types": 2106
+            }
+          }
+        }
+      },
+      "total": {
+        "standalone": {
+          "words": 146206,
+          "exact": 95971,
+          "internal": 107896,
+          "marked_letters": 430871,
+          "letters_matched": 406620,
+          "supplied_endings": 110300,
+          "endings_matched": 98213
+        },
+        "paired": {
+          "corrected": 3097,
+          "lost": 920,
+          "changed": 6800
+        },
+        "previous": {
+          "words": 146206,
+          "exact": 93794,
+          "internal": 105802,
+          "marked_letters": 430871,
+          "letters_matched": 403671,
+          "supplied_endings": 110300,
+          "endings_matched": 95601
+        }
+      },
+      "reports": {
+        "better": 435,
+        "worse": 86,
+        "tied": 433,
+        "delta_pp_95": [
+          1.3233,
+          1.6416
+        ]
+      }
+    }
+  },
+  "sample": {
+    "raw": {
+      "works": {
+        "uyun-akhbar-al-rida-vol-1.csv": {
+          "reports": 44,
+          "standalone": {
+            "words": 7198,
+            "exact": 4295,
+            "internal": 4982,
+            "marked_letters": 20560,
+            "letters_matched": 19277,
+            "supplied_endings": 5323,
+            "endings_matched": 4615
+          },
+          "paired": {
+            "corrected": 40,
+            "lost": 35,
+            "changed": 198
+          },
+          "previous": {
+            "words": 7198,
+            "exact": 4290,
+            "internal": 4979,
+            "marked_letters": 20560,
+            "letters_matched": 19251,
+            "supplied_endings": 5323,
+            "endings_matched": 4601
+          },
+          "errors": {
+            "previous": {
+              "internal_only": 1694,
+              "ending_only": 689,
+              "both": 525,
+              "placement_only": 2005,
+              "choice_only": 646,
+              "both_types": 257
+            },
+            "standalone": {
+              "internal_only": 1707,
+              "ending_only": 687,
+              "both": 509,
+              "placement_only": 2020,
+              "choice_only": 641,
+              "both_types": 242
+            }
+          }
+        },
+        "uyun-akhbar-al-rida-vol-2.csv": {
+          "reports": 76,
+          "standalone": {
+            "words": 9019,
+            "exact": 6185,
+            "internal": 6865,
+            "marked_letters": 27601,
+            "letters_matched": 25955,
+            "supplied_endings": 6857,
+            "endings_matched": 5965
+          },
+          "paired": {
+            "corrected": 100,
+            "lost": 70,
+            "changed": 324
+          },
+          "previous": {
+            "words": 9019,
+            "exact": 6155,
+            "internal": 6864,
+            "marked_letters": 27601,
+            "letters_matched": 25910,
+            "supplied_endings": 6857,
+            "endings_matched": 5934
+          },
+          "errors": {
+            "previous": {
+              "internal_only": 1595,
+              "ending_only": 709,
+              "both": 560,
+              "placement_only": 1733,
+              "choice_only": 873,
+              "both_types": 258
+            },
+            "standalone": {
+              "internal_only": 1603,
+              "ending_only": 680,
+              "both": 551,
+              "placement_only": 1751,
+              "choice_only": 835,
+              "both_types": 248
+            }
+          }
+        }
+      },
+      "total": {
+        "standalone": {
+          "words": 16217,
+          "exact": 10480,
+          "internal": 11847,
+          "marked_letters": 48161,
+          "letters_matched": 45232,
+          "supplied_endings": 12180,
+          "endings_matched": 10580
+        },
+        "paired": {
+          "corrected": 140,
+          "lost": 105,
+          "changed": 522
+        },
+        "previous": {
+          "words": 16217,
+          "exact": 10445,
+          "internal": 11843,
+          "marked_letters": 48161,
+          "letters_matched": 45161,
+          "supplied_endings": 12180,
+          "endings_matched": 10535
+        }
+      },
+      "reports": {
+        "better": 28,
+        "worse": 23,
+        "tied": 69,
+        "delta_pp_95": [
+          -0.0296,
+          0.4327
+        ]
+      }
+    },
+    "matched": {
+      "works": {
+        "uyun-akhbar-al-rida-vol-1.csv": {
+          "reports": 44,
+          "standalone": {
+            "words": 7198,
+            "exact": 4369,
+            "internal": 5056,
+            "marked_letters": 20560,
+            "letters_matched": 19374,
+            "supplied_endings": 5323,
+            "endings_matched": 4711
+          },
+          "paired": {
+            "corrected": 41,
+            "lost": 42,
+            "changed": 197
+          },
+          "previous": {
+            "words": 7198,
+            "exact": 4370,
+            "internal": 5059,
+            "marked_letters": 20560,
+            "letters_matched": 19363,
+            "supplied_endings": 5323,
+            "endings_matched": 4704
+          },
+          "errors": {
+            "previous": {
+              "internal_only": 1715,
+              "ending_only": 689,
+              "both": 424,
+              "placement_only": 1935,
+              "choice_only": 652,
+              "both_types": 241
+            },
+            "standalone": {
+              "internal_only": 1726,
+              "ending_only": 687,
+              "both": 416,
+              "placement_only": 1951,
+              "choice_only": 643,
+              "both_types": 235
+            }
+          }
+        },
+        "uyun-akhbar-al-rida-vol-2.csv": {
+          "reports": 76,
+          "standalone": {
+            "words": 9019,
+            "exact": 6322,
+            "internal": 7004,
+            "marked_letters": 27601,
+            "letters_matched": 26112,
+            "supplied_endings": 6857,
+            "endings_matched": 6116
+          },
+          "paired": {
+            "corrected": 102,
+            "lost": 72,
+            "changed": 321
+          },
+          "previous": {
+            "words": 9019,
+            "exact": 6292,
+            "internal": 7003,
+            "marked_letters": 27601,
+            "letters_matched": 26070,
+            "supplied_endings": 6857,
+            "endings_matched": 6088
+          },
+          "errors": {
+            "previous": {
+              "internal_only": 1609,
+              "ending_only": 711,
+              "both": 407,
+              "placement_only": 1608,
+              "choice_only": 874,
+              "both_types": 245
+            },
+            "standalone": {
+              "internal_only": 1614,
+              "ending_only": 682,
+              "both": 401,
+              "placement_only": 1624,
+              "choice_only": 836,
+              "both_types": 237
+            }
+          }
+        }
+      },
+      "total": {
+        "standalone": {
+          "words": 16217,
+          "exact": 10691,
+          "internal": 12060,
+          "marked_letters": 48161,
+          "letters_matched": 45486,
+          "supplied_endings": 12180,
+          "endings_matched": 10827
+        },
+        "paired": {
+          "corrected": 143,
+          "lost": 114,
+          "changed": 518
+        },
+        "previous": {
+          "words": 16217,
+          "exact": 10662,
+          "internal": 12062,
+          "marked_letters": 48161,
+          "letters_matched": 45433,
+          "supplied_endings": 12180,
+          "endings_matched": 10792
+        }
+      },
+      "reports": {
+        "better": 28,
+        "worse": 26,
+        "tied": 66,
+        "delta_pp_95": [
+          -0.0712,
+          0.4014
+        ]
+      }
+    },
+    "overall": {
+      "works": {
+        "uyun-akhbar-al-rida-vol-1.csv": {
+          "reports": 44,
+          "standalone": {
+            "words": 7198,
+            "exact": 4369,
+            "internal": 5056,
+            "marked_letters": 20560,
+            "letters_matched": 19374,
+            "supplied_endings": 5323,
+            "endings_matched": 4711
+          },
+          "paired": {
+            "corrected": 115,
+            "lost": 36,
+            "changed": 297
+          },
+          "previous": {
+            "words": 7198,
+            "exact": 4290,
+            "internal": 4979,
+            "marked_letters": 20560,
+            "letters_matched": 19251,
+            "supplied_endings": 5323,
+            "endings_matched": 4601
+          },
+          "errors": {
+            "previous": {
+              "internal_only": 1694,
+              "ending_only": 689,
+              "both": 525,
+              "placement_only": 2005,
+              "choice_only": 646,
+              "both_types": 257
+            },
+            "standalone": {
+              "internal_only": 1726,
+              "ending_only": 687,
+              "both": 416,
+              "placement_only": 1951,
+              "choice_only": 643,
+              "both_types": 235
+            }
+          }
+        },
+        "uyun-akhbar-al-rida-vol-2.csv": {
+          "reports": 76,
+          "standalone": {
+            "words": 9019,
+            "exact": 6322,
+            "internal": 7004,
+            "marked_letters": 27601,
+            "letters_matched": 26112,
+            "supplied_endings": 6857,
+            "endings_matched": 6116
+          },
+          "paired": {
+            "corrected": 236,
+            "lost": 69,
+            "changed": 480
+          },
+          "previous": {
+            "words": 9019,
+            "exact": 6155,
+            "internal": 6864,
+            "marked_letters": 27601,
+            "letters_matched": 25910,
+            "supplied_endings": 6857,
+            "endings_matched": 5934
+          },
+          "errors": {
+            "previous": {
+              "internal_only": 1595,
+              "ending_only": 709,
+              "both": 560,
+              "placement_only": 1733,
+              "choice_only": 873,
+              "both_types": 258
+            },
+            "standalone": {
+              "internal_only": 1614,
+              "ending_only": 682,
+              "both": 401,
+              "placement_only": 1624,
+              "choice_only": 836,
+              "both_types": 237
+            }
+          }
+        }
+      },
+      "total": {
+        "standalone": {
+          "words": 16217,
+          "exact": 10691,
+          "internal": 12060,
+          "marked_letters": 48161,
+          "letters_matched": 45486,
+          "supplied_endings": 12180,
+          "endings_matched": 10827
+        },
+        "paired": {
+          "corrected": 351,
+          "lost": 105,
+          "changed": 777
+        },
+        "previous": {
+          "words": 16217,
+          "exact": 10445,
+          "internal": 11843,
+          "marked_letters": 48161,
+          "letters_matched": 45161,
+          "supplied_endings": 12180,
+          "endings_matched": 10535
+        }
+      },
+      "reports": {
+        "better": 53,
+        "worse": 11,
+        "tied": 56,
+        "delta_pp_95": [
+          1.0363,
+          2.0383
+        ]
+      }
+    }
+  },
+  "remainder": {
+    "raw": {
+      "works": {
+        "uyun-akhbar-al-rida-vol-1.csv": {
+          "reports": 303,
+          "standalone": {
+            "words": 65319,
+            "exact": 39918,
+            "internal": 45325,
+            "marked_letters": 189541,
+            "letters_matched": 177178,
+            "supplied_endings": 49581,
+            "endings_matched": 43051
+          },
+          "paired": {
+            "corrected": 468,
+            "lost": 424,
+            "changed": 1987
+          },
+          "previous": {
+            "words": 65319,
+            "exact": 39874,
+            "internal": 45282,
+            "marked_letters": 189541,
+            "letters_matched": 177017,
+            "supplied_endings": 49581,
+            "endings_matched": 42992
+          },
+          "errors": {
+            "previous": {
+              "internal_only": 15537,
+              "ending_only": 5408,
+              "both": 4500,
+              "placement_only": 17408,
+              "choice_only": 5767,
+              "both_types": 2270
+            },
+            "standalone": {
+              "internal_only": 15567,
+              "ending_only": 5407,
+              "both": 4427,
+              "placement_only": 17552,
+              "choice_only": 5668,
+              "both_types": 2181
+            }
+          }
+        },
+        "uyun-akhbar-al-rida-vol-2.csv": {
+          "reports": 531,
+          "standalone": {
+            "words": 64670,
+            "exact": 43610,
+            "internal": 48754,
+            "marked_letters": 193169,
+            "letters_matched": 181767,
+            "supplied_endings": 48539,
+            "endings_matched": 42202
+          },
+          "paired": {
+            "corrected": 519,
+            "lost": 384,
+            "changed": 1836
+          },
+          "previous": {
+            "words": 64670,
+            "exact": 43475,
+            "internal": 48677,
+            "marked_letters": 193169,
+            "letters_matched": 181493,
+            "supplied_endings": 48539,
+            "endings_matched": 42074
+          },
+          "errors": {
+            "previous": {
+              "internal_only": 11606,
+              "ending_only": 5202,
+              "both": 4387,
+              "placement_only": 13458,
+              "choice_only": 5692,
+              "both_types": 2045
+            },
+            "standalone": {
+              "internal_only": 11614,
+              "ending_only": 5144,
+              "both": 4302,
+              "placement_only": 13538,
+              "choice_only": 5556,
+              "both_types": 1966
+            }
+          }
+        }
+      },
+      "total": {
+        "standalone": {
+          "words": 129989,
+          "exact": 83528,
+          "internal": 94079,
+          "marked_letters": 382710,
+          "letters_matched": 358945,
+          "supplied_endings": 98120,
+          "endings_matched": 85253
+        },
+        "paired": {
+          "corrected": 987,
+          "lost": 808,
+          "changed": 3823
+        },
+        "previous": {
+          "words": 129989,
+          "exact": 83349,
+          "internal": 93959,
+          "marked_letters": 382710,
+          "letters_matched": 358510,
+          "supplied_endings": 98120,
+          "endings_matched": 85066
+        }
+      },
+      "reports": {
+        "better": 190,
+        "worse": 144,
+        "tied": 500,
+        "delta_pp_95": [
+          0.0668,
+          0.2092
+        ]
+      }
+    },
+    "matched": {
+      "works": {
+        "uyun-akhbar-al-rida-vol-1.csv": {
+          "reports": 303,
+          "standalone": {
+            "words": 65319,
+            "exact": 40754,
+            "internal": 46165,
+            "marked_letters": 189541,
+            "letters_matched": 178254,
+            "supplied_endings": 49581,
+            "endings_matched": 44097
+          },
+          "paired": {
+            "corrected": 471,
+            "lost": 481,
+            "changed": 1974
+          },
+          "previous": {
+            "words": 65319,
+            "exact": 40764,
+            "internal": 46176,
+            "marked_letters": 189541,
+            "letters_matched": 178218,
+            "supplied_endings": 49581,
+            "endings_matched": 44101
+          },
+          "errors": {
+            "previous": {
+              "internal_only": 15731,
+              "ending_only": 5412,
+              "both": 3412,
+              "placement_only": 16636,
+              "choice_only": 5794,
+              "both_types": 2125
+            },
+            "standalone": {
+              "internal_only": 15754,
+              "ending_only": 5411,
+              "both": 3400,
+              "placement_only": 16779,
+              "choice_only": 5689,
+              "both_types": 2097
+            }
+          }
+        },
+        "uyun-akhbar-al-rida-vol-2.csv": {
+          "reports": 531,
+          "standalone": {
+            "words": 64670,
+            "exact": 44526,
+            "internal": 49671,
+            "marked_letters": 193169,
+            "letters_matched": 182880,
+            "supplied_endings": 48539,
+            "endings_matched": 43289
+          },
+          "paired": {
+            "corrected": 520,
+            "lost": 441,
+            "changed": 1826
+          },
+          "previous": {
+            "words": 64670,
+            "exact": 44447,
+            "internal": 49650,
+            "marked_letters": 193169,
+            "letters_matched": 182716,
+            "supplied_endings": 48539,
+            "endings_matched": 43215
+          },
+          "errors": {
+            "previous": {
+              "internal_only": 11750,
+              "ending_only": 5203,
+              "both": 3270,
+              "placement_only": 12593,
+              "choice_only": 5732,
+              "both_types": 1898
+            },
+            "standalone": {
+              "internal_only": 11764,
+              "ending_only": 5145,
+              "both": 3235,
+              "placement_only": 12676,
+              "choice_only": 5599,
+              "both_types": 1869
+            }
+          }
+        }
+      },
+      "total": {
+        "standalone": {
+          "words": 129989,
+          "exact": 85280,
+          "internal": 95836,
+          "marked_letters": 382710,
+          "letters_matched": 361134,
+          "supplied_endings": 98120,
+          "endings_matched": 87386
+        },
+        "paired": {
+          "corrected": 991,
+          "lost": 922,
+          "changed": 3800
+        },
+        "previous": {
+          "words": 129989,
+          "exact": 85211,
+          "internal": 95826,
+          "marked_letters": 382710,
+          "letters_matched": 360934,
+          "supplied_endings": 98120,
+          "endings_matched": 87316
+        }
+      },
+      "reports": {
+        "better": 180,
+        "worse": 170,
+        "tied": 484,
+        "delta_pp_95": [
+          -0.0205,
+          0.1272
+        ]
+      }
+    },
+    "overall": {
+      "works": {
+        "uyun-akhbar-al-rida-vol-1.csv": {
+          "reports": 303,
+          "standalone": {
+            "words": 65319,
+            "exact": 40754,
+            "internal": 46165,
+            "marked_letters": 189541,
+            "letters_matched": 178254,
+            "supplied_endings": 49581,
+            "endings_matched": 44097
+          },
+          "paired": {
+            "corrected": 1310,
+            "lost": 430,
+            "changed": 3073
+          },
+          "previous": {
+            "words": 65319,
+            "exact": 39874,
+            "internal": 45282,
+            "marked_letters": 189541,
+            "letters_matched": 177017,
+            "supplied_endings": 49581,
+            "endings_matched": 42992
+          },
+          "errors": {
+            "previous": {
+              "internal_only": 15537,
+              "ending_only": 5408,
+              "both": 4500,
+              "placement_only": 17408,
+              "choice_only": 5767,
+              "both_types": 2270
+            },
+            "standalone": {
+              "internal_only": 15754,
+              "ending_only": 5411,
+              "both": 3400,
+              "placement_only": 16779,
+              "choice_only": 5689,
+              "both_types": 2097
+            }
+          }
+        },
+        "uyun-akhbar-al-rida-vol-2.csv": {
+          "reports": 531,
+          "standalone": {
+            "words": 64670,
+            "exact": 44526,
+            "internal": 49671,
+            "marked_letters": 193169,
+            "letters_matched": 182880,
+            "supplied_endings": 48539,
+            "endings_matched": 43289
+          },
+          "paired": {
+            "corrected": 1436,
+            "lost": 385,
+            "changed": 2950
+          },
+          "previous": {
+            "words": 64670,
+            "exact": 43475,
+            "internal": 48677,
+            "marked_letters": 193169,
+            "letters_matched": 181493,
+            "supplied_endings": 48539,
+            "endings_matched": 42074
+          },
+          "errors": {
+            "previous": {
+              "internal_only": 11606,
+              "ending_only": 5202,
+              "both": 4387,
+              "placement_only": 13458,
+              "choice_only": 5692,
+              "both_types": 2045
+            },
+            "standalone": {
+              "internal_only": 11764,
+              "ending_only": 5145,
+              "both": 3235,
+              "placement_only": 12676,
+              "choice_only": 5599,
+              "both_types": 1869
+            }
+          }
+        }
+      },
+      "total": {
+        "standalone": {
+          "words": 129989,
+          "exact": 85280,
+          "internal": 95836,
+          "marked_letters": 382710,
+          "letters_matched": 361134,
+          "supplied_endings": 98120,
+          "endings_matched": 87386
+        },
+        "paired": {
+          "corrected": 2746,
+          "lost": 815,
+          "changed": 6023
+        },
+        "previous": {
+          "words": 129989,
+          "exact": 83349,
+          "internal": 93959,
+          "marked_letters": 382710,
+          "letters_matched": 358510,
+          "supplied_endings": 98120,
+          "endings_matched": 85066
+        }
+      },
+      "reports": {
+        "better": 382,
+        "worse": 75,
+        "tied": 377,
+        "delta_pp_95": [
+          1.3067,
+          1.651
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,156 @@
+{
+  "independent": {
+    "raw": {
+      "words": 19842,
+      "before": 16682,
+      "after": 15559,
+      "change": -1123,
+      "positive": 0,
+      "negative": 8,
+      "tied": 0,
+      "delta_pp": -5.6597,
+      "mean_work_pp": -5.8724,
+      "omit_one_range_pp": [
+        -6.0081,
+        -5.326
+      ]
+    },
+    "base": {
+      "words": 19842,
+      "before": 15058,
+      "after": 15559,
+      "change": 501,
+      "positive": 6,
+      "negative": 2,
+      "tied": 0,
+      "delta_pp": 2.5249,
+      "mean_work_pp": 2.8,
+      "omit_one_range_pp": [
+        1.9859,
+        3.8739
+      ]
+    },
+    "fixed_to_edited": {
+      "words": 15998,
+      "before": 12530,
+      "after": 13146,
+      "change": 616,
+      "positive": 7,
+      "negative": 1,
+      "tied": 0,
+      "delta_pp": 3.8505,
+      "mean_work_pp": 2.8478,
+      "omit_one_range_pp": [
+        1.6066,
+        4.6908
+      ]
+    },
+    "reference_to_edited": {
+      "words": 15998,
+      "before": 14087,
+      "after": 13146,
+      "change": -941,
+      "positive": 0,
+      "negative": 8,
+      "tied": 0,
+      "delta_pp": -5.882,
+      "mean_work_pp": -6.2386,
+      "omit_one_range_pp": [
+        -6.7555,
+        -5.4101
+      ]
+    },
+    "raw_to_edited": {
+      "words": 15998,
+      "before": 13440,
+      "after": 13146,
+      "change": -294,
+      "positive": 1,
+      "negative": 7,
+      "tied": 0,
+      "delta_pp": -1.8377,
+      "mean_work_pp": -3.155,
+      "omit_one_range_pp": [
+        -4.5298,
+        -1.1414
+      ]
+    }
+  },
+  "adapted": {
+    "raw": {
+      "words": 19842,
+      "before": 16682,
+      "after": 16742,
+      "change": 60,
+      "positive": 6,
+      "negative": 2,
+      "tied": 0,
+      "delta_pp": 0.3024,
+      "mean_work_pp": 0.2899,
+      "omit_one_range_pp": [
+        0.1265,
+        0.6388
+      ]
+    },
+    "base": {
+      "words": 19842,
+      "before": 16460,
+      "after": 16742,
+      "change": 282,
+      "positive": 6,
+      "negative": 2,
+      "tied": 0,
+      "delta_pp": 1.4212,
+      "mean_work_pp": 1.5572,
+      "omit_one_range_pp": [
+        1.058,
+        2.1676
+      ]
+    },
+    "fixed_to_edited": {
+      "words": 15998,
+      "before": 13482,
+      "after": 14112,
+      "change": 630,
+      "positive": 7,
+      "negative": 1,
+      "tied": 0,
+      "delta_pp": 3.938,
+      "mean_work_pp": 3.0931,
+      "omit_one_range_pp": [
+        1.9436,
+        4.5211
+      ]
+    },
+    "reference_to_edited": {
+      "words": 15998,
+      "before": 14087,
+      "after": 14112,
+      "change": 25,
+      "positive": 4,
+      "negative": 4,
+      "tied": 0,
+      "delta_pp": 0.1563,
+      "mean_work_pp": 0.2591,
+      "omit_one_range_pp": [
+        -0.0631,
+        0.2978
+      ]
+    },
+    "raw_to_edited": {
+      "words": 15998,
+      "before": 13440,
+      "after": 14112,
+      "change": 672,
+      "positive": 8,
+      "negative": 0,
+      "tied": 0,
+      "delta_pp": 4.2005,
+      "mean_work_pp": 3.3427,
+      "omit_one_range_pp": [
+        2.5235,
+        4.6473
+      ]
+    }
+  }
+}

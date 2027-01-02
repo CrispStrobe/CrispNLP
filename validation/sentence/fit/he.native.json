@@ -1,0 +1,27 @@
+{
+  "lang": "he",
+  "probe_words": 126,
+  "disagreements": {
+    "0": 0,
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 0,
+    "5": 0,
+    "arc": 0
+  },
+  "scores": {
+    "gold_spans": 148,
+    "predicted_spans": 78,
+    "correct_spans": 64,
+    "trees": 268,
+    "words": 5061,
+    "upos": 4506,
+    "lemma": 4318,
+    "features": 3977,
+    "joint": 3513,
+    "arcs": 5829,
+    "uas": 4377,
+    "las": 3943
+  }
+}

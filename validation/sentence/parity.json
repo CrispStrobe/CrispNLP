@@ -1,0 +1,14 @@
+{
+  "probe": "positions 173 max_error 1.90735e-06 changed 0",
+  "reports": 66,
+  "changes": 0,
+  "scores": {
+    "words": 6388,
+    "exact": 2280,
+    "internal": 3443,
+    "marked_letters": 18968,
+    "letters_matched": 12280,
+    "supplied_endings": 5179,
+    "endings_matched": 2715
+  }
+}

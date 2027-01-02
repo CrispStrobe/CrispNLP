@@ -1,0 +1,149 @@
+{
+  "al-tusi/tahdhib-al-ahkam-vol-5/thaqalayn/ar-vocalized": {
+    "rows": 1771,
+    "words": 95966,
+    "role": "control"
+  },
+  "al-kulayni/al-kafi-vol-7-book-7/thaqalayn/ar-vocalized": {
+    "overlap": 137,
+    "rows": 7,
+    "words": 325,
+    "role": "fresh"
+  },
+  "pilot": {
+    "overlap": 98,
+    "rows": 9385,
+    "words": 83672,
+    "scored": 83215
+  },
+  "al-tusi/tahdhib-al-ahkam/thaqalayn/ar-vol-1-vocalized": {
+    "overlap": 1400,
+    "rows": 139,
+    "words": 6273,
+    "scored": 6268,
+    "sparse": 2,
+    "role": "related"
+  },
+  "al-tusi/tahdhib-al-ahkam-vol-2/thaqalayn/ar-vocalized": {
+    "overlap": 1392,
+    "rows": 190,
+    "words": 7732,
+    "scored": 7724,
+    "sparse": 16,
+    "role": "related"
+  },
+  "al-tusi/tahdhib-al-ahkam-vol-3/thaqalayn/ar-vocalized": {
+    "overlap": 957,
+    "rows": 86,
+    "words": 4699,
+    "scored": 4696,
+    "sparse": 4,
+    "role": "related"
+  },
+  "al-tusi/tahdhib-al-ahkam-vol-4/thaqalayn/ar-vocalized": {
+    "rows": 86,
+    "words": 4926,
+    "scored": 4898,
+    "overlap": 961,
+    "sparse": 4,
+    "role": "related"
+  },
+  "al-kulayni/al-kafi-vol-7-book-1/thaqalayn/ar-vocalized": {
+    "overlap": 221,
+    "rows": 19,
+    "words": 1223,
+    "scored": 1215,
+    "role": "related"
+  },
+  "al-kulayni/al-kafi-vol-7-book-2/thaqalayn/ar-vocalized": {
+    "rows": 14,
+    "words": 1770,
+    "scored": 1759,
+    "overlap": 292,
+    "role": "related"
+  },
+  "al-kulayni/al-kafi-vol-7-book-5/thaqalayn/ar-vocalized": {
+    "overlap": 117,
+    "rows": 6,
+    "words": 403,
+    "scored": 397,
+    "role": "related"
+  },
+  "al-kulayni/al-kafi-vol-7-book-6/thaqalayn/ar-vocalized": {
+    "overlap": 73,
+    "rows": 5,
+    "words": 343,
+    "scored": 339,
+    "role": "related"
+  },
+  "al-kulayni/al-kafi-vol-5-book-2/thaqalayn/ar-vocalized": {
+    "overlap": 1007,
+    "rows": 55,
+    "words": 3231,
+    "scored": 3197,
+    "role": "related"
+  },
+  "al-kulayni/al-kafi-vol-5-book-3/thaqalayn/ar-vocalized": {
+    "overlap": 837,
+    "rows": 37,
+    "words": 2366,
+    "scored": 2353,
+    "role": "related"
+  },
+  "abu-dawud/sunan/hadith-api/ar-vocalized": {
+    "rows": 4582,
+    "words": 285965,
+    "scored": 263929,
+    "overlap": 234,
+    "sparse": 456,
+    "role": "hadith"
+  },
+  "bukhari/sahih/hadith-api/ar-vocalized": {
+    "rows": 5006,
+    "words": 392431,
+    "scored": 358467,
+    "sparse": 2166,
+    "overlap": 408,
+    "role": "hadith"
+  },
+  "ibn-majah/sunan/hadith-api/ar-vocalized": {
+    "rows": 3910,
+    "words": 217640,
+    "scored": 199770,
+    "overlap": 229,
+    "sparse": 199,
+    "role": "hadith"
+  },
+  "malik-ibn-anas/muwatta/hadith-api/ar-vocalized": {
+    "sparse": 211,
+    "rows": 1550,
+    "words": 96709,
+    "scored": 93246,
+    "overlap": 68,
+    "role": "hadith"
+  },
+  "muslim-ibn-al-hajjaj/sahih/hadith-api/ar-vocalized": {
+    "rows": 6443,
+    "words": 414796,
+    "scored": 382905,
+    "overlap": 308,
+    "sparse": 609,
+    "role": "hadith"
+  },
+  "nasai/sunan/hadith-api/ar-vocalized": {
+    "rows": 5040,
+    "words": 292766,
+    "scored": 269035,
+    "overlap": 220,
+    "sparse": 419,
+    "role": "hadith"
+  },
+  "tirmidhi/jami/hadith-api/ar-vocalized": {
+    "rows": 3542,
+    "words": 319974,
+    "scored": 298173,
+    "sparse": 96,
+    "overlap": 286,
+    "role": "hadith"
+  }
+}

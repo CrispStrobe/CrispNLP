@@ -1,0 +1,58 @@
+{
+  "source": "8af09ae5d3f155aa1930b39743c8f4dd319341cda6cf31d3a0907775e8e8a6ed",
+  "teacher": "c19e049de757595c867d9ea84f18218c0c20f07452b6fd62f0ca0b93e1c5ec86",
+  "seed": 301201,
+  "sources": "0202d607ad54cd91180ae1ada90dffbe5411a22732cc42138a11a283c0edc271",
+  "parameters": 3239951,
+  "history": [
+    6154,
+    6201,
+    6188
+  ],
+  "roles": [
+    "hadith",
+    "pilot",
+    "related"
+  ],
+  "words": 2266466,
+  "targets": {
+    "eligible": 6954707,
+    "revised": 99856,
+    "max_sum_error": 4.76837158203125e-07,
+    "max_bare_error": 0.0
+  },
+  "selected": 1,
+  "f32": {
+    "bytes": 12947488,
+    "sha256": "c7d7a68aa206e49bf806c668b8c2ad3c9f3ce2ba719524edf2334b3baac6d0c7"
+  },
+  "q8_0": {
+    "bytes": 6594592,
+    "sha256": "d8abe33a7c00db581844025a02117f67be93fde73b2cde248295ed8c3bdfbb2c"
+  },
+  "precision": {
+    "windows": 332,
+    "export": {
+      "max_abs": 1.239776611328125e-05,
+      "mean_abs": 6.393321996256418e-07,
+      "letters": 27873,
+      "changed": 0,
+      "words": 7282,
+      "before": 6118,
+      "after": 6118,
+      "gained": 0,
+      "lost": 0
+    },
+    "quantization": {
+      "max_abs": 0.08965587615966797,
+      "mean_abs": 0.010708995163440704,
+      "letters": 27873,
+      "changed": 17,
+      "words": 7282,
+      "before": 6118,
+      "after": 6116,
+      "gained": 3,
+      "lost": 5
+    }
+  }
+}

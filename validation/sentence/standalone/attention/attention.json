@@ -1,0 +1,103 @@
+{
+  "source": "80ec08de73a67e3c229e7f8c654cbf5cce680b5ad1cafbab085d9140a5c69f5a",
+  "pilot": "9f4d5564611149d8f062fb1580c5e6bda22ef7e105ae34f1e5c9408c1c4b73ae",
+  "layers": 2,
+  "heads": 4,
+  "parameters": 3239951,
+  "trainable": 1055232,
+  "history": [
+    {
+      "phase": "initial",
+      "epoch": 0,
+      "words": 7282,
+      "single": 6242,
+      "compact": 6176,
+      "spelling": 6199
+    },
+    {
+      "phase": "all",
+      "epoch": 1,
+      "words": 7282,
+      "single": 6155,
+      "compact": 6150,
+      "spelling": 6171
+    },
+    {
+      "phase": "all",
+      "epoch": 2,
+      "words": 7282,
+      "single": 6118,
+      "compact": 6153,
+      "spelling": 6174
+    },
+    {
+      "phase": "all",
+      "epoch": 3,
+      "words": 7282,
+      "single": 6166,
+      "compact": 6153,
+      "spelling": 6175
+    },
+    {
+      "phase": "all",
+      "epoch": 4,
+      "words": 7282,
+      "single": 6148,
+      "compact": 6143,
+      "spelling": 6166
+    },
+    {
+      "phase": "adapt",
+      "epoch": 1,
+      "words": 7282,
+      "single": 6236,
+      "compact": 6169,
+      "spelling": 6192
+    },
+    {
+      "phase": "adapt",
+      "epoch": 2,
+      "words": 7282,
+      "single": 6251,
+      "compact": 6165,
+      "spelling": 6188
+    },
+    {
+      "phase": "adapt",
+      "epoch": 3,
+      "words": 7282,
+      "single": 6235,
+      "compact": 6154,
+      "spelling": 6177
+    },
+    {
+      "phase": "adapt",
+      "epoch": 4,
+      "words": 7282,
+      "single": 6236,
+      "compact": 6150,
+      "spelling": 6173
+    },
+    {
+      "phase": "adapt",
+      "epoch": 5,
+      "words": 7282,
+      "single": 6250,
+      "compact": 6144,
+      "spelling": 6167
+    }
+  ],
+  "counts": {
+    "all": 2266466,
+    "adapt": 400941
+  },
+  "selected": 0,
+  "f32": {
+    "bytes": 12947488,
+    "sha256": "047e70df8339d51b4c620384e097bda0c6c6b2c2dbb2e0d043eafd156a0e4a1f"
+  },
+  "q8_0": {
+    "bytes": 6594592,
+    "sha256": "36d1449834722cbddd32ba25473739af06da051e33a33d0fde4c76a9face6c18"
+  }
+}

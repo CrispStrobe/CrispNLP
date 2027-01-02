@@ -1,0 +1,217 @@
+{
+  "gguf": "3414ccf4096f33f4ea9bc0c35de0274734c7c9c2e1d7bc9341bb28493582babd",
+  "calibration": "9052fecd7a7cf80d05178b6e8807d385f387c0e981ce279299500796012c9e22",
+  "NOUN": {
+    "validation": {
+      "archive": "fde6df7118c13d50cb147bb0552ae509a5894e40556dd5cfb2f0c2f9b144e2b0",
+      "reserved": 5,
+      "overlap": {
+        "entity_sentences": 8,
+        "entity_phrases": 120,
+        "excluded": 122
+      },
+      "documents": 299,
+      "rows": 549,
+      "sampled": 549,
+      "words": 12528,
+      "input": "31df9c39d4150fe9bed99797e3588a90ad557e54b84a21a2f21236030cef4dc2"
+    },
+    "counts": {
+      "any": {
+        "outside": 24,
+        "inside": 73,
+        "masked": 2
+      },
+      "place": {
+        "outside": 22,
+        "inside": 64,
+        "masked": 1
+      },
+      "solo": {
+        "outside": 16,
+        "inside": 35,
+        "masked": 1
+      },
+      "linked_or_place": {
+        "outside": 22,
+        "inside": 72,
+        "masked": 2
+      },
+      "any_bare": {
+        "inside": 34,
+        "outside": 11,
+        "masked": 2
+      },
+      "place_bare": {
+        "inside": 27,
+        "outside": 9,
+        "masked": 1
+      },
+      "linked": {
+        "inside": 38,
+        "outside": 8,
+        "masked": 1
+      },
+      "linked_bare": {
+        "inside": 22,
+        "outside": 7,
+        "masked": 1
+      },
+      "same": {
+        "inside": 38,
+        "outside": 7,
+        "masked": 1
+      },
+      "same_bare": {
+        "inside": 22,
+        "outside": 6,
+        "masked": 1
+      },
+      "linked_or_place_bare": {
+        "inside": 33,
+        "outside": 9,
+        "masked": 2
+      },
+      "solo_bare": {
+        "inside": 12,
+        "masked": 1,
+        "outside": 4
+      },
+      "person": {
+        "inside": 9,
+        "masked": 1,
+        "outside": 2
+      },
+      "person_bare": {
+        "inside": 7,
+        "masked": 1,
+        "outside": 2
+      }
+    },
+    "selected": null,
+    "test": {
+      "source": {
+        "archive": "88a9a636c966acd48ee575d20383526fc0d51611f8e329f2e078efd1895deeaf",
+        "reserved": 7,
+        "overlap": {
+          "entity_sentences": 25,
+          "entity_phrases": 99,
+          "excluded": 104
+        },
+        "documents": 238,
+        "rows": 408,
+        "sampled": 408,
+        "words": 8098,
+        "input": "e87961572de6e58de1a57805378fd66c365af7b11184b4a5bb3d1729f2cb622a"
+      },
+      "counts": {}
+    }
+  },
+  "X": {
+    "validation": {
+      "archive": "fde6df7118c13d50cb147bb0552ae509a5894e40556dd5cfb2f0c2f9b144e2b0",
+      "reserved": 5,
+      "overlap": {
+        "entity_sentences": 8,
+        "entity_phrases": 120,
+        "excluded": 122
+      },
+      "documents": 299,
+      "rows": 549,
+      "sampled": 549,
+      "words": 12528,
+      "input": "9951a0b6895b1a521d12b71be28b1aa770846b88e5d377deea35f86003ad74de"
+    },
+    "counts": {
+      "any": {
+        "inside": 22,
+        "outside": 21,
+        "masked": 1
+      },
+      "any_bare": {
+        "inside": 20,
+        "outside": 17,
+        "masked": 1
+      },
+      "person": {
+        "inside": 17,
+        "outside": 14,
+        "masked": 1
+      },
+      "person_bare": {
+        "inside": 16,
+        "outside": 10,
+        "masked": 1
+      },
+      "before": {
+        "inside": 11,
+        "outside": 12,
+        "masked": 1
+      },
+      "before_bare": {
+        "inside": 11,
+        "outside": 9,
+        "masked": 1
+      },
+      "before_person": {
+        "inside": 10,
+        "outside": 8,
+        "masked": 1
+      },
+      "before_person_bare": {
+        "inside": 10,
+        "outside": 5,
+        "masked": 1
+      },
+      "after": {
+        "inside": 11,
+        "outside": 10
+      },
+      "after_bare": {
+        "inside": 9,
+        "outside": 9
+      },
+      "after_person": {
+        "outside": 6,
+        "inside": 7
+      },
+      "after_person_bare": {
+        "outside": 5,
+        "inside": 6
+      },
+      "place": {
+        "outside": 5,
+        "inside": 4
+      },
+      "place_bare": {
+        "outside": 5,
+        "inside": 3
+      },
+      "both": {
+        "outside": 1
+      },
+      "both_bare": {
+        "outside": 1
+      }
+    },
+    "selected": null,
+    "test": {
+      "source": {
+        "archive": "88a9a636c966acd48ee575d20383526fc0d51611f8e329f2e078efd1895deeaf",
+        "reserved": 7,
+        "overlap": {
+          "entity_sentences": 25,
+          "entity_phrases": 99,
+          "excluded": 104
+        },
+        "documents": 238,
+        "rows": 408,
+        "sampled": 408,
+        "words": 8098,
+        "input": "b7efe7d78794baac1c37a9d458fcffd44694dba5be270ae83ef61deea9952e7b"
+      },
+      "counts": {}
+    }
+  },
+  "seal": "ba5ecdf305dadcab04553227901ab6bde96ad1bd1661e11d35741d9734751fd3"
+}

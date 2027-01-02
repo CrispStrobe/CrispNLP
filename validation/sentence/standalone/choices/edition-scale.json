@@ -1,0 +1,123 @@
+{
+  "al-kulayni": {
+    "1": {
+      "lines": 1,
+      "labels": 28,
+      "placed": true,
+      "edits": 0,
+      "bytes": 20,
+      "sha256": "4e7578a2186d8001aefb84b8ec76637015c2fff1ff930831f9195f1461152404",
+      "words": 2892,
+      "routed": 2408,
+      "adapted": 2408,
+      "fixed": 114,
+      "lost": 12
+    },
+    "3": {
+      "lines": 3,
+      "labels": 86,
+      "placed": true,
+      "edits": 0,
+      "bytes": 20,
+      "sha256": "4e7578a2186d8001aefb84b8ec76637015c2fff1ff930831f9195f1461152404",
+      "words": 2892,
+      "routed": 2408,
+      "adapted": 2408,
+      "fixed": 114,
+      "lost": 12
+    },
+    "5": {
+      "lines": 5,
+      "labels": 271,
+      "placed": true,
+      "edits": 8,
+      "bytes": 155,
+      "sha256": "3255fe4b3848744737f5854fe5f295f0c87edfa7a1666ce41060e998fe538aa1",
+      "words": 2892,
+      "routed": 2408,
+      "adapted": 2448,
+      "fixed": 165,
+      "lost": 23
+    },
+    "full": {
+      "lines": 13,
+      "labels": 1214,
+      "placed": true,
+      "edits": 21,
+      "bytes": 460,
+      "sha256": "e43f35d97535436854858bba0d9df3723de0aeed84c8c4f0fe7f4697a25d26b0",
+      "words": 2892,
+      "routed": 2408,
+      "adapted": 2431,
+      "fixed": 138,
+      "lost": 13
+    }
+  },
+  "ibn-qulawayh": {
+    "1": {
+      "lines": 1,
+      "labels": 64,
+      "placed": true,
+      "edits": 0,
+      "bytes": 20,
+      "sha256": "4e7578a2186d8001aefb84b8ec76637015c2fff1ff930831f9195f1461152404",
+      "words": 18709,
+      "routed": 16467,
+      "adapted": 16467,
+      "fixed": 140,
+      "lost": 540
+    },
+    "3": {
+      "lines": 3,
+      "labels": 173,
+      "placed": false,
+      "edits": 0,
+      "bytes": 20,
+      "sha256": "9ca1246458e374bef01724658e6a7aad519a3123179d9bf6fd9cd79a63051475",
+      "words": 18709,
+      "routed": 16867,
+      "adapted": 16867,
+      "fixed": 0,
+      "lost": 0
+    },
+    "5": {
+      "lines": 5,
+      "labels": 310,
+      "placed": false,
+      "edits": 0,
+      "bytes": 20,
+      "sha256": "9ca1246458e374bef01724658e6a7aad519a3123179d9bf6fd9cd79a63051475",
+      "words": 18709,
+      "routed": 16867,
+      "adapted": 16867,
+      "fixed": 0,
+      "lost": 0
+    },
+    "full": {
+      "lines": 9,
+      "labels": 609,
+      "placed": false,
+      "edits": 0,
+      "bytes": 20,
+      "sha256": "9ca1246458e374bef01724658e6a7aad519a3123179d9bf6fd9cd79a63051475",
+      "words": 18709,
+      "routed": 16867,
+      "adapted": 16867,
+      "fixed": 0,
+      "lost": 0
+    },
+    "spans": {
+      "lines": 67,
+      "labels": 4095,
+      "placed": false,
+      "edits": 46,
+      "bytes": 915,
+      "sha256": "20c86aade78ac516e5e129c0084443bbc1fb2cd5dda0f5082dccb69aab7bb37e",
+      "words": 18709,
+      "routed": 16867,
+      "adapted": 16889,
+      "fixed": 36,
+      "lost": 14
+    }
+  }
+}

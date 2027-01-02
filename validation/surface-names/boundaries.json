@@ -1,0 +1,153 @@
+{
+  "ar_pud": {
+    "lost_by_tag": {
+      "ADJ": 13,
+      "ADP": 5,
+      "ADV": 3,
+      "NOUN": 57,
+      "PROPN": 67,
+      "VERB": 13
+    },
+    "missing_written_spans": {
+      "fragmented": 15,
+      "inside_larger_token": 4969
+    },
+    "recovered_by_tag": {
+      "ADJ": 43,
+      "ADP": 788,
+      "ADV": 7,
+      "AUX": 22,
+      "CCONJ": 612,
+      "DET": 27,
+      "NOUN": 876,
+      "NUM": 15,
+      "PART": 110,
+      "PRON": 655,
+      "PROPN": 90,
+      "SCONJ": 58,
+      "VERB": 217
+    },
+    "scores": {
+      "components": {
+        "boundaries": 19125,
+        "boundary_f1": 0.9339062919647435,
+        "correct": 15209,
+        "gold": 20747,
+        "ignored": 0,
+        "joint_f1": 0.7426813487315965,
+        "predicted": 20210
+      },
+      "components_with_names": {
+        "boundaries": 19125,
+        "boundary_f1": 0.9339062919647435,
+        "correct": 15924,
+        "gold": 20747,
+        "ignored": 0,
+        "joint_f1": 0.7775960153331543,
+        "predicted": 20210
+      },
+      "written": {
+        "boundaries": 15763,
+        "boundary_f1": 0.8090020272524314,
+        "correct": 12125,
+        "gold": 20747,
+        "ignored": 0,
+        "joint_f1": 0.6222895121763453,
+        "predicted": 18222
+      }
+    }
+  },
+  "baseline": "549429f8c75f744a2412bcb859c8e77bf535b5ea84913ce4372e84893f15a2a5",
+  "iahlt": {
+    "lost_by_tag": {
+      "ADJ": 1,
+      "ADV": 1,
+      "NOUN": 28,
+      "PRON": 1,
+      "PROPN": 1,
+      "VERB": 2
+    },
+    "missing_written_spans": {},
+    "recovered_by_tag": {},
+    "scores": {
+      "components": {
+        "boundaries": 2946,
+        "boundary_f1": 0.982982982982983,
+        "correct": 1915,
+        "gold": 2980,
+        "ignored": 64,
+        "joint_f1": 0.6389723056389723,
+        "predicted": 3014
+      },
+      "components_with_names": {
+        "boundaries": 2946,
+        "boundary_f1": 0.982982982982983,
+        "correct": 1981,
+        "gold": 2980,
+        "ignored": 64,
+        "joint_f1": 0.6609943276609943,
+        "predicted": 3014
+      },
+      "written": {
+        "boundaries": 2980,
+        "boundary_f1": 1.0,
+        "correct": 1930,
+        "gold": 2980,
+        "ignored": 63,
+        "joint_f1": 0.6476510067114094,
+        "predicted": 2980
+      }
+    }
+  },
+  "padt": {
+    "lost_by_tag": {
+      "ADJ": 119,
+      "ADP": 48,
+      "ADV": 2,
+      "CCONJ": 286,
+      "DET": 15,
+      "NOUN": 1460,
+      "NUM": 20,
+      "PART": 9,
+      "PRON": 242,
+      "PROPN": 6,
+      "SCONJ": 19,
+      "VERB": 327,
+      "X": 96
+    },
+    "missing_written_spans": {
+      "fragmented": 3
+    },
+    "recovered_by_tag": {},
+    "scores": {
+      "components": {
+        "boundaries": 20885,
+        "boundary_f1": 0.8383341695935775,
+        "correct": 19881,
+        "gold": 23537,
+        "ignored": 1249,
+        "joint_f1": 0.7980331159056698,
+        "predicted": 26288
+      },
+      "components_with_names": {
+        "boundaries": 20885,
+        "boundary_f1": 0.8383341695935775,
+        "correct": 19322,
+        "gold": 23537,
+        "ignored": 1249,
+        "joint_f1": 0.7755945810336177,
+        "predicted": 26288
+      },
+      "written": {
+        "boundaries": 23534,
+        "boundary_f1": 0.9997451146983857,
+        "correct": 22303,
+        "gold": 23537,
+        "ignored": 664,
+        "joint_f1": 0.9474511469838572,
+        "predicted": 23543
+      }
+    }
+  },
+  "scorer": "43fe5c486e632a63a4f883f2b55c5d512446e77ce2be676ef277b1df637cd0ed"
+}

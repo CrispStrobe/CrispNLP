@@ -1,0 +1,51 @@
+{
+  "seed": 301231,
+  "sources": "0202d607ad54cd91180ae1ada90dffbe5411a22732cc42138a11a283c0edc271",
+  "split": "d95f9c7f3b2cf90694dd402e2b54f109784ac8f893ce5ae74894d572a5cb7b4a",
+  "words": 852025,
+  "letters": 3365427,
+  "bare": 698918,
+  "related": 0,
+  "dev": 8057,
+  "history": [
+    {
+      "phase": "tashkeela",
+      "epoch": 1,
+      "exact": 4696,
+      "mask": 7087
+    },
+    {
+      "phase": "tashkeela",
+      "epoch": 2,
+      "exact": 4896,
+      "mask": 7135
+    },
+    {
+      "phase": "tashkeela",
+      "epoch": 3,
+      "exact": 4929,
+      "mask": 7168
+    },
+    {
+      "phase": "tashkeela",
+      "epoch": 4,
+      "exact": 5038,
+      "mask": 7152
+    },
+    {
+      "phase": "tashkeela",
+      "epoch": 5,
+      "exact": 5001,
+      "mask": 7159
+    },
+    {
+      "phase": "tashkeela",
+      "epoch": 6,
+      "exact": 4985,
+      "mask": 7165
+    }
+  ],
+  "best": 5038,
+  "sha256": "528f327adf177e2f212bc4d2a27cff16cf76cd02439266a593933008c42b6571",
+  "bytes": 4286528
+}

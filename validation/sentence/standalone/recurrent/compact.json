@@ -1,0 +1,648 @@
+{
+  "scratch": {
+    "initial": {
+      "works": {
+        "ibn-qulawayh/kamil-al-ziyarat/thaqalayn/ar-vocalized": {
+          "reports": 53,
+          "standalone": {
+            "words": 5174,
+            "exact": 4015,
+            "internal": 4142,
+            "marked_letters": 15166,
+            "letters_matched": 14375,
+            "supplied_endings": 4221,
+            "endings_matched": 3998
+          },
+          "paired": {
+            "corrected": 419,
+            "lost": 645,
+            "changed": 1436
+          },
+          "previous": {
+            "words": 5174,
+            "exact": 4241,
+            "internal": 4589,
+            "marked_letters": 15166,
+            "letters_matched": 13908,
+            "supplied_endings": 4221,
+            "endings_matched": 3714
+          }
+        },
+        "al-kulayni/al-kafi-vol-2-book-2/thaqalayn/ar-vocalized": {
+          "reports": 8,
+          "standalone": {
+            "words": 376,
+            "exact": 314,
+            "internal": 333,
+            "supplied_endings": 290,
+            "endings_matched": 269,
+            "marked_letters": 1127,
+            "letters_matched": 1087
+          },
+          "paired": {
+            "corrected": 41,
+            "lost": 23,
+            "changed": 89
+          },
+          "previous": {
+            "words": 376,
+            "exact": 296,
+            "internal": 319,
+            "supplied_endings": 290,
+            "endings_matched": 255,
+            "marked_letters": 1127,
+            "letters_matched": 1049
+          }
+        },
+        "al-kulayni/al-kafi-vol-2-book-3/thaqalayn/ar-vocalized": {
+          "reports": 2,
+          "standalone": {
+            "words": 727,
+            "exact": 623,
+            "internal": 650,
+            "supplied_endings": 579,
+            "endings_matched": 541,
+            "marked_letters": 2356,
+            "letters_matched": 2236
+          },
+          "paired": {
+            "corrected": 120,
+            "lost": 21,
+            "changed": 193
+          },
+          "previous": {
+            "words": 727,
+            "exact": 524,
+            "internal": 583,
+            "supplied_endings": 579,
+            "endings_matched": 487,
+            "marked_letters": 2356,
+            "letters_matched": 2115
+          }
+        },
+        "al-kulayni/al-kafi-vol-2-book-4/thaqalayn/ar-vocalized": {
+          "reports": 3,
+          "standalone": {
+            "words": 111,
+            "exact": 94,
+            "internal": 100,
+            "supplied_endings": 89,
+            "endings_matched": 85,
+            "marked_letters": 319,
+            "letters_matched": 311
+          },
+          "paired": {
+            "corrected": 8,
+            "lost": 4,
+            "changed": 18
+          },
+          "previous": {
+            "words": 111,
+            "exact": 90,
+            "internal": 99,
+            "supplied_endings": 89,
+            "endings_matched": 79,
+            "marked_letters": 319,
+            "letters_matched": 298
+          }
+        }
+      },
+      "total": {
+        "standalone": {
+          "words": 6388,
+          "exact": 5046,
+          "internal": 5225,
+          "marked_letters": 18968,
+          "letters_matched": 18009,
+          "supplied_endings": 5179,
+          "endings_matched": 4893
+        },
+        "paired": {
+          "corrected": 588,
+          "lost": 693,
+          "changed": 1736
+        },
+        "previous": {
+          "words": 6388,
+          "exact": 5151,
+          "internal": 5590,
+          "marked_letters": 18968,
+          "letters_matched": 17370,
+          "supplied_endings": 5179,
+          "endings_matched": 4535
+        }
+      }
+    },
+    "fresh": {
+      "works": {
+        "al-kulayni/al-kafi-vol-7-book-7/thaqalayn/ar-vocalized": {
+          "reports": 7,
+          "standalone": {
+            "words": 321,
+            "exact": 289,
+            "internal": 297,
+            "supplied_endings": 266,
+            "endings_matched": 253,
+            "marked_letters": 967,
+            "letters_matched": 946
+          },
+          "paired": {
+            "corrected": 61,
+            "lost": 11,
+            "changed": 86
+          },
+          "previous": {
+            "words": 321,
+            "exact": 239,
+            "internal": 258,
+            "supplied_endings": 266,
+            "endings_matched": 234,
+            "marked_letters": 967,
+            "letters_matched": 883
+          }
+        }
+      },
+      "total": {
+        "standalone": {
+          "words": 321,
+          "exact": 289,
+          "internal": 297,
+          "supplied_endings": 266,
+          "endings_matched": 253,
+          "marked_letters": 967,
+          "letters_matched": 946
+        },
+        "paired": {
+          "corrected": 61,
+          "lost": 11,
+          "changed": 86
+        },
+        "previous": {
+          "words": 321,
+          "exact": 239,
+          "internal": 258,
+          "supplied_endings": 266,
+          "endings_matched": 234,
+          "marked_letters": 967,
+          "letters_matched": 883
+        }
+      }
+    },
+    "reserve": {
+      "works": {
+        "ibn-qulawayh/kamil-al-ziyarat/thaqalayn/ar-vocalized": {
+          "reports": 211,
+          "standalone": {
+            "words": 18709,
+            "exact": 14547,
+            "internal": 14989,
+            "marked_letters": 54045,
+            "letters_matched": 51420,
+            "supplied_endings": 15432,
+            "endings_matched": 14658
+          },
+          "paired": {
+            "corrected": 1661,
+            "lost": 2467,
+            "changed": 5352
+          },
+          "previous": {
+            "words": 18709,
+            "exact": 15353,
+            "internal": 16414,
+            "marked_letters": 54045,
+            "letters_matched": 49409,
+            "supplied_endings": 15432,
+            "endings_matched": 13805
+          }
+        },
+        "al-kulayni/al-kafi-vol-2-book-2/thaqalayn/ar-vocalized": {
+          "reports": 32,
+          "standalone": {
+            "words": 2322,
+            "exact": 1964,
+            "internal": 2047,
+            "supplied_endings": 1735,
+            "endings_matched": 1623,
+            "marked_letters": 6963,
+            "letters_matched": 6630
+          },
+          "paired": {
+            "corrected": 401,
+            "lost": 95,
+            "changed": 659
+          },
+          "previous": {
+            "words": 2322,
+            "exact": 1658,
+            "internal": 1782,
+            "supplied_endings": 1735,
+            "endings_matched": 1504,
+            "marked_letters": 6963,
+            "letters_matched": 6195
+          }
+        },
+        "al-kulayni/al-kafi-vol-2-book-3/thaqalayn/ar-vocalized": {
+          "reports": 5,
+          "standalone": {
+            "words": 195,
+            "exact": 161,
+            "internal": 168,
+            "supplied_endings": 165,
+            "endings_matched": 157,
+            "marked_letters": 547,
+            "letters_matched": 531
+          },
+          "paired": {
+            "corrected": 16,
+            "lost": 21,
+            "changed": 44
+          },
+          "previous": {
+            "words": 195,
+            "exact": 166,
+            "internal": 167,
+            "supplied_endings": 165,
+            "endings_matched": 161,
+            "marked_letters": 547,
+            "letters_matched": 517
+          }
+        },
+        "al-kulayni/al-kafi-vol-2-book-4/thaqalayn/ar-vocalized": {
+          "reports": 11,
+          "standalone": {
+            "words": 375,
+            "exact": 316,
+            "internal": 325,
+            "supplied_endings": 291,
+            "endings_matched": 283,
+            "marked_letters": 1078,
+            "letters_matched": 1048
+          },
+          "paired": {
+            "corrected": 58,
+            "lost": 16,
+            "changed": 93
+          },
+          "previous": {
+            "words": 375,
+            "exact": 274,
+            "internal": 292,
+            "supplied_endings": 291,
+            "endings_matched": 268,
+            "marked_letters": 1078,
+            "letters_matched": 1014
+          }
+        }
+      },
+      "total": {
+        "standalone": {
+          "words": 21601,
+          "exact": 16988,
+          "internal": 17529,
+          "marked_letters": 62633,
+          "letters_matched": 59629,
+          "supplied_endings": 17623,
+          "endings_matched": 16721
+        },
+        "paired": {
+          "corrected": 2136,
+          "lost": 2599,
+          "changed": 6148
+        },
+        "previous": {
+          "words": 21601,
+          "exact": 17451,
+          "internal": 18655,
+          "marked_letters": 62633,
+          "letters_matched": 57135,
+          "supplied_endings": 17623,
+          "endings_matched": 15738
+        }
+      }
+    }
+  },
+  "adapted": {
+    "initial": {
+      "works": {
+        "ibn-qulawayh/kamil-al-ziyarat/thaqalayn/ar-vocalized": {
+          "reports": 53,
+          "standalone": {
+            "words": 5174,
+            "exact": 3815,
+            "internal": 4022,
+            "marked_letters": 15166,
+            "letters_matched": 14039,
+            "supplied_endings": 4221,
+            "endings_matched": 3845
+          },
+          "paired": {
+            "corrected": 230,
+            "lost": 656,
+            "changed": 1247
+          },
+          "previous": {
+            "words": 5174,
+            "exact": 4241,
+            "internal": 4589,
+            "marked_letters": 15166,
+            "letters_matched": 13908,
+            "supplied_endings": 4221,
+            "endings_matched": 3714
+          }
+        },
+        "al-kulayni/al-kafi-vol-2-book-2/thaqalayn/ar-vocalized": {
+          "reports": 8,
+          "standalone": {
+            "words": 376,
+            "exact": 305,
+            "internal": 325,
+            "supplied_endings": 290,
+            "endings_matched": 264,
+            "marked_letters": 1127,
+            "letters_matched": 1068
+          },
+          "paired": {
+            "corrected": 25,
+            "lost": 16,
+            "changed": 62
+          },
+          "previous": {
+            "words": 376,
+            "exact": 296,
+            "internal": 319,
+            "supplied_endings": 290,
+            "endings_matched": 255,
+            "marked_letters": 1127,
+            "letters_matched": 1049
+          }
+        },
+        "al-kulayni/al-kafi-vol-2-book-3/thaqalayn/ar-vocalized": {
+          "reports": 2,
+          "standalone": {
+            "words": 727,
+            "exact": 546,
+            "internal": 602,
+            "supplied_endings": 579,
+            "endings_matched": 502,
+            "marked_letters": 2356,
+            "letters_matched": 2158
+          },
+          "paired": {
+            "corrected": 60,
+            "lost": 38,
+            "changed": 162
+          },
+          "previous": {
+            "words": 727,
+            "exact": 524,
+            "internal": 583,
+            "supplied_endings": 579,
+            "endings_matched": 487,
+            "marked_letters": 2356,
+            "letters_matched": 2115
+          }
+        },
+        "al-kulayni/al-kafi-vol-2-book-4/thaqalayn/ar-vocalized": {
+          "reports": 3,
+          "standalone": {
+            "words": 111,
+            "exact": 93,
+            "internal": 95,
+            "supplied_endings": 89,
+            "endings_matched": 86,
+            "marked_letters": 319,
+            "letters_matched": 306
+          },
+          "paired": {
+            "corrected": 9,
+            "lost": 6,
+            "changed": 20
+          },
+          "previous": {
+            "words": 111,
+            "exact": 90,
+            "internal": 99,
+            "supplied_endings": 89,
+            "endings_matched": 79,
+            "marked_letters": 319,
+            "letters_matched": 298
+          }
+        }
+      },
+      "total": {
+        "standalone": {
+          "words": 6388,
+          "exact": 4759,
+          "internal": 5044,
+          "marked_letters": 18968,
+          "letters_matched": 17571,
+          "supplied_endings": 5179,
+          "endings_matched": 4697
+        },
+        "paired": {
+          "corrected": 324,
+          "lost": 716,
+          "changed": 1491
+        },
+        "previous": {
+          "words": 6388,
+          "exact": 5151,
+          "internal": 5590,
+          "marked_letters": 18968,
+          "letters_matched": 17370,
+          "supplied_endings": 5179,
+          "endings_matched": 4535
+        }
+      }
+    },
+    "fresh": {
+      "works": {
+        "al-kulayni/al-kafi-vol-7-book-7/thaqalayn/ar-vocalized": {
+          "reports": 7,
+          "standalone": {
+            "words": 321,
+            "exact": 265,
+            "internal": 277,
+            "supplied_endings": 266,
+            "endings_matched": 248,
+            "marked_letters": 967,
+            "letters_matched": 931
+          },
+          "paired": {
+            "corrected": 43,
+            "lost": 17,
+            "changed": 80
+          },
+          "previous": {
+            "words": 321,
+            "exact": 239,
+            "internal": 258,
+            "supplied_endings": 266,
+            "endings_matched": 234,
+            "marked_letters": 967,
+            "letters_matched": 883
+          }
+        }
+      },
+      "total": {
+        "standalone": {
+          "words": 321,
+          "exact": 265,
+          "internal": 277,
+          "supplied_endings": 266,
+          "endings_matched": 248,
+          "marked_letters": 967,
+          "letters_matched": 931
+        },
+        "paired": {
+          "corrected": 43,
+          "lost": 17,
+          "changed": 80
+        },
+        "previous": {
+          "words": 321,
+          "exact": 239,
+          "internal": 258,
+          "supplied_endings": 266,
+          "endings_matched": 234,
+          "marked_letters": 967,
+          "letters_matched": 883
+        }
+      }
+    },
+    "reserve": {
+      "works": {
+        "ibn-qulawayh/kamil-al-ziyarat/thaqalayn/ar-vocalized": {
+          "reports": 211,
+          "standalone": {
+            "words": 18709,
+            "exact": 13730,
+            "internal": 14388,
+            "marked_letters": 54045,
+            "letters_matched": 50113,
+            "supplied_endings": 15432,
+            "endings_matched": 14232
+          },
+          "paired": {
+            "corrected": 915,
+            "lost": 2538,
+            "changed": 4713
+          },
+          "previous": {
+            "words": 18709,
+            "exact": 15353,
+            "internal": 16414,
+            "marked_letters": 54045,
+            "letters_matched": 49409,
+            "supplied_endings": 15432,
+            "endings_matched": 13805
+          }
+        },
+        "al-kulayni/al-kafi-vol-2-book-2/thaqalayn/ar-vocalized": {
+          "reports": 32,
+          "standalone": {
+            "words": 2322,
+            "exact": 1844,
+            "internal": 1936,
+            "supplied_endings": 1735,
+            "endings_matched": 1580,
+            "marked_letters": 6963,
+            "letters_matched": 6460
+          },
+          "paired": {
+            "corrected": 265,
+            "lost": 79,
+            "changed": 539
+          },
+          "previous": {
+            "words": 2322,
+            "exact": 1658,
+            "internal": 1782,
+            "supplied_endings": 1735,
+            "endings_matched": 1504,
+            "marked_letters": 6963,
+            "letters_matched": 6195
+          }
+        },
+        "al-kulayni/al-kafi-vol-2-book-3/thaqalayn/ar-vocalized": {
+          "reports": 5,
+          "standalone": {
+            "words": 195,
+            "exact": 157,
+            "internal": 161,
+            "supplied_endings": 165,
+            "endings_matched": 160,
+            "marked_letters": 547,
+            "letters_matched": 529
+          },
+          "paired": {
+            "corrected": 12,
+            "lost": 21,
+            "changed": 38
+          },
+          "previous": {
+            "words": 195,
+            "exact": 166,
+            "internal": 167,
+            "supplied_endings": 165,
+            "endings_matched": 161,
+            "marked_letters": 547,
+            "letters_matched": 517
+          }
+        },
+        "al-kulayni/al-kafi-vol-2-book-4/thaqalayn/ar-vocalized": {
+          "reports": 11,
+          "standalone": {
+            "words": 375,
+            "exact": 289,
+            "internal": 305,
+            "supplied_endings": 291,
+            "endings_matched": 273,
+            "marked_letters": 1078,
+            "letters_matched": 1025
+          },
+          "paired": {
+            "corrected": 35,
+            "lost": 20,
+            "changed": 81
+          },
+          "previous": {
+            "words": 375,
+            "exact": 274,
+            "internal": 292,
+            "supplied_endings": 291,
+            "endings_matched": 268,
+            "marked_letters": 1078,
+            "letters_matched": 1014
+          }
+        }
+      },
+      "total": {
+        "standalone": {
+          "words": 21601,
+          "exact": 16020,
+          "internal": 16790,
+          "marked_letters": 62633,
+          "letters_matched": 58127,
+          "supplied_endings": 17623,
+          "endings_matched": 16245
+        },
+        "paired": {
+          "corrected": 1227,
+          "lost": 2658,
+          "changed": 5371
+        },
+        "previous": {
+          "words": 21601,
+          "exact": 17451,
+          "internal": 18655,
+          "marked_letters": 62633,
+          "letters_matched": 57135,
+          "supplied_endings": 17623,
+          "endings_matched": 15738
+        }
+      }
+    }
+  }
+}

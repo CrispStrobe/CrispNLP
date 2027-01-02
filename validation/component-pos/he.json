@@ -1,0 +1,201 @@
+{
+  "calibration": {
+    "corpus": "a2c398eb209ba98e1311b8d470c07778eb86eb10f3c71c1533d99317c0446148",
+    "sentences": 616,
+    "disagreements": 547,
+    "folds": [
+      {
+        "support": 8,
+        "detailed": false,
+        "net": [
+          130,
+          96
+        ]
+      },
+      {
+        "support": 8,
+        "detailed": true,
+        "net": [
+          130,
+          96
+        ]
+      },
+      {
+        "support": 4,
+        "detailed": false,
+        "net": [
+          138,
+          122
+        ]
+      },
+      {
+        "support": 4,
+        "detailed": true,
+        "net": [
+          127,
+          115
+        ]
+      }
+    ],
+    "rules": 19,
+    "model": "2c7b36b652fd175f8b6b5ae46f04b150829483d16642575c53fa99f57d26a3c6",
+    "bytes": 313,
+    "screen": {
+      "kept": 616
+    }
+  },
+  "baseline": "826d598c4063ecea185eef1444a973a7d67ff2bf69e103cc802a916297aa3e6a",
+  "scorer": "93824560b567e2924ca6b30870343efffd4ad693767aa7e0349118c355e43ecb",
+  "selector": "815bbf17a8782dafe3a3d1f8dfafdfc93a92f707e00876a8ca99ae5f7dcd447c",
+  "runtime": "997c5f647b974097f78a62ad3f2f0bd49f704f53d142e23f272bf2b855e977dd",
+  "he_htb": {
+    "sentences": 491,
+    "baseline": {
+      "gold": 10862,
+      "predicted": 11031,
+      "correct": 9088,
+      "boundaries": 10363,
+      "ignored": 1025,
+      "boundary_f1": 0.9466952907321975,
+      "joint_f1": 0.8302197049285159
+    },
+    "selected": {
+      "gold": 10862,
+      "predicted": 11031,
+      "correct": 9289,
+      "boundaries": 10363,
+      "ignored": 1025,
+      "boundary_f1": 0.9466952907321975,
+      "joint_f1": 0.848581738455214
+    },
+    "effects": {
+      "fixed": 275,
+      "unscored": 19,
+      "lost": 74,
+      "still_wrong": 21
+    },
+    "alternatives": {
+      "also_wrong": 105,
+      "correct": 535,
+      "agrees": 635
+    },
+    "two_tag_ceiling": 0.8790937742657471,
+    "changes": {
+      "NOUN>PROPN": {
+        "fixed": 41,
+        "lost": 22,
+        "unscored": 1,
+        "still_wrong": 2
+      },
+      "NOUN>VERB": {
+        "unscored": 4,
+        "fixed": 35,
+        "still_wrong": 1,
+        "lost": 6
+      },
+      "NOUN>ADV": {
+        "fixed": 16,
+        "unscored": 1
+      },
+      "NOUN>ADJ": {
+        "fixed": 33,
+        "lost": 9,
+        "still_wrong": 3
+      },
+      "VERB>ADJ": {
+        "lost": 8,
+        "fixed": 16,
+        "still_wrong": 1
+      },
+      "ADJ>NOUN": {
+        "fixed": 37,
+        "lost": 8,
+        "unscored": 2,
+        "still_wrong": 2
+      },
+      "VERB>ADV": {
+        "fixed": 16,
+        "still_wrong": 1
+      },
+      "ADJ>AUX": {
+        "lost": 6
+      },
+      "DET>ADV": {
+        "fixed": 5,
+        "lost": 2,
+        "unscored": 1
+      },
+      "ADV>PROPN": {
+        "fixed": 5,
+        "still_wrong": 2
+      },
+      "ADJ>VERB": {
+        "fixed": 9,
+        "still_wrong": 1,
+        "lost": 1,
+        "unscored": 1
+      },
+      "VERB>NOUN": {
+        "fixed": 21,
+        "lost": 7,
+        "still_wrong": 1
+      },
+      "ADJ>ADV": {
+        "unscored": 2,
+        "fixed": 2,
+        "lost": 1
+      },
+      "ADJ>PROPN": {
+        "fixed": 5,
+        "still_wrong": 2
+      },
+      "VERB>PROPN": {
+        "fixed": 17,
+        "still_wrong": 1,
+        "lost": 1
+      },
+      "NOUN>ADP": {
+        "fixed": 13,
+        "still_wrong": 3,
+        "unscored": 1
+      },
+      "PRON>ADV": {
+        "still_wrong": 1,
+        "lost": 1
+      },
+      "ADP>ADV": {
+        "lost": 2,
+        "fixed": 2,
+        "unscored": 6
+      },
+      "NOUN>DET": {
+        "fixed": 2
+      }
+    },
+    "remaining": {
+      "PROPN>NOUN": 184,
+      "NOUN>PROPN": 102,
+      "ADJ>VERB": 78,
+      "NOUN>VERB": 70,
+      "NOUN>ADJ": 59,
+      "ADJ>NOUN": 54,
+      "ADJ>PROPN": 49,
+      "VERB>NOUN": 36,
+      "DET>SCONJ": 31,
+      "VERB>ADV": 26,
+      "AUX>VERB": 22,
+      "PROPN>ADJ": 20,
+      "VERB>ADJ": 20,
+      "VERB>AUX": 20,
+      "VERB>PROPN": 19,
+      "ADJ>NUM": 13,
+      "AUX>ADJ": 13,
+      "PROPN>VERB": 13,
+      "SCONJ>ADP": 13,
+      "SCONJ>DET": 13
+    },
+    "document_ids": 0,
+    "missing_ids": true,
+    "paired_delta_95": null
+  }
+}

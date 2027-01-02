@@ -1,0 +1,83 @@
+{
+  "seed": 301236,
+  "split": "d95f9c7f3b2cf90694dd402e2b54f109784ac8f893ce5ae74894d572a5cb7b4a",
+  "sources": [
+    83215,
+    317726,
+    1865525,
+    852025
+  ],
+  "parameters": 5273487,
+  "history": [
+    {
+      "words": 8057,
+      "exact": 4849,
+      "letters_wrong": 4353,
+      "placement_wrong": 945
+    },
+    {
+      "words": 8057,
+      "exact": 5189,
+      "letters_wrong": 3875,
+      "placement_wrong": 1077
+    },
+    {
+      "words": 8057,
+      "exact": 5305,
+      "letters_wrong": 3707,
+      "placement_wrong": 1037
+    },
+    {
+      "words": 8057,
+      "exact": 5290,
+      "letters_wrong": 3621,
+      "placement_wrong": 886
+    },
+    {
+      "words": 8057,
+      "exact": 5424,
+      "letters_wrong": 3569,
+      "placement_wrong": 1121
+    },
+    {
+      "words": 8057,
+      "exact": 5452,
+      "letters_wrong": 3425,
+      "placement_wrong": 1004
+    },
+    {
+      "words": 8057,
+      "exact": 5550,
+      "letters_wrong": 3288,
+      "placement_wrong": 1016
+    },
+    {
+      "words": 8057,
+      "exact": 5714,
+      "letters_wrong": 3176,
+      "placement_wrong": 1165
+    },
+    {
+      "words": 8057,
+      "exact": 5407,
+      "letters_wrong": 3459,
+      "placement_wrong": 953
+    },
+    {
+      "words": 8057,
+      "exact": 5463,
+      "letters_wrong": 3399,
+      "placement_wrong": 980
+    }
+  ],
+  "selected": 8,
+  "f32": {
+    "sha256": "48e60f2f1b3655b805ae7c4539727ae174b562eaa93bcd753e445c1d1a32bdd6",
+    "bytes": 21092768
+  },
+  "q8_0": {
+    "sha256": "b7eb305e4c3d18511680c91fb4804b566473edcefd28ef8eccbff6bdb00e4ca4",
+    "bytes": 7665056
+  },
+  "probe": "45d01242c4f30165bf6f533335c4569dd4f63e3bd62a384540796d6246f4fcb7"
+}
