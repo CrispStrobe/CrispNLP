@@ -15,7 +15,7 @@ int main(int argc, char ** argv) {
                    "[--word-backoff | --case-model FILE]]]\n"
                    "    [--entities TSV] [--entity-model FILE] [--threads N] [--diacritizer GGUF] [--manifest FILE "
                    "--sha256 HASH]\n"
-                   "    [--format json|native|components|conllu|expanded] [--split-articles] [--resolve-names] [--nominal-adverbs] [--lines] [--] [TEXT]\n"
+                   "    [--format json|native|components|conllu|expanded] [--learned-splits] [--split-articles] [--resolve-names] [--nominal-adverbs] [--lines] [--] [TEXT]\n"
                    "crispnlp train-case ar FIT.conllu > MODEL\n"
                    "crispnlp train-words LANG FIT.conllu > MODEL\n"
                    "crispnlp export-words LANG GGUF CLITICS INPUT.conllu\n"
@@ -303,6 +303,8 @@ int main(int argc, char ** argv) {
                     o.sha256 = value();
                 else if (arg == "--format")
                     format = value();
+                else if (arg == "--learned-splits")
+                    view = view | ComponentMode::LearnedSplits;
                 else if (arg == "--resolve-names")
                     view = view | ComponentMode::ArabicNames;
                 else if (arg == "--nominal-adverbs")
@@ -327,6 +329,9 @@ int main(int argc, char ** argv) {
             if (cfg.joint_retag && cfg.joint_model.empty())
                 throw invalid_argument("--joint-retag requires --joint-model");
             const auto enabled = [view](ComponentMode flag) { return (view | flag) == view; };
+            if (enabled(ComponentMode::LearnedSplits) &&
+                (format != "components" || cfg.clitic_model.empty() || (lang != "ar" && lang != "he")))
+                throw invalid_argument("--learned-splits requires Arabic or Hebrew, --format components and --clitic-model");
             if (lang != "ar" || format != "components") {
                 if (enabled(ComponentMode::ArabicArticles))
                     throw invalid_argument("--split-articles requires Arabic and --format components");

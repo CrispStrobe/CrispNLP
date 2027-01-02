@@ -446,6 +446,35 @@ in order. All other tokens retain one record with the native surface tag.
 Optional retagging and expanded word models do not change these native
 records. Dependency heads still refer to the written tokens.
 
+#### Use learned boundaries for Arabic or Hebrew
+
+Pass `--learned-splits` with `--format components` and an active
+`--clitic-model`. To reproduce the modern Hebrew model, use
+`bash scripts/fetch.sh he-training`, `bash scripts/fetch.sh lemma`
+and `bash scripts/fit_hebrew_splits.sh` after building the CLI and
+`crispnlp-prepare`.
+
+```sh
+build/crispnlp analyze he --model inputs/he.gguf --clitic-model out/clitics/he.clitics \
+  --format components --learned-splits 'הוועדה התכנסה בבית.'
+```
+
+For Arabic, the [screened research recipe](validation/learned-splits/README.md#reproduce)
+fits a separate model under the PADT terms.
+
+```sh
+build/crispnlp analyze ar --model inputs/ar.gguf --clitic-model out/local/learned/ar.clitics \
+  --format components --learned-splits --resolve-names 'وكتب محمد رسالة للبيت.'
+```
+
+In C++, set `cfg.clitic_model` before constructing the analyzer. Call
+`doc.components(crispnlp::ComponentMode::LearnedSplits)` and optionally
+combine it with Arabic modes using `|`. When the learned model changes
+a split, every part must have a tag and the original bytes must match
+exactly. Otherwise the native view stays in effect. Use `--format expanded`
+to see restored spellings. The [paired checks](validation/learned-splits/README.md)
+measure boundary changes and POS on the same reference components.
+
 #### Handle long sentences in all five languages
 
 The component CLI and `analyzer.components(text)` can process a sentence

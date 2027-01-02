@@ -35,6 +35,32 @@ bool literal_components(const Token & t) {
     return literal && used == t.text.size();
 }
 
+// The expansion model may restore letters. Use only a different literal
+// partition, keeping native tags whenever the two segmentations agree.
+const Token & learned_partition(const Token & source, const vector<AnalyzedWord> & group, Token & candidate) {
+    if (group.empty()) return source;
+    if (group.size() == 1) {
+        if (group.front().form != source.text || !literal_components(source)) return source;
+    } else if (group.size() == source.segments.size() && literal_components(source) &&
+               equal(group.begin(), group.end(), source.segments.begin(),
+                     [](const auto & w, const auto & s) { return w.form == s; })) {
+        return source;
+    }
+    candidate.start = source.start;
+    candidate.end = source.end;
+    candidate.text = source.text;
+    candidate.pos = source.pos;
+    candidate.segments.clear();
+    candidate.segment_pos.clear();
+    if (group.size() == 1) return candidate;
+    for (const auto & word : group) {
+        if (word.upos.empty() || word.upos == "_") return source;
+        candidate.segments.push_back(word.form);
+        candidate.segment_pos.push_back(word.upos);
+    }
+    return literal_components(candidate) ? candidate : source;
+}
+
 // Only native predictions on the exact written span qualify. External rules
 // and multi-token mentions cannot change a POS reading.
 using Mentions = map<size_t, size_t>;
@@ -342,9 +368,14 @@ vector<Component> Document::components(ComponentMode mode) const {
     const bool articles = enabled(ComponentMode::ArabicArticles);
     const bool names = enabled(ComponentMode::ArabicNames);
     const bool nominals = enabled(ComponentMode::ArabicNominalAdverbs);
+    const bool learned = enabled(ComponentMode::LearnedSplits);
+    if (learned && words.size() != native.tokens.size())
+        throw invalid_argument("learned splits require an active clitic model");
     const auto mentions = name_spans(native, names);
+    Token candidate;
     for (size_t i = 0; i < native.tokens.size(); ++i) {
-        const auto & t = native.tokens[i];
+        const auto & source = native.tokens[i];
+        const auto & t = learned ? learned_partition(source, words[i], candidate) : source;
         if (t.start > t.end || t.end > native.text.size() || native.text.compare(t.start, t.end - t.start, t.text))
             throw invalid_argument("native token does not match the source");
         const auto & parts = t.segments;
@@ -371,6 +402,8 @@ vector<Component> Document::components(ComponentMode mode) const {
 }
 
 vector<Component> Analyzer::components(const string & text, ComponentMode mode) {
+    if ((mode | ComponentMode::LearnedSplits) == mode && !impl->clitics)
+        throw invalid_argument("learned splits require an active clitic model");
     // Match the native context limit. Retry only a genuine oversized sentence.
     // Normal documents keep a single pass through the tokenizer and model.
     constexpr size_t limit = 512, window = 480;

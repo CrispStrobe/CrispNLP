@@ -27,6 +27,7 @@ enum class ComponentMode : unsigned {
     ArabicNames = 2,
     ArabicArticlesAndNames = 3,
     ArabicNominalAdverbs = 4,
+    LearnedSplits = 8,
 };
 
 constexpr ComponentMode operator|(ComponentMode a, ComponentMode b) {
@@ -49,6 +50,7 @@ struct Document {
     // For Arabic input only, ArabicArticles can separate a written DET from a nominal.
     // ArabicNames projects one unknown component to PROPN using native PER or LOC evidence.
     // ArabicNominalAdverbs reads selected time and place adpositions as NOUN.
+    // LearnedSplits uses literal boundary changes from words. It requires a clitic model.
     // All views use the original UTF-8 bytes.
     std::vector<Component> components(ComponentMode mode = ComponentMode::Native) const;
     std::string components_json(ComponentMode mode = ComponentMode::Native) const;

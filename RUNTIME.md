@@ -81,3 +81,9 @@ Use the same evaluation inputs and Python environment to verify the combined bui
 python3 scripts/check_surface_names.py combined.json
 printf '%s  combined.json\n' 09641b516978119bac0e9264301ee0b76f9d8cdf457623ef9071bc41228bb2c4 | sha256sum -c -
 ```
+
+## Learned literal boundaries, 2 January 2027
+
+The opt-in `--learned-splits` view uses the existing Arabic or Hebrew expansion model. A different partition is accepted only when it maps back to the original bytes. Native tags are preserved on unchanged partitions. The [paired results and reproduction steps](validation/learned-splits/README.md) include all five panels and the hashes of both auxiliary models.
+
+On hosted CPU, both builds passed all 14 contract tests, the component and fallback CLI checks and the five native JSON comparisons. The second build also ran the new Arabic and Hebrew CLI cases for this mode, including restored letters and disabled clitic processing. The Arabic fit retained 5,879 training sentences. The modern Hebrew fit reproduced the archived model checksum. Neither general GGUF changed.

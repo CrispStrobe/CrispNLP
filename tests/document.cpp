@@ -39,7 +39,25 @@ int main(int argc, char ** argv) {
         check(parts[1].start_byte == 7 && parts[1].end_byte == token.end && parts[1].token == 0);
         check(parts[0].upos == "CCONJ" && parts[1].text == "كتب");
         core_json_value::parse(doc.components_json());
+        constexpr auto learned = ComponentMode::LearnedSplits;
+        rejects([&] { doc.components(learned); });
+        doc.words = {{{"وكتب", "NOUN", {}, {}}}};
+        check(doc.components(learned).size() == 1 && doc.components(learned)[0].upos == "VERB");
+        check(doc.components().size() == 2);
+        doc.words[0] = {{"و", "ADP", {}, {}}, {"كتب", "NOUN", {}, {}}};
+        check(doc.components(learned)[0].upos == "CCONJ"); // equal spans keep native tags
+        doc.words[0][1].form = "الكتب";
+        check(doc.components(learned)[1].text == "كتب"); // restored letters have no byte span
         token.segment_pos.pop_back();
+        check(doc.components(learned).size() == 1);
+        doc.words[0][1].form = "كتب";
+        auto split = doc.components(learned);
+        check(split.size() == 2 && split[0].upos == "ADP" && split[1].upos == "NOUN");
+        check(split[0].start_byte == 5 && split[1].start_byte == 7 && split[1].end_byte == token.end);
+        doc.words[0][0].upos = "_";
+        check(doc.components(learned).size() == 1);
+        doc.words[0] = {{token.text.substr(0, 1), "ADP", {}, {}}, {token.text.substr(1), "NOUN", {}, {}}};
+        check(doc.components(learned).size() == 1);
         check(doc.components().size() == 1 && doc.components().front().text == token.text);
         token.segment_pos.push_back("VERB");
         token.segments[1] = "الكتب";
@@ -65,6 +83,13 @@ int main(int argc, char ** argv) {
         auto parts = doc.components(ComponentMode::ArabicArticlesAndNames);
         check(parts.size() == 2 && parts[0].upos == "CCONJ" && parts[1].upos == "PROPN");
         check(parts[1].start_byte == parts[0].end_byte && parts[1].text == token.segments[1]);
+        doc.words = {{{"وَ", "CCONJ", {}, {}}, {"مُحَمَّد", "X", {}, {}}}};
+        token.segments.clear();
+        token.segment_pos.clear();
+        parts = doc.components(ComponentMode::LearnedSplits | ComponentMode::ArabicNames);
+        check(parts.size() == 2 && parts[1].upos == "PROPN" && parts[1].start_byte == string("وَ").size());
+        token.segments = {"وَ", "مُحَمَّد"};
+        token.segment_pos = {"CCONJ", "X"};
         auto & entity = doc.native.entities.front();
         entity.label = "ORG";
         check(tag() == "X");
