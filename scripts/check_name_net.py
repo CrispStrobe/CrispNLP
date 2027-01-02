@@ -102,7 +102,7 @@ def written(rows, proxy=False):
                 tags[1].add((*span, right))
                 if left == right:
                     continue
-                check(left in ("X", "NOUN", "ADJ") and right == "PROPN", "bad written promotion")
+                check(left in ("X", "NOUN") and right == "PROPN", "bad written promotion")
                 ref = truth.get(span)
                 if ref is None:
                     effects["unscored"] += 1
@@ -147,7 +147,8 @@ def evaluate(text, options, previous):
             for old, new in zip(a, b, strict=True):
                 if old == new:
                     continue
-                check(dict(old, upos="PROPN") == new, "changed boundaries or unsupported tag")
+                check(old["upos"] != "ADJ" and dict(old, upos="PROPN") == new,
+                      "changed adjective, boundaries or unsupported tag")
                 pos = gold.get((old["start_byte"], old["end_byte"]))
                 effect = ("unscored" if pos is None else "fixed" if pos == "PROPN" else
                           "lost" if pos == old["upos"] else "still_wrong")

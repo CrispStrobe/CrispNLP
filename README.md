@@ -587,8 +587,13 @@ In C++, set `cfg.name_model` before constructing the analyzer. Use
 `doc.components(crispnlp::ComponentMode::ArabicNames)` for literal spans.
 The general GGUF and this file suffice. Learned clitic splits remain
 optional. The CLI requires `--resolve-names` with `--name-model`.
-Keep name resolution off for annotation conventions such as PADT
-that assign X to many names.
+
+On PUD this raised component span and tag F1 from 77.76% to 78.21%
+with the general model and from 79.46% to 79.94% with learned splits
+and component POS selection. These results are exploratory. We used
+the first PUD comparison to decide to preserve adjectives. On PADT
+the extra classifier lowered F1 from 90.66% to 89.61%. Leave both
+name options off for PADT, which assigns X to many names.
 
 #### Read selected time and place expressions as nouns
 

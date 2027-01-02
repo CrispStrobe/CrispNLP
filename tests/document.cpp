@@ -32,6 +32,12 @@ int main(int argc, char ** argv) {
         auto parts = doc.components(ComponentMode::ArabicNames);
         check(parts[0].upos == "CCONJ" && parts[1].upos == "PROPN" && parts[1].start_byte == 2);
         check(doc.components()[1].upos == "NOUN" && t.pos == "NOUN");
+        t.segment_pos[1] = "ADJ";
+        check(doc.components(ComponentMode::ArabicNames)[1].upos == "ADJ");
+        t.segment_pos[1] = "NOUN";
+        t.pos = "ADJ";
+        check(doc.components(ComponentMode::ArabicNames)[1].upos == "NOUN");
+        t.pos = "NOUN";
         t.segment_pos[0] = "X";
         check(doc.components(ComponentMode::ArabicNames)[1].upos == "NOUN");
         t.segments.clear();

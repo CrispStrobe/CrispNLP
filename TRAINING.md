@@ -815,7 +815,8 @@ article-1	1	101	ليلى زارت تونس
 
 The trainer uses labels only at exact written word intervals. The
 validation file sets separate thresholds for unknown tags and for
-common nouns or adjectives. Use the same GGUF at training and inference.
+common nouns or adjectives. The decoder preserves adjectives even if
+the shared cutoff is met. Use the same GGUF at training and inference.
 A model can contain source spellings and counts. Keep attribution and
 the applicable source terms with any shared model.
 

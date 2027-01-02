@@ -56,19 +56,29 @@ vector<Row> read_rows(istream & in, map<string, Support> & docs) {
     if (!in.eof() || rows.empty()) throw invalid_argument("missing name training samples");
     return rows;
 }
+
+using Entities = map<pair<size_t, size_t>, string>;
+Entities entity_index(const Doc & doc) {
+    Entities result;
+    for (const auto & e : doc.entities) result[{e.start, e.end}] = e.label;
+    return result;
+}
 } // namespace
 
-vector<NameNet::Sample> NameNet::extract(const Doc & doc, const Sentence & s, const Support * own) const {
+vector<NameNet::Sample> NameNet::extract(const Doc & doc, const Sentence & s, const Entities & mentions,
+                                          const Support * own) const {
     vector<Sample> result(s.end-s.begin);
-    map<pair<size_t, size_t>, string> mentions;
-    for (const auto & e : doc.entities) mentions[{e.start, e.end}] = e.label;
+    auto entity = [&](const Token & token) {
+        auto it = mentions.find({token.start, token.end});
+        return it == mentions.end() ? string() : it->second;
+    };
     for (size_t i = s.begin; i < s.end; ++i) {
         const auto & t = doc.tokens[i];
         if (t.pos != "X" && t.pos != "NOUN" && t.pos != "ADJ") continue;
         auto form = spelling(t.text);
         if (form.empty()) continue;
         auto & row = result[i-s.begin];
-        auto label = mentions[{t.start,t.end}];
+        auto label = entity(t);
         row.kind = t.pos != "X";
         row.covered = !row.kind && (label == "PER" || label == "LOC");
         auto add = [&](const string & key) {
@@ -103,7 +113,7 @@ vector<NameNet::Sample> NameNet::extract(const Doc & doc, const Sentence & s, co
         auto neighbor = [&](const string & side, const Token & x) {
             add(side+"tag"+x.pos);
             add(side+"word"+spelling(x.text));
-            add(side+"entity"+mentions[{x.start,x.end}]);
+            add(side+"entity"+entity(x));
         };
         if (i > s.begin) neighbor("l", doc.tokens[i-1]);
         if (i+1 < s.end) neighbor("r", doc.tokens[i+1]);
@@ -126,9 +136,10 @@ float NameNet::forward(const Features & keys, Hidden & h) const {
 vector<bool> NameNet::predict(const Doc & doc) const {
     vector<bool> names(doc.tokens.size());
     Hidden hidden;
+    const auto mentions = entity_index(doc);
     for (auto sentence : doc.sentences) {
         size_t i = sentence.begin;
-        for (auto & sample : extract(doc, sentence)) {
+        for (auto & sample : extract(doc, sentence, mentions)) {
             if (!sample.keys.empty() && !sample.covered)
                 names[i] = forward(sample.keys, hidden) >= cutoff[sample.kind];
             ++i;
@@ -150,9 +161,10 @@ void NameNet::fit(Pipeline & pipeline, istream & training, istream & validation,
         vector<Sample> data;
         for (const auto & row : rows) {
             auto doc = pipeline.process(row.text);
+            const auto mentions = entity_index(doc);
             for (auto sentence : doc.sentences) {
                 size_t i = sentence.begin;
-                for (auto & sample : extract(doc, sentence, fit ? &docs.at(row.doc) : nullptr)) {
+                for (auto & sample : extract(doc, sentence, mentions, fit ? &docs.at(row.doc) : nullptr)) {
                     const auto & token = doc.tokens[i++];
                     auto found = row.gold.find({token.start,token.end});
                     if (sample.keys.empty() || found == row.gold.end()) continue;

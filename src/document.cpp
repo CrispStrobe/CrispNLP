@@ -96,10 +96,14 @@ size_t resolved_name(const Token & t, bool literal, const Mentions & mentions) {
 // One neural vote belongs to a written token. Project only when exactly
 // one component can carry the name, never onto a clitic or a second noun.
 size_t neural_name(const Token & t, bool literal) {
-    auto eligible = [](const string & pos) { return pos == "X" || pos == "NOUN" || pos == "ADJ"; };
-    if (!literal) return eligible(t.pos) ? 0 : string::npos;
+    // A modifier inside an entity can still be an adjective. Preserve
+    // this reading at both the written and segmented levels.
+    auto eligible = [](const string & pos) { return pos == "X" || pos == "NOUN"; };
+    if (!eligible(t.pos)) return string::npos;
+    if (!literal) return 0;
     size_t chosen = string::npos;
     for (size_t j = 0; j < t.segment_pos.size(); ++j) {
+        if (t.segment_pos[j] == "ADJ") return string::npos;
         if (!eligible(t.segment_pos[j])) continue;
         if (chosen != string::npos || py_str::from_utf8(arabic_unpointed(t.segments[j])).size() < 2)
             return string::npos;

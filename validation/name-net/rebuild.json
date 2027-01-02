@@ -54,7 +54,7 @@
   "checks": {
     "lines": 103,
     "tokens": 2030,
-    "promoted": 15
+    "promoted": 12
   },
   "gzip": "0cbca5b8a4e762a42f37b2119681500bae2265f3d2c6c1894b640865fc44f370",
   "size": 798784

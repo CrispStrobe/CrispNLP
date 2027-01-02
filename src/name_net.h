@@ -20,7 +20,9 @@ class NameNet {
     std::array<float, 2> cutoff{2, 2};
     std::map<std::string, Counts> lexicon;
     float forward(const Features &, Hidden &) const;
-    std::vector<Sample> extract(const Doc &, const Sentence &, const std::map<std::string, Counts> * = nullptr) const;
+    std::vector<Sample> extract(const Doc &, const Sentence &,
+                                const std::map<std::pair<size_t, size_t>, std::string> &,
+                                const std::map<std::string, Counts> * = nullptr) const;
 
 public:
     void load(std::istream &);

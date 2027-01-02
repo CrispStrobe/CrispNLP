@@ -53,6 +53,7 @@ struct Document {
     // Native uses literal components when fully tagged, otherwise the written token.
     // For Arabic input only, ArabicArticles can separate a written DET from a nominal.
     // ArabicNames projects one unknown component to PROPN using native PER or LOC evidence.
+    // A configured name model also proposes a unique X or NOUN, preserving adjectives.
     // ArabicNominalAdverbs reads selected time and place adpositions as NOUN.
     // LearnedSplits uses literal boundary changes from words. It requires a clitic model.
     // All views use the original UTF-8 bytes.
@@ -77,8 +78,8 @@ struct Config {
     std::string case_model; // Optional case correction on expanded Arabic words.
     std::string fallback_inflections; // Consult only when the primary pack has no candidates.
     bool resolve_names = false; // Arabic surface readings only. Component views have their own flags.
-    std::string name_model; // Additional Arabic PROPN proposals for the requested name view.
     std::string component_pos_model; // Only used with ComponentMode::LearnedSplits.
+    std::string name_model; // Additional Arabic PROPN proposals for the requested name view.
 };
 
 class Analyzer {

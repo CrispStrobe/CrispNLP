@@ -95,3 +95,11 @@ The [C++ selector](validation/component-pos/README.md) chooses between existing 
 The hosted CPU build passed all 14 contract tests, component CLI checks and the CrispFolio fallback test. Native JSON matched in Latin, Ancient Greek, Hebrew, Arabic and Persian. Tests cover insufficient support, a more specific veto, wrong-language and truncated models, restored spellings, and the precedence of name and nominal readings.
 
 The first exploratory run used complete development sets. The reported run separately screened calibration against test text and deduplicated it before fitting. Across 2,171 test sentences the scorer verified every component field except the proposed tag, reproduced all prior baseline counts and confirmed each changed tag in the corresponding expanded model output. Net correct tags increased by 40 on PADT, 16 on PUD and 201 on HTB. The PUD paired interval includes zero.
+
+## Optional Arabic neural name classifier, 2 January 2027
+
+The [C++ model](validation/name-net/README.md) adds contextual name predictions to `--resolve-names` when `--name-model FILE` is set. Train it with `train-name-net` and the same general Arabic GGUF. The file is separate from the GGUF and requires no clitic model. Recompile C++ clients after the additions to `Config` and `Document`.
+
+The first experiment promoted adjectives inside entity mentions, losing 76 correct PUD tags for four fixes. The guarded decoder preserves adjectives. With identical weights it gained 92 net correct PUD tags on native component boundaries and 98 with learned splits and POS selection. The five reviewed IAHLT articles gained two. PADT lost 280, so leave name resolution off for that convention. The PUD comparison informed the guard and needs independent replication.
+
+The hosted CPU builds passed 14 contract tests, the components and CrispFolio CLI checks and byte comparisons of all five languages' native JSON examples. Training and export reproduced the same 2,511,533-byte file. The CLI comparison covered 2,030 written tokens in 103 inputs.

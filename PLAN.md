@@ -33,6 +33,12 @@ Track each language, period and task separately. For a claim above 95%, require 
 - Evaluate [CAMeL Tools](https://camel-tools.readthedocs.io/en/latest/api/disambig/bert.html) for Arabic clitic and feature ambiguity. Compare [UDPipe 1](https://ufal.mff.cuni.cz/udpipe/1) as a C++ reference. Audit annotation schemes before combining candidates.
 - Train a contextual parser with a full relation inventory on the predicted word sequences. Compare with [existing reduced-label attachment](https://github.com/CrispStrobe/CrispEmbed/blob/639e6d40d1c65d539fc3c35358f1fb2e495126bc/docs/validation/nlp/trees/README.md) on identical inputs before testing raw text.
 
+- Test the [Arabic name classifier](validation/name-net/README.md) on
+  independently reviewed news with a stated PROPN convention. Measure
+  changes to common nouns and adjectives separately. Keep the current
+  classifier and both PUD runs fixed as controls. For broader POS gains,
+  collect training examples for demonstratives tagged DET or PRON and for
+  ambiguous X readings. Keep reviewed test documents out of model selection.
 - Improve recall on independent Hebrew and Persian entity panels. Inspect
   Arabic token boundaries and the 3,584 training documents excluded after
   overlap screening. Keep [current development results](validation/README.md)
