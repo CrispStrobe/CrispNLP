@@ -1,0 +1,203 @@
+{
+  "gguf": "3414ccf4096f33f4ea9bc0c35de0274734c7c9c2e1d7bc9341bb28493582babd",
+  "scorer": "fdff5d22ae20cb9c088100b63daed80ccb28e1ac73678e3adb896319cfc6676e",
+  "runtime": "fc2f086dba0a46a6a3ac2b47c9b0aa071484e8d9feab0c76d1c78916068a43f6",
+  "name_model": "716fb5dfe5bba4709efd7fd8533e38945e562fd7c0a356d679c7d6153f9ef9e5",
+  "ar_pud_names": {
+    "sentences": 1000,
+    "baseline": {
+      "gold": 20747,
+      "predicted": 20210,
+      "correct": 16016,
+      "boundaries": 19125,
+      "ignored": 0,
+      "boundary_f1": 0.9339062919647435,
+      "joint_f1": 0.7820885318748931
+    },
+    "selected": {
+      "gold": 20747,
+      "predicted": 20210,
+      "correct": 16566,
+      "boundaries": 19125,
+      "ignored": 0,
+      "boundary_f1": 0.9339062919647435,
+      "joint_f1": 0.8089459677222453
+    },
+    "effects": {
+      "fixed": 624,
+      "lost": 74,
+      "still_wrong": 5,
+      "unscored": 2
+    },
+    "by_tag": {
+      "DET>PRON": {
+        "fixed": 351,
+        "still_wrong": 3
+      },
+      "NOUN>DET": {
+        "fixed": 95,
+        "lost": 5
+      },
+      "VERB>AUX": {
+        "lost": 69,
+        "fixed": 133,
+        "still_wrong": 2
+      },
+      "AUX>PART": {
+        "fixed": 45,
+        "unscored": 2
+      }
+    },
+    "documents": 397,
+    "paired_delta_95": [
+      0.024114956245027845,
+      0.029384046589179133
+    ],
+    "remaining": {
+      "X>PROPN": 363,
+      "NOUN>PROPN": 346,
+      "ADJ>NOUN": 306,
+      "NOUN>ADV": 187,
+      "CCONJ>ADP": 164,
+      "X>NOUN": 129,
+      "SCONJ>ADP": 102,
+      "AUX>VERB": 91,
+      "CCONJ>PART": 72,
+      "ADJ>ADV": 68,
+      "NOUN>ADJ": 65,
+      "PROPN>NOUN": 57
+    }
+  },
+  "ar_pud_learned": {
+    "sentences": 1000,
+    "baseline": {
+      "gold": 20747,
+      "predicted": 20334,
+      "correct": 16420,
+      "boundaries": 19640,
+      "ignored": 0,
+      "boundary_f1": 0.9561597818943064,
+      "joint_f1": 0.7993963145979893
+    },
+    "selected": {
+      "gold": 20747,
+      "predicted": 20334,
+      "correct": 17021,
+      "boundaries": 19640,
+      "ignored": 0,
+      "boundary_f1": 0.9561597818943064,
+      "joint_f1": 0.8286555828728609
+    },
+    "effects": {
+      "fixed": 686,
+      "lost": 85,
+      "unscored": 10,
+      "still_wrong": 6
+    },
+    "by_tag": {
+      "DET>PRON": {
+        "fixed": 354,
+        "still_wrong": 3
+      },
+      "AUX>PART": {
+        "fixed": 87,
+        "unscored": 10
+      },
+      "VERB>AUX": {
+        "fixed": 147,
+        "lost": 80,
+        "still_wrong": 3
+      },
+      "NOUN>DET": {
+        "fixed": 98,
+        "lost": 5
+      }
+    },
+    "documents": 397,
+    "paired_delta_95": [
+      0.026518391787852865,
+      0.0319748768824495
+    ],
+    "remaining": {
+      "X>PROPN": 363,
+      "NOUN>PROPN": 350,
+      "ADJ>NOUN": 290,
+      "NOUN>ADV": 189,
+      "CCONJ>ADP": 164,
+      "X>NOUN": 147,
+      "SCONJ>ADP": 106,
+      "AUX>VERB": 96,
+      "NOUN>ADJ": 79,
+      "CCONJ>PART": 69,
+      "ADJ>ADV": 67,
+      "PROPN>NOUN": 57
+    }
+  },
+  "padt_learned": {
+    "sentences": 680,
+    "baseline": {
+      "gold": 26775,
+      "predicted": 26812,
+      "correct": 25550,
+      "boundaries": 26602,
+      "ignored": 939,
+      "boundary_f1": 0.9928527441357046,
+      "joint_f1": 0.9535894899882434
+    },
+    "selected": {
+      "gold": 26775,
+      "predicted": 26812,
+      "correct": 24822,
+      "boundaries": 26602,
+      "ignored": 939,
+      "boundary_f1": 0.9928527441357046,
+      "joint_f1": 0.9264187209584415
+    },
+    "effects": {
+      "still_wrong": 29,
+      "fixed": 29,
+      "lost": 757,
+      "unscored": 4
+    },
+    "by_tag": {
+      "DET>PRON": {
+        "still_wrong": 28,
+        "lost": 449,
+        "unscored": 2
+      },
+      "VERB>AUX": {
+        "fixed": 28,
+        "lost": 86,
+        "still_wrong": 1,
+        "unscored": 1
+      },
+      "AUX>PART": {
+        "lost": 127,
+        "fixed": 1,
+        "unscored": 1
+      },
+      "NOUN>DET": {
+        "lost": 95
+      }
+    },
+    "documents": 69,
+    "paired_delta_95": [
+      -0.030473835412196806,
+      -0.024126832757182023
+    ],
+    "remaining": {
+      "PRON>DET": 450,
+      "NOUN>X": 273,
+      "PART>AUX": 129,
+      "X>NOUN": 126,
+      "NOUN>ADJ": 116,
+      "AUX>VERB": 99,
+      "DET>NOUN": 95,
+      "ADJ>X": 94,
+      "ADJ>NOUN": 82,
+      "PRON>X": 41,
+      "VERB>X": 40,
+      "NOUN>VERB": 39
+    }
+  }
+}

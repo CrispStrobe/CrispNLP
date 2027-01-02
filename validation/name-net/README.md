@@ -68,7 +68,7 @@ The decoder preserves a written adjective and rejects any segmented candidate wi
 
 ## Reproduce
 
-Use the [README build and models](../../README.md#get-started) in a fresh checkout. The C++ trainer and CLI have no Python runtime dependency. The evaluation and data preparation scripts use Python 3.10+, gguf 0.17.1, PyTorch, NumPy, SciPy and requests.
+Use the [README build and models](../../README.md#get-started) in a fresh checkout of [4e25fe8](https://github.com/CrispStrobe/CrispNLP/tree/4e25fe889d43c32378ecd2ef5c556bbc7f0a0074) to match the reported source checksums. The C++ trainer and CLI have no Python runtime dependency. The evaluation and data preparation scripts use Python 3.10+, gguf 0.17.1, PyTorch, NumPy, SciPy and requests.
 
 ```sh
 set -eu

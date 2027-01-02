@@ -13,6 +13,7 @@
 #include "core/env_gate.h"
 #include <algorithm>
 #include <sstream>
+#include <unordered_set>
 
 namespace crispnlp {
 using namespace std;
@@ -112,6 +113,51 @@ size_t neural_name(const Token & t, bool literal) {
     return chosen;
 }
 
+// Project only specified tag families. In particular, DET also covers
+// the article and ambiguous particles, and a bare noun can stand alone.
+string pud_reading(const string & text, const string & pos, const string & right, const string & next,
+                   bool suffix) {
+    if (pos != "DET" && pos != "NOUN" && pos != "VERB" && pos != "AUX") return {};
+    const auto form = arabic_unpointed(text);
+    if (pos == "DET") {
+        static const unordered_set<string> pronouns{
+            "هذا", "هذه", "هذان", "هذين", "هاتان", "هاتين", "هؤلاء", "ذلك", "تلك", "أولئك", "ذاك",
+            "الذي", "التي", "الذى", "التى", "اللذان", "اللذين", "اللتان", "اللتين", "الذين", "اللاتي",
+            "اللائي", "اللواتي", "من", "ماذا"};
+        if (pronouns.count(form)) return "PRON";
+    } else if (pos == "NOUN") {
+        static const unordered_set<string> quantifiers{
+            "كل", "جميع", "بعض", "معظم", "أغلب", "سائر", "عدة", "أي", "أحد", "إحدى", "كلا", "كلتا", "كافة"};
+        if (!quantifiers.count(form)) return {};
+        if (next == "NOUN" || next == "PROPN" || (suffix && next == "PRON") ||
+            (next == "ADP" && arabic_unpointed(right) == "من") ||
+            (next == "DET" && arabic_unpointed(right) == "ال")) return "DET";
+    } else if (pos == "VERB") {
+        static const unordered_set<string> copulas{
+            "كان", "كانت", "كانا", "كانتا", "كانوا", "كن", "كنت", "كنتم", "كنتما", "كنتن", "كنا",
+            "يكون", "تكون", "أكون", "نكون", "يكونان", "تكونان", "تكونين", "يكونوا", "تكونوا",
+            "يكونون", "تكونون", "يكن", "تكن", "أكن", "نكن", "ليس", "ليست", "ليسا", "ليستا",
+            "ليسوا", "لست", "لسنا", "لستم", "لستما", "لستن", "لسن"};
+        if (copulas.count(form)) return "AUX";
+    } else if (form == "قد" || form == "س" || form == "سوف") {
+        return "PART";
+    }
+    return {};
+}
+
+void pud_components(const Doc & doc, vector<Component> & parts) {
+    size_t sentence = 0;
+    for (size_t i = 0; i < parts.size(); ++i) {
+        auto & p = parts[i];
+        while (sentence < doc.sentences.size() && p.token >= doc.sentences[sentence].end) ++sentence;
+        const auto * next = i+1 < parts.size() && sentence < doc.sentences.size() &&
+                            parts[i+1].token < doc.sentences[sentence].end ? &parts[i+1] : nullptr;
+        auto tag = pud_reading(p.text, p.upos, next ? next->text : "", next ? next->upos : "",
+                               next && next->token == p.token);
+        if (!tag.empty()) p.upos = move(tag);
+    }
+}
+
 struct Trie {
     map<string, Trie> next;
     string label;
@@ -136,12 +182,14 @@ struct Analyzer::Impl {
     Trie ruler;
     unique_ptr<EntityModel> sequence;
     unique_ptr<NameNet> name_net;
-    bool resolve_names = false;
+    bool resolve_names = false, pud_tags = false;
     const bool extensions = !core_env::explicitly_off("CRISPNLP_EXTENSIONS");
     explicit Impl(const Config & cfg) : lang(cfg.runtime.language), pipeline(cfg.runtime), morph(lang) {
         if ((cfg.resolve_names || !cfg.name_model.empty()) && lang != "ar")
             throw invalid_argument("name resolution requires Arabic");
+        if (cfg.pud_tags && lang != "ar") throw invalid_argument("PUD readings require Arabic");
         if (!extensions) return;
+        pud_tags = cfg.pud_tags;
         resolve_names = cfg.resolve_names;
         if (!cfg.name_model.empty()) {
             auto input = open_file(cfg.name_model);
@@ -270,6 +318,8 @@ struct Analyzer::Impl {
                 if (predicted.empty() && resolve_names && name_net && out.name_candidates[i] &&
                     neural_name(t, literal_components(t)) != string::npos)
                     predicted = "PROPN";
+                if (pud_tags && predicted.empty())
+                    predicted = pud_reading(t.text, t.pos, right, i+1 < s.end ? tokens[i+1].pos : "", false);
                 auto & pos = predicted.empty() ? t.pos : predicted;
                 auto r = morph.predict(t.text, pos, i == s.begin ? "^" : out.upos(i - 1), left, right);
                 if (tagger || !predicted.empty()) r.upos = pos;
@@ -443,6 +493,7 @@ vector<Component> Document::components(ComponentMode mode) const {
         }
     }
     if (learned && component_pos) component_pos->apply(*this, result);
+    if (enabled(ComponentMode::ArabicPudTags)) pud_components(native, result);
     for (auto i : force_noun) result[i].upos = "NOUN";
     return result;
 }

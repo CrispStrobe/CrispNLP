@@ -29,6 +29,7 @@ enum class ComponentMode : unsigned {
     ArabicArticlesAndNames = 3,
     ArabicNominalAdverbs = 4,
     LearnedSplits = 8,
+    ArabicPudTags = 16,
 };
 
 constexpr ComponentMode operator|(ComponentMode a, ComponentMode b) {
@@ -56,6 +57,7 @@ struct Document {
     // A configured name model also proposes a unique X or NOUN, preserving adjectives.
     // ArabicNominalAdverbs reads selected time and place adpositions as NOUN.
     // LearnedSplits uses literal boundary changes from words. It requires a clitic model.
+    // ArabicPudTags applies selected PUD conventions to final Arabic component tags.
     // All views use the original UTF-8 bytes.
     std::vector<Component> components(ComponentMode mode = ComponentMode::Native) const;
     std::string components_json(ComponentMode mode = ComponentMode::Native) const;
@@ -80,6 +82,7 @@ struct Config {
     bool resolve_names = false; // Arabic surface readings only. Component views have their own flags.
     std::string component_pos_model; // Only used with ComponentMode::LearnedSplits.
     std::string name_model; // Additional Arabic PROPN proposals for the requested name view.
+    bool pud_tags = false; // Written Arabic readings. Components use ComponentMode::ArabicPudTags.
 };
 
 class Analyzer {

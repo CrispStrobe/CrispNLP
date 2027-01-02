@@ -595,6 +595,30 @@ the first PUD comparison to decide to preserve adjectives. On PADT
 the extra classifier lowered F1 from 90.66% to 89.61%. Leave both
 name options off for PADT, which assigns X to many names.
 
+#### Use Arabic PUD tag conventions
+
+Use `--pud-tags` when your reference treats demonstratives and relatives
+such as هذا and الذي as pronouns. This option also handles selected
+quantifiers, auxiliaries and particles. It needs only the general GGUF.
+
+```sh
+build/crispnlp analyze ar --model inputs/ar.gguf --pud-tags --format conllu 'هذا هو الكتاب الذي قرأته هذه الطالبة.'
+build/crispnlp analyze ar --model inputs/ar.gguf --resolve-names --pud-tags --format components 'قد كان كل طالب يقرأ.'
+```
+
+With built-in name resolution, adding `--pud-tags` raised PUD component
+span and POS F1 from 77.76% to **80.45%**. With the optional neural
+name classifier, learned splits and component POS selection, it raised
+F1 from 79.94% to **82.87%**. The rule design used the published PUD
+tag inventories and previously observed errors. On PADT keep both
+`--pud-tags` and `--resolve-names` off.
+
+For written POS, set `cfg.pud_tags = true` in C++ before constructing
+the analyzer. Read `doc.upos(i)` or use the JSON or CoNLL-U CLI.
+For component POS, use `doc.components(crispnlp::ComponentMode::ArabicPudTags)`.
+Combine modes with `|`. The [rules and paired measurements](validation/pud-tags/README.md)
+describe the annotation differences and limitations.
+
 #### Read selected time and place expressions as nouns
 
 For an Arabic annotation scheme that treats a word such as `قبل` in

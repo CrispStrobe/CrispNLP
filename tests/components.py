@@ -57,10 +57,19 @@ def check(lang, sample):
         for flag in ("--split-articles", "--nominal-adverbs"):
             bad = subprocess.run([*args, "json", "--resolve-names", flag, news], capture_output=True)
             assert bad.returncode and (flag + " requires").encode() in bad.stderr
+        relative = "هذا هو الكتاب الذي قرأته هذه الطالبة."
+        original = json.loads(subprocess.check_output([*args, "json", relative]))
+        mapped = json.loads(subprocess.check_output([*args, "json", "--pud-tags", relative]))
+        assert original["native"] == mapped["native"]
+        changed = [r.get("upos", t["pos"]) for t, r in zip(mapped["native"]["tokens"], mapped["readings"], strict=True)]
+        assert any(tag == "PRON" and t["pos"] == "DET"
+                   for t, tag in zip(mapped["native"]["tokens"], changed, strict=True))
+        rows = subprocess.check_output([*args, "conllu", "--pud-tags", relative]).decode().splitlines()
+        assert [line.split("\t")[3] for line in rows if line and not line.startswith("#")] == changed
         invalid = [*args, "native", "--split-articles", sample]
     else:
         invalid = [*args, "components", "--split-articles", sample]
-    for flag in ("--split-articles", "--resolve-names", "--nominal-adverbs"):
+    for flag in ("--split-articles", "--resolve-names", "--nominal-adverbs", "--pud-tags"):
         result = subprocess.run([flag if x == "--split-articles" else x for x in invalid], capture_output=True)
         assert result.returncode and (flag + " requires").encode() in result.stderr
     # One overlong sentence between two regular ones. Keep document offsets

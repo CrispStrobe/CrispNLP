@@ -15,7 +15,7 @@ int main(int argc, char ** argv) {
                    "[--word-backoff | --case-model FILE]]]\n"
                    "    [--entities TSV] [--entity-model FILE] [--threads N] [--diacritizer GGUF] [--manifest FILE "
                    "--sha256 HASH]\n"
-                   "    [--format json|native|components|conllu|expanded] [--learned-splits [--component-pos FILE]] [--split-articles] [--resolve-names [--name-model FILE]] [--nominal-adverbs] [--lines] [--] [TEXT]\n"
+                   "    [--format json|native|components|conllu|expanded] [--learned-splits [--component-pos FILE]] [--split-articles] [--resolve-names [--name-model FILE]] [--nominal-adverbs] [--pud-tags] [--lines] [--] [TEXT]\n"
                    "crispnlp train-case ar FIT.conllu > MODEL\n"
                    "crispnlp train-words LANG FIT.conllu > MODEL\n"
                    "crispnlp export-words LANG GGUF CLITICS INPUT.conllu\n"
@@ -327,6 +327,8 @@ int main(int argc, char ** argv) {
                     cfg.name_model = value();
                 else if (arg == "--resolve-names")
                     view = view | ComponentMode::ArabicNames;
+                else if (arg == "--pud-tags")
+                    view = view | ComponentMode::ArabicPudTags;
                 else if (arg == "--nominal-adverbs")
                     view = view | ComponentMode::ArabicNominalAdverbs;
                 else if (arg == "--split-articles")
@@ -361,6 +363,11 @@ int main(int argc, char ** argv) {
                     throw invalid_argument("--split-articles requires Arabic and --format components");
                 if (enabled(ComponentMode::ArabicNominalAdverbs))
                     throw invalid_argument("--nominal-adverbs requires Arabic and --format components");
+                if (enabled(ComponentMode::ArabicPudTags)) {
+                    if (lang != "ar" || (format != "json" && format != "conllu"))
+                        throw invalid_argument("--pud-tags requires Arabic and json, conllu or components");
+                    cfg.pud_tags = true;
+                }
                 if (enabled(ComponentMode::ArabicNames)) {
                     if (lang != "ar" || (format != "json" && format != "conllu"))
                         throw invalid_argument("--resolve-names requires Arabic and json, conllu or components");

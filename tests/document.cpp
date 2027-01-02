@@ -22,6 +22,46 @@ int main(int argc, char ** argv) {
     check(argc == 2);
     {
         Document doc;
+        auto add = [&](string text, string tag) {
+            auto & t = doc.native.tokens.emplace_back();
+            if (!doc.native.text.empty()) doc.native.text += " ";
+            t.start = doc.native.text.size();
+            t.text = text;
+            t.pos = tag;
+            doc.native.text += text;
+            t.end = doc.native.text.size();
+        };
+        add("هَـٰذَا", "DET");
+        add("الذي", "DET");
+        add("ما", "DET");
+        add("قد", "AUX");
+        add("كان", "VERB");
+        add("كل", "NOUN");
+        add("طالب", "NOUN");
+        add("بعض", "NOUN");
+        add("كتاب", "NOUN");
+        add("كلهم", "NOUN");
+        doc.native.tokens.back().segments = {"كل", "هم"};
+        doc.native.tokens.back().segment_pos = {"NOUN", "PRON"};
+        add("كان", "PROPN");
+        add("ال", "DET");
+        doc.native.sentences = {{0, 8}, {8, 12}};
+        auto mode = ComponentMode::ArabicPudTags;
+        auto plain = doc.components();
+        auto projected = doc.components(mode);
+        vector<string> expected{"PRON", "PRON", "DET", "PART", "AUX", "DET", "NOUN", "NOUN",
+                                "NOUN", "DET", "PRON", "PROPN", "DET"};
+        check(projected.size() == expected.size() && plain.size() == projected.size());
+        for (size_t i = 0; i < expected.size(); ++i) {
+            const auto & a = plain[i];
+            const auto & b = projected[i];
+            check(b.upos == expected[i] && a.text == b.text && a.token == b.token &&
+                  a.start_byte == b.start_byte && a.end_byte == b.end_byte);
+        }
+        check(doc.components()[0].upos == "DET");
+    }
+    {
+        Document doc;
         auto & t = doc.native.tokens.emplace_back();
         doc.native.text = t.text = "ومصر";
         t.end = t.text.size();

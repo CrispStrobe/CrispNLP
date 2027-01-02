@@ -103,3 +103,11 @@ The [C++ model](validation/name-net/README.md) adds contextual name predictions 
 The first experiment promoted adjectives inside entity mentions, losing 76 correct PUD tags for four fixes. The guarded decoder preserves adjectives. With identical weights it gained 92 net correct PUD tags on native component boundaries and 98 with learned splits and POS selection. The five reviewed IAHLT articles gained two. PADT lost 280, so leave name resolution off for that convention. The PUD comparison informed the guard and needs independent replication.
 
 The hosted CPU builds passed 14 contract tests, the components and CrispFolio CLI checks and byte comparisons of all five languages' native JSON examples. Training and export reproduced the same 2,511,533-byte file. The CLI comparison covered 2,030 written tokens in 103 inputs.
+
+## Optional Arabic PUD tag conventions, 2 January 2027
+
+The [C++ projection](validation/pud-tags/README.md) supports `--pud-tags` for Arabic components, JSON and CoNLL-U. It uses no additional model. Recompile C++ clients after the addition of `Config::pud_tags`. The default output and GGUF files stay unchanged.
+
+The two complete hosted CPU builds passed all 14 contract tests, component and fallback checks and the five native JSON example comparisons. Tests include sentence boundaries, marked spellings, pronoun suffixes, ambiguous forms, invalid language and format combinations, and agreement between written JSON and CoNLL-U. A third CLI build isolated the interaction with built-in names.
+
+With built-in names the projection gained 550 net correct PUD components, raising span and POS F1 from 77.76% to 80.45%. With neural names, learned splits and the POS selector, the gain was 601, from 79.94% to 82.87%. PUD inventories informed the rules. On PADT with learned splits and the selector it lost 728 net correct components. Keep the option off for that convention.
