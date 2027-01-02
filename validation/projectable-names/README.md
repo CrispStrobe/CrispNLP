@@ -32,7 +32,7 @@ Each row compares the original pair with the selected 240k pair. Joint F1 requir
 | PADT components | 89.23% | 89.15% | 30 | 53 | 21 | 4 | −0.174 to +0.004 |
 | IAHLT written words | 67.18% | 66.95% | 1 | 8 | 1 | 0 | Five articles |
 
-**Keep the original noun classifier.** On PUD with `--pud-tags=context`, learned splits and component POS selection, the X changes gained 11 net correct tags, but noun changes lost seven. On IAHLT the additional noun proposals lost seven correct tags without fixing any. The net effect of the X changes there was zero. In 238 screened entity test documents, the number of additional NOUN proposals inside mentions rose from 68/79 to 70/87. For X it rose from 131/153 to 132/153. These counts exclude unscored proposals and measure membership only.
+**Keep the original noun classifier.** The [follow-up comparison](../union-names/README.md) isolates the unknown-word decision. On PUD with `--pud-tags=context`, learned splits and component POS selection, the X changes gained 11 net correct tags, but noun changes lost seven. On IAHLT the additional noun proposals lost seven correct tags without fixing any. The net effect of the X changes there was zero. In 238 screened entity test documents, the number of additional NOUN proposals inside mentions rose from 68/79 to 70/87. For X it rose from 131/153 to 132/153. These counts exclude unscored proposals and measure membership only.
 
 The [Al-Ansari reference](../passage-pos/README.md) measures accuracy on matched spans. The two classifiers use the same boundaries, with no PUD or nominal context changes.
 
@@ -45,7 +45,7 @@ The [Al-Ansari reference](../passage-pos/README.md) measures accuracy on matched
 
 ## Reproduce
 
-Use the current C++ build and the first shell block in the [Arabic name recipe](../name-net/README.md#reproduce) for data preparation. The [IAHLT source and exclusions](../name-net/README.md#training-evidence-and-limits), [UD and news credits](../surface-names/README.md#evaluation) and [passage terms](../passage-pos/README.md#reproduce) apply. The general GGUF has prior exposure to IAHLT. The evaluation panels have been inspected before, so treat the comparisons as exploratory. The [standalone rule check](../name-links/README.md) needs only the GGUF.
+Use [5bfcc70](https://github.com/CrispStrobe/CrispNLP/tree/5bfcc7091b6edefa4e569f0001f6be6c8d94bd81) to match the archived C++ training source checksum. Use the first shell block in the [Arabic name recipe](../name-net/README.md#reproduce) for data preparation. The [IAHLT source and exclusions](../name-net/README.md#training-evidence-and-limits), [UD and news credits](../surface-names/README.md#evaluation) and [passage terms](../passage-pos/README.md#reproduce) apply. The general GGUF has prior exposure to IAHLT. The evaluation panels have been inspected before, so treat the comparisons as exploratory. The [standalone rule check](../name-links/README.md) needs only the GGUF.
 
 ```sh
 curl -fsSL --retry 6 https://zenodo.org/records/25401656/files/arabic-seg-pos-lemma-eval-corpus-v2.0.zip -o arabic-audit.zip

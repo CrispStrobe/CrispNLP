@@ -612,7 +612,7 @@ also enables people and locations. For literal components use
 
 The [paired model](validation/name-pair/README.md) provides another option
 when the native entity detector misses a name. The same `--name-model`
-flag accepts either a single network or a pair. The pair uses a broader
+flag accepts a single network, a pair or the union below. The pair uses a broader
 classifier only for unknown words and retains the original noun classifier.
 
 ```sh
@@ -627,6 +627,29 @@ raised PUD component F1 from 82.87% to **83.68%**. Leave name resolution
 off on PADT. On [classical and modern passages](validation/passage-pos/README.md),
 the pair worked best with PUD tags off. The gains were concentrated in
 classical texts.
+
+#### Combine Arabic name classifiers for unknown words
+
+The [optional union model](validation/union-names/README.md) keeps the
+original noun classifier and accepts an unknown word as a name when
+either of two classifiers recognizes it. Build the 7.52 MB file using
+the [training recipe](validation/union-names/README.md#reproduce).
+The GGUF and default predictions are unchanged.
+
+```sh
+build/crispnlp analyze ar --model inputs/ar.gguf --resolve-names \
+  --name-model out/combined/ar.union.names --format components 'كتبت ليلى عن تونس.'
+```
+
+With learned splits, POS selection and `--pud-tags=context`, the union
+raised Arabic PUD component span and POS F1 from 84.96% to **85.08%**.
+It gained nine correct classical components and none on modern
+Al-Ansari passages with PUD tags off. It lost 29 on PADT relative to
+the pair. Leave name resolution off for PADT.
+
+The [calibration study](validation/projectable-names/README.md) explains
+the C++ trainer's optional `--projectable` flag. The larger training
+sample hurt common noun decisions, so the union uses it only for X.
 
 #### Use Arabic PUD tag conventions
 

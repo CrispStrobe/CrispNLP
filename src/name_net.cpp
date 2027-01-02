@@ -66,7 +66,7 @@ Entities entity_index(const Doc & doc) {
 } // namespace
 
 vector<NameNet::Sample> NameNet::extract(const Doc & doc, const Sentence & s, const Entities & mentions,
-                                          const Support * own) const {
+                                          const Support * own, bool unknown_only) const {
     vector<Sample> result(s.end-s.begin);
     auto entity = [&](const Token & token) {
         auto it = mentions.find({token.start, token.end});
@@ -74,7 +74,7 @@ vector<NameNet::Sample> NameNet::extract(const Doc & doc, const Sentence & s, co
     };
     for (size_t i = s.begin; i < s.end; ++i) {
         const auto & t = doc.tokens[i];
-        if (t.pos != "X" && t.pos != "NOUN" && t.pos != "ADJ") continue;
+        if (t.pos != "X" && (unknown_only || (t.pos != "NOUN" && t.pos != "ADJ"))) continue;
         auto form = spelling(t.text);
         if (form.empty()) continue;
         auto & row = result[i-s.begin];
@@ -148,11 +148,24 @@ vector<bool> NameNet::predict(const Doc & doc) const {
             ++i;
         }
     }
+    if (additional_unknown) {
+        // Extract the second model's own lexical counts. It may add only X
+        // decisions, even if its noun threshold would admit other readings.
+        for (auto sentence : doc.sentences) {
+            auto samples = additional_unknown->extract(doc, sentence, mentions, nullptr, true);
+            for (size_t i = sentence.begin; i < sentence.end; ++i) {
+                const auto & sample = samples[i-sentence.begin];
+                if (names[i] || sample.keys.empty() || sample.kind != 0 || sample.covered) continue;
+                names[i] = additional_unknown->forward(sample.keys, hidden) >= additional_unknown->cutoff[0];
+            }
+        }
+    }
     return names;
 }
 
 void NameNet::fit(Pipeline & pipeline, istream & training, istream & validation, ostream & out, bool projectable) {
     unknown.reset();
+    additional_unknown.reset();
     map<string, Support> docs, reserved;
     auto train = read_rows(training, docs);
     auto dev = read_rows(validation, reserved);
@@ -238,16 +251,22 @@ void NameNet::fit(Pipeline & pipeline, istream & training, istream & validation,
 void NameNet::load(istream & in) {
     string line;
     if (!getline(in, line)) throw invalid_argument("missing Arabic name model header");
-    const bool paired = line == "CrispNLP-name-pair-1 ar";
+    const bool combined = line == "CrispNLP-name-union-1 ar";
+    const bool paired = combined || line == "CrispNLP-name-pair-1 ar";
     unknown.reset();
+    additional_unknown.reset();
     if (paired && !getline(in, line)) throw invalid_argument("missing nominal model");
     if (line != header) throw invalid_argument("wrong Arabic name model header");
     read_weights(in);
     if (paired) {
-        // Exactly two complete networks. Never allow nested pairs.
-        if (!getline(in >> ws, line) || line != header) throw invalid_argument("missing unknown model");
-        unknown = make_unique<NameNet>();
-        unknown->read_weights(in);
+        auto read_unknown = [&] {
+            if (!getline(in >> ws, line) || line != header) throw invalid_argument("missing unknown model");
+            auto net = make_unique<NameNet>();
+            net->read_weights(in);
+            return net;
+        };
+        unknown = read_unknown();
+        if (combined) additional_unknown = read_unknown();
     }
     if ((in >> line) || in.bad()) throw invalid_argument("trailing name model data");
 }

@@ -36,8 +36,10 @@ Track each language, period and task separately. For a claim above 95%, require 
 - Test the [Arabic name classifier](validation/name-net/README.md) on
   independently reviewed news with a stated PROPN convention. Measure
   changes to common nouns and adjectives separately. Keep the current
-  classifier and both PUD runs fixed as controls. Collect training examples
-  for ambiguous X readings. Keep reviewed test documents out of model selection.
+  classifier and [union](validation/union-names/README.md) fixed as controls.
+  Review additional X proposals outside IAHLT mentions and collect POS
+  labels for ambiguous nouns. The [larger fit](validation/projectable-names/README.md)
+  increased noun errors on reviewed news. Keep reviewed test documents out of model selection.
 - Verify [Arabic function words](validation/pud-tags/README.md) on independent
   news with explicit pronoun and determiner guidelines. Check the
   [context rules](validation/nominal-context/README.md) on reviewed sentences

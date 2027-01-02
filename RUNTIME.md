@@ -129,3 +129,9 @@ The final hosted CPU run reproduced all nine prior comparisons after separating 
 The C++ name trainer accepts `--projectable` to exclude unusable validation decisions from its threshold search. The original CLI and C++ signatures remain available. No deployed model or default changes. [Training and transfer measurements](validation/projectable-names/README.md) show that the small models kept their active thresholds. The larger pair gained four net correct PUD components with learned splits, POS selection and contextual tags but lost seven correct tags on reviewed IAHLT words. The [single-GGUF name rules](validation/name-links/README.md) did not qualify on validation.
 
 The hosted CPU build passed all 14 contract tests, the components and fallback checks and the five native JSON example comparisons. Replacing only the threshold lines restored both original model checksums. The selected pair also passed JSON, CoNLL-U and component agreement checks on 2,030 tokens.
+
+## Optional union of Arabic X classifiers, 2 January 2027
+
+The [C++ model loader](validation/union-names/README.md) accepts a three-network file through the existing name model option. Only native unknown words receive the additional vote. Existing single models, pairs and the default GGUF path retain their behavior. The hosted build passed all 14 contract tests, component and fallback checks and the five native JSON example comparisons. The union matched the expected decisions on all 8,098 screened words. The loader rejected malformed files.
+
+With contextual PUD tags and the learned splitter and selector, the union corrected 23 additional tags on Arabic PUD and lost none, bringing joint F1 to 85.08%. The union lost 29 on PADT. Only three of six extra scored IAHLT proposals were inside mentions. Keep the union experimental.
