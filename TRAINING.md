@@ -867,6 +867,13 @@ checks that the POS weights are unchanged and scores both modes on raw text.
 Only words fully covered by training labels teach the splitter. The
 `--news-splits` inference option uses this second model version.
 
+Use `--crossfit` on `train-news-pos` to gather additional threshold evidence
+from four groups of held-out training articles. Each group needs usable
+POS examples. Assign a consistent ID to all rows of an article and keep
+development articles separate. The [tested recipe](validation/news-crossfit/README.md)
+combines this option with `--boundaries`. Cross-fitting changes training
+time and the exported cutoffs. The inference command stays the same.
+
 ## Component POS calibration
 
 Use a separate labelled CoNLL-U sample for calibration. Exclude test

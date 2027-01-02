@@ -2,6 +2,7 @@
 #include "component_pos.h"
 #include "name_net.h"
 #include "news_pos.h"
+#include "news_calibration.h"
 #include "core/json_value.h"
 #include <iostream>
 #include <sstream>
@@ -21,6 +22,23 @@ template <class F> void rejects(F f) {
 }
 int main(int argc, char ** argv) {
     check(argc == 2);
+    {
+        using namespace news_calibration;
+        rejects([] { assign({2, 1, 0, 3}); });
+        auto group = assign({9, 4, 3, 2, 1});
+        check(group == vector<size_t>({0, 1, 2, 3, 3}));
+        vector<Vote> votes{{9,1,0},{9,1,1},{7,1,1},{7,1,1}};
+        check(extend(0, votes) == 7 && extend(10, votes) == 7);
+        check(extend(9, votes) == 9); // Don't count changes already enabled.
+        votes.push_back({7,-1,folds});
+        check(extend(0, votes) == 0); // A tied development loss vetoes the rule.
+        votes.push_back({7,1,folds});
+        check(extend(0, votes) == 7);
+        votes = {{8,1,0},{7,1,0},{6,1,0},{5,1,0}};
+        check(extend(0, votes) == 0); // A single fold cannot introduce a rule.
+        votes.insert(votes.end(), {{5,1,1},{5,-1,2},{5,-1,2},{5,-1,3}});
+        check(extend(0, votes) == 0);
+    }
     {
         Document doc;
         auto & t = doc.native.tokens.emplace_back();

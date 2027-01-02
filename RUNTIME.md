@@ -149,3 +149,9 @@ With direct supervision the general model gained 159 correct tags on 2,213 match
 [Boundary repair](validation/news-splits/README.md) extends the optional Arabic classifier. Version 1 remains usable for POS. Version 2 supports `--news-splits` or `ComponentMode::ArabicNewsSplits`. The classifier fits and runs in C++. The general model, written tokens and default CLI settings are unchanged.
 
 The [hosted CPU evaluation](validation/news-splits/splits.json) reproduced both previous news output digests on IAHLT test and PUD, with and without built-in names and contextual tags. The new one-file configuration gained 69 correct IAHLT span and POS pairs and 647 on PUD with names and context. Single-file PUD joint F1 rose from 83.13% to 85.44%. The PADT result remains below the general model. The build passed all 14 contract tests, component and fallback checks and native JSON comparisons for all five languages.
+
+## Arabic news POS calibration by article, 2 January 2027
+
+[Cross-fitting](validation/news-crossfit/README.md) is a training option. The C++ runtime loads the existing model format and takes the same flags as the boundary model. The [evaluation](validation/news-crossfit/crossfit.json) checked that every non-threshold record was identical, reproduced the earlier model hash and matched sidecar and embedded output on 1,146 sentences. The new GGUF adds 128 bytes. Hosted CPU tests passed all 14 contracts, the component and fallback checks and native JSON comparisons for five languages.
+
+The new thresholds netted 19 correct IAHLT tags and 83 PUD tags with built-in names and contextual tags. PADT lost 317 correct tags and modern passages lost 12. The general release and defaults are unchanged.

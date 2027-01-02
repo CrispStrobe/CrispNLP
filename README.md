@@ -550,6 +550,24 @@ request `crispnlp::ComponentMode::ArabicNewsSplits`. This includes the POS
 corrections. Choose one splitter. The news splitter cannot be combined
 with `--split-articles` or `--learned-splits`.
 
+#### Calibrate Arabic news POS across articles
+
+The [cross-fitting recipe](validation/news-crossfit/README.md#reproduce)
+uses the same IAHLT research data and preserves the component boundaries
+above. The new GGUF is 128 bytes larger. It uses the same runtime options.
+
+```sh
+build/crispnlp analyze ar --model out/crossfit/ar.crossfit.gguf --format components \
+  --news-pos=embedded --news-splits 'كتبت ليلى عن تونس.'
+```
+
+On five IAHLT articles this recovered 2,184 of 2,407 aligned labels with
+the correct POS (**90.74%**). Accuracy was **95.58%** on the 2,285
+matching spans alone. For PUD add `--resolve-names=per-loc-org --pud-tags=context`
+to reach **85.85%** joint span and POS F1. For PADT leave both news
+options off. See the [transfer results](validation/news-crossfit/README.md#transfer-across-conventions)
+for the regressions on PADT and modern passages.
+
 #### Handle long sentences in all five languages
 
 The component CLI and `analyzer.components(text)` can process a sentence

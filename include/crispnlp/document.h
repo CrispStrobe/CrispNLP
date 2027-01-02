@@ -127,6 +127,7 @@ void train_name_net(const Options &, std::istream &, std::istream &, std::ostrea
 void pack_news_pos(const std::string & base, const std::string & model, const std::string & destination);
 void train_news_pos(const Options &, std::istream &, std::istream &, std::ostream &);
 void train_news_pos(const Options &, std::istream &, std::istream &, std::ostream &, bool boundaries);
+void train_news_pos(const Options &, std::istream &, std::istream &, std::ostream &, bool boundaries, bool crossfit);
 void train_component_pos(const Config &, std::istream &, std::ostream &);
 void train_clitics(const std::string & language, std::istream & input, std::ostream & output);
 void audit_clitics(const Config & cfg, std::istream & gold, std::ostream & report);

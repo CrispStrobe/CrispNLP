@@ -35,11 +35,12 @@ Track each language, period and task separately. For a claim above 95%, require 
 
 - Test [direct Arabic POS supervision](validation/news-pos/README.md) on
   independently reviewed news. Audit the 122 missing intervals and
-  120 incorrect tags after [boundary repair](validation/news-splits/README.md).
-  Separate partial alignments from tokenizer errors. Check whether a
-  context model can recover lost proper names and adverbs. Compare explicit
-  copula handling with the learned VERB to AUX change, which lost 12 PUD
-  tags and fixed one with the union. Keep PADT as a separate convention.
+  101 incorrect tags after [article calibration](validation/news-crossfit/README.md).
+  Separate partial alignments from tokenizer errors. Test context for the
+  30 noun and proper name confusions in both directions. Check whether
+  protecting contextual copula decisions avoids the nine additional PUD
+  losses from VERB to AUX. Evaluate the 189 SCONJ predictions for ADP
+  against an independent annotation guide. Keep PADT as a separate convention.
 - Test the [Arabic name classifier](validation/name-net/README.md) on
   independently reviewed news with a stated PROPN convention. Measure
   changes to common nouns and adjectives separately. Keep the current

@@ -1,11 +1,11 @@
 #include "news_pos.h"
+#include "news_calibration.h"
 #include "arabic.h"
 #include "internal.h"
 #include <algorithm>
 #include <cmath>
 #include <iostream>
 #include <random>
-#include <set>
 #include <sstream>
 
 namespace crispnlp {
@@ -35,6 +35,7 @@ unsigned bucket(const string & key, unsigned limit = buckets) {
 struct Sample {
     vector<unsigned> keys;
     int original, gold;
+    size_t article = 0;
 };
 using SpanKey = pair<size_t, size_t>;
 using Gold = map<SpanKey, int>;
@@ -226,7 +227,7 @@ struct SplitData {
 };
 
 // One row per sentence. The final field lists disjoint labeled UTF-8 intervals.
-vector<Sample> collect(Analyzer & analyzer, istream & input, set<string> & docs, const set<string> & excluded,
+vector<Sample> collect(Analyzer & analyzer, istream & input, map<string, size_t> & docs, const map<string, size_t> & excluded,
                        SplitData * split) {
     vector<Sample> samples;
     string line;
@@ -234,7 +235,7 @@ vector<Sample> collect(Analyzer & analyzer, istream & input, set<string> & docs,
         auto row = fields(line);
         if (row.size() != 3 || row[0].empty() || row[1].empty() || excluded.count(row[0]))
             throw invalid_argument("invalid or overlapping news POS document");
-        docs.insert(row[0]);
+        const auto article = docs.emplace(row[0], docs.size()).first->second;
         istringstream labels(row[2]);
         Gold gold;
         size_t last = 0;
@@ -257,6 +258,7 @@ vector<Sample> collect(Analyzer & analyzer, istream & input, set<string> & docs,
             auto it = gold.find({ parts[i].start_byte, parts[i].end_byte });
             if (it == gold.end()) return;
             sample.gold = it->second;
+            sample.article = article;
             samples.push_back(move(sample));
         });
     }
@@ -328,6 +330,31 @@ int threshold(vector<pair<int, int>> & rows) {
     return selected;
 }
 
+using Transition = pair<int, int>;
+using Votes = map<Transition, vector<news_calibration::Vote>>;
+
+Votes heldout_predictions(const vector<Sample> & samples, size_t documents) {
+    vector<size_t> counts(documents);
+    for (const auto & sample : samples) ++counts.at(sample.article);
+    auto group = news_calibration::assign(counts);
+    Votes votes;
+    for (size_t fold = 0; fold < news_calibration::folds; ++fold) {
+        vector<Sample> training;
+        for (const auto & sample : samples)
+            if (group[sample.article] != fold) training.push_back(sample);
+        cerr << "news-fold " << fold << ' ' << training.size() << ' ' << samples.size() - training.size() << '\n';
+        auto weights = fit_scores<count_tags, buckets>(training);
+        for (const auto & sample : samples) {
+            if (group[sample.article] != fold) continue;
+            auto [tag, gap] = predict(weights, sample);
+            if (gap > 0)
+                votes[{sample.original, tag}].push_back(
+                    {gap, int(tag == sample.gold) - int(sample.original == sample.gold), fold});
+        }
+    }
+    return votes;
+}
+
 void fit_boundaries(SplitData & fit, const SplitData & dev, ostream & model) {
     if (fit.gaps.empty() || dev.gaps.empty()) throw invalid_argument("missing news boundary examples");
     CutWeights cuts;
@@ -360,18 +387,26 @@ void train_news_pos(const Options & opts, istream & training, istream & validati
 }
 
 void train_news_pos(const Options & opts, istream & training, istream & validation, ostream & model, bool boundaries) {
+    train_news_pos(opts, training, validation, model, boundaries, false);
+}
+
+void train_news_pos(const Options & opts, istream & training, istream & validation, ostream & model,
+                    bool boundaries, bool crossfit) {
     if (opts.language != "ar") throw invalid_argument("news POS requires Arabic");
     Config cfg;
     cfg.runtime = opts;
     Analyzer analyzer(cfg);
-    set<string> docs, reserved;
+    map<string, size_t> docs, reserved;
     SplitData train_split, dev_split;
     auto fit = collect(analyzer, training, docs, {}, boundaries ? &train_split : nullptr);
     auto dev = collect(analyzer, validation, reserved, docs, boundaries ? &dev_split : nullptr);
     cerr << "news-samples " << fit.size() << ' ' << dev.size() << ' ' << docs.size() << ' ' << reserved.size() << '\n';
+    Votes votes;
+    if (crossfit) votes = heldout_predictions(fit, docs.size());
     auto quantized = fit_scores<count_tags, buckets>(fit);
     // Calibrate the actual integer scores and keep equal margins together.
-    map<pair<int, int>, vector<pair<int, int>>> changes;
+    map<Transition, vector<pair<int, int>>> changes;
+    for (const auto & item : votes) changes.try_emplace(item.first);
     for (auto & e : dev) {
         auto [tag, gap] = predict(quantized, e);
         if (gap > 0) changes[{ e.original, tag }].push_back({ gap, int(tag == e.gold) - int(e.original == e.gold) });
@@ -379,6 +414,11 @@ void train_news_pos(const Options & opts, istream & training, istream & validati
     model << (boundaries ? split_header : header) << '\n';
     for (auto & [key, rows] : changes) {
         int cutoff = threshold(rows);
+        if (crossfit) {
+            auto & evidence = votes[key];
+            for (auto [gap, gain] : rows) evidence.push_back({gap, gain, news_calibration::folds});
+            cutoff = news_calibration::extend(cutoff, evidence);
+        }
         if (cutoff) model << "M " << tags[key.first] << ' ' << tags[key.second] << ' ' << cutoff << '\n';
     }
     for (const auto & [k, row] : quantized) {

@@ -24,7 +24,7 @@ int main(int argc, char ** argv) {
                    "crispnlp audit-words LANG GGUF CLITICS WORDS DEV.conllu [--word-backoff | --case-model FILE]\n"
                    "crispnlp train-name-net ar GGUF TRAIN.tsv VALID.tsv [--projectable] > MODEL\n"
                    "crispnlp pack-news-pos ar GGUF NEWS_POS OUTPUT.gguf\n"
-                   "crispnlp train-news-pos ar GGUF TRAIN.tsv VALID.tsv [--boundaries] > MODEL\n"
+                   "crispnlp train-news-pos ar GGUF TRAIN.tsv VALID.tsv [--boundaries] [--crossfit] > MODEL\n"
                    "crispnlp train-component-pos LANG GGUF CLITICS CALIBRATION.conllu > MODEL\n"
                    "crispnlp train-clitics LANG FIT.conllu > MODEL\n"
                    "crispnlp audit-clitics LANG GGUF MODEL DEV.conllu\n"
@@ -112,15 +112,20 @@ int main(int argc, char ** argv) {
         } else if (cmd == "pack-news-pos" && argc == 6) {
             if (lang != "ar") throw invalid_argument("pack-news-pos requires Arabic");
             pack_news_pos(argv[3], argv[4], argv[5]);
-        } else if (cmd == "train-news-pos" && (argc == 6 || argc == 7)) {
-            if (argc == 7 && string(argv[6]) != "--boundaries")
-                throw invalid_argument("invalid news boundary option");
+        } else if (cmd == "train-news-pos" && argc >= 6) {
+            bool boundaries = false, crossfit = false;
+            for (int i = 6; i < argc; ++i) {
+                string arg(argv[i]);
+                if (arg == "--boundaries" && !boundaries) boundaries = true;
+                else if (arg == "--crossfit" && !crossfit) crossfit = true;
+                else throw invalid_argument("unknown or repeated news training option");
+            }
             Options options;
             options.language = lang;
             options.model = argv[3];
             auto training = open_file(argv[4]);
             auto validation = open_file(argv[5]);
-            train_news_pos(options, training, validation, cout, argc == 7);
+            train_news_pos(options, training, validation, cout, boundaries, crossfit);
         } else if (cmd == "train-component-pos" && argc == 6) {
             Config cfg;
             cfg.runtime.language = lang;
