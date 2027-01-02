@@ -2,6 +2,7 @@
 #include "arabic.h"
 #include "clitics.h"
 #include "component_pos.h"
+#include "name_net.h"
 #include "words.h"
 #include "context.h"
 #include "joint.h"
@@ -92,6 +93,21 @@ size_t resolved_name(const Token & t, bool literal, const Mentions & mentions) {
     return index;
 }
 
+// One neural vote belongs to a written token. Project only when exactly
+// one component can carry the name, never onto a clitic or a second noun.
+size_t neural_name(const Token & t, bool literal) {
+    auto eligible = [](const string & pos) { return pos == "X" || pos == "NOUN" || pos == "ADJ"; };
+    if (!literal) return eligible(t.pos) ? 0 : string::npos;
+    size_t chosen = string::npos;
+    for (size_t j = 0; j < t.segment_pos.size(); ++j) {
+        if (!eligible(t.segment_pos[j])) continue;
+        if (chosen != string::npos || py_str::from_utf8(arabic_unpointed(t.segments[j])).size() < 2)
+            return string::npos;
+        chosen = j;
+    }
+    return chosen;
+}
+
 struct Trie {
     map<string, Trie> next;
     string label;
@@ -115,12 +131,19 @@ struct Analyzer::Impl {
     unique_ptr<LemmaModel> lemma;
     Trie ruler;
     unique_ptr<EntityModel> sequence;
+    unique_ptr<NameNet> name_net;
     bool resolve_names = false;
     const bool extensions = !core_env::explicitly_off("CRISPNLP_EXTENSIONS");
     explicit Impl(const Config & cfg) : lang(cfg.runtime.language), pipeline(cfg.runtime), morph(lang) {
-        if (cfg.resolve_names && lang != "ar") throw invalid_argument("name resolution requires Arabic");
+        if ((cfg.resolve_names || !cfg.name_model.empty()) && lang != "ar")
+            throw invalid_argument("name resolution requires Arabic");
         if (!extensions) return;
         resolve_names = cfg.resolve_names;
+        if (!cfg.name_model.empty()) {
+            auto input = open_file(cfg.name_model);
+            name_net = make_unique<NameNet>();
+            name_net->load(input);
+        }
         if (!cfg.pos_model.empty() && !core_env::explicitly_off("CRISPNLP_POS")) {
             auto input = open_file(cfg.pos_model);
             string header;
@@ -226,6 +249,7 @@ struct Analyzer::Impl {
         auto & doc = out.native;
         auto & tokens = doc.tokens;
         const auto mentions = name_spans(doc, resolve_names);
+        if (name_net) out.name_candidates = name_net->predict(doc);
         vector<string> forms;
         for (auto & t : tokens) forms.push_back(key(t.text, lang));
         out.children.resize(tokens.size());
@@ -238,6 +262,9 @@ struct Analyzer::Impl {
                 if (tagger && t.pos != "PUNCT" && t.pos != "SYM") predicted = tagger->tag(lang, t.text, left, right);
                 if (predicted.empty() && t.pos == "X" && !mentions.empty() &&
                     resolved_name(t, literal_components(t), mentions) != string::npos)
+                    predicted = "PROPN";
+                if (predicted.empty() && resolve_names && name_net && out.name_candidates[i] &&
+                    neural_name(t, literal_components(t)) != string::npos)
                     predicted = "PROPN";
                 auto & pos = predicted.empty() ? t.pos : predicted;
                 auto r = morph.predict(t.text, pos, i == s.begin ? "^" : out.upos(i - 1), left, right);
@@ -393,7 +420,9 @@ vector<Component> Document::components(ComponentMode mode) const {
         const bool literal = literal_components(t);
         size_t cursor = t.start;
         const size_t pieces = literal ? parts.size() : 1;
-        const auto name = names ? resolved_name(t, literal, mentions) : string::npos;
+        auto name = names ? resolved_name(t, literal, mentions) : string::npos;
+        if (names && name == string::npos && !name_candidates.empty() && name_candidates.at(i))
+            name = neural_name(t, literal);
         for (size_t j = 0; j < pieces; ++j) {
             const auto & text = literal ? parts[j] : t.text;
             const auto & tag = literal ? t.segment_pos[j] : t.pos;

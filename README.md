@@ -570,6 +570,26 @@ Use `ArabicArticlesAndNames` for the combination of `--split-articles`
 and `--resolve-names`. The [paired results](validation/names/README.md)
 show how the choice of tagset affects the scores.
 
+#### Add contextual evidence for Arabic names
+
+The [optional neural name model](validation/name-net/README.md) uses
+the general Arabic GGUF. It can propose a proper name even when both
+existing POS taggers miss it. Build the additional file using the
+[standalone recipe](validation/name-net/README.md#reproduce).
+
+```sh
+build/crispnlp analyze ar --model inputs/ar.gguf --resolve-names \
+  --name-model out/name-net/ar.names --format conllu 'سافر محمد من دمشق إلى بغداد.'
+```
+
+In C++, set `cfg.name_model` before constructing the analyzer. Use
+`cfg.resolve_names = true` for written readings or request
+`doc.components(crispnlp::ComponentMode::ArabicNames)` for literal spans.
+The general GGUF and this file suffice. Learned clitic splits remain
+optional. The CLI requires `--resolve-names` with `--name-model`.
+Keep name resolution off for annotation conventions such as PADT
+that assign X to many names.
+
 #### Read selected time and place expressions as nouns
 
 For an Arabic annotation scheme that treats a word such as `قبل` in

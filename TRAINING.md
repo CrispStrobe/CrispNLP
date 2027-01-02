@@ -785,6 +785,40 @@ is the first, middle or last part of a group or stands alone. The
 [paired reports](validation/clitics/README.md) compare keeping tokens
 intact, exact spelling lookup and learned decisions on identical text.
 
+## Arabic neural name model
+
+The [reproduction recipe](validation/name-net/README.md#reproduce)
+prepares screened training and validation TSV files and runs the
+C++ trainer. For your own annotated data, use separate documents
+for each split and keep evaluation passages out of both.
+
+```sh
+build/crispnlp train-name-net ar inputs/ar.gguf train.tsv val.tsv > custom.names
+build/crispnlp analyze ar --model inputs/ar.gguf --resolve-names \
+  --name-model custom.names --format components 'كتبت ليلى عن تونس.'
+```
+
+Each UTF-8 input line contains four tab-separated fields without a header.
+
+| Field | Values |
+| --- | --- |
+| Document ID | Nonempty identifier shared by all sentences of one document |
+| Sample flag | 1 includes the sentence in the neural fit or validation. A training row with 0 contributes only to the spelling index. |
+| Labels | One character per word. Use 1 for a positive, 0 for a negative and ? to skip the word. |
+| Text | Original word spellings separated by one ASCII space |
+
+For example, this row labels the first and third words as names.
+
+```text
+article-1	1	101	ليلى زارت تونس
+```
+
+The trainer uses labels only at exact written word intervals. The
+validation file sets separate thresholds for unknown tags and for
+common nouns or adjectives. Use the same GGUF at training and inference.
+A model can contain source spellings and counts. Keep attribution and
+the applicable source terms with any shared model.
+
 ## Component POS calibration
 
 Use a separate labelled CoNLL-U sample for calibration. Exclude test

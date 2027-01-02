@@ -1,5 +1,6 @@
 #include "crispnlp/document.h"
 #include "component_pos.h"
+#include "name_net.h"
 #include "core/json_value.h"
 #include <iostream>
 #include <sstream>
@@ -19,6 +20,29 @@ template <class F> void rejects(F f) {
 }
 int main(int argc, char ** argv) {
     check(argc == 2);
+    {
+        Document doc;
+        auto & t = doc.native.tokens.emplace_back();
+        doc.native.text = t.text = "ومصر";
+        t.end = t.text.size();
+        t.pos = "NOUN";
+        t.segments = {"و", "مصر"};
+        t.segment_pos = {"CCONJ", "NOUN"};
+        doc.name_candidates = {true};
+        auto parts = doc.components(ComponentMode::ArabicNames);
+        check(parts[0].upos == "CCONJ" && parts[1].upos == "PROPN" && parts[1].start_byte == 2);
+        check(doc.components()[1].upos == "NOUN" && t.pos == "NOUN");
+        t.segment_pos[0] = "X";
+        check(doc.components(ComponentMode::ArabicNames)[1].upos == "NOUN");
+        t.segments.clear();
+        check(doc.components(ComponentMode::ArabicNames)[0].upos == "PROPN");
+        t.pos = "VERB";
+        check(doc.components(ComponentMode::ArabicNames)[0].upos == "VERB");
+        for (string body : {"wrong", "CrispNLP-name-net-1 ar\n0.5 0.6", "CrispNLP-name-net-1 ar\n-1 0.5"}) {
+            istringstream invalid(body);
+            rejects([&] { NameNet().load(invalid); });
+        }
+    }
     {
         Document doc;
         auto & t = doc.native.tokens.emplace_back();

@@ -49,6 +49,7 @@ struct Document {
     // Optional ordered words per original token. Restored letters have no independent byte offsets.
     std::vector<std::vector<AnalyzedWord>> words;
     std::shared_ptr<const ComponentPos> component_pos;
+    std::vector<bool> name_candidates; // Optional word-level predictions. Read only in ArabicNames mode.
     // Native uses literal components when fully tagged, otherwise the written token.
     // For Arabic input only, ArabicArticles can separate a written DET from a nominal.
     // ArabicNames projects one unknown component to PROPN using native PER or LOC evidence.
@@ -76,6 +77,7 @@ struct Config {
     std::string case_model; // Optional case correction on expanded Arabic words.
     std::string fallback_inflections; // Consult only when the primary pack has no candidates.
     bool resolve_names = false; // Arabic surface readings only. Component views have their own flags.
+    std::string name_model; // Additional Arabic PROPN proposals for the requested name view.
     std::string component_pos_model; // Only used with ComponentMode::LearnedSplits.
 };
 
@@ -99,6 +101,7 @@ void export_words(const Config & cfg, std::istream & corpus, std::ostream & outp
 void compare_words(const Config & cfg, std::istream & corpus, std::istream & peer, std::ostream & output,
                    bool review = false);
 void audit_words(const Config & cfg, std::istream & gold, std::ostream & report);
+void train_name_net(const Options &, std::istream &, std::istream &, std::ostream &);
 void train_component_pos(const Config &, std::istream &, std::ostream &);
 void train_clitics(const std::string & language, std::istream & input, std::ostream & output);
 void audit_clitics(const Config & cfg, std::istream & gold, std::ostream & report);

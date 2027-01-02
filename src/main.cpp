@@ -15,13 +15,14 @@ int main(int argc, char ** argv) {
                    "[--word-backoff | --case-model FILE]]]\n"
                    "    [--entities TSV] [--entity-model FILE] [--threads N] [--diacritizer GGUF] [--manifest FILE "
                    "--sha256 HASH]\n"
-                   "    [--format json|native|components|conllu|expanded] [--learned-splits [--component-pos FILE]] [--split-articles] [--resolve-names] [--nominal-adverbs] [--lines] [--] [TEXT]\n"
+                   "    [--format json|native|components|conllu|expanded] [--learned-splits [--component-pos FILE]] [--split-articles] [--resolve-names [--name-model FILE]] [--nominal-adverbs] [--lines] [--] [TEXT]\n"
                    "crispnlp train-case ar FIT.conllu > MODEL\n"
                    "crispnlp train-words LANG FIT.conllu > MODEL\n"
                    "crispnlp export-words LANG GGUF CLITICS INPUT.conllu\n"
                    "crispnlp compare-words LANG GGUF CLITICS WORDS INPUT.conllu PEER.conllu [--review] [--case-model "
                    "FILE]\n"
                    "crispnlp audit-words LANG GGUF CLITICS WORDS DEV.conllu [--word-backoff | --case-model FILE]\n"
+                   "crispnlp train-name-net ar GGUF TRAIN.tsv VALID.tsv > MODEL\n"
                    "crispnlp train-component-pos LANG GGUF CLITICS CALIBRATION.conllu > MODEL\n"
                    "crispnlp train-clitics LANG FIT.conllu > MODEL\n"
                    "crispnlp audit-clitics LANG GGUF MODEL DEV.conllu\n"
@@ -97,6 +98,13 @@ int main(int argc, char ** argv) {
                 compare_words(cfg, gold, peer, cout, review);
             } else
                 audit_words(cfg, gold, cout);
+        } else if (cmd == "train-name-net" && argc == 6) {
+            Options options;
+            options.language = lang;
+            options.model = argv[3];
+            auto training = open_file(argv[4]);
+            auto validation = open_file(argv[5]);
+            train_name_net(options, training, validation, cout);
         } else if (cmd == "train-component-pos" && argc == 6) {
             Config cfg;
             cfg.runtime.language = lang;
@@ -315,6 +323,8 @@ int main(int argc, char ** argv) {
                     cfg.component_pos_model = value();
                 else if (arg == "--learned-splits")
                     view = view | ComponentMode::LearnedSplits;
+                else if (arg == "--name-model")
+                    cfg.name_model = value();
                 else if (arg == "--resolve-names")
                     view = view | ComponentMode::ArabicNames;
                 else if (arg == "--nominal-adverbs")
@@ -339,6 +349,8 @@ int main(int argc, char ** argv) {
             if (cfg.joint_retag && cfg.joint_model.empty())
                 throw invalid_argument("--joint-retag requires --joint-model");
             const auto enabled = [view](ComponentMode flag) { return (view | flag) == view; };
+            if (!cfg.name_model.empty() && !enabled(ComponentMode::ArabicNames))
+                throw invalid_argument("--name-model requires --resolve-names");
             if (!cfg.component_pos_model.empty() && !enabled(ComponentMode::LearnedSplits))
                 throw invalid_argument("--component-pos requires --learned-splits");
             if (enabled(ComponentMode::LearnedSplits) &&

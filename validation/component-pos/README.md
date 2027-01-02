@@ -50,7 +50,7 @@ The diagnostic ceiling gives the best possible joint F1 with an oracle choosing 
 
 ## Reproduce
 
-Use the [build and evaluation setup](../learned-splits/README.md#reproduce) from this change. Use the same evaluation tools, models and Python environment. Run the following in a fresh checkout after reviewing the data terms. Each recipe recreates the auxiliary model and checks it against its archived digest. Only aggregate outputs are tracked. Keep the PADT model and calibration files outside public archives.
+For byte-identical receipts use [36c2072](https://github.com/CrispStrobe/CrispNLP/tree/36c207237cdac38e425f582de392e10aeb3c0f87), since the comparison records the runtime source digest. Use the [build and evaluation setup](../learned-splits/README.md#reproduce) from this change. Use the same evaluation tools, models and Python environment. Run the following in a fresh checkout after reviewing the data terms. Each recipe recreates the auxiliary model and checks it against its archived digest. Only aggregate outputs are tracked. Keep the PADT model and calibration files outside public archives.
 
 ```sh
 set -eu
