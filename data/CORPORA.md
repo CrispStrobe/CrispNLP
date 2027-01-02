@@ -44,6 +44,18 @@ Review the [source terms](https://github.com/UniversalDependencies/UD_Arabic-PAD
 before opting in. The recipe excludes overlapping training passages,
 learns new parameters and reports aggregate development counts.
 
+## Reviewed Arabic news POS
+
+The [optional component classifier](../validation/news-pos/README.md)
+uses the Israeli Association of Human Language Technologies
+[Arabic morphology corpus](https://github.com/IAHLT/Arabic-Morphology-IAHLT/tree/2ce98cc1671ceac70e6db0af37068f3ca393e64c)
+under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+The recipe aligns component labels to original sentence bytes, combines
+adjacent definite articles with nominal targets and masks disputed tags.
+It fits a separate research model. The distribution contains no source
+text, prepared labels or weights from this corpus. Keep derived files
+separate from public general-purpose releases.
+
 ## Separate local Arabic evaluation
 
 No download includes QuranMorph or any parameters trained on it.

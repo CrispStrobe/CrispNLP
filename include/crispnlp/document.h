@@ -32,6 +32,7 @@ enum class ComponentMode : unsigned {
     ArabicPudTags = 16,
     ArabicNamesWithOrganizations = 32 | ArabicNames,
     ArabicNominalContext = 64,
+    ArabicNewsPos = 128,
     ArabicPudContext = ArabicNominalContext | ArabicPudTags,
 };
 
@@ -45,6 +46,7 @@ struct Component {
 };
 
 class ComponentPos;
+class NewsPos;
 struct Document {
     Doc native;
     std::vector<Reading> readings;
@@ -54,6 +56,7 @@ struct Document {
     std::vector<std::vector<AnalyzedWord>> words;
     std::shared_ptr<const ComponentPos> component_pos;
     std::vector<bool> name_candidates; // Optional word-level predictions. Read only in ArabicNames mode.
+    std::shared_ptr<const NewsPos> news_pos;
     // Native uses literal components when fully tagged, otherwise the written token.
     // For Arabic input only, ArabicArticles can separate a written DET from a nominal.
     // ArabicNames projects one unknown component to PROPN using native PER or LOC evidence.
@@ -64,6 +67,7 @@ struct Document {
     // ArabicPudTags applies selected PUD conventions to final Arabic component tags.
     // ArabicNominalContext considers adjacent words and predicted grammatical roles.
     // ArabicPudContext combines this with ArabicPudTags, including the copula guard.
+    // ArabicNewsPos applies supervised corrections on unchanged native intervals.
     // All views use the original UTF-8 bytes.
     std::vector<Component> components(ComponentMode mode = ComponentMode::Native) const;
     std::string components_json(ComponentMode mode = ComponentMode::Native) const;
@@ -91,6 +95,7 @@ struct Config {
     bool pud_tags = false; // Written Arabic readings. Components use ComponentMode::ArabicPudTags.
     bool include_organizations = false; // Extend Arabic name resolution to ORG in written readings.
     bool nominal_context = false; // Independent of pud_tags. Enables its copula guard when combined.
+    std::string news_pos_model; // ArabicNewsPos only, trained on labeled literal components.
 };
 
 class Analyzer {
@@ -116,6 +121,7 @@ void audit_words(const Config & cfg, std::istream & gold, std::ostream & report)
 void train_name_net(const Options &, std::istream &, std::istream &, std::ostream &);
 // Limit validation decisions to word readings the native partition can accept.
 void train_name_net(const Options &, std::istream &, std::istream &, std::ostream &, bool projectable);
+void train_news_pos(const Options &, std::istream &, std::istream &, std::ostream &);
 void train_component_pos(const Config &, std::istream &, std::ostream &);
 void train_clitics(const std::string & language, std::istream & input, std::ostream & output);
 void audit_clitics(const Config & cfg, std::istream & gold, std::ostream & report);

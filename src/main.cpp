@@ -15,7 +15,7 @@ int main(int argc, char ** argv) {
                    "[--word-backoff | --case-model FILE]]]\n"
                    "    [--entities TSV] [--entity-model FILE] [--threads N] [--diacritizer GGUF] [--manifest FILE "
                    "--sha256 HASH]\n"
-                   "    [--format json|native|components|conllu|expanded] [--learned-splits [--component-pos FILE]] [--split-articles] [--resolve-names[=per-loc-org] [--name-model FILE]] [--nominal-adverbs] [--nominal-context] [--pud-tags[=context]] [--lines] [--] [TEXT]\n"
+                   "    [--format json|native|components|conllu|expanded] [--learned-splits [--component-pos FILE]] [--news-pos FILE] [--split-articles] [--resolve-names[=per-loc-org] [--name-model FILE]] [--nominal-adverbs] [--nominal-context] [--pud-tags[=context]] [--lines] [--] [TEXT]\n"
                    "crispnlp train-case ar FIT.conllu > MODEL\n"
                    "crispnlp train-words LANG FIT.conllu > MODEL\n"
                    "crispnlp export-words LANG GGUF CLITICS INPUT.conllu\n"
@@ -23,6 +23,7 @@ int main(int argc, char ** argv) {
                    "FILE]\n"
                    "crispnlp audit-words LANG GGUF CLITICS WORDS DEV.conllu [--word-backoff | --case-model FILE]\n"
                    "crispnlp train-name-net ar GGUF TRAIN.tsv VALID.tsv [--projectable] > MODEL\n"
+                   "crispnlp train-news-pos ar GGUF TRAIN.tsv VALID.tsv > MODEL\n"
                    "crispnlp train-component-pos LANG GGUF CLITICS CALIBRATION.conllu > MODEL\n"
                    "crispnlp train-clitics LANG FIT.conllu > MODEL\n"
                    "crispnlp audit-clitics LANG GGUF MODEL DEV.conllu\n"
@@ -107,6 +108,13 @@ int main(int argc, char ** argv) {
             auto training = open_file(argv[4]);
             auto validation = open_file(argv[5]);
             train_name_net(options, training, validation, cout, argc == 7);
+        } else if (cmd == "train-news-pos" && argc == 6) {
+            Options options;
+            options.language = lang;
+            options.model = argv[3];
+            auto training = open_file(argv[4]);
+            auto validation = open_file(argv[5]);
+            train_news_pos(options, training, validation, cout);
         } else if (cmd == "train-component-pos" && argc == 6) {
             Config cfg;
             cfg.runtime.language = lang;
@@ -321,7 +329,10 @@ int main(int argc, char ** argv) {
                     o.sha256 = value();
                 else if (arg == "--format")
                     format = value();
-                else if (arg == "--component-pos")
+                else if (arg == "--news-pos") {
+                    cfg.news_pos_model = value();
+                    view = view | ComponentMode::ArabicNewsPos;
+                } else if (arg == "--component-pos")
                     cfg.component_pos_model = value();
                 else if (arg == "--learned-splits")
                     view = view | ComponentMode::LearnedSplits;
@@ -361,6 +372,9 @@ int main(int argc, char ** argv) {
             const auto enabled = [view](ComponentMode flag) { return (view | flag) == view; };
             if (!cfg.name_model.empty() && !enabled(ComponentMode::ArabicNames))
                 throw invalid_argument("--name-model requires --resolve-names");
+            if (enabled(ComponentMode::ArabicNewsPos) &&
+                (cfg.news_pos_model.empty() || lang != "ar" || format != "components"))
+                throw invalid_argument("--news-pos requires Arabic, a model and --format components");
             if (!cfg.component_pos_model.empty() && !enabled(ComponentMode::LearnedSplits))
                 throw invalid_argument("--component-pos requires --learned-splits");
             if (enabled(ComponentMode::LearnedSplits) &&

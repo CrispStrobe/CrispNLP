@@ -3,6 +3,7 @@
 #include "clitics.h"
 #include "component_pos.h"
 #include "name_net.h"
+#include "news_pos.h"
 #include "words.h"
 #include "context.h"
 #include "joint.h"
@@ -231,6 +232,7 @@ struct Analyzer::Impl {
     unique_ptr<JointModel> joint;
     unique_ptr<Clitics> clitics;
     shared_ptr<const ComponentPos> component_pos;
+    shared_ptr<const NewsPos> news_pos;
     unique_ptr<WordModel> words;
     bool word_backoff = false;
     unique_ptr<Selector> selector;
@@ -246,7 +248,14 @@ struct Analyzer::Impl {
         if ((cfg.resolve_names || cfg.include_organizations || !cfg.name_model.empty()) && lang != "ar")
             throw invalid_argument("name resolution requires Arabic");
         if ((cfg.pud_tags || cfg.nominal_context) && lang != "ar") throw invalid_argument("Arabic tag conventions require Arabic");
+        if (!cfg.news_pos_model.empty() && lang != "ar") throw invalid_argument("news POS requires Arabic");
         if (!extensions) return;
+        if (!cfg.news_pos_model.empty()) {
+            auto input = open_file(cfg.news_pos_model);
+            auto model = make_shared<NewsPos>();
+            model->load(input);
+            news_pos = move(model);
+        }
         nominal_context = cfg.nominal_context;
         pud_tags = cfg.pud_tags;
         organizations = cfg.include_organizations;
@@ -468,6 +477,7 @@ struct Analyzer::Impl {
                     out.entities.push_back({ i, j, e.label });
             }
         out.component_pos = component_pos;
+        out.news_pos = news_pos;
         if (clitics) clitics->apply(out, Clitics::Mode::Context, words.get(), word_backoff);
         sort(out.entities.begin(), out.entities.end(), [](auto & a, auto & b) { return a.begin < b.begin; });
     }
@@ -560,6 +570,7 @@ vector<Component> Document::components(ComponentMode mode) const {
     const bool pud_tags = enabled(ComponentMode::ArabicPudTags);
     const bool contextual = enabled(ComponentMode::ArabicNominalContext);
     if (pud_tags || contextual) project_context(native, result, pud_tags, contextual);
+    if (enabled(ComponentMode::ArabicNewsPos) && news_pos) news_pos->apply(*this, result);
     for (auto i : force_noun) result[i].upos = "NOUN";
     return result;
 }

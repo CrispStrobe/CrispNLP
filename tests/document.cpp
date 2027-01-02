@@ -1,6 +1,7 @@
 #include "crispnlp/document.h"
 #include "component_pos.h"
 #include "name_net.h"
+#include "news_pos.h"
 #include "core/json_value.h"
 #include <iostream>
 #include <sstream>
@@ -20,6 +21,37 @@ template <class F> void rejects(F f) {
 }
 int main(int argc, char ** argv) {
     check(argc == 2);
+    {
+        Document doc;
+        auto & t = doc.native.tokens.emplace_back();
+        doc.native.text = t.text = "تونس";
+        t.end = t.text.size();
+        t.pos = "X";
+        doc.native.sentences.push_back({0,1});
+        auto model = make_shared<NewsPos>();
+        const string header = "CrispNLP-news-pos-1 ar\n";
+        // Only the bias feature has a nonzero score.
+        const string scores = "W " + to_string(((2166136261u ^ 'b') * 16777619u) % 65536) +
+                              " 0 0 0 0 0 0 0 0 0 0 0 5 0 0 0 0 0\n";
+        const string rule = "M X PROPN 5\n";
+        istringstream valid(header+rule+scores+"END\n");
+        model->load(valid);
+        doc.news_pos = model;
+        auto mode = ComponentMode::ArabicNewsPos;
+        check(doc.components(mode)[0].upos == "PROPN" && doc.components()[0].upos == "X");
+        doc.words = {{{"تو","X",{},{}},{"نس","X",{},{}}}};
+        auto parts = doc.components(mode | ComponentMode::LearnedSplits);
+        check(parts.size() == 2 && parts[0].upos == "X" && parts[1].upos == "X");
+        for (auto body : {rule, rule+scores, scores+scores+"END\n", rule+rule+scores+"END\n",
+                          "M X BAD 2\n"+scores+"END\n", scores+"END\n!", string("W 1 4\nEND\n")}) {
+            istringstream invalid(header+body);
+            rejects([&] { model->load(invalid); });
+        }
+        check(doc.components(mode)[0].upos == "PROPN");
+        istringstream high(header+"M X PROPN 6\n"+scores+"END\n");
+        model->load(high);
+        check(doc.components(mode)[0].upos == "X");
+    }
     {
         Document doc;
         auto add = [&](string text, string tag) {
