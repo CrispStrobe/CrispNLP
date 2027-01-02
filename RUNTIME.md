@@ -87,3 +87,11 @@ printf '%s  combined.json\n' 09641b516978119bac0e9264301ee0b76f9d8cdf457623ef907
 The opt-in `--learned-splits` view uses the existing Arabic or Hebrew expansion model. A different partition is accepted only when it maps back to the original bytes. Native tags are preserved on unchanged partitions. The [paired results and reproduction steps](validation/learned-splits/README.md) include all five panels and the hashes of both auxiliary models.
 
 On hosted CPU, both builds passed all 14 contract tests, the component and fallback CLI checks and the five native JSON comparisons. The second build also ran the new Arabic and Hebrew CLI cases for this mode, including restored letters and disabled clitic processing. The Arabic fit retained 5,879 training sentences. The modern Hebrew fit reproduced the archived model checksum. Neither general GGUF changed.
+
+## Optional component POS calibration, 2 January 2027
+
+The [C++ selector](validation/component-pos/README.md) chooses between existing POS tags on identical component partitions. It reads a separate model alongside the clitic model. Omit `--component-pos` for the previous behavior. Written POS, expanded forms and native GGUF files are unchanged.
+
+The hosted CPU build passed all 14 contract tests, component CLI checks and the CrispFolio fallback test. Native JSON matched in Latin, Ancient Greek, Hebrew, Arabic and Persian. Tests cover insufficient support, a more specific veto, wrong-language and truncated models, restored spellings, and the precedence of name and nominal readings.
+
+The first exploratory run used complete development sets. The reported run separately screened calibration against test text and deduplicated it before fitting. Across 2,171 test sentences the scorer verified every component field except the proposed tag, reproduced all prior baseline counts and confirmed each changed tag in the corresponding expanded model output. Net correct tags increased by 40 on PADT, 16 on PUD and 201 on HTB. The PUD paired interval includes zero.

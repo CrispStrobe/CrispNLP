@@ -18,6 +18,7 @@ struct Span {
 
 struct AnalyzedWord {
     std::string form, upos, lemma, feats;
+    bool dictionary_tag = false; // Exact form or contextual choice among known analyses.
 };
 
 // Combine independent, opt-in conventions with |. Native is the identity.
@@ -39,6 +40,7 @@ struct Component {
     std::string text, upos;
 };
 
+class ComponentPos;
 struct Document {
     Doc native;
     std::vector<Reading> readings;
@@ -46,6 +48,7 @@ struct Document {
     std::vector<std::vector<size_t>> children;
     // Optional ordered words per original token. Restored letters have no independent byte offsets.
     std::vector<std::vector<AnalyzedWord>> words;
+    std::shared_ptr<const ComponentPos> component_pos;
     // Native uses literal components when fully tagged, otherwise the written token.
     // For Arabic input only, ArabicArticles can separate a written DET from a nominal.
     // ArabicNames projects one unknown component to PROPN using native PER or LOC evidence.
@@ -73,6 +76,7 @@ struct Config {
     std::string case_model; // Optional case correction on expanded Arabic words.
     std::string fallback_inflections; // Consult only when the primary pack has no candidates.
     bool resolve_names = false; // Arabic surface readings only. Component views have their own flags.
+    std::string component_pos_model; // Only used with ComponentMode::LearnedSplits.
 };
 
 class Analyzer {
@@ -95,6 +99,7 @@ void export_words(const Config & cfg, std::istream & corpus, std::ostream & outp
 void compare_words(const Config & cfg, std::istream & corpus, std::istream & peer, std::ostream & output,
                    bool review = false);
 void audit_words(const Config & cfg, std::istream & gold, std::ostream & report);
+void train_component_pos(const Config &, std::istream &, std::ostream &);
 void train_clitics(const std::string & language, std::istream & input, std::ostream & output);
 void audit_clitics(const Config & cfg, std::istream & gold, std::ostream & report);
 

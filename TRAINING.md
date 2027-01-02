@@ -785,6 +785,31 @@ is the first, middle or last part of a group or stands alone. The
 [paired reports](validation/clitics/README.md) compare keeping tokens
 intact, exact spelling lookup and learned decisions on identical text.
 
+## Component POS calibration
+
+Use a separate labelled CoNLL-U sample for calibration. Exclude test
+sentences and near-duplicates before fitting either the clitic model or
+the selector. Keep the same language, GGUF, clitic model and annotation
+convention at inference. The C++ command expects `ar` or `he`. For
+example, after training a custom Arabic clitic model and preparing
+a separate `calibration.conllu`, run the following.
+
+```sh
+build/crispnlp train-component-pos ar inputs/ar.gguf out/local/custom.clitics \
+  calibration.conllu > out/local/custom.component-pos
+build/crispnlp analyze ar --model inputs/ar.gguf --format components --learned-splits \
+  --clitic-model out/local/custom.clitics --component-pos out/local/custom.component-pos \
+  'كتب الطالب رسالة.'
+```
+
+Training reports sentence and disagreement counts and the net fixes
+on each calibration half to standard error. The output file can contain
+no accepted rules when no setting passes both calibration checks. Its
+header checks the language. Keep source and model digests with the
+file to identify the matching inputs. See the [paired comparison](validation/component-pos/README.md)
+for the screened Arabic and Hebrew recipes. Calibration can store
+source spellings. Apply the source terms to the fitted artifact.
+
 ## Word readings
 
 Run the [clitic recipe](#arabic-and-hebrew-clitics) for the same

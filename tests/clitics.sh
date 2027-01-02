@@ -70,3 +70,10 @@ if "$cli" analyze he --clitic-model broken 'בבית'; then exit 1; fi
 if "$cli" "${args[@]}" --learned-splits --format json "$text"; then exit 1; fi
 if "$cli" analyze ar --format components --learned-splits "$text"; then exit 1; fi
 if CRISPNLP_CLITICS=0 "$cli" "${args[@]}" --format components --learned-splits "$text"; then exit 1; fi
+
+# A small calibration without sufficient support must preserve every byte.
+"$cli" train-component-pos ar '' ar train > choices
+"$cli" "${args[@]}" --format components --learned-splits "$text" > initial
+"$cli" "${args[@]}" --format components --learned-splits --component-pos choices "$text" | cmp initial -
+if "$cli" "${args[@]}" --format components --component-pos choices "$text"; then exit 1; fi
+if "$cli" analyze he --clitic-model he --format components --learned-splits --component-pos choices 'בבית'; then exit 1; fi

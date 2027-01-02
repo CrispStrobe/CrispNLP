@@ -15,13 +15,14 @@ int main(int argc, char ** argv) {
                    "[--word-backoff | --case-model FILE]]]\n"
                    "    [--entities TSV] [--entity-model FILE] [--threads N] [--diacritizer GGUF] [--manifest FILE "
                    "--sha256 HASH]\n"
-                   "    [--format json|native|components|conllu|expanded] [--learned-splits] [--split-articles] [--resolve-names] [--nominal-adverbs] [--lines] [--] [TEXT]\n"
+                   "    [--format json|native|components|conllu|expanded] [--learned-splits [--component-pos FILE]] [--split-articles] [--resolve-names] [--nominal-adverbs] [--lines] [--] [TEXT]\n"
                    "crispnlp train-case ar FIT.conllu > MODEL\n"
                    "crispnlp train-words LANG FIT.conllu > MODEL\n"
                    "crispnlp export-words LANG GGUF CLITICS INPUT.conllu\n"
                    "crispnlp compare-words LANG GGUF CLITICS WORDS INPUT.conllu PEER.conllu [--review] [--case-model "
                    "FILE]\n"
                    "crispnlp audit-words LANG GGUF CLITICS WORDS DEV.conllu [--word-backoff | --case-model FILE]\n"
+                   "crispnlp train-component-pos LANG GGUF CLITICS CALIBRATION.conllu > MODEL\n"
                    "crispnlp train-clitics LANG FIT.conllu > MODEL\n"
                    "crispnlp audit-clitics LANG GGUF MODEL DEV.conllu\n"
                    "crispnlp train LANG TRAIN.conllu > MODEL\n"
@@ -96,6 +97,13 @@ int main(int argc, char ** argv) {
                 compare_words(cfg, gold, peer, cout, review);
             } else
                 audit_words(cfg, gold, cout);
+        } else if (cmd == "train-component-pos" && argc == 6) {
+            Config cfg;
+            cfg.runtime.language = lang;
+            cfg.runtime.model = argv[3];
+            cfg.clitic_model = argv[4];
+            auto input = open_file(argv[5]);
+            train_component_pos(cfg, input, cout);
         } else if (cmd == "train-clitics" && argc == 4) {
             auto input = open_file(argv[3]);
             train_clitics(lang, input, cout);
@@ -303,6 +311,8 @@ int main(int argc, char ** argv) {
                     o.sha256 = value();
                 else if (arg == "--format")
                     format = value();
+                else if (arg == "--component-pos")
+                    cfg.component_pos_model = value();
                 else if (arg == "--learned-splits")
                     view = view | ComponentMode::LearnedSplits;
                 else if (arg == "--resolve-names")
@@ -329,6 +339,8 @@ int main(int argc, char ** argv) {
             if (cfg.joint_retag && cfg.joint_model.empty())
                 throw invalid_argument("--joint-retag requires --joint-model");
             const auto enabled = [view](ComponentMode flag) { return (view | flag) == view; };
+            if (!cfg.component_pos_model.empty() && !enabled(ComponentMode::LearnedSplits))
+                throw invalid_argument("--component-pos requires --learned-splits");
             if (enabled(ComponentMode::LearnedSplits) &&
                 (format != "components" || cfg.clitic_model.empty() || (lang != "ar" && lang != "he")))
                 throw invalid_argument("--learned-splits requires Arabic or Hebrew, --format components and --clitic-model");

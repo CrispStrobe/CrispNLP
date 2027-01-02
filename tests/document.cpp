@@ -1,4 +1,5 @@
 #include "crispnlp/document.h"
+#include "component_pos.h"
 #include "core/json_value.h"
 #include <iostream>
 #include <sstream>
@@ -18,6 +19,61 @@ template <class F> void rejects(F f) {
 }
 int main(int argc, char ** argv) {
     check(argc == 2);
+    {
+        Document doc;
+        auto & t = doc.native.tokens.emplace_back();
+        doc.native.text = t.text = "كتب";
+        t.end = t.text.size();
+        t.pos = "NOUN";
+        t.dep = "root";
+        doc.words = {{{t.text, "VERB", {}, {}, true}}};
+        const auto mode = ComponentMode::LearnedSplits;
+        ComponentPos::Labels labels{{{0, t.end}, "VERB"}};
+        vector<ComponentPos::Example> examples;
+        for (size_t i = 0; i < 16; ++i) ComponentPos::collect(doc, labels, i % 2, examples);
+        check(examples.size() == 16);
+        ostringstream fit;
+        ComponentPos::fit("ar", examples, fit);
+        auto selector = make_shared<ComponentPos>();
+        istringstream input(fit.str());
+        selector->load("ar", input);
+        doc.component_pos = selector;
+        check(doc.components(mode).at(0).upos == "VERB" && doc.components().at(0).upos == "NOUN");
+        check(doc.native.tokens[0].pos == "NOUN" && doc.words[0][0].upos == "VERB");
+        doc.words[0][0].dictionary_tag = false;
+        check(doc.components(mode)[0].upos == "NOUN");
+        doc.words[0][0].dictionary_tag = true;
+        doc.words[0][0].form = "الكتب";
+        check(doc.components(mode)[0].upos == "NOUN");
+        doc.words[0][0].form = t.text;
+        istringstream veto("CrispNLP-component-pos-1\tar\n+\tNOUN>VERB\n-\tNOUN>VERB/dep/root\nEND\n");
+        selector->load("ar", veto);
+        check(doc.components(mode)[0].upos == "NOUN");
+        t.dep = "obj";
+        check(doc.components(mode)[0].upos == "VERB");
+        for (string body : {"+\tNOUN>VERB\n", "bad\nEND\n", "END\nmore", "+\tNOUN>VERB\n+\tNOUN>VERB\nEND\n"}) {
+            istringstream invalid("CrispNLP-component-pos-1\tar\n" + body);
+            rejects([&] { selector->load("ar", invalid); });
+        }
+        // User-selected tag conventions take priority over model votes.
+        istringstream override_tags("CrispNLP-component-pos-1\tar\n+\tADP>VERB\n+\tX>VERB\n+\tPROPN>VERB\nEND\n");
+        selector->load("ar", override_tags);
+        t.pos = "ADP";
+        doc.native.text = t.text = doc.words[0][0].form = "قبل";
+        t.end = t.text.size();
+        check(doc.components(mode)[0].upos == "VERB");
+        check(doc.components(mode | ComponentMode::ArabicNominalAdverbs)[0].upos == "NOUN");
+        t.pos = "X";
+        doc.native.entities.push_back({0, t.end, "LOC"});
+        check(doc.components(mode)[0].upos == "VERB");
+        check(doc.components(mode | ComponentMode::ArabicNames)[0].upos == "PROPN");
+        istringstream wrong(fit.str());
+        rejects([&] { selector->load("he", wrong); });
+        for (auto & ex : examples) if (ex.fold) ex.change = -1;
+        ostringstream abstain;
+        ComponentPos::fit("ar", examples, abstain);
+        check(abstain.str() == "CrispNLP-component-pos-1\tar\nEND\n");
+    }
     {
         Config cfg;
         cfg.runtime.language = "fa";

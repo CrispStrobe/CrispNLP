@@ -58,7 +58,7 @@ The [Hebrew script](../../scripts/check_hebrew_splits.py) also checks the [UD He
 
 ## Reproduce
 
-Use the [release build and model download](../../README.md#get-started) in a fresh checkout. The offline checks use Python 3.10+, gguf 0.17.1, PyTorch, NumPy, SciPy and requests. The models run in C++. The two language recipes are independent after this setup.
+Use the [release build and model download](../../README.md#get-started) in a fresh checkout. For byte-identical receipts use [3dab69b](https://github.com/CrispStrobe/CrispNLP/tree/3dab69b79c31ac5628364433e22705e65df9e63c) because the scorer includes a runtime source checksum. The offline checks use Python 3.10+, gguf 0.17.1, PyTorch, NumPy, SciPy and requests. The models run in C++. The two language recipes are independent after this setup.
 
 ```sh
 set -eu

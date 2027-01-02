@@ -1,6 +1,7 @@
 #include "internal.h"
 #include "arabic.h"
 #include "clitics.h"
+#include "component_pos.h"
 #include "words.h"
 #include "context.h"
 #include "joint.h"
@@ -105,6 +106,7 @@ struct Analyzer::Impl {
     bool paradigm_all = false;
     unique_ptr<JointModel> joint;
     unique_ptr<Clitics> clitics;
+    shared_ptr<const ComponentPos> component_pos;
     unique_ptr<WordModel> words;
     bool word_backoff = false;
     unique_ptr<Selector> selector;
@@ -160,6 +162,13 @@ struct Analyzer::Impl {
                 }
                 word_backoff = cfg.word_backoff;
             }
+        }
+        if (!cfg.component_pos_model.empty()) {
+            if (!clitics) throw invalid_argument("component POS requires an active clitic model");
+            auto input = open_file(cfg.component_pos_model);
+            auto model = make_shared<ComponentPos>();
+            model->load(lang, input);
+            component_pos = move(model);
         }
         if (cfg.paradigm_all && cfg.paradigm_model.empty())
             throw invalid_argument("--paradigm-all needs a paradigm model");
@@ -313,6 +322,7 @@ struct Analyzer::Impl {
                 if (find(occupied.begin() + i, occupied.begin() + j, true) == occupied.begin() + j)
                     out.entities.push_back({ i, j, e.label });
             }
+        out.component_pos = component_pos;
         if (clitics) clitics->apply(out, Clitics::Mode::Context, words.get(), word_backoff);
         sort(out.entities.begin(), out.entities.end(), [](auto & a, auto & b) { return a.begin < b.begin; });
     }
@@ -373,6 +383,7 @@ vector<Component> Document::components(ComponentMode mode) const {
         throw invalid_argument("learned splits require an active clitic model");
     const auto mentions = name_spans(native, names);
     Token candidate;
+    vector<size_t> force_noun;
     for (size_t i = 0; i < native.tokens.size(); ++i) {
         const auto & source = native.tokens[i];
         const auto & t = learned ? learned_partition(source, words[i], candidate) : source;
@@ -393,11 +404,13 @@ vector<Component> Document::components(ComponentMode mode) const {
                 cut = article_bytes(text, tag, after_li);
             }
             if (cut) result.push_back({i, cursor, cursor + cut, text.substr(0, cut), "DET"});
-            const bool nominal = nominals && tag == "ADP" && nominal_adverb(text);
-            result.push_back({i, cursor + cut, end, text.substr(cut), j == name ? "PROPN" : nominal ? "NOUN" : tag});
+            if (nominals && tag == "ADP" && nominal_adverb(text)) force_noun.push_back(result.size());
+            result.push_back({i, cursor + cut, end, text.substr(cut), j == name ? "PROPN" : tag});
             cursor = end;
         }
     }
+    if (learned && component_pos) component_pos->apply(*this, result);
+    for (auto i : force_noun) result[i].upos = "NOUN";
     return result;
 }
 

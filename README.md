@@ -475,6 +475,27 @@ exactly. Otherwise the native view stays in effect. Use `--format expanded`
 to see restored spellings. The [paired checks](validation/learned-splits/README.md)
 measure boundary changes and POS on the same reference components.
 
+#### Calibrate component POS tags
+
+A second, optional decision uses the contextual word tagger when it
+disagrees with the general model on an identical span. Train it on
+separate labelled calibration sentences using the [C++ recipe](TRAINING.md#component-pos-calibration).
+The [evaluation](validation/component-pos/README.md) compares the same
+boundaries before and after calibration.
+
+```sh
+build/crispnlp analyze ar --model inputs/ar.gguf --format components --learned-splits \
+  --clitic-model out/local/learned/ar.clitics --component-pos out/local/learned/ar.component-pos \
+  'وكتب محمد رسالة للبيت.'
+```
+
+In C++, set `cfg.component_pos_model` to the calibration file and
+`cfg.clitic_model` to its matching clitic model before constructing
+the analyzer. Request `crispnlp::ComponentMode::LearnedSplits` as above.
+The component selector leaves written readings, parent indices, token
+bytes, expanded words and dependency heads unchanged. Omit
+`--component-pos` to keep the original tags on matching partitions.
+
 #### Handle long sentences in all five languages
 
 The component CLI and `analyzer.components(text)` can process a sentence
