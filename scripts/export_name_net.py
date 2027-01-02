@@ -10,22 +10,22 @@ from check_name_net import BASE, BINARY, MODEL, NETWORK, NEURAL, WORK, check, di
 from check_learned_splits import partition
 
 
-def validate():
+def validate(flags=NEURAL, baseline=BASE):
     args = [BINARY, "analyze", "ar", "--model", MODEL]
     sample = "سافر محمد من دمشق إلى بغداد. زار أحمد باريس ولندن ونيويورك وواشنطن."
-    for flags in (["--name-model", NETWORK], ["--format", "native", *NEURAL]):
-        check(subprocess.run([*args, *flags, sample], capture_output=True).returncode, "accepted invalid format")
+    for invalid in (["--name-model", NETWORK], ["--format", "native", *flags]):
+        check(subprocess.run([*args, *invalid, sample], capture_output=True).returncode, "accepted invalid format")
     plain = subprocess.check_output([*args, sample], env=dict(os.environ, CRISPNLP_EXTENSIONS="0"))
-    off = subprocess.check_output([*args, *NEURAL, sample], env=dict(os.environ, CRISPNLP_EXTENSIONS="0"))
+    off = subprocess.check_output([*args, *flags, sample], env=dict(os.environ, CRISPNLP_EXTENSIONS="0"))
     check(plain == off, "disabled extensions changed document")
     texts = [sample, "📜 زارت ليلى تونس ثم سافرت إلى بيروت.", "كتب الصحفي مقالاً عن الاقتصاد."]
     # Exercise some actual held-out changes when they are present.
     texts += [r.text for r in references("ar_pud")[0][:100]]
-    ordinary = run(texts, "json", *BASE)
-    resolved = run(texts, "json", *NEURAL)
-    before = run(texts, "components", *BASE)
-    after = run(texts, "components", *NEURAL)
-    raw = subprocess.check_output([*args, "--format", "conllu", "--lines", *NEURAL],
+    ordinary = run(texts, "json", *baseline)
+    resolved = run(texts, "json", *flags)
+    before = run(texts, "components", *baseline)
+    after = run(texts, "components", *flags)
+    raw = subprocess.check_output([*args, "--format", "conllu", "--lines", *flags],
                                   input=("\n".join(texts)+"\n").encode())
     fields = iter(line.split("\t") for line in raw.decode().splitlines() if line and not line.startswith("#"))
     changed = tokens = 0

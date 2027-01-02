@@ -42,7 +42,7 @@ def written_rows(rows):
         yield row, {k: v for k, v in truth.items() if v is not None}, [k for k, v in truth.items() if v is None]
 
 
-def compare(panel, archived, flags=(), written=False):
+def compare(panel, archived, flags=(), written=False, *, alternative=None, allowed=PAIRS):
     totals = [Counter(), Counter()]
     effects = Counter()
     pairs, documents, remaining = defaultdict(Counter), defaultdict(Counter), Counter()
@@ -51,7 +51,7 @@ def compare(panel, archived, flags=(), written=False):
         batch = panel[start:start+128]
         texts = [row.text for row, _, _ in batch]
         before = run(texts, fmt, *flags)
-        after = run(texts, fmt, *flags, "--pud-tags")
+        after = run(texts, fmt, *([*flags, "--pud-tags"] if alternative is None else alternative))
         for (row, gold, masked), left, right in zip(batch, before, after, strict=True):
             if written:
                 check(left["native"] == right["native"] and left["entities"] == right["entities"],
@@ -70,7 +70,7 @@ def compare(panel, archived, flags=(), written=False):
                 if a == b:
                     continue
                 pair = a["upos"]+">"+b["upos"]
-                check(pair in PAIRS and dict(a, upos=b["upos"]) == b, "unsupported change")
+                check(pair in allowed and dict(a, upos=b["upos"]) == b, "unsupported change")
                 result = ("unscored" if ref is None else "fixed" if ref == b["upos"] else
                           "lost" if ref == a["upos"] else "still_wrong")
                 effects[result] += 1

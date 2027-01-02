@@ -30,6 +30,7 @@ enum class ComponentMode : unsigned {
     ArabicNominalAdverbs = 4,
     LearnedSplits = 8,
     ArabicPudTags = 16,
+    ArabicNamesWithOrganizations = 32 | ArabicNames,
 };
 
 constexpr ComponentMode operator|(ComponentMode a, ComponentMode b) {
@@ -54,6 +55,7 @@ struct Document {
     // Native uses literal components when fully tagged, otherwise the written token.
     // For Arabic input only, ArabicArticles can separate a written DET from a nominal.
     // ArabicNames projects one unknown component to PROPN using native PER or LOC evidence.
+    // ArabicNamesWithOrganizations also accepts exact ORG evidence.
     // A configured name model also proposes a unique X or NOUN, preserving adjectives.
     // ArabicNominalAdverbs reads selected time and place adpositions as NOUN.
     // LearnedSplits uses literal boundary changes from words. It requires a clitic model.
@@ -83,6 +85,7 @@ struct Config {
     std::string component_pos_model; // Only used with ComponentMode::LearnedSplits.
     std::string name_model; // Additional Arabic PROPN proposals for the requested name view.
     bool pud_tags = false; // Written Arabic readings. Components use ComponentMode::ArabicPudTags.
+    bool include_organizations = false; // Extend Arabic name resolution to ORG in written readings.
 };
 
 class Analyzer {

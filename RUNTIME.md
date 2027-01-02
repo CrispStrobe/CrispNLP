@@ -111,3 +111,9 @@ The [C++ projection](validation/pud-tags/README.md) supports `--pud-tags` for Ar
 The two complete hosted CPU builds passed all 14 contract tests, component and fallback checks and the five native JSON example comparisons. Tests include sentence boundaries, marked spellings, pronoun suffixes, ambiguous forms, invalid language and format combinations, and agreement between written JSON and CoNLL-U. A third CLI build isolated the interaction with built-in names.
 
 With built-in names the projection gained 550 net correct PUD components, raising span and POS F1 from 77.76% to 80.45%. With neural names, learned splits and the POS selector, the gain was 601, from 79.94% to 82.87%. PUD inventories informed the rules. On PADT with learned splits and the selector it lost 728 net correct components. Keep the option off for that convention.
+
+## Arabic organization evidence and paired name models, 2 January 2027
+
+[Two optional extensions](validation/name-pair/README.md) supply more proper names on unknown words. The built-in ORG option uses the existing general GGUF. The paired file preserves the prior classifier for nouns and uses broader supervision for X. Recompile C++ clients after the addition to `Config`. Existing single-network files and the plain `--resolve-names` flag remain supported.
+
+The hosted CPU build passed all 14 contract tests, the components and fallback CLI checks and the five native JSON example comparisons. The checks verified both training digests, rejected malformed pairs, and preserved prior native and component boundaries. The [passage audit](validation/passage-pos/README.md) reproduced the four earlier settings on all ten text IDs in a separate build. Preserving the original POS convention mattered more on these passages than adding the PUD tag projection.

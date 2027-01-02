@@ -87,8 +87,9 @@ vector<NameNet::Sample> NameNet::extract(const Doc & doc, const Sentence & s, co
             row.keys.push_back(hash % buckets);
         };
         Counts n{};
-        auto it = lexicon.find(form);
-        if (it != lexicon.end()) n = it->second;
+        const auto & index = for_kind(row.kind).lexicon;
+        auto it = index.find(form);
+        if (it != index.end()) n = it->second;
         if (own) {
             auto here = own->find(form);
             if (here != own->end())
@@ -140,8 +141,10 @@ vector<bool> NameNet::predict(const Doc & doc) const {
     for (auto sentence : doc.sentences) {
         size_t i = sentence.begin;
         for (auto & sample : extract(doc, sentence, mentions)) {
-            if (!sample.keys.empty() && !sample.covered)
-                names[i] = forward(sample.keys, hidden) >= cutoff[sample.kind];
+            if (!sample.keys.empty() && !sample.covered) {
+                const auto & net = for_kind(sample.kind);
+                names[i] = net.forward(sample.keys, hidden) >= net.cutoff[sample.kind];
+            }
             ++i;
         }
     }
@@ -149,6 +152,7 @@ vector<bool> NameNet::predict(const Doc & doc) const {
 }
 
 void NameNet::fit(Pipeline & pipeline, istream & training, istream & validation, ostream & out) {
+    unknown.reset();
     map<string, Support> docs, reserved;
     auto train = read_rows(training, docs);
     auto dev = read_rows(validation, reserved);
@@ -230,7 +234,23 @@ void NameNet::fit(Pipeline & pipeline, istream & training, istream & validation,
 
 void NameNet::load(istream & in) {
     string line;
-    if (!getline(in, line) || line != header) throw invalid_argument("wrong Arabic name model header");
+    if (!getline(in, line)) throw invalid_argument("missing Arabic name model header");
+    const bool paired = line == "CrispNLP-name-pair-1 ar";
+    unknown.reset();
+    if (paired && !getline(in, line)) throw invalid_argument("missing nominal model");
+    if (line != header) throw invalid_argument("wrong Arabic name model header");
+    read_weights(in);
+    if (paired) {
+        // Exactly two complete networks. Never allow nested pairs.
+        if (!getline(in >> ws, line) || line != header) throw invalid_argument("missing unknown model");
+        unknown = make_unique<NameNet>();
+        unknown->read_weights(in);
+    }
+    if ((in >> line) || in.bad()) throw invalid_argument("trailing name model data");
+}
+
+void NameNet::read_weights(istream & in) {
+    string line;
     for (auto & c : cutoff)
         if (!(in >> c) || !isfinite(c) || !((c >= 0 && c <= 1) || c == 2))
             throw invalid_argument("invalid name threshold");
@@ -249,7 +269,7 @@ void NameNet::load(istream & in) {
         if (!(in >> word >> n[0] >> n[1]) || n[0]<0 || n[1]<0 || spelling(word) != word ||
             !lexicon.emplace(word,n).second) throw invalid_argument("invalid name entry");
     }
-    if (!(in >> line) || line != "END" || (in >> line) || in.bad()) throw invalid_argument("incomplete name model");
+    if (!(in >> line) || line != "END" || in.bad()) throw invalid_argument("incomplete name model");
 }
 void train_name_net(const Options & options, istream & training, istream & validation, ostream & model) {
     if (options.language != "ar") throw invalid_argument("name training requires Arabic");

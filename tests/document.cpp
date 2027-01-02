@@ -77,6 +77,11 @@ int main(int argc, char ** argv) {
         t.segment_pos[1] = "NOUN";
         t.pos = "ADJ";
         check(doc.components(ComponentMode::ArabicNames)[1].upos == "NOUN");
+        t.pos = "X";
+        check(doc.components(ComponentMode::ArabicNames)[1].upos == "NOUN");
+        t.segment_pos[1] = "X";
+        check(doc.components(ComponentMode::ArabicNames)[1].upos == "PROPN");
+        t.segment_pos[1] = "NOUN";
         t.pos = "NOUN";
         t.segment_pos[0] = "X";
         check(doc.components(ComponentMode::ArabicNames)[1].upos == "NOUN");
@@ -219,6 +224,14 @@ int main(int argc, char ** argv) {
         auto & entity = doc.native.entities.front();
         entity.label = "ORG";
         check(tag() == "X");
+        auto org = ComponentMode::ArabicNamesWithOrganizations;
+        check(doc.components(org).back().upos == "PROPN");
+        entity.end--;
+        check(doc.components(org).back().upos == "X");
+        entity.end++;
+        token.pos = "NOUN";
+        check(doc.components(org).back().upos == "X");
+        token.pos = "X";
         entity.label = "LOC";
         check(tag() == "PROPN");
         token.segment_pos[0] = "X";

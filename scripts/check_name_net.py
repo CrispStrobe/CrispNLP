@@ -18,7 +18,7 @@ BASE = ["--resolve-names"]
 NEURAL = BASE + ["--name-model", NETWORK]
 
 
-def source(split, reserve, excluded_docs, budget):
+def source(split, reserve, excluded_docs, budget, work=WORK):
     records, removed = names.source(split)
     rows = list(names.word_rows(records, excluded_docs))
     blocked, overlap = names.screened(rows, reserve)
@@ -32,7 +32,7 @@ def source(split, reserve, excluded_docs, budget):
         seen.add(tuple(row.forms))
     sample = names.trimmed(kept, budget)
     sampled = {id(r) for r in sample}
-    path = WORK / (split+".tsv")
+    path = work / (split+".tsv")
     with path.open("w") as stream:
         for row in kept:
             labels = "".join("?" if x is None else str(int(x)) for x in row.tags)
@@ -42,13 +42,14 @@ def source(split, reserve, excluded_docs, budget):
                               words=sum(len(r.forms) for r in sample), input=digest(path))
 
 
-def fit(reserve):
-    training, _, a = source("train", reserve, set(), 80000)
+def fit(reserve, work=WORK):
+    network = work/"ar.names"
+    training, _, a = source("train", reserve, set(), 80000, work)
     docs = {r.work for r in training}
-    val, _, b = source("val", reserve+training, docs, 32000)
+    val, _, b = source("val", reserve+training, docs, 32000, work)
     print("sampled", a["words"], b["words"], flush=True)
-    cmd = [BINARY, "train-name-net", "ar", MODEL, WORK/"train.tsv", WORK/"val.tsv"]
-    with NETWORK.open("wb") as stream:
+    cmd = [BINARY, "train-name-net", "ar", MODEL, work/"train.tsv", work/"val.tsv"]
+    with network.open("wb") as stream:
         proc = subprocess.run(cmd, stdout=stream, stderr=subprocess.PIPE, text=True)
     if proc.returncode:
         raise RuntimeError(proc.stderr[-1000:])
@@ -62,12 +63,12 @@ def fit(reserve):
             scores[("X", "nominal")[kind]] = dict(eligible=n, accepted=used, inside=hits)
     check(counts and len(scores) == 2, "missing fit diagnostics")
     print("thresholds", scores, flush=True)
-    with NETWORK.open() as stream:
+    with network.open() as stream:
         check(stream.readline().strip() == "CrispNLP-name-net-1 ar", "missing model")
         thresholds = list(map(float, stream.readline().split()))
     return dict(train=a, val=b, examples=counts[0], held=counts[1], spellings=counts[2],
-                validation=scores, thresholds=thresholds, model=digest(NETWORK),
-                bytes=NETWORK.stat().st_size), training+val
+                validation=scores, thresholds=thresholds, model=digest(network),
+                bytes=network.stat().st_size), training+val
 
 
 def auxiliary(tests):
@@ -80,14 +81,14 @@ def auxiliary(tests):
     return ["--clitic-model", CLITICS, "--learned-splits", "--component-pos", path]
 
 
-def written(rows, proxy=False):
+def written(rows, proxy=False, baseline=BASE, candidate=NEURAL):
     totals = [Counter(), Counter()]
     effects = Counter()
     for start in range(0, len(rows), 128):
         batch = rows[start:start+128]
         texts = [" ".join(r.forms) for r in batch]
-        before = run(texts, "json", *BASE)
-        after = run(texts, "json", *NEURAL)
+        before = run(texts, "json", *baseline)
+        after = run(texts, "json", *candidate)
         for row, text, doc, result in zip(batch, texts, before, after, strict=True):
             check(doc["native"] == result["native"], "native JSON changed")
             spans = ud.align(text, row.forms)

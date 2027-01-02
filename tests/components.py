@@ -72,6 +72,9 @@ def check(lang, sample):
     for flag in ("--split-articles", "--resolve-names", "--nominal-adverbs", "--pud-tags"):
         result = subprocess.run([flag if x == "--split-articles" else x for x in invalid], capture_output=True)
         assert result.returncode and (flag + " requires").encode() in result.stderr
+    org_invalid = ["--resolve-names=per-loc-org" if x == "--split-articles" else x for x in invalid]
+    rejected = subprocess.run(org_invalid, capture_output=True)
+    assert rejected.returncode and b"--resolve-names requires" in rejected.stderr
     # One overlong sentence between two regular ones. Keep document offsets
     # across multiple cuts and reset them on the next input line.
     word = {"la": "horto", "ar": "بالقلم", "he": "שָׁלוֹם", "grc": "λόγος", "fa": "کتاب"}[lang]

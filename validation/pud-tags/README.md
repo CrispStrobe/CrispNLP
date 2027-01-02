@@ -66,7 +66,7 @@ The [Arabic UD credits and masks](../names/README.md#evaluation-design) and [IAH
 
 ## Reproduce
 
-Follow the [build instructions](../../README.md#get-started) and the first shell block in the [Arabic name evaluation setup](../name-net/README.md#reproduce) to install the pinned evaluation tools, set the Python path and retrieve both UD references. The scorer retrieves the pinned IAHLT POS panel as needed. Run from the repository root.
+Use [386c650](https://github.com/CrispStrobe/CrispNLP/tree/386c6508b7ca515916cfccf1b8ed311720901909) to reproduce the archived source checksums. Follow the [build instructions](../../README.md#get-started) and the first shell block in the [Arabic name evaluation setup](../name-net/README.md#reproduce) to install the pinned evaluation tools, set the Python path and retrieve both UD references. The scorer retrieves the pinned IAHLT POS panel as needed. Run from the repository root.
 
 ```sh
 python3 scripts/check_pud_tags.py general.json

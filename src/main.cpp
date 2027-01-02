@@ -15,7 +15,7 @@ int main(int argc, char ** argv) {
                    "[--word-backoff | --case-model FILE]]]\n"
                    "    [--entities TSV] [--entity-model FILE] [--threads N] [--diacritizer GGUF] [--manifest FILE "
                    "--sha256 HASH]\n"
-                   "    [--format json|native|components|conllu|expanded] [--learned-splits [--component-pos FILE]] [--split-articles] [--resolve-names [--name-model FILE]] [--nominal-adverbs] [--pud-tags] [--lines] [--] [TEXT]\n"
+                   "    [--format json|native|components|conllu|expanded] [--learned-splits [--component-pos FILE]] [--split-articles] [--resolve-names[=per-loc-org] [--name-model FILE]] [--nominal-adverbs] [--pud-tags] [--lines] [--] [TEXT]\n"
                    "crispnlp train-case ar FIT.conllu > MODEL\n"
                    "crispnlp train-words LANG FIT.conllu > MODEL\n"
                    "crispnlp export-words LANG GGUF CLITICS INPUT.conllu\n"
@@ -325,6 +325,8 @@ int main(int argc, char ** argv) {
                     view = view | ComponentMode::LearnedSplits;
                 else if (arg == "--name-model")
                     cfg.name_model = value();
+                else if (arg == "--resolve-names=per-loc-org")
+                    view = view | ComponentMode::ArabicNamesWithOrganizations;
                 else if (arg == "--resolve-names")
                     view = view | ComponentMode::ArabicNames;
                 else if (arg == "--pud-tags")
@@ -372,6 +374,7 @@ int main(int argc, char ** argv) {
                     if (lang != "ar" || (format != "json" && format != "conllu"))
                         throw invalid_argument("--resolve-names requires Arabic and json, conllu or components");
                     cfg.resolve_names = true;
+                    cfg.include_organizations = enabled(ComponentMode::ArabicNamesWithOrganizations);
                 }
             }
             if (provided && lines) throw invalid_argument("--lines reads stdin only");

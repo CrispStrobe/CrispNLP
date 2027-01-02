@@ -19,6 +19,9 @@ class NameNet {
     Hidden head{};
     std::array<float, 2> cutoff{2, 2};
     std::map<std::string, Counts> lexicon;
+    std::unique_ptr<NameNet> unknown;
+    const NameNet & for_kind(int kind) const { return kind == 0 && unknown ? *unknown : *this; }
+    void read_weights(std::istream &);
     float forward(const Features &, Hidden &) const;
     std::vector<Sample> extract(const Doc &, const Sentence &,
                                 const std::map<std::pair<size_t, size_t>, std::string> &,

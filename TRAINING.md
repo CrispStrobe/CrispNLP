@@ -820,6 +820,34 @@ the shared cutoff is met. Use the same GGUF at training and inference.
 A model can contain source spellings and counts. Keep attribution and
 the applicable source terms with any shared model.
 
+### Separate supervision for unknown words
+
+The [paired model recipe](validation/name-pair/README.md#reproduce)
+trains the same C++ architecture twice on identical sentences. The
+original classifier supplies the noun decision. The second classifier
+also counts organization and facility mentions as positives. Its X
+threshold applies only to additional decisions beyond exact native
+person or location matches.
+
+For your own data prepare both versions of the four-column TSV files
+above with the same document, sample and text columns. Use the same
+GGUF for both. Check the trainer's validation counts for each intended
+group. A threshold of 2 disables that group. The public file format is
+a header line followed by the two complete trainer outputs in order.
+
+```sh
+build/crispnlp train-name-net ar inputs/ar.gguf train.tsv val.tsv > nominal.names
+build/crispnlp train-name-net ar inputs/ar.gguf broad-train.tsv broad-val.tsv > unknown.names
+{
+  printf '%s\n' 'CrispNLP-name-pair-1 ar'
+  cat nominal.names unknown.names
+} > custom.pair.names
+```
+
+Use `--resolve-names --name-model custom.pair.names` to analyze text.
+The broader model replaces the original X decision even if the new
+threshold disables it. Verify the effect on reviewed POS before use.
+
 ## Component POS calibration
 
 Use a separate labelled CoNLL-U sample for calibration. Exclude test

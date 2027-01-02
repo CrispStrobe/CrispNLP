@@ -595,6 +595,39 @@ the first PUD comparison to decide to preserve adjectives. On PADT
 the extra classifier lowered F1 from 90.66% to 89.61%. Leave both
 name options off for PADT, which assigns X to many names.
 
+#### Include organization names
+
+The general Arabic GGUF can also identify some organizations. The
+following command accepts an exact native ORG span on an unknown
+Arabic word, in addition to the usual person and location readings.
+
+```sh
+build/crispnlp analyze ar --model inputs/ar.gguf --resolve-names=per-loc-org \
+  --format components 'أعلنت مايكروسوفت عن المشروع.'
+```
+
+For C++ written readings set `cfg.include_organizations = true`. This
+also enables people and locations. For literal components use
+`doc.components(crispnlp::ComponentMode::ArabicNamesWithOrganizations)`.
+
+The [paired model](validation/name-pair/README.md) provides another option
+when the native entity detector misses a name. The same `--name-model`
+flag accepts either a single network or a pair. The pair uses a broader
+classifier only for unknown words and retains the original noun classifier.
+
+```sh
+build/crispnlp analyze ar --model inputs/ar.gguf --resolve-names \
+  --name-model out/name-pair/ar.pair.names --format conllu 'أعلنت مايكروسوفت عن المشروع.'
+```
+
+With `--pud-tags`, the built-in organization option raised Arabic PUD
+component F1 from 80.45% to **80.82%** using just the GGUF. With learned
+splits and POS selection, replacing the first classifier with the pair
+raised PUD component F1 from 82.87% to **83.68%**. Leave name resolution
+off on PADT. On [classical and modern passages](validation/passage-pos/README.md),
+the pair worked best with PUD tags off. The gains were concentrated in
+classical texts.
+
 #### Use Arabic PUD tag conventions
 
 Use `--pud-tags` when your reference treats demonstratives and relatives

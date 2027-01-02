@@ -67,11 +67,12 @@ const Token & learned_partition(const Token & source, const vector<AnalyzedWord>
 // Only native predictions on the exact written span qualify. External rules
 // and multi-token mentions cannot change a POS reading.
 using Mentions = map<size_t, size_t>;
-Mentions name_spans(const Doc & doc, bool enabled) {
+Mentions name_spans(const Doc & doc, bool enabled, bool organizations) {
     Mentions result;
     if (enabled)
         for (const auto & e : doc.entities)
-            if (e.label == "PER" || e.label == "LOC") result.emplace(e.start, e.end);
+            if (e.label == "PER" || e.label == "LOC" || (organizations && e.label == "ORG"))
+                result.emplace(e.start, e.end);
     return result;
 }
 
@@ -106,6 +107,7 @@ size_t neural_name(const Token & t, bool literal) {
     for (size_t j = 0; j < t.segment_pos.size(); ++j) {
         if (t.segment_pos[j] == "ADJ") return string::npos;
         if (!eligible(t.segment_pos[j])) continue;
+        if (t.pos == "X" && t.segment_pos[j] != "X") return string::npos;
         if (chosen != string::npos || py_str::from_utf8(arabic_unpointed(t.segments[j])).size() < 2)
             return string::npos;
         chosen = j;
@@ -182,15 +184,16 @@ struct Analyzer::Impl {
     Trie ruler;
     unique_ptr<EntityModel> sequence;
     unique_ptr<NameNet> name_net;
-    bool resolve_names = false, pud_tags = false;
+    bool resolve_names = false, pud_tags = false, organizations = false;
     const bool extensions = !core_env::explicitly_off("CRISPNLP_EXTENSIONS");
     explicit Impl(const Config & cfg) : lang(cfg.runtime.language), pipeline(cfg.runtime), morph(lang) {
-        if ((cfg.resolve_names || !cfg.name_model.empty()) && lang != "ar")
+        if ((cfg.resolve_names || cfg.include_organizations || !cfg.name_model.empty()) && lang != "ar")
             throw invalid_argument("name resolution requires Arabic");
         if (cfg.pud_tags && lang != "ar") throw invalid_argument("PUD readings require Arabic");
         if (!extensions) return;
         pud_tags = cfg.pud_tags;
-        resolve_names = cfg.resolve_names;
+        organizations = cfg.include_organizations;
+        resolve_names = cfg.resolve_names || organizations;
         if (!cfg.name_model.empty()) {
             auto input = open_file(cfg.name_model);
             name_net = make_unique<NameNet>();
@@ -300,7 +303,7 @@ struct Analyzer::Impl {
     void enrich(Document & out) const {
         auto & doc = out.native;
         auto & tokens = doc.tokens;
-        const auto mentions = name_spans(doc, resolve_names);
+        const auto mentions = name_spans(doc, resolve_names, organizations);
         if (name_net) out.name_candidates = name_net->predict(doc);
         vector<string> forms;
         for (auto & t : tokens) forms.push_back(key(t.text, lang));
@@ -462,7 +465,7 @@ vector<Component> Document::components(ComponentMode mode) const {
     const bool learned = enabled(ComponentMode::LearnedSplits);
     if (learned && words.size() != native.tokens.size())
         throw invalid_argument("learned splits require an active clitic model");
-    const auto mentions = name_spans(native, names);
+    const auto mentions = name_spans(native, names, enabled(ComponentMode::ArabicNamesWithOrganizations));
     Token candidate;
     vector<size_t> force_noun;
     for (size_t i = 0; i < native.tokens.size(); ++i) {
