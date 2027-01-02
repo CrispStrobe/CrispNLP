@@ -216,6 +216,11 @@ struct Trie {
     string label;
 };
 } // namespace
+
+bool projectable_name(const Token & token) {
+    return neural_name(token, literal_components(token)) != string::npos;
+}
+
 struct Analyzer::Impl {
     string lang;
     Pipeline pipeline;
@@ -371,7 +376,7 @@ struct Analyzer::Impl {
                     resolved_name(t, literal_components(t), mentions) != string::npos)
                     predicted = "PROPN";
                 if (predicted.empty() && resolve_names && name_net && out.name_candidates[i] &&
-                    neural_name(t, literal_components(t)) != string::npos)
+                    projectable_name(t))
                     predicted = "PROPN";
                 if ((pud_tags || nominal_context) && predicted.empty()) {
                     NominalContext ctx;

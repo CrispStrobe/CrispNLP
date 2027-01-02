@@ -103,13 +103,16 @@ int main(int argc, char ** argv) {
         t.segments = {"و", "مصر"};
         t.segment_pos = {"CCONJ", "NOUN"};
         doc.name_candidates = {true};
+        check(projectable_name(t));
         auto parts = doc.components(ComponentMode::ArabicNames);
         check(parts[0].upos == "CCONJ" && parts[1].upos == "PROPN" && parts[1].start_byte == 2);
         check(doc.components()[1].upos == "NOUN" && t.pos == "NOUN");
         t.segment_pos[1] = "ADJ";
+        check(!projectable_name(t));
         check(doc.components(ComponentMode::ArabicNames)[1].upos == "ADJ");
         t.segment_pos[1] = "NOUN";
         t.pos = "ADJ";
+        check(!projectable_name(t));
         check(doc.components(ComponentMode::ArabicNames)[1].upos == "NOUN");
         t.pos = "X";
         check(doc.components(ComponentMode::ArabicNames)[1].upos == "NOUN");
@@ -118,6 +121,7 @@ int main(int argc, char ** argv) {
         t.segment_pos[1] = "NOUN";
         t.pos = "NOUN";
         t.segment_pos[0] = "X";
+        check(!projectable_name(t));
         check(doc.components(ComponentMode::ArabicNames)[1].upos == "NOUN");
         t.segments.clear();
         check(doc.components(ComponentMode::ArabicNames)[0].upos == "PROPN");

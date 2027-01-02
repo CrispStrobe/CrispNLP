@@ -151,7 +151,7 @@ vector<bool> NameNet::predict(const Doc & doc) const {
     return names;
 }
 
-void NameNet::fit(Pipeline & pipeline, istream & training, istream & validation, ostream & out) {
+void NameNet::fit(Pipeline & pipeline, istream & training, istream & validation, ostream & out, bool projectable) {
     unknown.reset();
     map<string, Support> docs, reserved;
     auto train = read_rows(training, docs);
@@ -172,6 +172,9 @@ void NameNet::fit(Pipeline & pipeline, istream & training, istream & validation,
                     const auto & token = doc.tokens[i++];
                     auto found = row.gold.find({token.start,token.end});
                     if (sample.keys.empty() || found == row.gold.end()) continue;
+                    // Keep the full fitting sample. Calibrate only proposals that
+                    // survive the same written-token gate as the decoder.
+                    if (!fit && projectable && !projectable_name(token)) continue;
                     sample.label = found->second;
                     data.push_back(move(sample));
                 }
@@ -272,8 +275,13 @@ void NameNet::read_weights(istream & in) {
     if (!(in >> line) || line != "END" || in.bad()) throw invalid_argument("incomplete name model");
 }
 void train_name_net(const Options & options, istream & training, istream & validation, ostream & model) {
+    train_name_net(options, training, validation, model, false);
+}
+
+void train_name_net(const Options & options, istream & training, istream & validation, ostream & model,
+                    bool projectable) {
     if (options.language != "ar") throw invalid_argument("name training requires Arabic");
     Pipeline pipeline(options);
-    NameNet().fit(pipeline, training, validation, model);
+    NameNet().fit(pipeline, training, validation, model, projectable);
 }
 } // namespace crispnlp

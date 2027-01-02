@@ -114,6 +114,8 @@ void compare_words(const Config & cfg, std::istream & corpus, std::istream & pee
                    bool review = false);
 void audit_words(const Config & cfg, std::istream & gold, std::ostream & report);
 void train_name_net(const Options &, std::istream &, std::istream &, std::ostream &);
+// Limit validation decisions to word readings the native partition can accept.
+void train_name_net(const Options &, std::istream &, std::istream &, std::ostream &, bool projectable);
 void train_component_pos(const Config &, std::istream &, std::ostream &);
 void train_clitics(const std::string & language, std::istream & input, std::ostream & output);
 void audit_clitics(const Config & cfg, std::istream & gold, std::ostream & report);

@@ -90,7 +90,7 @@ The written path reads complete words. It cannot see a suffix as a separate neig
 
 ## Reproduce
 
-Follow the [build instructions](../../README.md#get-started) and the first shell block in the [Arabic name recipe](../name-net/README.md#reproduce) for the reference tools, Python environment and UD downloads. Use the current CrispNLP revision. The [source terms for Arabic UD and IAHLT](../surface-names/README.md#evaluation) and the [Al-Ansari reference terms](../passage-pos/README.md#reproduce) apply.
+Follow the [build instructions](../../README.md#get-started) and the first shell block in the [Arabic name recipe](../name-net/README.md#reproduce) for the reference tools, Python environment and UD downloads. Use [f8760c2](https://github.com/CrispStrobe/CrispNLP/tree/f8760c260a80843ef0ceb07484617c0d1251d377) to reproduce the archived C++ source checksum. The [source terms for Arabic UD and IAHLT](../surface-names/README.md#evaluation) and the [Al-Ansari reference terms](../passage-pos/README.md#reproduce) apply.
 
 ```sh
 curl -fsSL --retry 6 https://zenodo.org/records/25401656/files/arabic-seg-pos-lemma-eval-corpus-v2.0.zip -o arabic-audit.zip

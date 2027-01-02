@@ -4,6 +4,8 @@
 #include <map>
 
 namespace crispnlp {
+bool projectable_name(const Token & token);
+
 // Optional Arabic name evidence. Class 0 covers X and class 1 covers common nominals.
 class NameNet {
     static constexpr size_t width = 12, buckets = 8192;
@@ -30,6 +32,6 @@ class NameNet {
 public:
     void load(std::istream &);
     std::vector<bool> predict(const Doc &) const;
-    void fit(Pipeline &, std::istream &, std::istream &, std::ostream &);
+    void fit(Pipeline &, std::istream &, std::istream &, std::ostream &, bool projectable = false);
 };
 } // namespace crispnlp

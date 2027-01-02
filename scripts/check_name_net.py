@@ -42,13 +42,15 @@ def source(split, reserve, excluded_docs, budget, work=WORK):
                               words=sum(len(r.forms) for r in sample), input=digest(path))
 
 
-def fit(reserve, work=WORK):
+def fit(reserve, work=WORK, *, budget=80000, projectable=False):
     network = work/"ar.names"
-    training, _, a = source("train", reserve, set(), 80000, work)
+    training, _, a = source("train", reserve, set(), budget, work)
     docs = {r.work for r in training}
     val, _, b = source("val", reserve+training, docs, 32000, work)
     print("sampled", a["words"], b["words"], flush=True)
     cmd = [BINARY, "train-name-net", "ar", MODEL, work/"train.tsv", work/"val.tsv"]
+    if projectable:
+        cmd.append("--projectable")
     with network.open("wb") as stream:
         proc = subprocess.run(cmd, stdout=stream, stderr=subprocess.PIPE, text=True)
     if proc.returncode:
