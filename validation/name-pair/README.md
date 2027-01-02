@@ -49,7 +49,7 @@ An initial broader fit informed the decision to build the pair and investigate t
 
 ## Reproduce
 
-Build the current revision with the [standard instructions](../../README.md#get-started). Use the first shell block in the [original name recipe](../name-net/README.md#reproduce) for the evaluation tools and reference files. Keep the current CrispNLP checkout. The training scripts invoke the C++ trainer, verify the original model and check both sets of sentence IDs and forms.
+Build [0ef7fd9](https://github.com/CrispStrobe/CrispNLP/tree/0ef7fd9f6b53794015eef2d6f521ed174ef60c01) to match the archived source checksums. Follow the [standard instructions](../../README.md#get-started). Use the first shell block in the [original name recipe](../name-net/README.md#reproduce) for the evaluation tools and reference files. Keep that CrispNLP checkout. The training scripts invoke the C++ trainer, verify the original model and check both sets of sentence IDs and forms.
 
 ```sh
 python3 scripts/check_org_names.py org.json

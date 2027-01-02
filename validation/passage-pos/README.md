@@ -25,7 +25,7 @@ Each view uses the same seven settings. In the report, `native` is the general m
 
 ## Reproduce
 
-Use the [build instructions](../../README.md#get-started) and the [pinned evaluation checkout and Python environment](../name-net/README.md#reproduce). The UD downloads and name training steps are unnecessary for this audit. The publisher's case tables are CC BY 4.0. Third-party passages retain separate terms. The report includes only aggregate counts, text IDs and checksums.
+Use [0ef7fd9](https://github.com/CrispStrobe/CrispNLP/tree/0ef7fd9f6b53794015eef2d6f521ed174ef60c01) to match the archived source checksums. Follow the [build instructions](../../README.md#get-started) and the [pinned evaluation checkout and Python environment](../name-net/README.md#reproduce). The UD downloads and name training steps are unnecessary for this audit. The publisher's case tables are CC BY 4.0. Third-party passages retain separate terms. The report includes only aggregate counts, text IDs and checksums.
 
 ```sh
 curl -fsSL --retry 4 https://zenodo.org/records/25401656/files/arabic-seg-pos-lemma-eval-corpus-v2.0.zip -o arabic-audit.zip

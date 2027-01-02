@@ -15,7 +15,7 @@ int main(int argc, char ** argv) {
                    "[--word-backoff | --case-model FILE]]]\n"
                    "    [--entities TSV] [--entity-model FILE] [--threads N] [--diacritizer GGUF] [--manifest FILE "
                    "--sha256 HASH]\n"
-                   "    [--format json|native|components|conllu|expanded] [--learned-splits [--component-pos FILE]] [--split-articles] [--resolve-names[=per-loc-org] [--name-model FILE]] [--nominal-adverbs] [--pud-tags] [--lines] [--] [TEXT]\n"
+                   "    [--format json|native|components|conllu|expanded] [--learned-splits [--component-pos FILE]] [--split-articles] [--resolve-names[=per-loc-org] [--name-model FILE]] [--nominal-adverbs] [--nominal-context] [--pud-tags[=context]] [--lines] [--] [TEXT]\n"
                    "crispnlp train-case ar FIT.conllu > MODEL\n"
                    "crispnlp train-words LANG FIT.conllu > MODEL\n"
                    "crispnlp export-words LANG GGUF CLITICS INPUT.conllu\n"
@@ -329,6 +329,10 @@ int main(int argc, char ** argv) {
                     view = view | ComponentMode::ArabicNamesWithOrganizations;
                 else if (arg == "--resolve-names")
                     view = view | ComponentMode::ArabicNames;
+                else if (arg == "--nominal-context")
+                    view = view | ComponentMode::ArabicNominalContext;
+                else if (arg == "--pud-tags=context")
+                    view = view | ComponentMode::ArabicPudContext;
                 else if (arg == "--pud-tags")
                     view = view | ComponentMode::ArabicPudTags;
                 else if (arg == "--nominal-adverbs")
@@ -369,6 +373,11 @@ int main(int argc, char ** argv) {
                     if (lang != "ar" || (format != "json" && format != "conllu"))
                         throw invalid_argument("--pud-tags requires Arabic and json, conllu or components");
                     cfg.pud_tags = true;
+                }
+                if (enabled(ComponentMode::ArabicNominalContext)) {
+                    if (lang != "ar" || (format != "json" && format != "conllu"))
+                        throw invalid_argument("--nominal-context requires Arabic and json, conllu or components");
+                    cfg.nominal_context = true;
                 }
                 if (enabled(ComponentMode::ArabicNames)) {
                     if (lang != "ar" || (format != "json" && format != "conllu"))

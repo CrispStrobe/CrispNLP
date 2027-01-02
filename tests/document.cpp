@@ -59,6 +59,40 @@ int main(int argc, char ** argv) {
                   a.start_byte == b.start_byte && a.end_byte == b.end_byte);
         }
         check(doc.components()[0].upos == "DET");
+        doc = Document{};
+        add("كان", "VERB");
+        add("من", "ADP");
+        add("المسافرين", "ADJ");
+        add("عام", "NOUN");
+        add("٢٠٢١", "NUM");
+        add("إلى", "ADP");
+        add("عام", "NOUN");
+        add("2020", "NUM");
+        add("من", "ADP");
+        add("أَكْبَر", "ADJ");
+        add("في", "ADP");
+        add("مختلف", "ADJ");
+        add("أحدهم", "ADJ");
+        doc.native.tokens.back().segments = {"أحد", "هم"};
+        doc.native.tokens.back().segment_pos = {"ADJ", "PRON"};
+        add("يوم", "NOUN");
+        add("الجمعة", "NOUN");
+        add("عام", "NOUN");
+        add("12", "NUM");
+        add("كان", "VERB");
+        add("يقرأ", "VERB");
+        add("المسؤول", "ADJ");
+        doc.native.tokens.back().dep = "nsubj";
+        doc.native.sentences = {{0, 11}, {11, 20}};
+        auto context = doc.components(ComponentMode::ArabicPudContext);
+        expected = {"VERB", "ADP", "NOUN", "ADV", "NUM", "ADP", "NOUN", "NUM", "ADP", "ADJ", "ADP",
+                    "ADJ", "NOUN", "PRON", "ADV", "NOUN", "NOUN", "NUM", "AUX", "VERB", "NOUN"};
+        check(context.size() == expected.size());
+        for (size_t i = 0; i < expected.size(); ++i) check(context[i].upos == expected[i]);
+        check(doc.components(mode)[0].upos == "AUX" && doc.components(mode)[2].upos == "ADJ");
+        check(doc.components()[3].upos == "NOUN");
+        auto independent = doc.components(ComponentMode::ArabicNominalContext);
+        check(independent[2].upos == "NOUN" && independent[3].upos == "ADV" && independent[18].upos == "VERB");
     }
     {
         Document doc;

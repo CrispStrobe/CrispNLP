@@ -1,0 +1,356 @@
+{
+  "gguf": "3414ccf4096f33f4ea9bc0c35de0274734c7c9c2e1d7bc9341bb28493582babd",
+  "scorer": "ded273e5dcd32af251c7e38168c43a21793330336b6ee571d94da8c203ea2dc8",
+  "runtime": "6dbd6bc07b19e72fdd4fb8fee85f072130ff230fed9eec5a249956c4d8108753",
+  "name_model": "b202d05442aaeb5793458a4ae106ae982c8a64d85cd44a0993135624b4484a07",
+  "ar_pud_learned": {
+    "sentences": 1000,
+    "baseline": {
+      "gold": 20747,
+      "predicted": 20334,
+      "correct": 17189,
+      "boundaries": 19640,
+      "ignored": 0,
+      "boundary_f1": 0.9561597818943064,
+      "joint_f1": 0.8368345463839731
+    },
+    "selected": {
+      "gold": 20747,
+      "predicted": 20334,
+      "correct": 17452,
+      "boundaries": 19640,
+      "ignored": 0,
+      "boundary_f1": 0.9561597818943064,
+      "joint_f1": 0.8496385190233928
+    },
+    "effects": {
+      "fixed": 304,
+      "lost": 41,
+      "unscored": 4,
+      "still_wrong": 16
+    },
+    "by_tag": {
+      "NOUN>ADV": {
+        "fixed": 120,
+        "lost": 13
+      },
+      "AUX>VERB": {
+        "fixed": 42,
+        "lost": 1,
+        "still_wrong": 2
+      },
+      "ADJ>NOUN": {
+        "fixed": 124,
+        "lost": 27,
+        "unscored": 4,
+        "still_wrong": 14
+      },
+      "ADJ>ADV": {
+        "fixed": 18
+      }
+    },
+    "documents": 397,
+    "paired_delta_95": [
+      0.010953948194859684,
+      0.014591084847158386
+    ],
+    "remaining": {
+      "NOUN>PROPN": 354,
+      "X>PROPN": 194,
+      "ADJ>NOUN": 166,
+      "CCONJ>ADP": 164,
+      "X>NOUN": 141,
+      "SCONJ>ADP": 106,
+      "NOUN>ADJ": 106,
+      "CCONJ>PART": 69,
+      "NOUN>ADV": 69,
+      "PROPN>NOUN": 63,
+      "AUX>VERB": 54,
+      "ADJ>ADV": 49
+    }
+  },
+  "padt_learned": {
+    "sentences": 680,
+    "baseline": {
+      "gold": 26775,
+      "predicted": 26812,
+      "correct": 24822,
+      "boundaries": 26602,
+      "ignored": 939,
+      "boundary_f1": 0.9928527441357046,
+      "joint_f1": 0.9264187209584415
+    },
+    "selected": {
+      "gold": 26775,
+      "predicted": 26812,
+      "correct": 24675,
+      "boundaries": 26602,
+      "ignored": 939,
+      "boundary_f1": 0.9928527441357046,
+      "joint_f1": 0.9209323156735776
+    },
+    "effects": {
+      "lost": 172,
+      "fixed": 25,
+      "still_wrong": 2,
+      "unscored": 3
+    },
+    "by_tag": {
+      "ADJ>NOUN": {
+        "lost": 106,
+        "fixed": 7,
+        "still_wrong": 2,
+        "unscored": 2
+      },
+      "NOUN>ADV": {
+        "lost": 40
+      },
+      "AUX>VERB": {
+        "fixed": 18,
+        "lost": 7
+      },
+      "ADJ>ADV": {
+        "lost": 19,
+        "unscored": 1
+      }
+    },
+    "documents": 69,
+    "paired_delta_95": [
+      -0.0064252233906219825,
+      -0.0044166218603579385
+    ],
+    "remaining": {
+      "PRON>DET": 450,
+      "NOUN>X": 275,
+      "NOUN>ADJ": 222,
+      "PART>AUX": 129,
+      "X>NOUN": 126,
+      "DET>NOUN": 95,
+      "ADJ>X": 92,
+      "AUX>VERB": 81,
+      "ADJ>NOUN": 75,
+      "ADV>NOUN": 44,
+      "PRON>X": 41,
+      "VERB>X": 40
+    }
+  },
+  "pair_passages": {
+    "archive": "5ebca568c08617afbf00ebdd0c5e5aa1e975db27557eb752bcdfe2cc75288bc4",
+    "components": {
+      "classical": {
+        "totals": {
+          "passages": 37,
+          "references": 6694,
+          "matched": 6266,
+          "native": 5082,
+          "context": 5101
+        },
+        "by_text": {
+          "CB-HDTH": {
+            "passages": 13,
+            "references": 1316,
+            "matched": 1232,
+            "native": 966,
+            "context": 972
+          },
+          "CB-HST": {
+            "passages": 5,
+            "references": 1469,
+            "matched": 1380,
+            "native": 1140,
+            "context": 1147
+          },
+          "CB-JRIS": {
+            "passages": 5,
+            "references": 1203,
+            "matched": 1107,
+            "native": 889,
+            "context": 890
+          },
+          "CB-LTRT": {
+            "passages": 9,
+            "references": 1377,
+            "matched": 1279,
+            "native": 1034,
+            "context": 1037
+          },
+          "CB-SCI": {
+            "passages": 5,
+            "references": 1329,
+            "matched": 1268,
+            "native": 1053,
+            "context": 1055
+          }
+        },
+        "effects": {
+          "context": {
+            "fixed": 23,
+            "lost": 4,
+            "still_wrong": 5
+          }
+        }
+      },
+      "modern": {
+        "totals": {
+          "passages": 26,
+          "references": 6895,
+          "matched": 6471,
+          "native": 5492,
+          "context": 5488
+        },
+        "by_text": {
+          "M-CUL": {
+            "passages": 8,
+            "references": 1529,
+            "matched": 1421,
+            "native": 1184,
+            "context": 1186
+          },
+          "M-ECO": {
+            "passages": 4,
+            "references": 1363,
+            "matched": 1292,
+            "native": 1112,
+            "context": 1116
+          },
+          "M-HLTH": {
+            "passages": 6,
+            "references": 1214,
+            "matched": 1129,
+            "native": 977,
+            "context": 971
+          },
+          "M-LAW": {
+            "passages": 4,
+            "references": 1312,
+            "matched": 1240,
+            "native": 1067,
+            "context": 1064
+          },
+          "M-TECH": {
+            "passages": 4,
+            "references": 1477,
+            "matched": 1389,
+            "native": 1152,
+            "context": 1151
+          }
+        },
+        "effects": {
+          "context": {
+            "lost": 26,
+            "still_wrong": 12,
+            "fixed": 22
+          }
+        }
+      }
+    },
+    "json": {
+      "classical": {
+        "totals": {
+          "passages": 37,
+          "references": 6694,
+          "matched": 3914,
+          "native": 2959,
+          "context": 2967
+        },
+        "by_text": {
+          "CB-HDTH": {
+            "passages": 13,
+            "references": 1316,
+            "matched": 777,
+            "native": 553,
+            "context": 556
+          },
+          "CB-HST": {
+            "passages": 5,
+            "references": 1469,
+            "matched": 850,
+            "native": 659,
+            "context": 662
+          },
+          "CB-JRIS": {
+            "passages": 5,
+            "references": 1203,
+            "matched": 663,
+            "native": 492,
+            "context": 492
+          },
+          "CB-LTRT": {
+            "passages": 9,
+            "references": 1377,
+            "matched": 831,
+            "native": 637,
+            "context": 637
+          },
+          "CB-SCI": {
+            "passages": 5,
+            "references": 1329,
+            "matched": 793,
+            "native": 618,
+            "context": 620
+          }
+        },
+        "effects": {
+          "context": {
+            "lost": 3,
+            "fixed": 11,
+            "still_wrong": 1
+          }
+        }
+      },
+      "modern": {
+        "totals": {
+          "passages": 26,
+          "references": 6895,
+          "matched": 4628,
+          "native": 3828,
+          "context": 3819
+        },
+        "by_text": {
+          "M-CUL": {
+            "passages": 8,
+            "references": 1529,
+            "matched": 921,
+            "native": 739,
+            "context": 743
+          },
+          "M-ECO": {
+            "passages": 4,
+            "references": 1363,
+            "matched": 865,
+            "native": 727,
+            "context": 727
+          },
+          "M-HLTH": {
+            "passages": 6,
+            "references": 1214,
+            "matched": 868,
+            "native": 736,
+            "context": 729
+          },
+          "M-LAW": {
+            "passages": 4,
+            "references": 1312,
+            "matched": 861,
+            "native": 722,
+            "context": 718
+          },
+          "M-TECH": {
+            "passages": 4,
+            "references": 1477,
+            "matched": 1113,
+            "native": 904,
+            "context": 902
+          }
+        },
+        "effects": {
+          "context": {
+            "fixed": 14,
+            "lost": 23,
+            "still_wrong": 5
+          }
+        }
+      }
+    }
+  }
+}

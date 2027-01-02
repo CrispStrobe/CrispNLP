@@ -1,5 +1,6 @@
 """Check source bytes, parent indices and native component tags on five languages."""
 import json
+import os
 from pathlib import Path
 import subprocess
 
@@ -66,12 +67,33 @@ def check(lang, sample):
                    for t, tag in zip(mapped["native"]["tokens"], changed, strict=True))
         rows = subprocess.check_output([*args, "conllu", "--pud-tags", relative]).decode().splitlines()
         assert [line.split("\t")[3] for line in rows if line and not line.startswith("#")] == changed
+        calendar = "كان في المدينة عام 2017. هذا هو الكتاب الذي قرأته."
+        plain = json.loads(subprocess.check_output([*args, "json", calendar]))
+        updated = json.loads(subprocess.check_output([*args, "json", "--pud-tags=context", calendar]))
+        combined = json.loads(subprocess.check_output([*args, "json", "--pud-tags", "--nominal-context", calendar]))
+        assert combined == updated and updated["native"] == plain["native"]
+        independent = json.loads(subprocess.check_output([*args, "json", "--nominal-context", calendar]))
+        assert independent["native"] == plain["native"]
+        for t, r in zip(plain["native"]["tokens"], independent["readings"], strict=True):
+            if t["pos"] == "DET":
+                assert r.get("upos", t["pos"]) == "DET"
+        tags = [r.get("upos", t["pos"]) for t, r in zip(updated["native"]["tokens"], updated["readings"], strict=True)]
+        lines = subprocess.check_output([*args, "conllu", "--pud-tags=context", calendar]).decode().splitlines()
+        assert [line.split("\t")[3] for line in lines if line and not line.startswith("#")] == tags
+        assert any(tag == "PRON" and t["pos"] == "DET"
+                   for t, tag in zip(updated["native"]["tokens"], tags, strict=True))
+        env = dict(os.environ, CRISPNLP_EXTENSIONS="0")
+        assert subprocess.check_output([*args, "json", "--pud-tags=context", calendar], env=env) == (
+            subprocess.check_output([*args, "json", calendar], env=env))
         invalid = [*args, "native", "--split-articles", sample]
     else:
         invalid = [*args, "components", "--split-articles", sample]
-    for flag in ("--split-articles", "--resolve-names", "--nominal-adverbs", "--pud-tags"):
+    for flag in ("--split-articles", "--resolve-names", "--nominal-adverbs", "--pud-tags", "--nominal-context"):
         result = subprocess.run([flag if x == "--split-articles" else x for x in invalid], capture_output=True)
         assert result.returncode and (flag + " requires").encode() in result.stderr
+    bad_context = ["--pud-tags=context" if x == "--split-articles" else x for x in invalid]
+    rejected = subprocess.run(bad_context, capture_output=True)
+    assert rejected.returncode and b"--pud-tags requires" in rejected.stderr
     org_invalid = ["--resolve-names=per-loc-org" if x == "--split-articles" else x for x in invalid]
     rejected = subprocess.run(org_invalid, capture_output=True)
     assert rejected.returncode and b"--resolve-names requires" in rejected.stderr

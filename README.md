@@ -652,6 +652,35 @@ For component POS, use `doc.components(crispnlp::ComponentMode::ArabicPudTags)`.
 Combine modes with `|`. The [rules and paired measurements](validation/pud-tags/README.md)
 describe the annotation differences and limitations.
 
+#### Use context for Arabic nominal readings
+
+`--nominal-context` handles some adjectives used as nouns and selected
+adverbial expressions. For example, it can read عام before a year as
+an adverbial while preserving the nominal reading after إلى. It leaves
+the native GGUF model and token boundaries unchanged.
+
+```sh
+build/crispnlp analyze ar --model inputs/ar.gguf --nominal-context --format conllu 'كان في المدينة عام ٢٠١٧.'
+build/crispnlp analyze ar --model inputs/ar.gguf --resolve-names=per-loc-org --pud-tags=context --format components 'عاد من السفر عام 2017.'
+```
+
+`--pud-tags=context` combines `--pud-tags` and `--nominal-context`.
+It also preserves a verbal reading of كان and related forms before
+a preposition or هناك. The [paired comparisons](validation/nominal-context/README.md)
+show how strongly the annotation scheme affects this choice. With
+built-in organization names the combined setting raised PUD component
+span and POS F1 from 80.82% to **82.08%**. With the paired name model,
+learned splits and POS selection it rose from 83.68% to **84.96%**.
+The rules used earlier PUD and PADT diagnostics. Keep both options
+off for PADT. On Al-Ansari passages with built-in names and PUD tags off,
+`--nominal-context` raised classical POS accuracy on matching components
+from 80.15% to 80.45%. Modern accuracy fell from 84.78% to 84.72%.
+
+In C++, set `cfg.nominal_context = true` for written readings and
+also set `cfg.pud_tags = true` for the combined setting. For literal
+components use `crispnlp::ComponentMode::ArabicNominalContext` or
+`crispnlp::ComponentMode::ArabicPudContext`.
+
 #### Read selected time and place expressions as nouns
 
 For an Arabic annotation scheme that treats a word such as `قبل` in

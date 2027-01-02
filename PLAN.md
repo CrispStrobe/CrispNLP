@@ -39,9 +39,11 @@ Track each language, period and task separately. For a claim above 95%, require 
   classifier and both PUD runs fixed as controls. Collect training examples
   for ambiguous X readings. Keep reviewed test documents out of model selection.
 - Verify [Arabic function words](validation/pud-tags/README.md) on independent
-  news with explicit pronoun and determiner guidelines. Distinguish lexical
-  verbs from auxiliary uses of كان and ليس before applying a tag change.
-  Compare with the fixed PUD rules and preserve the separate PADT baseline.
+  news with explicit pronoun and determiner guidelines. Check the
+  [context rules](validation/nominal-context/README.md) on reviewed sentences
+  with verbal and auxiliary uses of كان and ليس. Prioritize noun and adjective
+  agreement, including the 106 PUD nouns predicted for adjectives. Preserve
+  the separate PADT baseline.
 - Improve recall on independent Hebrew and Persian entity panels. Inspect
   Arabic token boundaries and the 3,584 training documents excluded after
   overlap screening. Keep [current development results](validation/README.md)

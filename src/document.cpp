@@ -115,12 +115,55 @@ size_t neural_name(const Token & t, bool literal) {
     return chosen;
 }
 
+struct NominalContext {
+    string previous, relation;
+};
+
+bool numeric_year(const string & text) {
+    auto chars = py_str::from_utf8(text);
+    return (chars.size() == 3 || chars.size() == 4) &&
+           all_of(chars.begin(), chars.end(), [](char32_t c) {
+               return (c >= '0' && c <= '9') || (c >= 0x660 && c <= 0x669) || (c >= 0x6f0 && c <= 0x6f9);
+           });
+}
+
+// An ungoverned date can function as an adverbial. Preserve e.g. إلى عام 2016.
+bool adverbial_use(const string & form, const string & right, const string & next, const NominalContext & ctx) {
+    if (ctx.previous == "ADP") return false;
+    if (form == "عام" || form == "سنة") return numeric_year(right);
+    if (form == "نحو") return next == "NUM";
+    if (form == "يوم") {
+        static const unordered_set<string> weekdays{
+            "السبت", "الأحد", "الاثنين", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة"};
+        return weekdays.count(arabic_unpointed(right));
+    }
+    static const unordered_set<string> adverbs{
+        "أيضا", "دائما", "غالبا", "أحيانا", "تقريبا", "خصوصا", "جدا", "أخيرا", "سابقا", "لاحقا",
+        "حاليا", "مؤخرا", "فعلا", "تماما", "أبدا", "فقط", "الآن", "حيث", "هنا", "هناك"};
+    return adverbs.count(form);
+}
+
 // Project only specified tag families. In particular, DET also covers
 // the article and ambiguous particles, and a bare noun can stand alone.
-string pud_reading(const string & text, const string & pos, const string & right, const string & next,
-                   bool suffix) {
-    if (pos != "DET" && pos != "NOUN" && pos != "VERB" && pos != "AUX") return {};
+string contextual_reading(const string & text, const string & pos, const string & right, const string & next,
+                          bool suffix, bool pud_tags, const NominalContext * ctx) {
+    if (pos != "DET" && pos != "NOUN" && pos != "VERB" && pos != "AUX" && !(ctx && pos == "ADJ"))
+        return {};
     const auto form = arabic_unpointed(text);
+    if (ctx && (pos == "ADJ" || pos == "NOUN") && adverbial_use(form, right, next, *ctx))
+        return "ADV";
+    if (pos == "ADJ") {
+        // A preposition or possessive suffix can indicate a substantive.
+        // Leave elatives such as أكبر alone even after a preposition.
+        const auto letters = py_str::from_utf8(form);
+        if (letters.size() < 2 || (letters.front() == 0x623 && letters.size() == 4)) return {};
+        const auto & prev = ctx->previous;
+        const bool subject = ctx->relation == "nsubj" && form.rfind("ال", 0) == 0 &&
+                             prev != "NOUN" && prev != "PROPN" && prev != "X" && prev != "ADJ";
+        if (prev == "ADP" || (suffix && next == "PRON") || subject) return "NOUN";
+        return {};
+    }
+    if (!pud_tags) return {};
     if (pos == "DET") {
         static const unordered_set<string> pronouns{
             "هذا", "هذه", "هذان", "هذين", "هاتان", "هاتين", "هؤلاء", "ذلك", "تلك", "أولئك", "ذاك",
@@ -140,6 +183,7 @@ string pud_reading(const string & text, const string & pos, const string & right
             "يكون", "تكون", "أكون", "نكون", "يكونان", "تكونان", "تكونين", "يكونوا", "تكونوا",
             "يكونون", "تكونون", "يكن", "تكن", "أكن", "نكن", "ليس", "ليست", "ليسا", "ليستا",
             "ليسوا", "لست", "لسنا", "لستم", "لستما", "لستن", "لسن"};
+        if (ctx && (next == "ADP" || arabic_unpointed(right) == "هناك")) return {};
         if (copulas.count(form)) return "AUX";
     } else if (form == "قد" || form == "س" || form == "سوف") {
         return "PART";
@@ -147,15 +191,22 @@ string pud_reading(const string & text, const string & pos, const string & right
     return {};
 }
 
-void pud_components(const Doc & doc, vector<Component> & parts) {
+void project_context(const Doc & doc, vector<Component> & parts, bool pud_tags, bool contextual) {
+    NominalContext context;
     size_t sentence = 0;
     for (size_t i = 0; i < parts.size(); ++i) {
         auto & p = parts[i];
         while (sentence < doc.sentences.size() && p.token >= doc.sentences[sentence].end) ++sentence;
         const auto * next = i+1 < parts.size() && sentence < doc.sentences.size() &&
                             parts[i+1].token < doc.sentences[sentence].end ? &parts[i+1] : nullptr;
-        auto tag = pud_reading(p.text, p.upos, next ? next->text : "", next ? next->upos : "",
-                               next && next->token == p.token);
+        if (contextual) {
+            if (sentence >= doc.sentences.size() || !i || parts[i-1].token < doc.sentences[sentence].begin)
+                context.previous.clear();
+            context.relation = doc.tokens[p.token].dep;
+        }
+        auto tag = contextual_reading(p.text, p.upos, next ? next->text : "", next ? next->upos : "",
+                                      next && next->token == p.token, pud_tags, contextual ? &context : nullptr);
+        if (contextual) context.previous = p.upos; // read neighbors before any PUD rewrite
         if (!tag.empty()) p.upos = move(tag);
     }
 }
@@ -184,13 +235,14 @@ struct Analyzer::Impl {
     Trie ruler;
     unique_ptr<EntityModel> sequence;
     unique_ptr<NameNet> name_net;
-    bool resolve_names = false, pud_tags = false, organizations = false;
+    bool resolve_names = false, pud_tags = false, nominal_context = false, organizations = false;
     const bool extensions = !core_env::explicitly_off("CRISPNLP_EXTENSIONS");
     explicit Impl(const Config & cfg) : lang(cfg.runtime.language), pipeline(cfg.runtime), morph(lang) {
         if ((cfg.resolve_names || cfg.include_organizations || !cfg.name_model.empty()) && lang != "ar")
             throw invalid_argument("name resolution requires Arabic");
-        if (cfg.pud_tags && lang != "ar") throw invalid_argument("PUD readings require Arabic");
+        if ((cfg.pud_tags || cfg.nominal_context) && lang != "ar") throw invalid_argument("Arabic tag conventions require Arabic");
         if (!extensions) return;
+        nominal_context = cfg.nominal_context;
         pud_tags = cfg.pud_tags;
         organizations = cfg.include_organizations;
         resolve_names = cfg.resolve_names || organizations;
@@ -321,8 +373,12 @@ struct Analyzer::Impl {
                 if (predicted.empty() && resolve_names && name_net && out.name_candidates[i] &&
                     neural_name(t, literal_components(t)) != string::npos)
                     predicted = "PROPN";
-                if (pud_tags && predicted.empty())
-                    predicted = pud_reading(t.text, t.pos, right, i+1 < s.end ? tokens[i+1].pos : "", false);
+                if ((pud_tags || nominal_context) && predicted.empty()) {
+                    NominalContext ctx;
+                    if (nominal_context) ctx = {i == s.begin ? "" : tokens[i-1].pos, t.dep};
+                    predicted = contextual_reading(t.text, t.pos, right, i+1 < s.end ? tokens[i+1].pos : "", false,
+                                                   pud_tags, nominal_context ? &ctx : nullptr);
+                }
                 auto & pos = predicted.empty() ? t.pos : predicted;
                 auto r = morph.predict(t.text, pos, i == s.begin ? "^" : out.upos(i - 1), left, right);
                 if (tagger || !predicted.empty()) r.upos = pos;
@@ -496,7 +552,9 @@ vector<Component> Document::components(ComponentMode mode) const {
         }
     }
     if (learned && component_pos) component_pos->apply(*this, result);
-    if (enabled(ComponentMode::ArabicPudTags)) pud_components(native, result);
+    const bool pud_tags = enabled(ComponentMode::ArabicPudTags);
+    const bool contextual = enabled(ComponentMode::ArabicNominalContext);
+    if (pud_tags || contextual) project_context(native, result, pud_tags, contextual);
     for (auto i : force_noun) result[i].upos = "NOUN";
     return result;
 }
