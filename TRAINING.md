@@ -848,6 +848,19 @@ Use `--resolve-names --name-model custom.pair.names` to analyze text.
 The broader model replaces the original X decision even if the new
 threshold disables it. Verify the effect on reviewed POS before use.
 
+## Arabic news component POS
+
+Use the [IAHLT training and evaluation recipe](validation/news-pos/README.md#reproduce)
+for direct component supervision. Its [source terms](data/CORPORA.md#reviewed-arabic-news-pos)
+differ from those of the IAHLT entity corpus. Keep derived models separate.
+
+`train-news-pos ar GGUF TRAIN.tsv DEV.tsv` fits the classifier in C++ on
+the actual GGUF predictions. Pass disjoint document IDs. The trainer
+checks byte intervals and calibrates the integer scores on development
+data. It writes the model to standard output. The [single-file recipe](validation/news-pos/README.md#single-file)
+adds that model to a fresh GGUF and compares the embedded and separate
+classifiers. Neither form requires Python at inference time.
+
 ## Component POS calibration
 
 Use a separate labelled CoNLL-U sample for calibration. Exclude test

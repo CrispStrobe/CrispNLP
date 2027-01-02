@@ -65,7 +65,7 @@ After the native span and eligibility checks, 16,823 training examples and 1,267
 
 ## Reproduce
 
-Use the [build instructions](../../README.md#get-started) and the first shell block in the [Arabic name recipe](../name-net/README.md#reproduce) for the evaluation tools and reference files. Review the [Arabic UD credits](../names/README.md#evaluation-design) and [passage terms](../passage-pos/README.md#reproduce). The classifier alone needs no PADT-trained model and no name model.
+For the exact projection source checksum in news.json use [7d98e15](https://github.com/CrispStrobe/CrispNLP/tree/7d98e15891cb737bf3e0643e4a4a8b3820d40498). The following revision adds the single-file loader and reproduces the same classifier digest. Use the [build instructions](../../README.md#get-started) and the first shell block in the [Arabic name recipe](../name-net/README.md#reproduce) for the evaluation tools and reference files. Review the [Arabic UD credits](../names/README.md#evaluation-design) and [passage terms](../passage-pos/README.md#reproduce). The classifier alone needs no PADT-trained model and no name model.
 
 ```sh
 set -eu
@@ -98,3 +98,30 @@ build/crispnlp train-news-pos ar inputs/ar.gguf out/news/train.tsv out/news/dev.
 ```
 
 Each UTF-8 TSV row has three fields, a document ID, a sentence and a space-separated sequence of `start end UPOS` triples. Each interval is half-open and measured in sentence bytes. The trainer rejects shared document IDs, overlapping intervals and boundaries within a UTF-8 character. When preparing different data, screen for overlapping text before fitting.
+
+## Single-file GGUF
+
+The [C++ packer](../../src/news_pack.cpp) takes a general Arabic NLP v3 GGUF and a valid text classifier. It adds a single string field named `crispnlp.ar.news_pos`. The output must be a new file. The original model and its tensor data are unchanged. Keep this derived research model separate from general releases. Any checksum or manifest used for loading must refer to the **packed** file.
+
+```sh
+build/crispnlp pack-news-pos ar inputs/ar.gguf out/news/ar.news-pos out/news/ar.news.gguf
+build/crispnlp analyze ar --model out/news/ar.news.gguf --news-pos=embedded \
+  --format components 'كتبت ليلى عن تونس.'
+build/crispnlp analyze ar --model out/news/ar.news.gguf --news-pos=embedded \
+  --resolve-names=per-loc-org --pud-tags=context --format components 'كتبت ليلى عن تونس.'
+```
+
+The first analysis uses news POS alone. The second adds built-in names and contextual PUD tags, reaching 83.13% PUD joint F1 in one file. The 85.80% setting additionally requires the union, splitter and selector. The packed file alone cannot supply those three models. Omitting `--news-pos=embedded` keeps the standard behavior. Passing both sources is an error.
+
+The [pack report](pack.json) verifies the 45 tensor descriptors, every byte in the original tensor data section including padding, the original metadata values and the embedded classifier. The only changes are the extra field, metadata count and associated offsets and padding. File size grew from 12,970,528 to 15,053,696 bytes. Native JSON, default components, news components and news with built-in names and context all matched the separate-file CLI byte for byte on 146 IAHLT and 1,000 PUD sentences. The checker also rejects a missing embedded classifier, duplicate sources, malformed input, nested packing and reuse of an existing output.
+
+```text
+01eabce952f00e3df1c7a63bde5b5612b445f5d6b3ac6879b1678024547a8e5d  ar.news.gguf
+```
+
+After the input preparation above, [rebuild and verify](../../scripts/check_news_pack.py) the single-file export in a fresh directory.
+
+```sh
+python3 scripts/check_news_pack.py out/single
+cmp out/single/pack.json validation/news-pos/pack.json
+```

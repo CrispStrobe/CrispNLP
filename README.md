@@ -496,6 +496,37 @@ The component selector leaves written readings, parent indices, token
 bytes, expanded words and dependency heads unchanged. Omit
 `--component-pos` to keep the original tags on matching partitions.
 
+#### Use the Arabic news classifier
+
+The [direct POS training recipe](validation/news-pos/README.md#reproduce)
+uses the IAHLT Arabic morphology corpus under CC BY-NC-SA 4.0. It produces
+a separate research model. You can [pack it into one GGUF](validation/news-pos/README.md#single-file)
+for offline C++ inference. The public general GGUF has no embedded news
+classifier. Build the research file before running these commands.
+
+```sh
+build/crispnlp pack-news-pos ar inputs/ar.gguf out/news/ar.news-pos out/news/ar.news.gguf
+build/crispnlp analyze ar --model out/news/ar.news.gguf --format components \
+  --news-pos=embedded 'كتبت ليلى عن تونس.'
+```
+
+For separate files use `--model inputs/ar.gguf --news-pos out/news/ar.news-pos`.
+Both forms preserve the component intervals. In C++ set
+`cfg.embedded_news_pos = true` or assign `cfg.news_pos_model`, then use
+`crispnlp::ComponentMode::ArabicNewsPos`. Omit the option for PADT.
+
+| Arabic reference and settings | Before | With news POS |
+| --- | ---: | ---: |
+| Five IAHLT articles, POS accuracy on matching components | 87.53% | **94.71%** |
+| PUD, joint component span and POS F1 | 74.27% | **80.18%** |
+| PUD with built-in names and contextual tags, one GGUF | 82.08% | **83.13%** |
+| PUD with union, learned splits, POS selection and contextual tags | 85.08% | **85.80%** |
+| PADT, joint component span and POS F1 | 92.80% | **86.94%** |
+
+IAHLT supplied 2,407 aligned labels. Only the 2,213 matching spans enter
+the accuracy calculation. See [coverage, fixes and losses](validation/news-pos/README.md)
+before choosing the annotation convention.
+
 #### Handle long sentences in all five languages
 
 The component CLI and `analyzer.components(text)` can process a sentence

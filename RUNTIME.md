@@ -135,3 +135,11 @@ The hosted CPU build passed all 14 contract tests, the components and fallback c
 The [C++ model loader](validation/union-names/README.md) accepts a three-network file through the existing name model option. Only native unknown words receive the additional vote. Existing single models, pairs and the default GGUF path retain their behavior. The hosted build passed all 14 contract tests, component and fallback checks and the five native JSON example comparisons. The union matched the expected decisions on all 8,098 screened words. The loader rejected malformed files.
 
 With contextual PUD tags and the learned splitter and selector, the union corrected 23 additional tags on Arabic PUD and lost none, bringing joint F1 to 85.08%. The union lost 29 on PADT. Only three of six extra scored IAHLT proposals were inside mentions. Keep the union experimental.
+
+## Arabic news component classifier and single-file packaging, 2 January 2027
+
+[Direct supervision](validation/news-pos/README.md) adds an optional component classifier and a C++ packer. Recompile C++ clients after the additions to Config and Document. Existing model paths and defaults are unchanged. A research GGUF can carry the extra classifier and supply it when explicitly requested. Only the training recipe and aggregate reports are public.
+
+The two hosted CPU builds passed all 14 contract tests, component and fallback checks and the five native JSON example comparisons. The [single-file check](validation/news-pos/pack.json) preserved 45 tensor descriptors and the complete tensor payload. It reproduced separate-file results for native output and three component settings on 1,146 sentences.
+
+With direct supervision the general model gained 159 correct tags on 2,213 matched IAHLT test components. One-file PUD joint F1 reached 83.13% with built-in names and context. With three further auxiliary models it reached 85.80%. On PADT the classifier reduced general component F1 by 5.86 points. Keep it off for that convention.

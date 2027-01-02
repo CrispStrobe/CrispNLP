@@ -248,12 +248,17 @@ struct Analyzer::Impl {
         if ((cfg.resolve_names || cfg.include_organizations || !cfg.name_model.empty()) && lang != "ar")
             throw invalid_argument("name resolution requires Arabic");
         if ((cfg.pud_tags || cfg.nominal_context) && lang != "ar") throw invalid_argument("Arabic tag conventions require Arabic");
-        if (!cfg.news_pos_model.empty() && lang != "ar") throw invalid_argument("news POS requires Arabic");
+        if (cfg.embedded_news_pos && !cfg.news_pos_model.empty()) throw invalid_argument("multiple news POS sources");
+        if ((cfg.embedded_news_pos || !cfg.news_pos_model.empty()) && lang != "ar")
+            throw invalid_argument("news POS requires Arabic");
         if (!extensions) return;
-        if (!cfg.news_pos_model.empty()) {
-            auto input = open_file(cfg.news_pos_model);
+        if (cfg.embedded_news_pos || !cfg.news_pos_model.empty()) {
             auto model = make_shared<NewsPos>();
-            model->load(input);
+            if (cfg.embedded_news_pos) model->load_gguf(cfg.runtime.model);
+            else {
+                auto input = open_file(cfg.news_pos_model);
+                model->load(input);
+            }
             news_pos = move(model);
         }
         nominal_context = cfg.nominal_context;

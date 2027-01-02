@@ -13,6 +13,7 @@ class NewsPos {
 
 public:
     void load(std::istream &);
+    void load_gguf(const std::string & path);
     void apply(const Document &, std::vector<Component> &) const;
 };
 } // namespace crispnlp

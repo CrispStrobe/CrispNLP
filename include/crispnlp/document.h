@@ -95,6 +95,7 @@ struct Config {
     bool pud_tags = false; // Written Arabic readings. Components use ComponentMode::ArabicPudTags.
     bool include_organizations = false; // Extend Arabic name resolution to ORG in written readings.
     bool nominal_context = false; // Independent of pud_tags. Enables its copula guard when combined.
+    bool embedded_news_pos = false; // Read the classifier from runtime.model.
     std::string news_pos_model; // ArabicNewsPos only, trained on labeled literal components.
 };
 
@@ -121,6 +122,7 @@ void audit_words(const Config & cfg, std::istream & gold, std::ostream & report)
 void train_name_net(const Options &, std::istream &, std::istream &, std::ostream &);
 // Limit validation decisions to word readings the native partition can accept.
 void train_name_net(const Options &, std::istream &, std::istream &, std::ostream &, bool projectable);
+void pack_news_pos(const std::string & base, const std::string & model, const std::string & destination);
 void train_news_pos(const Options &, std::istream &, std::istream &, std::ostream &);
 void train_component_pos(const Config &, std::istream &, std::ostream &);
 void train_clitics(const std::string & language, std::istream & input, std::ostream & output);
