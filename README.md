@@ -1,38 +1,22 @@
 # CrispNLP
 
-A C++17 library and CLI for **Latin, Ancient Greek, Hebrew, Arabic and Persian**.
-The [sentence explorer](https://crispstrobe.github.io/CrispEmbed/nlp/) shows
-the underlying CrispEmbed pipeline. The native wrapper adds dictionary
-candidates, a trainable lemmatizer and morphological tagger, contextual named entities,
-noun chunks and CoNLL-U export.
+CrispNLP is a C++17 library and command-line program for Latin, Ancient Greek, Hebrew, Arabic and Persian. It uses [CrispEmbed](https://github.com/CrispStrobe/CrispEmbed) for tokenisation, contextual word classes and dependency analysis. The native wrapper can add dictionary candidates, lemmas, morphological features, named entities and noun phrases. The analyses are experimental.
 
-**Experimental.** All five languages have a GGUF for tokenization, contextual
-POS and coarse syntax. Entity supervision varies by checkpoint. All five languages
-have optional corpus models. The [Latin, Persian and Arabic comparison](validation/corpora/README.md)
-shows why the corpus matters. On Latin charters, POS reached 99.32%
-and lemmas 98.32%. Getting POS, lemma and features right together reached
-91.44% with the original split model and 93.52% with the
-[optional contextual model](validation/context/README.md). The
-[joint decoder](validation/joint/README.md) brings this to 93.65%
-with exact feature accuracy of 95.04%. All are development results. The public
-Arabic inflection model covers isolated paradigms. The separate
-[Arabic news experiment](validation/padt/README.md) reaches 83.20% on
-complete surface readings with a vocalized lemma ranker. See
-[training and credits](TRAINING.md) before using any data.
+[Try a sentence](https://crispstrobe.github.io/CrispEmbed/nlp/) · [Model cards](https://huggingface.co/cstr/CrispNLP-GGUF) · [Guides](docs/guides/README.md) · [Training and sources](TRAINING.md)
 
-[Development results](validation/README.md) include exact entity spans
-for Arabic, Hebrew and Persian, and lemma and feature accuracy for Greek
-and Hebrew. [Runtime compatibility](RUNTIME.md) covers the GGUF decoder.
+## Read a first sentence
 
-The [native fallback results](validation/lemma/README.md) include 97.33%
-explicit lemma accuracy on Koine Greek with CrispFolio and 95.37% on
-Hebrew Knesset with expanded training data. Hebrew Wiki reached 92.19%
-with expanded morphology. These are development results.
+In the [Latin explorer](https://crispstrobe.github.io/CrispEmbed/nlp/#la), examine *Marcus in horto librum legit.* Select *librum* and follow the proposed dependency to its head. Would a different word order change your analysis? Compare the model's reading with your own before inspecting a dictionary entry.
 
-[Progress toward 95%](validation/accuracy/README.md) measures explicit
-lemmas, complete grammatical readings and the effect of using Stanza
-as an offline reference. [Next experiments](PLAN.md) cover all five
-languages.
+The explorer shows the underlying pipeline. The [native output guide](docs/guides/reading.md) explains the additional fields produced by the wrapper. For a passage inside an edition, try the [Arabic exercise in CrispFolio](https://github.com/CrispStrobe/CrispFolio/blob/main/docs/TRY_IT.md#2-arabic-syntax).
+
+| Language | Code | Try the base model |
+| --- | --- | --- |
+| Latin | `la` | [Latin](https://crispstrobe.github.io/CrispEmbed/nlp/#la) |
+| Ancient Greek | `grc` | [Greek](https://crispstrobe.github.io/CrispEmbed/nlp/#grc) |
+| Hebrew | `he` | [Hebrew](https://crispstrobe.github.io/CrispEmbed/nlp/#he) |
+| Arabic | `ar` | [Arabic](https://crispstrobe.github.io/CrispEmbed/nlp/#ar) |
+| Persian (Farsi) | `fa` | [Persian](https://crispstrobe.github.io/CrispEmbed/nlp/#fa) |
 
 ## Get started
 
@@ -49,494 +33,125 @@ scripts/fetch.sh models
 build/crispnlp analyze la --model inputs/la.gguf --entities data/entities.tsv 'Marcus in horto librum legit.'
 ```
 
-| Language | Code | Try the base model |
-| --- | --- | --- |
-| Latin | `la` | [Latin](https://crispstrobe.github.io/CrispEmbed/nlp/#la) |
-| Ancient Greek | `grc` | [Greek](https://crispstrobe.github.io/CrispEmbed/nlp/#grc) |
-| Hebrew | `he` | [Hebrew](https://crispstrobe.github.io/CrispEmbed/nlp/#he) |
-| Arabic | `ar` | [Arabic](https://crispstrobe.github.io/CrispEmbed/nlp/#ar) |
-| Persian (Farsi) | `fa` | [Persian](https://crispstrobe.github.io/CrispEmbed/nlp/#fa) |
-
-### Qurʾanic Arabic
-
-Download `ar_v3_tafsir-mixed.gguf` from the [Tafsir Arabic model card](https://huggingface.co/cstr/CrispNLP-GGUF/tree/main/arabic-tafsir) into `inputs/`. Check the file against the published SHA-256, then pass it to the Arabic analyzer.
+For an exchange file, use the same input with the CoNLL-U output option.
 
 ```sh
-build/crispnlp analyze ar --model inputs/ar_v3_tafsir-mixed.gguf 'إِذَا جَآءَ نَصْرُ ٱللَّهِ وَٱلْفَتْحُ'
+build/crispnlp analyze la --model inputs/la.gguf --entities data/entities.tsv --format conllu 'Marcus in horto librum legit.'
 ```
 
-The [evaluation](https://github.com/CrispStrobe/CrispEmbed/tree/crispnlp-v3-tafsir/docs/validation/nlp/arabic-tafsir) measures coarse stem agreement on supplied words from reserved surahs. For modern Arabic, use the general Arabic model. [Try Qurʾanic Arabic in the browser](https://crispstrobe.github.io/CrispEmbed/nlp/#ar-tafsir).
+Check the indexing convention when comparing the two outputs.
 
-The optional contextual encoder scored 87.79% coarse agreement on the same pointed targets. Download the GGUF and its SHA-256 file from the [contextual model release](https://github.com/CrispStrobe/CrispEmbed/releases/tag/crispnlp-v3-tafsir-encoder) into `inputs/`.
+| Field | Native document | CoNLL-U export |
+|---|---|---|
+| Head index | Zero-based across the document | One-based within a sentence |
+| Root | Points to itself | Head 0 |
+| Segmentation | A written word can carry several components | One row per surface token |
 
-```sh
-(cd inputs && shasum -a 256 -c SHA256SUMS)
-build/crispnlp analyze ar --model inputs/ar_v3_tafsir-encoder-mixed.gguf --format native 'إِذَا جَآءَ نَصْرُ ٱللَّهِ وَٱلْفَتْحُ'
-```
+An empty lemma in `readings` means the analyser abstained. Character offsets in the original document are measured in UTF-8 bytes. Keep the original text when reviewing Arabic or Hebrew marks.
 
-The [benchmark report](https://github.com/CrispStrobe/CrispEmbed/blob/crispnlp-v3-tafsir-encoder/docs/validation/nlp/tafsir-encoder/README.md) defines the coarse categories and records the second training seed. The release includes the [offline sentence explorer](https://github.com/CrispStrobe/CrispEmbed/releases/download/crispnlp-v3-tafsir-encoder/CrispNLP-offline-tafsir-encoder.zip).
+## Choose a model and evaluate it
 
-### Use fitted layers from a successful workflow
+| Material | Starting point | Question for review |
+|---|---|---|
+| Latin charters | [LLCT results](validation/corpora/README.md) | Does a correct tag also have the right lemma and features? |
+| Ancient Greek | [Inflection and unfamiliar forms](docs/guides/layers.md#improve-unfamiliar-greek-and-hebrew-forms) | How often does the system abstain on a new author? |
+| General and Biblical Hebrew | [Pointed input and clitics](docs/guides/languages.md#general-hebrew-with-vowel-points) | Do the predicted components recover the written form? |
+| Arabic | [Qurʾanic Arabic](docs/guides/languages.md) · [News](validation/padt/README.md) | Does the training register match the passage? |
+| Persian | [Seraji and PerDT](validation/corpora/README.md) | Are tokenisation and feature conventions comparable? |
 
-The [CrispNLP workflow](https://github.com/CrispStrobe/CrispNLP/actions/workflows/crispnlp.yml)
-retains `experimental-layers` and `development-metrics` for successful runs.
-To use the fitted layers without retraining, download the former for the
-same source revision into an empty directory and verify the checksums.
-This example uses GitHub CLI from the repository root.
+On the Latin LLCT development panel, the original split model reached 99.32% for POS and 91.44% for POS, lemma and features jointly. The two measures answer different questions. See [development results](docs/guides/evaluation.md), [training and split policy](TRAINING.md) and [runtime compatibility](RUNTIME.md) before citing a figure.
 
-```sh
-gh run download RUN_ID -n experimental-layers -D out
-(cd out && shasum -a 256 -c SHA256SUMS)
-cat out/SOURCE
-```
+## Further work
 
-Keep the included credits with the layers. GGUF base models and
-CrispFolio dictionaries are separate downloads.
-
-### Expand Arabic and Hebrew clitics
-
-One printed token can represent several grammatical words. An optional
-C++ model predicts their ordered forms, POS tags, lemmas and features.
-For example, Arabic `للبيت` can expand to `ل` and `البيت`. Restored
-letters have no individual offsets in the original text.
-
-For modern Hebrew, unpack the `hebrew-wiki-cc-by-sa` archive into
-`wiki` and use the matching base GGUF.
-
-```sh
-build/crispnlp analyze he --model inputs/he.gguf --clitic-model wiki/he.clitics \
-  --format expanded 'הוועדה התכנסה בבית.'
-```
-
-For Arabic news, follow the [separate PADT training recipe](TRAINING.md#arabic-and-hebrew-clitics)
-before running this example. The public archives exclude its parameters.
-
-```sh
-build/crispnlp analyze ar --model inputs/ar.gguf --clitic-model out/local/ar.clitics \
-  'وكتب رسالة للبيت.' | jq '.words'
-```
-
-Set `Config::clitic_model` in C++. The vector `doc.words[i]` holds
-one or more analyses for printed token `i`. JSON exposes a flat
-`words` array with zero-based `token` indices into `native.tokens`.
-Use the parent for original start and end bytes. Surface readings,
-entities, chunks and dependency indices keep their original meaning.
-
-`--format expanded` emits CoNLL-U with multiword ranges, continuous
-word IDs within each sentence and offsets on printed tokens only.
-Word-level dependency columns are blank (`_`) because the parser
-predicts surface heads. Use `--format conllu` for the original surface
-analysis. Omit the model or set `CRISPNLP_CLITICS=0` to disable it.
-See the [segmentation and reading results](validation/clitics/README.md).
-
-### Refine word readings
-
-Add `--word-model` to predict readings for unfamiliar words and
-reconsider features such as case on the expanded sentence. The
-printed tokens, chosen expansions and surface annotations stay fixed.
-
-```sh
-build/crispnlp analyze he --model inputs/he.gguf --clitic-model wiki/he.clitics \
-  --word-model wiki/he.words --format expanded 'הוועדה התכנסה בבית.'
-```
-
-For Arabic, [train both files](TRAINING.md#word-readings) and add
-`--word-model out/local/ar.words` to the Arabic example above.
-Use `--word-backoff` to preserve complete dictionary readings.
-The C++ options are `Config::word_model` and `Config::word_backoff`.
-Set `CRISPNLP_WORDS=0` to keep just the clitic decoder. See the
-[paired results](validation/words/README.md) for gains and losses.
-
-For Arabic news, the optional [case model](TRAINING.md#arabic-case-correction)
-adjusts case on words with an existing case value. Train it after
-the full word model, then add `--case-model out/local/ar.case` to
-`analyze`. In C++ set `Config::case_model`. Set `CRISPNLP_CASE=0`
-to disable this pass. It requires the full word model and preserves
-predicted numerals. No PADT weights ship in the public archives.
-
-To compare another analyzer, `export-words` gives it the exact
-predicted word sequence. `compare-words` scores the two outputs
-together or lists disagreements with `--review`. See the [CLI
-recipe](TRAINING.md#comparing-word-readings) and [Arabic and Hebrew
-Stanza results](validation/peer/README.md).
-
-### Add grammatical readings
-
-```sh
-scripts/fetch.sh training
-scripts/train.sh
-scripts/fetch.sh folio
-build/crispnlp analyze grc --model inputs/grc.gguf --morph out/grc.morph \
-  --inflections inputs/grc.folio --entities data/entities.tsv 'Ὁ παῖς γράφει.'
-printf '%s\n' 'کتاب‌ها' 'می‌خوانم' | build/crispnlp analyze fa --lines \
-  --model inputs/fa.gguf --morph out/fa.morph --format conllu
-```
-
-Use a model file matching the language. Without `--model`, the runtime
-tokenizes and normalizes. Rules and dictionary lookup still work. Trained
-morphology needs POS. Omit `--inflections` for Hebrew. Run `--help` for
-diacritizer and Arabic Camel Morph options.
-
-No argument after the options reads a whole document from stdin. With
-`--lines`, the CLI keeps one model in memory, reads one document per line
-and produces JSON Lines by default. Separate workers need separate analyzers.
-
-### Use corpus-specific POS, lemma and morphology
-
-The [corpus recipe](TRAINING.md#corpus-specific-models) builds all three
-layers for each source. To use a successful workflow run, select its
-matching source revision and download a separate archive. Read the
-[attribution and license notes](data/CORPORA.md).
-
-```sh
-gh run download RUN_ID -n latin-persian-ud-cc-by-sa-4 -D ud
-(cd ud && shasum -a 256 -c SHA256SUMS)
-stem=ud/fa_perdt
-build/crispnlp analyze fa --model inputs/fa.gguf --pos-model "$stem.pos" \
-  --morph "$stem.morph" --lemma-model "$stem.lemma" --format conllu 'من هر روز کتاب می‌خوانم.'
-```
-
-Use `fa_seraji` for Seraji conventions and `la_llct` with language
-`la` and `inputs/la.gguf` for Latin charters. Keep all three files from
-the same fit. The Persian models lose accuracy when swapped.
-The `arabic-unimorph-cc-by-sa-3` archive has `ar_ara` layers for
-vocalized noun, adjective and verb paradigms. Keep the general Arabic
-GGUF tags for running prose.
-
-In C++, set `Config::pos_model` to the POS file. `doc.upos(i)` returns
-the tag used for morphology, noun chunks and CoNLL-U. With the optional
-tagger active, JSON includes `readings[i].upos`. The original tags,
-dependency heads and entity analysis remain in `doc.native`. Omit
-`--pos-model` or set `CRISPNLP_POS=0` to restore the prior behavior.
-
-### Select POS, lemma and features together
-
-For Persian PerDT, use the same archive and GGUF as above.
-
-```sh
-stem=ud/fa_perdt
-build/crispnlp analyze fa --model inputs/fa.gguf --pos-model "$stem.pos" \
-  --morph "$stem.morph" --lemma-model "$stem.lemma" \
-  --joint-model "$stem.joint" --joint-retag --format conllu 'من هر روز کتاب می‌خوانم.'
-```
-
-With `--joint-retag`, the decoder replaces a reading only when it changes
-POS or lemma. Omit that switch to use the whole chosen reading wherever
-the model applies. The [paired audits](validation/joint/README.md) favor
-the latter for Seraji. For Latin, Greek and Hebrew add `--joint-retag`
-and `--joint-model` with `la_llct.joint`, `grc.joint` or `he.joint` to
-the matching context setup below. Each file is in its context archive.
-
-In C++, set `Config::joint_model` and optionally `Config::joint_retag`.
-Look for `joint-form` or `joint-sequence` in the JSON reading source.
-Unknown forms keep the earlier analysis with these files. Native output,
-entity spans and dictionary candidates remain available. Omit the model
-or set `CRISPNLP_JOINT=0` to restore the previous pipeline. See the
-[training recipe](TRAINING.md#joint-readings) for custom models.
-
-### Choose between Persian readings
-
-The same Latin and Persian archive includes an experimental selector
-for Seraji. It improves complete readings from 93.58% to 93.69% on
-Seraji development text. Keep the PerDT example above for PerDT data.
-
-```sh
-stem=ud/fa_seraji
-build/crispnlp analyze fa --model inputs/fa.gguf --pos-model "$stem.pos" \
-  --morph "$stem.morph" --lemma-model "$stem.lemma" \
-  --joint-model "$stem.joint" --selector-model "$stem.sel" \
-  --format conllu 'من هر روز کتاب می‌خوانم.'
-```
-
-Set `Config::selector_model` with `Config::joint_model` and leave
-`joint_retag` false. This selector chooses between the earlier prediction
-and the joint decoder's choice. A separate experimental ranker can pick
-another dictionary reading (`joint-ranked` in JSON). Set `CRISPNLP_SELECTOR=0` for full joint
-replacement or `CRISPNLP_JOINT=0` to disable both. See the [paired
-results and available readings](validation/selector/README.md) and
-[training commands](TRAINING.md#choosing-among-readings).
-
-### Predict features from the lemma
-
-The optional [lemma-conditioned model](validation/paradigm/README.md)
-raises joint accuracy from 88.77% to 90.43% on the Koine Greek
-development panel. With `experimental-layers` unpacked into `out`
-and the base GGUFs downloaded, run
-
-```sh
-scripts/fetch.sh folio
-build/crispnlp analyze grc --model inputs/grc.gguf --pos-model out/grc-fit.pos \
-  --morph out/grc.split.morph --lemma-model out/grc-fit.lemma \
-  --inflections inputs/grc.folio --context-model out/grc.agree.ctx \
-  --joint-model out/grc.joint --joint-retag \
-  --paradigm-model out/grc.paradigm --paradigm-all 'Ὁ παῖς γράφει.'
-```
-
-For modern Hebrew, use the separate `hebrew-wiki-cc-by-sa` archive
-unpacked into `wiki`. The default limits updates to unseen spellings.
-This helped joint accuracy on both Hebrew panels, with a small decrease
-in exact feature accuracy on Knesset.
-
-```sh
-build/crispnlp analyze he --model inputs/he.gguf --pos-model wiki/he-all.pos \
-  --morph wiki/he.extended.morph --lemma-model wiki/he-all.lemma \
-  --context-model wiki/he.ctx --joint-model wiki/he.joint --joint-retag \
-  --paradigm-model wiki/he.paradigm 'הוועדה דנה בהצעה.'
-```
-
-Omit `--joint-retag` to reproduce the Wiki configuration. In C++ use
-`Config::paradigm_model` and optionally `Config::paradigm_all`. The JSON
-field `readings[i].feature_source` identifies where the model supplied
-features. POS, lemma and their original provenance stay fixed. Set
-`CRISPNLP_PARADIGM=0` to disable the layer. See the [training
-recipe](TRAINING.md#morphology-from-the-predicted-lemma).
-
-### Persian and Arabic morphology
-
-On Persian development text, use `--paradigm-model "$stem.paradigm"`
-with the Seraji selector example above. For PerDT, add both
-`--paradigm-model "$stem.paradigm"` and `--paradigm-all` to the
-PerDT joint example. Both models are in `latin-persian-ud-cc-by-sa-4`.
-Keep the earlier Latin layer. The [comparisons](validation/inflections/README.md)
-show why the preferred setting varies with the source.
-
-For **isolated vocalized Arabic inflections**, the optional feature
-model improves complete readings but loses exact feature bundles.
-Omit the final model option if exact bundles are the priority.
-
-```sh
-gh run download RUN_ID -n arabic-unimorph-cc-by-sa-3 -D unimorph
-(cd unimorph && shasum -a 256 -c SHA256SUMS)
-stem=unimorph/ar_ara
-build/crispnlp analyze ar --model inputs/ar.gguf --pos-model "$stem.pos" \
-  --morph "$stem.morph" --lemma-model "$stem.lemma" \
-  --paradigm-model "$stem.paradigm" 'كَتَبُوا'
-```
-
-For running Arabic text, see the [news experiment](validation/padt/README.md)
-and [optional training recipe](TRAINING.md#arabic-news).
-The news models are excluded from the downloadable archives.
-
-### Refine morphology in context
-
-Use the Latin archive above for this example. The additional layer
-selects a complete feature bundle after POS and lemma prediction.
-
-```sh
-stem=ud/la_llct
-build/crispnlp analyze la --model inputs/la.gguf --pos-model "$stem.pos" \
-  --morph "$stem.morph" --lemma-model "$stem.lemma" \
-  --context-model "$stem.wide.ctx" --format conllu 'in nomine domini'
-```
-
-In C++, set `config.context_model` before constructing the analyzer.
-Read `doc.readings[i].feats`. Omit the option or set `CRISPNLP_CONTEXT=0`
-to restore the original feature predictions. The
-[training examples](TRAINING.md#contextual-morphology) cover custom data.
-The additional models are experimental. In particular, Greek verb readings
-lost accuracy even though the overall joint score improved.
-
-| Archive | Optional file | Use with |
-| --- | --- | --- |
-| `latin-persian-ud-cc-by-sa-4` | `la_llct.wide.ctx` | Latin LLCT layers |
-| `experimental-layers` | `grc.agree.ctx` | Greek split morphology, fitted POS and lemma, CrispFolio |
-| `hebrew-wiki-cc-by-sa` | `he.ctx` | Expanded Hebrew morphology, POS and lemma |
-
-For Persian, keep the split model. The same context experiments yielded
-mixed results. For Arabic, only the local QuranMorph study had sentence
-context. See the [paired results](validation/context/README.md).
-
-### Use the experimental Greek and Hebrew models
-
-The [split trainer](TRAINING.md#split-lemma-and-bundle-training) separates
-the lemma decision from grammatical feature prediction. Use the
-`*.split.morph` files from the hosted archive or run `scripts/split.sh`
-after training above. Both versions use the same API.
-
-```sh
-build/crispnlp analyze he --model inputs/he.gguf --morph out/he.split.morph 'הוועדה דנה בהצעה.'
-build/crispnlp analyze grc --model inputs/grc.gguf --morph out/grc.split.morph 'Ὁ παῖς γράφει.'
-```
-
-### Improve unfamiliar Greek and Hebrew forms
-
-The optional C++ [lemma ranker](TRAINING.md#native-lemma-fallback)
-uses the same five-language pipeline. The measured models cover Greek
-and modern Hebrew. After downloading `experimental-layers` into `out`
-and running `scripts/fetch.sh folio`, use the Greek model as follows.
-
-```sh
-build/crispnlp analyze grc --model inputs/grc.gguf --morph out/grc.split.morph \
-  --lemma-model out/grc-fit.lemma --inflections inputs/grc.folio 'Ὁ παῖς γράφει.'
-```
-
-For Hebrew, use `out/he-plus.lemma` with `out/he.split.morph` for the
-parliamentary training data alone. To include Wiki training data,
-download the second archive from the same run and keep the
-[included terms](data/HEBREW-WIKI.md) with the model files.
-
-```sh
-gh run download RUN_ID -n hebrew-wiki-cc-by-sa -D wiki
-(cd wiki && shasum -a 256 -c SHA256SUMS)
-cmp out/SOURCE wiki/SOURCE
-build/crispnlp analyze he --model inputs/he.gguf --morph wiki/he.extended.morph \
-  --lemma-model wiki/he-all.lemma 'הוועדה דנה בהצעה.'
-```
-
-In C++, set `config.lemma_model` before constructing the analyzer. The
-new sources are `lemma-lexicon`, `lemma-inflection`, `lemma-edit` and
-`lemma-copy`. Omit the option or set `CRISPNLP_LEMMA=0` for the previous
-behavior. The base GGUF and browser demo are unchanged.
-
-### Recognize names in context
-
-After downloading the training inputs above, fit the optional entity
-models for Arabic, Hebrew and Persian. The [entity recipe](TRAINING.md#contextual-named-entities)
-also accepts your own labelled passages in any of the five languages.
-
-```sh
-scripts/fetch.sh ner
-scripts/ner.sh
-build/crispnlp analyze ar --model inputs/ar.gguf --entity-model out/ar.ner 'زار ابن سينا بغداد.'
-```
-
-The C++ equivalent is `config.entity_model = "out/ar.ner"` before creating
-the analyzer. With this option the sequence model supplies the entity
-spans. Phrase rules still override overlaps. Omit the option to use the
-original GGUF predictions. The original spans always remain available in
-`native.entities`.
-
-### Read the result
-
-- `native` contains the exact CrispEmbed document. Tokens have UTF-8 byte
-  offsets, surface text, normalized text, POS, segmentation, relation and
-  document-wide zero-based head. Each root points to itself.
-- `readings[i]` corresponds to `native.tokens[i]`. It contains a lemma,
-  a feature string, a source and zero or more dictionary candidates. An
-  empty lemma means the analyzer abstained. A native lemma takes precedence.
-- `entities` combines token-aligned model predictions with the
-  [phrase rules](data/entities.tsv). Add tab-separated language, label and
-  phrase rows. Matches stay in a sentence. The leftmost longest rule wins
-  over overlapping predictions.
-- `noun_chunks` groups nouns and proper names with contiguous directly
-  attached determiners, adjectives and numerals. Spans use half-open token
-  indices and byte offsets. These are heuristic base phrases.
-- `--format conllu` exports one row per **surface** token. Heads become
-  sentence-local and one-based, roots become zero and unknown values use
-  underscores. Generic `other` becomes `dep`. Byte offsets remain document
-  relative. Clitics do not become independent syntactic words.
-
-### Embed in a C++ application
-
-Add this checkout with CMake `add_subdirectory` and link to target
-`crispnlp`. Set `CRISPNLP_EMBED_SOURCE` to the absolute runtime directory.
-
-```cpp
-#include <crispnlp/document.h>
-#include <iostream>
-
-int main() {
-    crispnlp::Config config;
-    config.runtime.language = "he";
-    config.runtime.model = "inputs/he.gguf";
-    config.morphology = "out/he.morph";
-    crispnlp::Analyzer analyzer(config);
-    auto doc = analyzer.process("הוועדה דנה בהצעה.");
-    for (size_t i = 0; i < doc.native.tokens.size(); ++i) {
-        const auto &word = doc.native.tokens[i];
-        std::cout << word.text << " " << doc.upos(i) << " "
-                  << doc.readings[i].lemma << " " << doc.readings[i].feats << "\n";
-        for (auto child : doc.children[i])
-            std::cout << "  " << doc.native.tokens[child].text << "\n";
-    }
-}
-```
-
-
-## General Hebrew with vowel points
-
-The pinned runtime uses bare Hebrew spelling internally and preserves the original marks and UTF-8 token ranges in native JSON. Build with the current runtime pin and analyze pointed text with the standard Hebrew model. [Benchmark and controls](https://github.com/CrispStrobe/CrispEmbed/blob/main/docs/validation/nlp/hebrew-clitics/README.md#pointed-input-in-general-hebrew)
-
-```sh
-build/crispnlp analyze he --model inputs/he.gguf --format native 'הַשַּׁעַר הָרִאשׁוֹן בְּבֵאוּר הַתְּשׁוּבָה'
-```
-
-## Biblical Hebrew
-
-Fetch the 31-book model and pass it to the Hebrew analyzer. The pinned runtime preserves vowel points, cantillation and byte offsets in the output. It skips cantillation in POS inference and recognizes standalone Hebrew verse separators.
-
-```sh
-scripts/fetch.sh he-biblical-library
-build/crispnlp analyze he --model inputs/he-biblical-library.gguf --format native 'וַיְהִ֗י ׀ דְבַר־יְהוָה֙ אֶל־יוֹנָ֣ה׃'
-```
-
-The released Q8 file reaches 92.61% on pointed and 91.00% on unpointed words from five held-out books. The evaluation covers eight projected stem classes with supplied word boundaries. [Training, corpus credits and evaluation](https://github.com/CrispStrobe/CrispEmbed/blob/crispnlp-wasm-v3-hebrew/docs/validation/nlp/hebrew-library/README.md) · [Browser example](https://crispstrobe.github.io/CrispEmbed/nlp/#he-biblical-library)
-
-
-The optional dictionary-assisted model adds STEPBible headwords and raises pointed agreement to 93.69% on the five-book panel. It uses the same Q8 neural tensors as the 31-book model.
-
-```sh
-scripts/fetch.sh he-biblical-library-names
-build/crispnlp analyze he --model inputs/he-biblical-library-names.gguf --format native 'וַיֹּאמֶר לִמְהוּמָן בִּזְּתָא חַרְבוֹנָא בִּגְתָא וַאֲבַגְתָא'
-```
-
-[Dictionary credits and benchmark](https://github.com/CrispStrobe/CrispEmbed/blob/crispnlp-wasm-v3-hebrew-names/docs/validation/nlp/hebrew-names/README.md)
-
-
-The expanded Biblical Hebrew model adds supervision for particles, participles and other morphology. On the same 12,037 pointed words from five held-out books, the expanded POS score rises from 80.12% to 93.68%.
-
-```sh
-scripts/fetch.sh he-biblical-expanded
-build/crispnlp analyze he --model inputs/he-biblical-expanded.gguf --format native 'וְלֹא שָׁמַע אֶל דְּבַר יְהוָה'
-```
-
-[Training, benchmark and credits](https://github.com/CrispStrobe/CrispEmbed/blob/crispnlp-wasm-v3-hebrew-expanded/docs/validation/nlp/hebrew-expanded/README.md)
-
-
-The Biblical Hebrew clitic model assigns parts of speech to literal segments of written words. The native JSON adds `segment_pos` alongside `segments` for split words. The offsets for the written word are half-open UTF-8 bytes. The segment strings join to the source spelling, including cantillation.
-
-```sh
-scripts/fetch.sh he-biblical-clitics
-build/crispnlp analyze he --model inputs/he-biblical-clitics.gguf --format native 'וַיְהִ֗י וְלֹא שָׁמַע אֶל דְּבַר יְהוָה'
-```
-
-[Training, benchmark and credits](https://github.com/CrispStrobe/CrispEmbed/blob/crispnlp-wasm-v3-hebrew-clitics/docs/validation/nlp/hebrew-clitics/README.md)
-
-## How this uses CrispEmbed
-
-The [runtime checkout](scripts/fetch-runtime.sh) pins
-[CrispEmbed 7b2febb5](https://github.com/CrispStrobe/CrispEmbed/tree/7b2febb5ba716a91116e9480ad480642bbfd7784)
-and its ggml submodule. CMake builds the standalone `tools/arabic_nlp`
-target `crisparabic`. Despite the historical name it supports all five
-languages. The wrapper calls [Pipeline::process](https://github.com/CrispStrobe/CrispEmbed/blob/7b2febb5ba716a91116e9480ad480642bbfd7784/src/nlp/pipeline.h)
-in-process. It keeps the original document intact. No subprocess, Python
-interpreter or HTTP server is needed for inference or training.
-
-The following commands request the same underlying result.
-
-```sh
-build/runtime/crisp-ar --language ar --model inputs/ar.gguf 'أين الكتاب؟'
-build/crispnlp analyze ar --model inputs/ar.gguf --format native 'أين الكتاب؟'
-```
-
-A full NLP-enabled CrispEmbed build can instead run
-`crispembed --nlp ar nlp-ar-v3-continued 'أين الكتاب؟'`. Registry
-aliases belong to the full executable. Its optional encoder and external
-NER require that full build. The browser worker uses the published
-[WASM release](https://github.com/CrispStrobe/CrispEmbed/tree/crispnlp-wasm-v3-hebrew-pointed)
-through `crispembed_nlp_init`, `crispembed_arabic_process` and
-`crispembed_arabic_free`. It does not load this wrapper's additions.
-Existing desktop consumers can keep their `crisp-ar` executable and flags.
-
-Set `CRISPNLP_EXTENSIONS=0` to disable the optional morphology, dictionary,
-sequence, phrase and chunk processing. `CRISPEMBED_ARABIC_NLP=0` disables the
-underlying document pipeline. Both accept false, off and no as well.
-
-[Reproduction and credits](TRAINING.md) · [Open work](PLAN.md) ·
-[Hosted checks](https://github.com/CrispStrobe/CrispNLP/actions)
+- [Fitted layers](docs/guides/layers.md) covers corpus-specific analysis, contextual refinements and entity recognition.
+- [Native integration](docs/guides/reading.md) explains the pinned runtime and embedding the library in C++.
+- [Version history](HISTORY.md) · [Open work](PLAN.md) · [Licence](LICENSE)
 
 ## Offline lexical lookup
 
 See [LEXICON.md](LEXICON.md) for the model-free C++ lexical service, pinned
 Arabic ChainBank conversion, provenance and licence-tier policy. It is
 independent of neural document analysis and returns multiple lexical readings.
+
+## Earlier section links
+
+<details>
+<summary>Find a procedure in the detailed guides</summary>
+
+<a id="qurʾanic-arabic"></a>
+
+- [Qurʾanic Arabic](docs/guides/languages.md#qurʾanic-arabic)
+
+<a id="use-fitted-layers-from-a-successful-workflow"></a>
+
+- [Use fitted layers from a successful workflow](docs/guides/layers.md#use-fitted-layers-from-a-successful-workflow)
+
+<a id="expand-arabic-and-hebrew-clitics"></a>
+
+- [Expand Arabic and Hebrew clitics](docs/guides/languages.md#expand-arabic-and-hebrew-clitics)
+
+<a id="refine-word-readings"></a>
+
+- [Refine word readings](docs/guides/layers.md#refine-word-readings)
+
+<a id="add-grammatical-readings"></a>
+
+- [Add grammatical readings](docs/guides/layers.md#add-grammatical-readings)
+
+<a id="use-corpus-specific-pos-lemma-and-morphology"></a>
+
+- [Use corpus-specific POS, lemma and morphology](docs/guides/layers.md#use-corpus-specific-pos-lemma-and-morphology)
+
+<a id="select-pos-lemma-and-features-together"></a>
+
+- [Select POS, lemma and features together](docs/guides/layers.md#select-pos-lemma-and-features-together)
+
+<a id="choose-between-persian-readings"></a>
+
+- [Choose between Persian readings](docs/guides/layers.md#choose-between-persian-readings)
+
+<a id="predict-features-from-the-lemma"></a>
+
+- [Predict features from the lemma](docs/guides/layers.md#predict-features-from-the-lemma)
+
+<a id="persian-and-arabic-morphology"></a>
+
+- [Persian and Arabic morphology](docs/guides/layers.md#persian-and-arabic-morphology)
+
+<a id="refine-morphology-in-context"></a>
+
+- [Refine morphology in context](docs/guides/layers.md#refine-morphology-in-context)
+
+<a id="use-the-experimental-greek-and-hebrew-models"></a>
+
+- [Use the experimental Greek and Hebrew models](docs/guides/layers.md#use-the-experimental-greek-and-hebrew-models)
+
+<a id="improve-unfamiliar-greek-and-hebrew-forms"></a>
+
+- [Improve unfamiliar Greek and Hebrew forms](docs/guides/layers.md#improve-unfamiliar-greek-and-hebrew-forms)
+
+<a id="recognize-names-in-context"></a>
+
+- [Recognize names in context](docs/guides/layers.md#recognize-names-in-context)
+
+<a id="read-the-result"></a>
+
+- [Read the result](docs/guides/reading.md#read-the-result)
+
+<a id="embed-in-a-c-application"></a>
+
+- [Embed in a C++ application](docs/guides/reading.md#embed-in-a-c-application)
+
+<a id="general-hebrew-with-vowel-points"></a>
+
+- [General Hebrew with vowel points](docs/guides/languages.md#general-hebrew-with-vowel-points)
+
+<a id="biblical-hebrew"></a>
+
+- [Biblical Hebrew](docs/guides/languages.md#biblical-hebrew)
+
+<a id="how-this-uses-crispembed"></a>
+
+- [How this uses CrispEmbed](docs/guides/reading.md#how-this-uses-crispembed)
+
+</details>
