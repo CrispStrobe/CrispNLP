@@ -51,6 +51,41 @@ int main(int argc, char ** argv) {
         istringstream high(header+"M X PROPN 6\n"+scores+"END\n");
         model->load(high);
         check(doc.components(mode)[0].upos == "X");
+        auto segment = ComponentMode::ArabicNewsSplits;
+        rejects([&] { doc.components(segment); });
+        auto feature = [](const string & text) {
+            uint32_t h = 2166136261u;
+            for (unsigned char c : text) h = (h ^ c) * 16777619u;
+            return to_string(h % 16384);
+        };
+        const string version = "CrispNLP-news-pos-2 ar\n"+scores;
+        const string tag = "T "+feature("bias")+" 0 0 0 0 0 0 0 5 0 0 0 0 0 0 0 0 0\n";
+        const string cut = "C "+feature("preت")+" 7\n";
+        istringstream split(version+"B 7 0\n"+cut+tag+"END\n");
+        model->load(split);
+        auto changed = doc.components(segment);
+        check(changed.size() == 2 && changed[0].text == "ت" && changed[1].text == "ونس" &&
+              changed[0].end_byte == 2 && changed[1].start_byte == 2 && changed[1].upos == "NOUN");
+        check(doc.components(mode).size() == 1 && doc.components().size() == 1);
+        rejects([&] { doc.components(segment | ComponentMode::ArabicArticles); });
+        rejects([&] { doc.components(segment | ComponentMode::LearnedSplits); });
+        t.segments = {"ت","ونس"};
+        t.segment_pos = {"CCONJ","X"};
+        changed = doc.components(segment);
+        check(changed[0].upos == "CCONJ" && changed[1].upos == "X");
+        istringstream merged(version+"B 0 1\nC "+feature("bias")+" -10\n"+tag+"END\n");
+        model->load(merged);
+        changed = doc.components(segment);
+        check(changed.size() == 1 && changed.front().upos == "NOUN" && changed.front().text == t.text);
+        for (const string body : {cut+tag, "B 0 0\n"+cut, "B 1 1\n"+tag,
+                                  "B 1 0\n"+tag+cut+cut, "B -1 0\n"+cut+tag}) {
+            istringstream invalid(version+body+"END\n");
+            rejects([&] { model->load(invalid); });
+        }
+        t.text = doc.native.text = "تُونس";
+        t.end = t.text.size();
+        t.segments[0] = "تُ";
+        check(doc.components(segment).size() == 2);
     }
     {
         Document doc;

@@ -1,0 +1,814 @@
+{
+  "gguf": "3414ccf4096f33f4ea9bc0c35de0274734c7c9c2e1d7bc9341bb28493582babd",
+  "pos": "7431ffb7e1caf37607ba9cb6820d9619ce1f6ed0a8941759f08d9a3427afc508",
+  "model": "b53975410e8b788077f885ddf892b7c2d9ffa036d3e4b551dc4883e23323cc54",
+  "bytes": 2806426,
+  "fit": "news-boundaries 54679 16668 4125 1230 7108 13534",
+  "scorer": "85c8c26c89b732359d1a06e77655bcf300cdbf9615494b82ff9605f407966162",
+  "runtime": "8a0ea2c312fca11a42f665ce835031c4d36e73611c8f3cdc72bed72a79c17148",
+  "projection": "d641acc22b1cd6dce5358fdb7f1547cc3ef19e40c6b6e4f00475841d6f5e1514",
+  "pack": {
+    "tensors": 45,
+    "payload": "5633b27ba51c1873cae1d9e0d3ee94e041f00ca9fa307415b21199906e97fc28",
+    "base_size": 12970528,
+    "packed_size": 15776992,
+    "packed": "3cc0dfddaf09cd506615311b656abdb2b6029f356fe9c485ebf614903cb5a81a"
+  },
+  "seal": "5d02277eabdce3127a5a683ad37a1b1c2de31c24d819fec3866dfd3913accddc",
+  "dev": {
+    "before": {
+      "gold": 1592,
+      "boundaries": 1461,
+      "correct": 1412
+    },
+    "after": {
+      "gold": 1592,
+      "boundaries": 1501,
+      "correct": 1452
+    },
+    "effects": {
+      "span_lost": 3,
+      "span_gained": 43,
+      "tag_lost": 1,
+      "tag_gained": 41
+    },
+    "span_tags": {
+      "ADJ": {
+        "lost": 1
+      },
+      "ADP": {
+        "gained": 22
+      },
+      "CCONJ": {
+        "gained": 4
+      },
+      "VERB": {
+        "gained": 5
+      },
+      "PROPN": {
+        "gained": 3
+      },
+      "NOUN": {
+        "gained": 3,
+        "lost": 1
+      },
+      "PRON": {
+        "gained": 5
+      },
+      "PART": {
+        "gained": 1
+      },
+      "ADV": {
+        "lost": 1
+      }
+    },
+    "earlier_misses": {
+      "complete": 76,
+      "partial": 55
+    },
+    "articles": [
+      [
+        {
+          "gold": 304,
+          "boundaries": 273,
+          "correct": 267
+        },
+        {
+          "gold": 304,
+          "boundaries": 288,
+          "correct": 282
+        }
+      ],
+      [
+        {
+          "gold": 400,
+          "boundaries": 356,
+          "correct": 332
+        },
+        {
+          "gold": 400,
+          "boundaries": 362,
+          "correct": 338
+        }
+      ],
+      [
+        {
+          "gold": 410,
+          "boundaries": 387,
+          "correct": 376
+        },
+        {
+          "gold": 410,
+          "boundaries": 393,
+          "correct": 381
+        }
+      ],
+      [
+        {
+          "gold": 478,
+          "boundaries": 445,
+          "correct": 437
+        },
+        {
+          "gold": 478,
+          "boundaries": 458,
+          "correct": 451
+        }
+      ]
+    ]
+  },
+  "test_predictions": "b8008a2b1eb3dbaeeb9b3e16993d48a55d8256a53cd42937d8ade2e72d4d8294",
+  "test": {
+    "before": {
+      "gold": 2407,
+      "boundaries": 2213,
+      "correct": 2096
+    },
+    "after": {
+      "gold": 2407,
+      "boundaries": 2285,
+      "correct": 2165
+    },
+    "effects": {
+      "span_lost": 4,
+      "span_gained": 76,
+      "tag_lost": 4,
+      "tag_gained": 73
+    },
+    "span_tags": {
+      "ADP": {
+        "gained": 31
+      },
+      "ADJ": {
+        "gained": 2
+      },
+      "CCONJ": {
+        "gained": 8
+      },
+      "NOUN": {
+        "gained": 14,
+        "lost": 4
+      },
+      "PRON": {
+        "gained": 14
+      },
+      "PART": {
+        "gained": 3
+      },
+      "VERB": {
+        "gained": 3
+      },
+      "AUX": {
+        "gained": 1
+      }
+    },
+    "earlier_misses": {
+      "complete": 107,
+      "partial": 87
+    },
+    "articles": [
+      [
+        {
+          "gold": 173,
+          "boundaries": 165,
+          "correct": 163
+        },
+        {
+          "gold": 173,
+          "boundaries": 168,
+          "correct": 166
+        }
+      ],
+      [
+        {
+          "gold": 436,
+          "boundaries": 372,
+          "correct": 349
+        },
+        {
+          "gold": 436,
+          "boundaries": 389,
+          "correct": 364
+        }
+      ],
+      [
+        {
+          "gold": 500,
+          "boundaries": 476,
+          "correct": 471
+        },
+        {
+          "gold": 500,
+          "boundaries": 485,
+          "correct": 479
+        }
+      ],
+      [
+        {
+          "gold": 611,
+          "boundaries": 573,
+          "correct": 533
+        },
+        {
+          "gold": 611,
+          "boundaries": 593,
+          "correct": 553
+        }
+      ],
+      [
+        {
+          "gold": 687,
+          "boundaries": 627,
+          "correct": 580
+        },
+        {
+          "gold": 687,
+          "boundaries": 650,
+          "correct": 603
+        }
+      ]
+    ]
+  },
+  "test_context": {
+    "before": {
+      "gold": 2407,
+      "boundaries": 2213,
+      "correct": 2071
+    },
+    "after": {
+      "gold": 2407,
+      "boundaries": 2285,
+      "correct": 2140
+    },
+    "effects": {
+      "span_lost": 4,
+      "span_gained": 76,
+      "tag_lost": 4,
+      "tag_gained": 73
+    },
+    "span_tags": {
+      "ADP": {
+        "gained": 31
+      },
+      "ADJ": {
+        "gained": 2
+      },
+      "CCONJ": {
+        "gained": 8
+      },
+      "NOUN": {
+        "gained": 14,
+        "lost": 4
+      },
+      "PRON": {
+        "gained": 14
+      },
+      "PART": {
+        "gained": 3
+      },
+      "VERB": {
+        "gained": 3
+      },
+      "AUX": {
+        "gained": 1
+      }
+    },
+    "earlier_misses": {
+      "complete": 107,
+      "partial": 87
+    },
+    "articles": [
+      [
+        {
+          "gold": 173,
+          "boundaries": 165,
+          "correct": 163
+        },
+        {
+          "gold": 173,
+          "boundaries": 168,
+          "correct": 166
+        }
+      ],
+      [
+        {
+          "gold": 436,
+          "boundaries": 372,
+          "correct": 347
+        },
+        {
+          "gold": 436,
+          "boundaries": 389,
+          "correct": 362
+        }
+      ],
+      [
+        {
+          "gold": 500,
+          "boundaries": 476,
+          "correct": 463
+        },
+        {
+          "gold": 500,
+          "boundaries": 485,
+          "correct": 471
+        }
+      ],
+      [
+        {
+          "gold": 611,
+          "boundaries": 573,
+          "correct": 526
+        },
+        {
+          "gold": 611,
+          "boundaries": 593,
+          "correct": 546
+        }
+      ],
+      [
+        {
+          "gold": 687,
+          "boundaries": 627,
+          "correct": 572
+        },
+        {
+          "gold": 687,
+          "boundaries": 650,
+          "correct": 595
+        }
+      ]
+    ]
+  },
+  "ar_pud_predictions": "a630094e9fa763745411f9fa9cb1e921935e02afdbced391599a20afcff9a4ac",
+  "ar_pud": {
+    "before": {
+      "gold": 20747,
+      "predicted": 20210,
+      "correct": 16420,
+      "boundaries": 19125,
+      "ignored": 0,
+      "boundary_f1": 0.9339062919647435,
+      "joint_f1": 0.8018165392973118
+    },
+    "after": {
+      "gold": 20747,
+      "predicted": 20613,
+      "correct": 17072,
+      "boundaries": 19802,
+      "ignored": 0,
+      "boundary_f1": 0.9575435203094778,
+      "joint_f1": 0.825531914893617
+    },
+    "effects": {
+      "span_lost": 61,
+      "span_gained": 738,
+      "tag_lost": 40,
+      "tag_gained": 692
+    },
+    "span_tags": {
+      "ADP": {
+        "gained": 257,
+        "lost": 1
+      },
+      "NOUN": {
+        "gained": 251,
+        "lost": 24
+      },
+      "PART": {
+        "gained": 39,
+        "lost": 1
+      },
+      "AUX": {
+        "gained": 2
+      },
+      "VERB": {
+        "gained": 53,
+        "lost": 5
+      },
+      "PROPN": {
+        "gained": 39,
+        "lost": 11
+      },
+      "ADJ": {
+        "lost": 2,
+        "gained": 1
+      },
+      "PRON": {
+        "gained": 55,
+        "lost": 8
+      },
+      "CCONJ": {
+        "gained": 35,
+        "lost": 1
+      },
+      "DET": {
+        "gained": 5,
+        "lost": 1
+      },
+      "ADV": {
+        "lost": 7
+      },
+      "SCONJ": {
+        "gained": 1
+      }
+    },
+    "documents": 397,
+    "delta95": [
+      0.02088072223662485,
+      0.02653280471173025
+    ]
+  },
+  "context": {
+    "before": {
+      "gold": 20747,
+      "predicted": 20210,
+      "correct": 17023,
+      "boundaries": 19125,
+      "ignored": 0,
+      "boundary_f1": 0.9339062919647435,
+      "joint_f1": 0.8312620553263178
+    },
+    "after": {
+      "gold": 20747,
+      "predicted": 20613,
+      "correct": 17670,
+      "boundaries": 19802,
+      "ignored": 0,
+      "boundary_f1": 0.9575435203094778,
+      "joint_f1": 0.8544487427466151
+    },
+    "effects": {
+      "span_lost": 61,
+      "span_gained": 738,
+      "tag_lost": 45,
+      "tag_gained": 692
+    },
+    "span_tags": {
+      "ADP": {
+        "gained": 257,
+        "lost": 1
+      },
+      "NOUN": {
+        "gained": 251,
+        "lost": 24
+      },
+      "PART": {
+        "gained": 39,
+        "lost": 1
+      },
+      "AUX": {
+        "gained": 2
+      },
+      "VERB": {
+        "gained": 53,
+        "lost": 5
+      },
+      "PROPN": {
+        "gained": 39,
+        "lost": 11
+      },
+      "ADJ": {
+        "lost": 2,
+        "gained": 1
+      },
+      "PRON": {
+        "gained": 55,
+        "lost": 8
+      },
+      "CCONJ": {
+        "gained": 35,
+        "lost": 1
+      },
+      "DET": {
+        "gained": 5,
+        "lost": 1
+      },
+      "ADV": {
+        "lost": 7
+      },
+      "SCONJ": {
+        "gained": 1
+      }
+    },
+    "documents": 397,
+    "delta95": [
+      0.02038580829858494,
+      0.02595315493038708
+    ]
+  },
+  "padt": {
+    "before": {
+      "gold": 26775,
+      "predicted": 26603,
+      "correct": 23203,
+      "boundaries": 25766,
+      "ignored": 934,
+      "boundary_f1": 0.9654164637116415,
+      "joint_f1": 0.8693843905728952
+    },
+    "after": {
+      "gold": 26775,
+      "predicted": 26919,
+      "correct": 23461,
+      "boundaries": 26098,
+      "ignored": 1322,
+      "boundary_f1": 0.9721011658658323,
+      "joint_f1": 0.8738779006965397
+    },
+    "effects": {
+      "span_lost": 139,
+      "span_gained": 471,
+      "tag_lost": 119,
+      "tag_gained": 377
+    },
+    "span_tags": {
+      "NOUN": {
+        "lost": 90,
+        "gained": 137
+      },
+      "ADP": {
+        "gained": 117,
+        "lost": 7
+      },
+      "ADJ": {
+        "lost": 2,
+        "gained": 1
+      },
+      "X": {
+        "gained": 13,
+        "lost": 9
+      },
+      "PART": {
+        "gained": 1
+      },
+      "VERB": {
+        "gained": 86,
+        "lost": 12
+      },
+      "AUX": {
+        "gained": 62
+      },
+      "CCONJ": {
+        "gained": 41,
+        "lost": 8
+      },
+      "PRON": {
+        "gained": 13,
+        "lost": 5
+      },
+      "NUM": {
+        "lost": 5
+      },
+      "DET": {
+        "lost": 1
+      }
+    },
+    "documents": 69,
+    "delta95": [
+      0.0017359449028908625,
+      0.006821822343185624
+    ]
+  },
+  "classical": {
+    "before": {
+      "gold": 6694,
+      "boundaries": 6266,
+      "correct": 5039
+    },
+    "after": {
+      "gold": 6694,
+      "boundaries": 6328,
+      "correct": 5107
+    },
+    "effects": {
+      "span_lost": 55,
+      "span_gained": 117,
+      "tag_lost": 30,
+      "tag_gained": 98
+    },
+    "span_tags": {
+      "ADP": {
+        "gained": 33,
+        "lost": 2
+      },
+      "PRON": {
+        "gained": 23,
+        "lost": 1
+      },
+      "PROPN": {
+        "lost": 21,
+        "gained": 5
+      },
+      "NOUN": {
+        "gained": 16,
+        "lost": 7
+      },
+      "CONJ": {
+        "lost": 10,
+        "gained": 28
+      },
+      "VERB": {
+        "lost": 10,
+        "gained": 6
+      },
+      "ADV": {
+        "lost": 1
+      },
+      "PART": {
+        "gained": 3,
+        "lost": 2
+      },
+      "NUM": {
+        "gained": 1,
+        "lost": 1
+      },
+      "X": {
+        "gained": 2
+      }
+    },
+    "earlier_misses": {
+      "complete": 338,
+      "partial": 86,
+      "cross_parent": 4
+    },
+    "articles": [
+      [
+        {
+          "gold": 1203,
+          "boundaries": 1107,
+          "correct": 883
+        },
+        {
+          "gold": 1203,
+          "boundaries": 1115,
+          "correct": 895
+        }
+      ],
+      [
+        {
+          "gold": 1316,
+          "boundaries": 1232,
+          "correct": 963
+        },
+        {
+          "gold": 1316,
+          "boundaries": 1234,
+          "correct": 979
+        }
+      ],
+      [
+        {
+          "gold": 1329,
+          "boundaries": 1268,
+          "correct": 1041
+        },
+        {
+          "gold": 1329,
+          "boundaries": 1283,
+          "correct": 1052
+        }
+      ],
+      [
+        {
+          "gold": 1377,
+          "boundaries": 1279,
+          "correct": 1040
+        },
+        {
+          "gold": 1377,
+          "boundaries": 1303,
+          "correct": 1061
+        }
+      ],
+      [
+        {
+          "gold": 1469,
+          "boundaries": 1380,
+          "correct": 1112
+        },
+        {
+          "gold": 1469,
+          "boundaries": 1393,
+          "correct": 1120
+        }
+      ]
+    ]
+  },
+  "modern": {
+    "before": {
+      "gold": 6895,
+      "boundaries": 6471,
+      "correct": 5480
+    },
+    "after": {
+      "gold": 6895,
+      "boundaries": 6605,
+      "correct": 5603
+    },
+    "effects": {
+      "span_lost": 18,
+      "span_gained": 152,
+      "tag_lost": 12,
+      "tag_gained": 135
+    },
+    "span_tags": {
+      "X": {
+        "lost": 3,
+        "gained": 1
+      },
+      "CONJ": {
+        "gained": 31
+      },
+      "PRON": {
+        "gained": 10,
+        "lost": 1
+      },
+      "ADP": {
+        "gained": 72,
+        "lost": 3
+      },
+      "NOUN": {
+        "lost": 8,
+        "gained": 29
+      },
+      "ADJ": {
+        "gained": 1
+      },
+      "PART": {
+        "gained": 3,
+        "lost": 3
+      },
+      "VERB": {
+        "gained": 5
+      }
+    },
+    "earlier_misses": {
+      "complete": 309,
+      "partial": 103,
+      "cross_parent": 12
+    },
+    "articles": [
+      [
+        {
+          "gold": 1214,
+          "boundaries": 1129,
+          "correct": 973
+        },
+        {
+          "gold": 1214,
+          "boundaries": 1159,
+          "correct": 1000
+        }
+      ],
+      [
+        {
+          "gold": 1312,
+          "boundaries": 1240,
+          "correct": 1057
+        },
+        {
+          "gold": 1312,
+          "boundaries": 1268,
+          "correct": 1087
+        }
+      ],
+      [
+        {
+          "gold": 1363,
+          "boundaries": 1292,
+          "correct": 1104
+        },
+        {
+          "gold": 1363,
+          "boundaries": 1312,
+          "correct": 1119
+        }
+      ],
+      [
+        {
+          "gold": 1477,
+          "boundaries": 1389,
+          "correct": 1144
+        },
+        {
+          "gold": 1477,
+          "boundaries": 1416,
+          "correct": 1169
+        }
+      ],
+      [
+        {
+          "gold": 1529,
+          "boundaries": 1421,
+          "correct": 1202
+        },
+        {
+          "gold": 1529,
+          "boundaries": 1450,
+          "correct": 1228
+        }
+      ]
+    ]
+  }
+}

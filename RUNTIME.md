@@ -143,3 +143,9 @@ With contextual PUD tags and the learned splitter and selector, the union correc
 The two hosted CPU builds passed all 14 contract tests, component and fallback checks and the five native JSON example comparisons. The [single-file check](validation/news-pos/pack.json) preserved 45 tensor descriptors and the complete tensor payload. It reproduced separate-file results for native output and three component settings on 1,146 sentences.
 
 With direct supervision the general model gained 159 correct tags on 2,213 matched IAHLT test components. One-file PUD joint F1 reached 83.13% with built-in names and context. With three further auxiliary models it reached 85.80%. On PADT the classifier reduced general component F1 by 5.86 points. Keep it off for that convention.
+
+## Arabic news component boundaries, 2 January 2027
+
+[Boundary repair](validation/news-splits/README.md) extends the optional Arabic classifier. Version 1 remains usable for POS. Version 2 supports `--news-splits` or `ComponentMode::ArabicNewsSplits`. The classifier fits and runs in C++. The general model, written tokens and default CLI settings are unchanged.
+
+The [hosted CPU evaluation](validation/news-splits/splits.json) reproduced both previous news output digests on IAHLT test and PUD, with and without built-in names and contextual tags. The new one-file configuration gained 69 correct IAHLT span and POS pairs and 647 on PUD with names and context. Single-file PUD joint F1 rose from 83.13% to 85.44%. The PADT result remains below the general model. The build passed all 14 contract tests, component and fallback checks and native JSON comparisons for all five languages.

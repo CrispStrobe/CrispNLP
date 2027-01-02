@@ -34,8 +34,10 @@ Track each language, period and task separately. For a claim above 95%, require 
 - Train a contextual parser with a full relation inventory on the predicted word sequences. Compare with [existing reduced-label attachment](https://github.com/CrispStrobe/CrispEmbed/blob/639e6d40d1c65d539fc3c35358f1fb2e495126bc/docs/validation/nlp/trees/README.md) on identical inputs before testing raw text.
 
 - Test [direct Arabic POS supervision](validation/news-pos/README.md) on
-  independently reviewed news. Audit the 194 unmatched IAHLT intervals
-  and distinguish alignment errors from tokenizer errors. Compare explicit
+  independently reviewed news. Audit the 122 missing intervals and
+  120 incorrect tags after [boundary repair](validation/news-splits/README.md).
+  Separate partial alignments from tokenizer errors. Check whether a
+  context model can recover lost proper names and adverbs. Compare explicit
   copula handling with the learned VERB to AUX change, which lost 12 PUD
   tags and fixed one with the union. Keep PADT as a separate convention.
 - Test the [Arabic name classifier](validation/name-net/README.md) on

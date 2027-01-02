@@ -527,6 +527,29 @@ IAHLT supplied 2,407 aligned labels. Only the 2,213 matching spans enter
 the accuracy calculation. See [coverage, fixes and losses](validation/news-pos/README.md)
 before choosing the annotation convention.
 
+#### Repair component boundaries in the Arabic news model
+
+The [boundary training recipe](validation/news-splits/README.md#reproduce)
+builds a 15,776,992-byte research GGUF with the same IAHLT usage terms.
+The decoder can join and separate components within unpointed words.
+It preserves the original written tokens and leaves unchanged spans intact.
+
+```sh
+build/crispnlp analyze ar --model out/splits/ar.boundaries.gguf --format components \
+  --news-pos=embedded --news-splits 'كتبت ليلى عن تونس.'
+```
+
+On the five IAHLT test articles this raised the share of all aligned labels
+recovered with the right POS from 87.08% to **89.95%**. PUD joint F1 rose
+from 80.18% to 82.55%. Adding `--resolve-names=per-loc-org --pud-tags=context`
+raised the single-file PUD score to **85.44%**. Leave both news options off
+for PADT, where the general GGUF scores higher.
+
+In C++ load the new classifier with the same configuration as above and
+request `crispnlp::ComponentMode::ArabicNewsSplits`. This includes the POS
+corrections. Choose one splitter. The news splitter cannot be combined
+with `--split-articles` or `--learned-splits`.
+
 #### Handle long sentences in all five languages
 
 The component CLI and `analyzer.components(text)` can process a sentence

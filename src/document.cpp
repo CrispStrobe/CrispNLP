@@ -539,6 +539,8 @@ vector<Component> Document::components(ComponentMode mode) const {
     const bool names = enabled(ComponentMode::ArabicNames);
     const bool nominals = enabled(ComponentMode::ArabicNominalAdverbs);
     const bool learned = enabled(ComponentMode::LearnedSplits);
+    if (enabled(ComponentMode::ArabicNewsSplits) && (learned || articles))
+        throw invalid_argument("news splits require native boundaries");
     if (learned && words.size() != native.tokens.size())
         throw invalid_argument("learned splits require an active clitic model");
     const auto mentions = name_spans(native, names, enabled(ComponentMode::ArabicNamesWithOrganizations));
@@ -577,6 +579,7 @@ vector<Component> Document::components(ComponentMode mode) const {
     if (pud_tags || contextual) project_context(native, result, pud_tags, contextual);
     if (enabled(ComponentMode::ArabicNewsPos) && news_pos) news_pos->apply(*this, result);
     for (auto i : force_noun) result[i].upos = "NOUN";
+    if (enabled(ComponentMode::ArabicNewsSplits) && news_pos) news_pos->segment(*this, result);
     return result;
 }
 

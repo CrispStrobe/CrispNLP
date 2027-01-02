@@ -12,7 +12,7 @@ The [complete report](news.json) counts correct tags on common byte spans. The d
 | Test, five | 2,407 | 2,213 | 87.53% | **94.71%** | 159 | 0 | 23 | 16 |
 | Test with built-in names and contextual PUD tags | 2,407 | 2,213 | 91.14% | 93.58% | 54 | 0 | 12 | 8 |
 
-**Use the news classifier alone for this reference.** It corrected 159 tags on the five test articles. The gains by article were 4, 23, 26, 22 and 84. One article contributed just over half of the total. The decoder matched 91.94% of the aligned test intervals and correctly tagged 2,096 of the 2,213 matches. The 194 missing intervals remain a segmentation or alignment problem. These accuracies exclude missing intervals. They cannot establish 95% end-to-end accuracy. The [earlier IAHLT written evaluation](../surface-names/README.md) uses space-joined annotated forms and a different denominator.
+**Use the news classifier alone for this reference.** It corrected 159 tags on the five test articles. The gains by article were 4, 23, 26, 22 and 84. One article contributed just over half of the total. The decoder matched 91.94% of the aligned test intervals and correctly tagged 2,096 of the 2,213 matches. The [optional boundary model](../news-splits/README.md) addresses the 194 missing intervals in a separate experiment. These accuracies exclude missing intervals. They cannot establish 95% end-to-end accuracy. The [earlier IAHLT written evaluation](../surface-names/README.md) uses space-joined annotated forms and a different denominator.
 
 ## Transfer across annotation conventions
 
@@ -65,7 +65,7 @@ After the native span and eligibility checks, 16,823 training examples and 1,267
 
 ## Reproduce
 
-For the exact projection source checksum in news.json use [7d98e15](https://github.com/CrispStrobe/CrispNLP/tree/7d98e15891cb737bf3e0643e4a4a8b3820d40498). The following revision adds the single-file loader and reproduces the same classifier digest. Use the [build instructions](../../README.md#get-started) and the first shell block in the [Arabic name recipe](../name-net/README.md#reproduce) for the evaluation tools and reference files. Review the [Arabic UD credits](../names/README.md#evaluation-design) and [passage terms](../passage-pos/README.md#reproduce). The classifier alone needs no PADT-trained model and no name model.
+For the exact projection source checksum in news.json use [7d98e15](https://github.com/CrispStrobe/CrispNLP/tree/7d98e15891cb737bf3e0643e4a4a8b3820d40498). [9a7c4bf](https://github.com/CrispStrobe/CrispNLP/tree/9a7c4bfa288d386eaa9633ca6bc3bc5455b18b0e) adds the single-file loader and reproduces the same classifier digest. Use the [build instructions](../../README.md#get-started) and the first shell block in the [Arabic name recipe](../name-net/README.md#reproduce) for the evaluation tools and reference files. Review the [Arabic UD credits](../names/README.md#evaluation-design) and [passage terms](../passage-pos/README.md#reproduce). The classifier alone needs no PADT-trained model and no name model.
 
 ```sh
 set -eu

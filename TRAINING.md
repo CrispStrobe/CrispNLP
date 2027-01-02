@@ -861,6 +861,12 @@ data. It writes the model to standard output. The [single-file recipe](validatio
 adds that model to a fresh GGUF and compares the embedded and separate
 classifiers. Neither form requires Python at inference time.
 
+Append `--boundaries` to the training command to learn internal word boundaries
+and tags for new spans. The [boundary recipe](validation/news-splits/README.md)
+checks that the POS weights are unchanged and scores both modes on raw text.
+Only words fully covered by training labels teach the splitter. The
+`--news-splits` inference option uses this second model version.
+
 ## Component POS calibration
 
 Use a separate labelled CoNLL-U sample for calibration. Exclude test
